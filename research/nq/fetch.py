@@ -2,7 +2,7 @@
 
 python -m research.nq.fetch --start 2010-06-06 --end 2026-11-04          # prints the exact cost, downloads nothing
 python -m research.nq.fetch --start 2010-06-06 --end 2026-11-04 --yes    # downloads
-Key: env DATABENTO_API_KEY only (never a CLI arg, never printed).
+Key: env DATABENTO_API_KEY or a gitignored .env (never a CLI arg, never printed).
 """
 from __future__ import annotations
 
@@ -16,6 +16,21 @@ import pandas as pd
 DATASET, SCHEMA, SYMBOL = "GLBX.MDP3", "ohlcv-1m", "NQ.c.0"   # NQ.c.0 = calendar-rolled front month, unadjusted
 OUT_DIR = Path("data/market/nq_1m")
 COLS = ["open", "high", "low", "close", "volume", "instrument_id"]
+
+
+def api_key(start: Path | None = None) -> str | None:
+    """Env var first, else DATABENTO_API_KEY=... from the nearest .env up the directory tree (gitignored)."""
+    if os.environ.get("DATABENTO_API_KEY"):
+        return os.environ["DATABENTO_API_KEY"]
+    here = (start or Path.cwd()).resolve()
+    for d in (here, *here.parents):
+        f = d / ".env"
+        if f.is_file():
+            for line in f.read_text(encoding="utf-8").splitlines():
+                k, _, v = line.strip().partition("=")
+                if k.strip() == "DATABENTO_API_KEY" and v.strip():
+                    return v.strip().strip("\"'")
+    return None
 
 
 def _query(start: str, end: str) -> dict:
@@ -85,9 +100,9 @@ def main(argv: list[str] | None = None, client=None) -> int:
     a = ap.parse_args(argv)
 
     if client is None:
-        key = os.environ.get("DATABENTO_API_KEY")
+        key = api_key()
         if not key:
-            print("DATABENTO_API_KEY is not set in the environment.")
+            print("DATABENTO_API_KEY not found (environment or a .env file in this or a parent folder).")
             return 2
         import databento   # lazy: only the real run needs it
         client = databento.Historical(key)

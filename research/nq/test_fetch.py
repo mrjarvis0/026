@@ -86,6 +86,24 @@ def test_coverage_flags_gap():
     assert int(cov.loc[0, "bars"]) == 3 and int(cov.loc[0, "gaps_gt_3d"]) == 1
 
 
+def test_api_key_falls_back_to_dotenv_in_a_parent_dir():
+    import os
+    from research.nq.fetch import api_key
+    saved = os.environ.pop("DATABENTO_API_KEY", None)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".env").write_text('OTHER=1\nDATABENTO_API_KEY="db-test123"\n', encoding="utf-8")
+            sub = Path(d) / "a" / "b"
+            sub.mkdir(parents=True)
+            assert api_key(sub) == "db-test123"
+            os.environ["DATABENTO_API_KEY"] = "db-fromenv"
+            assert api_key(sub) == "db-fromenv"      # real env var wins
+    finally:
+        os.environ.pop("DATABENTO_API_KEY", None)
+        if saved is not None:
+            os.environ["DATABENTO_API_KEY"] = saved
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
