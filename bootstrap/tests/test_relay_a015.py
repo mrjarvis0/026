@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from bootstrap import relay
+from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
 from bootstrap.relays.a015 import EVENT_TYPES, relay_once, to_envelope
 from orchestrator.event_bus.envelope import load_schemas, validate_event
@@ -178,11 +179,14 @@ def test_main_exits_1_when_the_store_is_busy(tmp_path, monkeypatch):
 def test_main_once_runs_and_flags_unseen_sources(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(relay_a015.event_log, "EVENT_LOG_DIR", tmp_path / "no_events")
     monkeypatch.setattr(relay_a015.poll_status, "POLL_STATUS_FILE", tmp_path / "no_status.json")
+    monkeypatch.setattr(relay_a005, "EVENT_LOG_DIR", tmp_path / "no_a005_events")
+    monkeypatch.setattr(relay_a005, "SNAPSHOT_PATH", tmp_path / "no_live.json")
     db = tmp_path / "bus.db"
     assert relay.main(["--once", "--db", str(db)]) == 0
     cfg = relay.load_bus_config()
     store = EventStore(db)
-    assert len(store.read(types=["system.source.stale"])) == len(cfg["a015_exchanges"])
+    # every polled A015 exchange plus A005:feed (Task 7) is never-seen -> one stale event each
+    assert len(store.read(types=["system.source.stale"])) == len(cfg["a015_exchanges"]) + 1
     assert "published" in capsys.readouterr().out
 
 

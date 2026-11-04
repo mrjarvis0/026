@@ -108,7 +108,7 @@ agents:
     status: partial
     trust: 1
     enabled: true
-    kernel_wired: true            # bus relay + manifest-scoped brain namespace `markets`
+    kernel_wired: true            # bus relay (bootstrap/relays/a005.py) + librarian records its events into brain namespace `markets`
     runtime_verified: false       # stays false until the final live verification task
     execution_agent: false
     origin: "Built in 026 2026-11-04 (feat/a005-market-feed); replaces the empty scaffold"

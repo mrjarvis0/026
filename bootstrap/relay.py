@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from datetime import timezone
 
+from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
 from bootstrap.wire import build_store, load_bus_config
 from orchestrator.event_bus.envelope import make_event_id
@@ -58,9 +59,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         store = build_store(args.db)
         result = relay_a015.relay_once(store)
+        a005_result = relay_a005.relay_once(store)
+        for field in ("published", "duplicates", "files", "health_updated"):
+            setattr(result, field, getattr(result, field) + getattr(a005_result, field))
+        result.rejected = result.rejected + a005_result.rejected
         sources = [f"A015:{e}" for e in cfg["a015_exchanges"]]
         max_age = cfg["a015_every_min"] * 60 * cfg["stale_factor"]
         newly_stale = monitor_once(store, sources, max_age)
+        newly_stale += monitor_once(store, [relay_a005.SOURCE], cfg["a005_stale_s"])
     except StoreBusy as exc:
         print(f"[relay] bus database busy: {exc}")
         return 1
