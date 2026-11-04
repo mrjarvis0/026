@@ -21,6 +21,7 @@ log = logging.getLogger("a005.daemon")
 
 RETRY_S = 30.0  # after a failed symbol refresh, try again this soon (capped by the refresh period)
 LOG_EVERY_S = 60.0
+MAX_PENDING = 100  # unwritten event reports kept for retry; beyond this the oldest are dropped
 
 
 def _mtime(path: Path) -> int | None:
@@ -50,6 +51,7 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
     next_refresh = 0.0
     refresh_task: asyncio.Task | None = None
     logged: dict[str, float] = {}
+    pending: list[dict] = []  # detected but not yet durably written (the detector already advanced)
     ticks = failed = 0
 
     def log_once(msg: str, now: float) -> None:
@@ -63,7 +65,10 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
         if refresh_task is not None and refresh_task.done():
             task, refresh_task = refresh_task, None
             try:
-                top, dirty = list(task.result()), True
+                got = list(task.result())
+                if not got:  # a 200 with no usable rows must not wipe a working list for an hour
+                    raise ValueError("Top-N came back empty")
+                top, dirty = got, True
                 next_refresh = now + refresh_s
             except Exception as e:  # keep the previous list; the feed keeps running on it
                 log_once(f"symbol refresh failed, keeping previous list: {e!r}", now)
@@ -81,22 +86,44 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
                 state.set_symbols(new)
                 log.info("symbols now %d: %s", len(new), ",".join(new))
 
-    def tick(now: float) -> None:
-        nonlocal ticks, failed
-        ticks += 1
+    def guard(label: str, now: float, fn, *args):
+        """Run one step of a tick; a failure is counted, logged once a minute, and never ends the loop."""
+        nonlocal failed
         try:
+            return fn(*args)
+        except Exception as e:
+            failed += 1
+            log_once(f"{label} failed, continuing: {e!r}", now)
+
+    def detect_all(snap: dict, at: datetime, now: float) -> None:
+        for sym, row in snap["symbols"].items():
+            if row["stale_ms"] is None or row["stale_ms"] > STALE_AFTER_MS:
+                continue  # no fresh data = nothing to detect on (and no false 'samples')
+            found = guard(f"detect {sym}", now, det.detect, sym, row, at)  # one bad row loses only itself
+            pending.extend(found or [])
+
+    def flush(at: datetime, now: float) -> None:
+        if len(pending) > MAX_PENDING:
+            log_once(f"event backlog over {MAX_PENDING}: dropping the oldest unwritten reports", now)
+            del pending[:-MAX_PENDING]
+        if pending:
+            append_events(list(pending), log_dir, at)
+            pending.clear()  # only after the write succeeded; otherwise retried next tick
+
+    def tick(now: float) -> None:
+        nonlocal ticks
+        ticks += 1
+        at = datetime.fromtimestamp(now, timezone.utc)
+
+        def snapshot_step() -> dict:
             snap = build_snapshot(state, int(now * 1000))
             write_snapshot(snap, snapshot_path)
-            at = datetime.fromtimestamp(now, timezone.utc)
-            reports: list[dict] = []
-            for sym, row in snap["symbols"].items():
-                if row["stale_ms"] is None or row["stale_ms"] > STALE_AFTER_MS:
-                    continue  # no fresh data = nothing to detect on (and no false 'samples')
-                reports += det.detect(sym, row, at)
-            append_events(reports, log_dir, at)
-        except Exception as e:  # one bad tick (disk, odd row) must not kill the feed
-            failed += 1
-            log_once(f"tick failed, continuing: {e!r}", now)
+            return snap
+
+        snap = guard("snapshot", now, snapshot_step)
+        if snap is not None:
+            detect_all(snap, at, now)
+        guard("event write", now, flush, at, now)
 
     feed_task: asyncio.Task | None = None
     try:
@@ -107,7 +134,7 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
                     log_once(f"feed task crashed, restarting: {feed_task.exception()!r}", now)
                 feed_task = asyncio.create_task(
                     run_feed(state, lambda: current, stop, connect=connect, clock=clock))
-            maintain_symbols(now)
+            guard("symbol maintenance", now, maintain_symbols, now)
             tick(now)
             try:
                 await asyncio.wait_for(stop.wait(), interval_s)

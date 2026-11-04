@@ -14,14 +14,15 @@ from agents.A005_Market_Data_Intelligence.tests.test_feed import Connector, _dep
 FAST = {"refresh_symbols_min": 0.005}  # 0.3 s, so refresh behaviour is testable in real time
 
 
-def _bar(i, vol):
-    return json.dumps({"stream": "btcusdt@kline_1s", "data": {"s": "BTCUSDT", "k": {
+def _bar(i, vol, pair="btcusdt"):
+    return json.dumps({"stream": f"{pair}@kline_1s", "data": {"s": pair.upper(), "k": {
         "t": 1_000_000 + i * 1000, "o": "100", "h": "100", "l": "100", "c": "100",
         "v": str(vol), "V": "0.5"}}})
 
 
-def _burst_script():
-    return [_bar(i, 1 + i % 2) for i in range(300)] + [_bar(300 + i, 100) for i in range(5)] + [_depth()]
+def _burst_script(pair="btcusdt"):
+    return ([_bar(i, 1 + i % 2, pair) for i in range(300)] + [_bar(300 + i, 100, pair) for i in range(5)]
+            + ([_depth()] if pair == "btcusdt" else []))
 
 
 async def _until(cond, timeout=5.0):
@@ -59,6 +60,7 @@ def test_daemon_writes_snapshot_each_tick_and_events_on_burst(tmp_path):
     live = json.loads(snap.read_text(encoding="utf-8"))
     assert live["schema"] == 1 and "BTC/USDT" in live["symbols"]
     assert live["symbols"]["BTC/USDT"]["volume_burst_z"] >= 5
+    assert live["feed"]["state"] == "down"  # the final snapshot after stop() says so honestly
 
 
 def test_daemon_survives_a_failing_tick(tmp_path, monkeypatch):
@@ -105,6 +107,93 @@ def test_symbol_refresh_failure_keeps_previous_list(tmp_path):
         assert "ethusdt@kline_1s" in conn.urls[1]
 
     _run(driver, refresh=refresh, config=FAST, connect=conn, snapshot_path=tmp_path / "live.json",
+         log_dir=tmp_path / "events", interval_s=0.02, watchlist_path=tmp_path / "wl.json")
+
+
+def test_empty_top_n_is_treated_as_a_failed_refresh(tmp_path):
+    phase, calls = ["ok"], []
+
+    def refresh():
+        calls.append(phase[0])
+        return ["BTC/USDT"] if phase[0] == "ok" else []  # a 200 with no usable rows: no exception
+
+    conn = Connector(_burst_script())
+
+    async def driver(stop):
+        await _until(lambda: len(conn.urls) >= 1)
+        phase[0] = "empty"
+        await _until(lambda: calls.count("empty") >= 2)  # retried on the short schedule, not in 60 min
+        await asyncio.sleep(1.3)
+        assert len(conn.urls) == 1  # previous list kept: no reconnect, no wipe
+        live = json.loads((tmp_path / "live.json").read_text(encoding="utf-8"))
+        assert live["feed"]["state"] == "live" and list(live["symbols"]) == ["BTC/USDT"]
+
+    _run(driver, refresh=refresh, config={"refresh_symbols_min": 0.005}, connect=conn,
+         snapshot_path=tmp_path / "live.json", log_dir=tmp_path / "events", interval_s=0.02,
+         watchlist_path=tmp_path / "wl.json")
+
+
+def test_failed_append_is_retried_next_tick_without_losing_the_event(tmp_path, monkeypatch):
+    logs, calls, failed, real = tmp_path / "events", [], [], daemon.append_events
+
+    def flaky(reports, log_dir, now):
+        calls.append(len(reports))
+        if reports and not failed:
+            failed.append(1)  # fail the first write that actually carries an event
+            raise OSError("disk full")
+        return real(reports, log_dir, now)
+
+    monkeypatch.setattr(daemon, "append_events", flaky)
+    files = lambda: sorted(logs.glob("*-a005.json")) if logs.exists() else []
+
+    async def driver(stop):
+        await _until(lambda: files())
+        await asyncio.sleep(0.2)
+
+    _run(driver, symbols=["BTC/USDT"], connect=Connector(_burst_script()),
+         snapshot_path=tmp_path / "live.json", log_dir=logs, interval_s=0.02)
+    assert len(files()) == 1
+    events = json.loads(files()[0].read_text(encoding="utf-8"))
+    assert [e["event_type"] for e in events] == ["VOLATILITY_BURST"]
+
+
+def test_one_symbols_detect_failure_does_not_drop_anothers_report(tmp_path, monkeypatch):
+    logs, real = tmp_path / "events", daemon.EventDetector.detect
+
+    def detect(self, symbol, row, now):
+        if symbol == "ETH/USDT":
+            raise RuntimeError("odd row")
+        return real(self, symbol, row, now)
+
+    monkeypatch.setattr(daemon.EventDetector, "detect", detect)
+    files = lambda: sorted(logs.glob("*-a005.json")) if logs.exists() else []
+
+    async def driver(stop):
+        await _until(lambda: files())
+
+    _run(driver, symbols=["ETH/USDT", "BTC/USDT"],  # ETH first: its failure must not skip BTC
+         connect=Connector(_burst_script("ethusdt") + _burst_script("btcusdt")),
+         snapshot_path=tmp_path / "live.json", log_dir=logs, interval_s=0.02)
+    events = [e for f in files() for e in json.loads(f.read_text(encoding="utf-8"))]
+    assert [e["symbol"] for e in events] == ["BTC/USDT"]
+
+
+def test_symbol_maintenance_failure_does_not_end_the_loop(tmp_path, monkeypatch):
+    snap, calls, real = tmp_path / "live.json", [], daemon._mtime
+
+    def flaky(path):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("stat exploded")
+        return real(path)
+
+    monkeypatch.setattr(daemon, "_mtime", flaky)
+
+    async def driver(stop):
+        await _until(lambda: len(calls) >= 3)
+        await _until(snap.exists)
+
+    _run(driver, refresh=lambda: ["BTC/USDT"], connect=Connector(_burst_script()), snapshot_path=snap,
          log_dir=tmp_path / "events", interval_s=0.02, watchlist_path=tmp_path / "wl.json")
 
 
