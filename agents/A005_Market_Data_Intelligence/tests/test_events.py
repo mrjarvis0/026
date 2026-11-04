@@ -77,6 +77,19 @@ def test_thin_below_multiple_does_not_fire():
     assert d.detect("X/USDT", _row(spread=5.9, median=2.0), _s(1)) == []
 
 
+def test_thin_ignores_zero_median():
+    d = EventDetector(min_samples=1)  # a locked book: spread 0 against median 0 must not fire
+    for n in range(5):
+        assert d.detect("X/USDT", _row(spread=0.0, median=0.0), _s(n)) == []
+
+
+def test_thin_no_refire_while_it_holds():
+    d = EventDetector(cooldown_s=10, min_samples=1)
+    assert len(d.detect("X/USDT", _row(spread=9.0, median=2.0), _s(0))) == 1
+    for n in range(1, 60):  # well past cooldown, spread never normalises
+        assert d.detect("X/USDT", _row(spread=9.0, median=2.0), _s(n)) == []
+
+
 def test_event_id_same_within_bucket_differs_across_buckets():
     a = event_id("BTC/USDT", "VOLATILITY_BURST", T0)
     assert event_id("BTC/USDT", "VOLATILITY_BURST", T0 + timedelta(seconds=299)) == a

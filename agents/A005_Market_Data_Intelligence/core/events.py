@@ -72,7 +72,7 @@ class EventDetector:
 
         spread, median = row.get("spread_bps"), row.get("spread_bps_median_15m")
         thin = False
-        if spread is not None and median is not None:
+        if spread is not None and median is not None and median > 0:  # median 0 = locked book, not thin
             self._spread_obs[symbol] = self._spread_obs.get(symbol, 0) + 1
             thin = self._spread_obs[symbol] >= self.min_samples and spread >= self.thin_multiple * median
         if self._edge(symbol, "LIQUIDITY_THIN", thin, now):
