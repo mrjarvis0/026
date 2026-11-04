@@ -186,7 +186,8 @@ def test_main_once_runs_and_flags_unseen_sources(tmp_path, monkeypatch, capsys):
     cfg = relay.load_bus_config()
     store = EventStore(db)
     # every polled A015 exchange plus A005:feed (Task 7) is never-seen -> one stale event each
-    assert len(store.read(types=["system.source.stale"])) == len(cfg["a015_exchanges"]) + 1
+    flagged = {e["data"]["source"] for e in store.read(types=["system.source.stale"])}
+    assert flagged == {f"A015:{e}" for e in cfg["a015_exchanges"]} | {"A005:feed"}
     assert "published" in capsys.readouterr().out
 
 

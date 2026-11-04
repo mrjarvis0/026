@@ -23,6 +23,7 @@ SNAPSHOT_PATH = _ROOT / "data" / "market" / "live.json"
 MANIFEST_PATH = _AGENT_DIR / "agent.yaml"
 
 SOURCE = "A005:feed"
+FUTURE_TOLERANCE_S = 5.0   # same rule as A005's own snapshot staleness
 FRESH_S = 10.0          # a live feed rewrites live.json every second; 10 s old is a stall
 EVENT_TYPES = {"VOLATILITY_BURST": "a005.market.volatility_burst", "LIQUIDITY_THIN": "a005.market.liquidity_thin"}
 DETECTOR_IDS = {"VOLATILITY_BURST": "DET-MKT-BURST-01", "LIQUIDITY_THIN": "DET-MKT-THIN-01"}
@@ -100,8 +101,12 @@ def _record_feed_health(store: EventStore, result: RelayResult, snapshot_path) -
         ok, detail = False, "snapshot has no valid as_of"
     else:
         age = (now - as_of).total_seconds()
+        if age < -FUTURE_TOLERANCE_S:    # skewed daemon clock: not healthy, and never stored as last_ok_at
+            as_of = None
         state = (snap.get("feed") or {}).get("state") if isinstance(snap.get("feed"), dict) else None
-        if state != "live":
+        if as_of is None:
+            ok, detail = False, f"snapshot {-age:.0f} s in the future"
+        elif state != "live":
             ok, detail = False, f"feed {state or 'state unknown'}"
         elif age >= FRESH_S:
             ok, detail = False, f"snapshot {age:.0f} s old"

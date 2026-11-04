@@ -190,11 +190,28 @@ def test_monitor_publishes_stale_when_a005_never_seen(store):
     assert ev["data"]["source"] == "A005:feed" and ev["data"]["max_age_s"] == 600
 
 
-def test_main_runs_the_a005_relay_and_monitors_it(tmp_path, monkeypatch):
-    ran = []
-    monkeypatch.setattr(relay_a005, "relay_once", lambda store: ran.append(1) or relay_a005.RelayResult())
+def test_future_dated_snapshot_is_not_healthy_and_does_not_blind_the_monitor(store, log_dir, tmp_path):
+    # review: a skewed daemon clock gave age < 0 -> ok, and last_ok_at in the future suppressed the stale event
+    future = snapshot(tmp_path, as_of=(store.now() + timedelta(seconds=60)).isoformat())
+    relay_once(store, event_log_dir=log_dir, snapshot_path=future, detector_maturity={})
+    h = store.health("A005:feed")
+    assert h["ok"] is False and "in the future" in h["detail"]
+    assert h["last_ok_at"] is None and h["last_attempt_at"] <= store.now().isoformat()
+    assert relay.monitor_once(store, ["A005:feed"], 600) == ["A005:feed"]
+
+
+def test_main_runs_both_relays_merges_counts_and_monitors_a005(tmp_path, monkeypatch, capsys):
+    from bootstrap.relays import a015 as relay_a015
+    monkeypatch.setattr(relay_a015.event_log, "EVENT_LOG_DIR", tmp_path / "no_a015_events")
+    monkeypatch.setattr(relay_a015.poll_status, "POLL_STATUS_FILE", tmp_path / "no_a015_status.json")
+    a005_dir = tmp_path / "a005_events"
+    a005_dir.mkdir()
+    write_events(a005_dir, FILE_1, [report(n=1)])
+    monkeypatch.setattr(relay_a005, "EVENT_LOG_DIR", a005_dir)
+    monkeypatch.setattr(relay_a005, "SNAPSHOT_PATH", tmp_path / "no_live.json")
     db = tmp_path / "bus.db"
-    relay.main(["--once", "--db", str(db)])
-    assert ran == [1]
-    sources = {e["data"]["source"] for e in build_store(db).read(types=["system.source.stale"])}
-    assert "A005:feed" in sources
+    assert relay.main(["--once", "--db", str(db)]) == 0
+    out = capsys.readouterr().out
+    assert "published 1," in out and "files 1," in out and "health 1," in out     # A005's counts reach the line
+    [ev] = [e for e in build_store(db).read(types=["system.source.stale"]) if e["data"]["source"] == "A005:feed"]
+    assert ev["data"]["max_age_s"] == relay.load_bus_config()["a005_stale_s"] == 600
