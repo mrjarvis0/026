@@ -34,7 +34,9 @@ def _now_iso() -> str:
 
 
 class TradingBot:
-    price_source: str | None = None   # "a005" | "rest-fallback" of the last cycle's price; class default for __new__-built bots
+    # "a005" | "rest-fallback" for the last cycle's price; None until a cycle gets a price, and again
+    # while get_market fails (never claims a source it did not just use). Class default so __new__-built bots work.
+    price_source: str | None = None
 
     def __init__(self):
         self.symbol = db.get_state("active_symbol", config.DEFAULT_SYMBOL)
@@ -213,12 +215,13 @@ class TradingBot:
             collector.fetch_ohlcv, self.symbol, self.timeframe, 250
         )
         # Price + book: A005's live snapshot, else T01's own REST collector (labelled).
+        self.price_source = None
         view = await asyncio.to_thread(market_source.get_market, self.symbol)
         self.price_source = view.source
         ticker = {"symbol": self.symbol, "last": view.price, "bid": view.bid, "ask": view.ask}
         order_book = {"bids": view.bids, "asks": view.asks}
 
-        raw = ticker["last"] or (ohlcv[-1][4] if ohlcv else 0.0)
+        raw = ticker["last"]   # get_market guarantees a positive finite price on the fallback path
         try:
             price = float(raw)
         except (TypeError, ValueError):

@@ -171,3 +171,20 @@ def test_watchlist_failure_never_raises(tmp_path, monkeypatch):
     monkeypatch.setattr(os, "replace", boom)
     ms.write_watchlist(["A/USDT"], path=tmp_path / "w.json")   # must not raise
     assert [p.name for p in tmp_path.iterdir()] == []            # temp cleaned up
+
+
+def test_rest_book_failure_keeps_rest_price_with_empty_book(tmp_path):
+    class BookDown(FakeRest):
+        def fetch_order_book(self, symbol, limit=20):
+            raise RuntimeError("book down")
+    v = ms.get_market("BTC/USDT", now=NOW, path=tmp_path / "nope.json", rest=BookDown())
+    assert v.source == "rest-fallback" and v.price == 99.0 and v.bids == [] and v.asks == []
+
+
+@pytest.mark.parametrize("last", [None, 0, -1.0])
+def test_rest_ticker_without_usable_last_raises_clear_error(tmp_path, last):
+    class NoLast(FakeRest):
+        def fetch_ticker(self, symbol):
+            return {"last": last, "bid": None, "ask": None}
+    with pytest.raises(ValueError, match="REST ticker has no last price"):
+        ms.get_market("BTC/USDT", now=NOW, path=tmp_path / "nope.json", rest=NoLast())

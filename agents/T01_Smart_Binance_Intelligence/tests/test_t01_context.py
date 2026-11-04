@@ -67,11 +67,11 @@ def test_paper_entry_without_context_stores_null(temp_db):
     assert row["entry_context"] is None
 
 
-def test_status_reports_price_source(temp_db):
+def test_status_reports_price_source(temp_db, monkeypatch):
     pytest.importorskip("fastapi.testclient")
     from fastapi.testclient import TestClient
     import backend.main as mainmod
-    mainmod.bot.price_source = "rest-fallback"
+    monkeypatch.setattr(mainmod.bot, "price_source", "rest-fallback")
     c = TestClient(mainmod.app, raise_server_exceptions=False, base_url="http://127.0.0.1:8000")
     assert c.get("/api/status").json()["price_source"] == "rest-fallback"
 
@@ -118,20 +118,70 @@ def test_cycle_entry_records_context_with_source(temp_db, monkeypatch):
     assert rows and json.loads(rows[0]["entry_context"]) == {"spread_bps": 8.1, "vol_1m": None, "source": "a005"}
 
 
-def test_held_symbol_mark_uses_get_market(temp_db, monkeypatch):
+def _held_eth_setup(monkeypatch, get_market):
     PaperEngine(start_balance=10_000.0).open_trade("ETH/USDT", 50.0, "t", 1.0, {})
+    monkeypatch.setattr(ms, "get_market", get_market)
+    monkeypatch.setattr(collector, "fetch_ohlcv", lambda *a, **k: _bars())
+    monkeypatch.setattr(collector, "fetch_ticker", lambda *a, **k: (_ for _ in ()).throw(AssertionError("REST")))
+    b = TradingBot()
+    b.symbol = "BTC/USDT"
+    return b
+
+
+def test_held_symbol_mark_uses_get_market(temp_db, monkeypatch):
     calls = []
 
     def fake(sym, **k):
         calls.append(sym)
         return ms.MarketView(40.0 if sym == "ETH/USDT" else 100.0, 1.0, 1.0, [], [], "a005", {})
-    monkeypatch.setattr(ms, "get_market", fake)
+    b = _held_eth_setup(monkeypatch, fake)
+    asyncio.run(b._cycle())
+    assert "ETH/USDT" in calls
+    # mark 40 vs entry 50 (ATR 1) is below the stop: the held position closed on that mark
+    assert not [t for t in db.get_open_trades("paper") if t["symbol"] == "ETH/USDT"]
+    assert [t["exit_reason"] for t in db.get_closed_trades("paper")] == ["stop_loss"]
+
+
+def test_failing_mark_for_one_held_symbol_only_warns(temp_db, monkeypatch):
+    def fake(sym, **k):
+        if sym == "ETH/USDT":
+            raise RuntimeError("eth feed down")
+        return ms.MarketView(100.0, 1.0, 1.0, [], [], "a005", {})
+    b = _held_eth_setup(monkeypatch, fake)
+    asyncio.run(b._cycle())   # must not raise
+    assert b.last_price == 100.0
+    assert any(e["level"] == "warn" and "ETH/USDT" in e["message"] for e in b.activity)
+    assert "ETH/USDT" in [t["symbol"] for t in db.get_open_trades("paper")]   # unmarked, still open
+
+
+def test_rest_fallback_cycle_with_failing_book_still_evaluates_exits(temp_db, monkeypatch, tmp_path):
+    from backend import config
+    monkeypatch.setattr(config, "MARKET_SNAPSHOT_PATH", tmp_path / "no_live.json")   # forces the fallback
+    PaperEngine(start_balance=10_000.0).open_trade("BTC/USDT", 50.0, "t", 1.0, {})
     monkeypatch.setattr(collector, "fetch_ohlcv", lambda *a, **k: _bars())
-    monkeypatch.setattr(collector, "fetch_ticker", lambda *a, **k: (_ for _ in ()).throw(AssertionError("REST")))
+    monkeypatch.setattr(collector, "fetch_ticker", lambda s: {"last": 40.0, "bid": 39.9, "ask": 40.1})
+
+    def book_down(*a, **k):
+        raise RuntimeError("book down")
+    monkeypatch.setattr(collector, "fetch_order_book", book_down)
     b = TradingBot()
     b.symbol = "BTC/USDT"
     asyncio.run(b._cycle())
-    assert "ETH/USDT" in calls   # the held, non-active symbol was marked through get_market
+    assert b.price_source == "rest-fallback" and b.last_price == 40.0
+    assert [t["exit_reason"] for t in db.get_closed_trades("paper")] == ["stop_loss"]
+
+
+def test_price_source_cleared_when_get_market_raises(temp_db, monkeypatch):
+    monkeypatch.setattr(collector, "fetch_ohlcv", lambda *a, **k: _bars())
+
+    def down(sym, **k):
+        raise RuntimeError("everything down")
+    monkeypatch.setattr(ms, "get_market", down)
+    b = TradingBot()
+    b.price_source = "a005"      # left over from a previous good cycle
+    with pytest.raises(RuntimeError):
+        asyncio.run(b._cycle())
+    assert b.price_source is None
 
 
 def test_publish_watchlist_keeps_last_list_when_positions_unreadable(temp_db, monkeypatch):

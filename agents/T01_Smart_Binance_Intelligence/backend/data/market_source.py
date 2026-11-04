@@ -68,13 +68,21 @@ def snapshot_view(symbol: str, now: Optional[float] = None, path: Optional[Path]
 def get_market(symbol: str, *, now: Optional[float] = None, path: Optional[Path] = None,
                rest=collector) -> MarketView:
     """The snapshot view, else a REST ticker + order book labelled "rest-fallback".
-    A REST failure propagates: the cycle's existing error handling takes over."""
+    A REST ticker failure (or a ticker without a usable last price) propagates to the cycle's
+    existing error handling; a failing order book does not (empty book, still "rest-fallback")."""
     view = snapshot_view(symbol, now=now, path=path)
     if view is not None:
         return view
     ticker = rest.fetch_ticker(symbol)
-    book = rest.fetch_order_book(symbol, 12)
-    return MarketView(float(ticker["last"]), ticker.get("bid"), ticker.get("ask"),
+    last = _num(ticker.get("last"))
+    if last is None or last <= 0:
+        raise ValueError("REST ticker has no last price")
+    try:
+        book = rest.fetch_order_book(symbol, 12)
+    except Exception as exc:   # the book is optional context; an empty one is what T01 always used on failure
+        log.warning("REST order book failed for %s (%s); using an empty book", symbol, exc)
+        book = {"bids": [], "asks": []}
+    return MarketView(last, ticker.get("bid"), ticker.get("ask"),
                       book["bids"], book["asks"], "rest-fallback", {})
 
 
