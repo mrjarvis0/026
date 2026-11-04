@@ -57,6 +57,7 @@ class MarketState:
         self.symbols: dict[str, SymbolState] = {}
         self.feed_state: str = "down"  # live | reconnecting | down
         self.feed_since: str | None = None
+        self.bad_messages: int = 0  # malformed feed messages dropped
 
     def symbol(self, name: str) -> SymbolState:
         if name not in self.symbols:
