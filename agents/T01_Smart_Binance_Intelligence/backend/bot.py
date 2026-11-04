@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from backend import config
 from backend.analysis import indicators, signals
-from backend.data import collector, database as db
+from backend.data import collector, database as db, market_source
 from backend.strategy import engine, reflection
 from backend.safety import circuit_breaker
 from backend.trading.paper_engine import PaperEngine
@@ -86,6 +86,17 @@ class TradingBot:
             self.timeframe = timeframe
             db.set_state("active_timeframe", timeframe)
         self.log("info", f"Instrument switched to {symbol} @ {self.timeframe}")
+        self.publish_watchlist()
+
+    def publish_watchlist(self):
+        """Tell A005 which symbols to cover: the active one plus every open position
+        (paper AND real), so a held symbol keeps a live feed after a switch."""
+        try:
+            held = [t["symbol"] for t in db.get_open_trades()]
+        except Exception as exc:   # a DB hiccup must not stop the symbol switch
+            self.log("warn", f"watchlist: could not read open positions: {exc}")
+            held = []
+        market_source.write_watchlist([self.symbol, *held])
 
     def start(self):
         self.running = True

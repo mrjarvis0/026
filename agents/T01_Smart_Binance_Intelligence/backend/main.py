@@ -45,6 +45,7 @@ def _safe_error(exc: Exception, fallback: str) -> str:
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init_db()
+    bot.publish_watchlist()
     if config.AUTO_START and not circuit_breaker.is_stopped() and not bot.running:
         bot.start()
         bot.log("ok", "Auto-start on launch")
