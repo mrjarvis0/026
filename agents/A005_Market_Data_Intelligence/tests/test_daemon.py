@@ -1,0 +1,156 @@
+"""Behavior tests for the daemon loop and CLI: scripted fake socket, real (short) clock, tmp dirs."""
+import asyncio
+import json
+import time
+
+import pytest
+
+from agents.A005_Market_Data_Intelligence import cli
+from agents.A005_Market_Data_Intelligence.core import daemon
+from agents.A005_Market_Data_Intelligence.core.daemon import run_daemon
+from agents.A005_Market_Data_Intelligence.core.lock import acquire_lock
+from agents.A005_Market_Data_Intelligence.tests.test_feed import Connector, _depth
+
+FAST = {"refresh_symbols_min": 0.005}  # 0.3 s, so refresh behaviour is testable in real time
+
+
+def _bar(i, vol):
+    return json.dumps({"stream": "btcusdt@kline_1s", "data": {"s": "BTCUSDT", "k": {
+        "t": 1_000_000 + i * 1000, "o": "100", "h": "100", "l": "100", "c": "100",
+        "v": str(vol), "V": "0.5"}}})
+
+
+def _burst_script():
+    return [_bar(i, 1 + i % 2) for i in range(300)] + [_bar(300 + i, 100) for i in range(5)] + [_depth()]
+
+
+async def _until(cond, timeout=5.0):
+    end = time.monotonic() + timeout
+    while not cond():
+        assert time.monotonic() < end, "condition not reached in time"
+        await asyncio.sleep(0.01)
+
+
+def _run(driver, **kw):
+    async def go():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_daemon(stop, **kw))
+        try:
+            await asyncio.wait_for(driver(stop), 10)
+        finally:
+            stop.set()
+            await asyncio.wait_for(task, 10)
+    asyncio.run(go())
+
+
+def test_daemon_writes_snapshot_each_tick_and_events_on_burst(tmp_path):
+    snap, logs = tmp_path / "live.json", tmp_path / "events"
+    files = lambda: sorted(logs.glob("*-a005.json")) if logs.exists() else []
+
+    async def driver(stop):
+        await _until(lambda: files())
+        await asyncio.sleep(0.2)  # several more ticks: the burst holds, so no second event
+
+    _run(driver, symbols=["BTC/USDT"], connect=Connector(_burst_script()), snapshot_path=snap,
+         log_dir=logs, interval_s=0.02)
+    assert len(files()) == 1
+    events = json.loads(files()[0].read_text(encoding="utf-8"))
+    assert [e["event_type"] for e in events] == ["VOLATILITY_BURST"] and events[0]["symbol"] == "BTC/USDT"
+    live = json.loads(snap.read_text(encoding="utf-8"))
+    assert live["schema"] == 1 and "BTC/USDT" in live["symbols"]
+    assert live["symbols"]["BTC/USDT"]["volume_burst_z"] >= 5
+
+
+def test_daemon_survives_a_failing_tick(tmp_path, monkeypatch):
+    snap, calls, real = tmp_path / "live.json", [], daemon.build_snapshot
+
+    def flaky(state, now_ms):
+        calls.append(1)
+        if len(calls) == 2:
+            raise RuntimeError("boom")
+        return real(state, now_ms)
+
+    monkeypatch.setattr(daemon, "build_snapshot", flaky)
+
+    async def driver(stop):
+        await _until(lambda: len(calls) >= 4)  # kept ticking past the failure
+        await _until(snap.exists)
+
+    _run(driver, symbols=["BTC/USDT"], connect=Connector(_burst_script()), snapshot_path=snap,
+         log_dir=tmp_path / "events", interval_s=0.02)
+    assert json.loads(snap.read_text(encoding="utf-8"))["schema"] == 1
+
+
+def test_symbol_refresh_failure_keeps_previous_list(tmp_path):
+    phase, fails = ["ok"], []
+
+    def refresh():
+        if phase[0] == "down":
+            fails.append(1)
+            raise RuntimeError("REST down")
+        return ["BTC/USDT"] if phase[0] == "ok" else ["BTC/USDT", "ETH/USDT"]
+
+    conn = Connector(_burst_script())
+
+    async def driver(stop):
+        await _until(lambda: len(conn.urls) >= 1)
+        phase[0] = "down"
+        await _until(lambda: len(fails) >= 2)  # REST failed, and was retried
+        await asyncio.sleep(1.3)  # longer than the feed's 1 s symbol check
+        assert len(conn.urls) == 1 and "ethusdt" not in conn.urls[0]  # previous list kept, no reconnect
+        live = json.loads((tmp_path / "live.json").read_text(encoding="utf-8"))
+        assert live["feed"]["state"] == "live" and list(live["symbols"]) == ["BTC/USDT"]
+        phase[0] = "back"
+        await _until(lambda: len(conn.urls) >= 2)  # next successful refresh is applied
+        assert "ethusdt@kline_1s" in conn.urls[1]
+
+    _run(driver, refresh=refresh, config=FAST, connect=conn, snapshot_path=tmp_path / "live.json",
+         log_dir=tmp_path / "events", interval_s=0.02, watchlist_path=tmp_path / "wl.json")
+
+
+def test_watchlist_change_is_picked_up_without_a_rest_refresh(tmp_path):
+    wl, conn = tmp_path / "wl.json", Connector()
+
+    async def driver(stop):
+        await _until(lambda: len(conn.urls) >= 1)
+        wl.write_text(json.dumps({"symbols": ["SOL/USDT"]}), encoding="utf-8")
+        await _until(lambda: len(conn.urls) >= 2)
+        assert "solusdt@kline_1s" in conn.urls[1] and "btcusdt@kline_1s" in conn.urls[1]
+
+    refreshes = []
+    _run(driver, refresh=lambda: refreshes.append(1) or ["BTC/USDT"], connect=conn,
+         snapshot_path=tmp_path / "live.json", log_dir=tmp_path / "events", interval_s=0.02,
+         watchlist_path=wl)
+    assert len(refreshes) == 1  # config default is 60 min: only the startup refresh ran
+
+
+def test_second_lock_is_refused(tmp_path):
+    first = acquire_lock(tmp_path / "a005.lock")
+    try:
+        assert first is not None
+        assert acquire_lock(tmp_path / "a005.lock") is None
+    finally:
+        first.close()
+    again = acquire_lock(tmp_path / "a005.lock")  # released when the holder goes away
+    assert again is not None
+    again.close()
+
+
+def test_cli_run_prints_already_running_and_exits_zero_when_locked(monkeypatch, capsys):
+    monkeypatch.setattr(cli, "acquire_lock", lambda *a, **k: None)
+    monkeypatch.setattr(cli.asyncio, "run", lambda *a, **k: pytest.fail("daemon must not start"))
+    assert cli.main(["run"]) == 0
+    assert "already running" in capsys.readouterr().out
+
+
+def test_cli_snapshot_prints_summary_and_fails_without_a_file(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cli, "SNAPSHOT_PATH", tmp_path / "live.json")
+    assert cli.main(["snapshot"]) == 1
+    assert "no snapshot" in capsys.readouterr().out
+    (tmp_path / "live.json").write_text(json.dumps({
+        "schema": 1, "as_of": "2020-01-01T00:00:00+00:00",
+        "feed": {"state": "live", "since": "x", "symbols_live": 1},
+        "symbols": {"BTC/USDT": {"price": 100.0, "spread_bps": 1.5, "stale_ms": 120}}}), encoding="utf-8")
+    assert cli.main(["snapshot"]) == 0
+    out = capsys.readouterr().out
+    assert "BTC/USDT" in out and "STALE" in out and "symbols_live=1" in out
