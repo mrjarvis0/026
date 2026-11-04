@@ -1,5 +1,6 @@
 """Background trading bot loop — analyzes the selected symbol and paper-trades."""
 import asyncio
+import time
 from collections import deque
 from datetime import datetime, timezone
 
@@ -60,6 +61,11 @@ class TradingBot:
         # True only while the bot is paused by the stale-feed guard (not by the operator):
         # the loop keeps probing and resumes by itself once a cycle succeeds again.
         self.auto_paused: bool = False
+        # Serialises the engine sections of _cycle (check_exits; entry/signal-sell) with the
+        # per-second exit loop, so a position can close only once. Never held across _decide
+        # (it may wait T03_TIMEOUT_S) or across the learning block (own lock, never nested).
+        self._trade_lock = asyncio.Lock()
+        self._learn_lock = asyncio.Lock()
 
     # ---------- pub/sub for websocket ----------
     def subscribe(self) -> asyncio.Queue:
@@ -195,6 +201,55 @@ class TradingBot:
             self.log("info", f"{out.reason}")
         return out
 
+    async def _after_close(self, mode: str, did_close: bool):
+        """Learn only when a trade actually resolved — not every wall-clock tick, which
+        would drive the threshold to its clamp in minutes. self_tune moves the global
+        net_threshold; reflection then diagnoses WHY recent trades lost and corrects the
+        specific cause (different knobs, no collision). Both run off the event loop, under
+        _learn_lock so the cycle and the exit loop never read-modify-write params at once."""
+        if not did_close:
+            return
+        async with self._learn_lock:
+            await asyncio.to_thread(engine.self_tune)
+            corrections = await asyncio.to_thread(reflection.diagnose_and_correct, mode)
+        if corrections:
+            self.log("info", f"[{mode.upper()}] reflection tuned: {', '.join(corrections)}")
+
+    # ---------- per-second paper exits ----------
+    async def _exit_tick(self) -> list[dict]:
+        """Check paper stops/targets on A005's fresh snapshot between 12 s cycles.
+        Paper only: in real mode it returns [] and touches nothing on the real engine.
+        A symbol without a fresh snapshot is skipped — the cycle covers it via REST."""
+        if not self.running or self._active_engine()[1] != "paper":
+            return []
+        positions = await asyncio.to_thread(self.paper.open_positions)
+        mark = {}
+        for sym in {p["symbol"] for p in positions}:
+            view = await asyncio.to_thread(market_source.snapshot_view, sym)
+            if view is not None:
+                mark[sym] = view.price
+        if not mark:
+            return []
+        async with self._trade_lock:
+            closed = await asyncio.to_thread(self.paper.check_exits, mark)
+        for c in closed:
+            self.log("trade", f"EXIT {c['symbol']} @ {mark[c['symbol']]:.4f} "
+                              f"{c['exit_reason']} PnL {c['pnl']:+.2f}")
+        await self._after_close("paper", bool(closed))
+        return closed
+
+    async def exit_watch_forever(self):
+        last_err: tuple[str, float] = ("", 0.0)   # (message, monotonic ts) — one log per message per minute
+        while True:
+            await asyncio.sleep(config.EXIT_CHECK_S)
+            try:
+                await self._exit_tick()
+            except Exception as exc:   # never end the loop
+                msg, now = f"exit watch error: {exc}", time.monotonic()
+                if msg != last_err[0] or now - last_err[1] >= 60:
+                    last_err = (msg, now)
+                    self.log("error", msg)
+
     # ---------- main loop ----------
     async def run_forever(self):
         while True:
@@ -279,7 +334,8 @@ class TradingBot:
 
         # Manage existing positions first (stop-loss / take-profit)
         try:
-            closed = await asyncio.to_thread(trader.check_exits, mark)
+            async with self._trade_lock:
+                closed = await asyncio.to_thread(trader.check_exits, mark)
         except Exception as exc:
             self.log("error", f"exit check failed ({mode}): {exc}")
             closed = []
@@ -309,44 +365,37 @@ class TradingBot:
         opened = None
         tag = mode.upper()
         try:
-            if allowed and signal.action == "buy":
-                # Tag the entry with its loss-attribution context so reflection can
-                # later say WHY it lost; stop_mult carries any reflection-widened stop.
-                meta = {
-                    "factor": signal.details.get("dominant_factor"),
-                    "regime": signal.details.get("regime"),
-                    "adx": signal.details.get("adx"),
-                    "stop_mult": cur_params.get("atr_stop_mult", 0.0),
-                    "context": {**view.context, "source": view.source},
-                }
-                opened = await asyncio.to_thread(trader.open_trade, self.symbol, price, signal.reason, atr_v, meta)
-                if opened:
-                    self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
-                                      f"qty {opened['quantity']:.6f}")
+            # positions are re-read inside the lock: one the exit loop just closed is gone
+            async with self._trade_lock:
+                if allowed and signal.action == "buy":
+                    # Tag the entry with its loss-attribution context so reflection can
+                    # later say WHY it lost; stop_mult carries any reflection-widened stop.
+                    meta = {
+                        "factor": signal.details.get("dominant_factor"),
+                        "regime": signal.details.get("regime"),
+                        "adx": signal.details.get("adx"),
+                        "stop_mult": cur_params.get("atr_stop_mult", 0.0),
+                        "context": {**view.context, "source": view.source},
+                    }
+                    opened = await asyncio.to_thread(trader.open_trade, self.symbol, price, signal.reason, atr_v, meta)
+                    if opened:
+                        self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
+                                          f"qty {opened['quantity']:.6f}")
+                    else:
+                        self.log("info", f"[{tag}] BUY signal — skipped (limit/dup/halt/min-notional)")
+                elif signal.action == "sell":
+                    for pos in await asyncio.to_thread(trader.open_positions):
+                        if pos["symbol"] == self.symbol:
+                            res = await asyncio.to_thread(trader.close_trade, pos, price, "signal_sell")
+                            did_close = True
+                            self.log("trade", f"[{tag}] EXIT SELL {self.symbol} @ {price:.4f} "
+                                              f"PnL {res['pnl']:+.2f}")
                 else:
-                    self.log("info", f"[{tag}] BUY signal — skipped (limit/dup/halt/min-notional)")
-            elif signal.action == "sell":
-                for pos in await asyncio.to_thread(trader.open_positions):
-                    if pos["symbol"] == self.symbol:
-                        res = await asyncio.to_thread(trader.close_trade, pos, price, "signal_sell")
-                        did_close = True
-                        self.log("trade", f"[{tag}] EXIT SELL {self.symbol} @ {price:.4f} "
-                                          f"PnL {res['pnl']:+.2f}")
-            else:
-                self.log("scan", f"{self.symbol} {price:.4f} · {signal.reason}")
+                    self.log("scan", f"{self.symbol} {price:.4f} · {signal.reason}")
         except Exception as exc:
             self.log("error", f"order failed ({mode}): {exc}")
 
-        # Learn only when a trade actually resolved this cycle — not every
-        # wall-clock tick, which would drive the threshold to its clamp in minutes.
-        # self_tune moves the global net_threshold; reflection then diagnoses WHY
-        # recent trades lost and corrects the specific cause (different knobs, no
-        # collision). Both run off the event loop.
-        if did_close:
-            await asyncio.to_thread(engine.self_tune)
-            corrections = await asyncio.to_thread(reflection.diagnose_and_correct, mode)
-            if corrections:
-                self.log("info", f"[{tag}] reflection tuned: {', '.join(corrections)}")
+        await self._after_close(mode, did_close)
         params = engine.load_params()
 
         await self._broadcast({

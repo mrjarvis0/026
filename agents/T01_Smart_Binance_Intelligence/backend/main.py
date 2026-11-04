@@ -49,11 +49,14 @@ async def lifespan(app: FastAPI):
     if config.AUTO_START and not circuit_breaker.is_stopped() and not bot.running:
         bot.start()
         bot.log("ok", "Auto-start on launch")
-    task = asyncio.create_task(bot.run_forever())
+    tasks = [asyncio.create_task(bot.run_forever()),
+             asyncio.create_task(bot.exit_watch_forever())]   # per-second paper exits
     yield
-    task.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await task
+    for task in tasks:
+        task.cancel()
+    for task in tasks:
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
 
 
 app = FastAPI(title="T01 Smart Binance Intelligence", lifespan=lifespan)
