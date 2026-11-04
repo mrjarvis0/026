@@ -173,6 +173,52 @@ def test_db_busy_returns_empty_and_keeps_cursor(t01db, store, monkeypatch):
     assert store.get_state("t01", "last_opened") == cursor
 
 
+def cursors(store):
+    return store.get_state("t01", "last_opened"), store.get_state("t01", "last_closed")
+
+
+def test_schema_drift_missing_column_is_a_rejection_not_silence(t01db, store):
+    """regression: 'no such column' was treated like 'locked' -> trade records vanished silently."""
+    db, path = t01db
+    open_trade(db)
+    con = sqlite3.connect(path)
+    con.execute("alter table trades drop column entry_adx")           # T01 renames/drops a selected column
+    con.commit()
+    con.close()
+    r = relay_once(store, db_path=path)
+    assert r.published == 0 and len(r.rejected) == 1
+    assert r.rejected[0].startswith("t01 trades.db unreadable:") and "entry_adx" in r.rejected[0]
+    assert cursors(store) == (None, None)
+
+
+def test_tableless_db_is_a_rejection(store, tmp_path):
+    path = tmp_path / "empty.db"
+    sqlite3.connect(path).close()
+    r = relay_once(store, db_path=path)
+    assert r.published == 0 and len(r.rejected) == 1 and "no such table" in r.rejected[0]
+
+
+def test_real_lock_is_quiet_and_keeps_cursor(t01db, store, monkeypatch):
+    db, path = t01db
+    open_trade(db)
+    relay_once(store, db_path=path)
+    cursor = cursors(store)
+    open_trade(db, "ETHUSDT", opened_at="2026-11-04T11:00:00+00:00")
+    real_connect = sqlite3.connect
+    monkeypatch.setattr(relay_t01.sqlite3, "connect", lambda *a, **k: real_connect(*a, **{**k, "timeout": 0.05}))
+    blocker = real_connect(path, isolation_level=None)
+    blocker.execute("PRAGMA journal_mode=DELETE")          # rollback journal: an EXCLUSIVE lock blocks readers
+    blocker.execute("BEGIN EXCLUSIVE")
+    try:
+        r = relay_once(store, db_path=path)
+    finally:
+        blocker.execute("ROLLBACK")
+        blocker.close()
+    assert (r.published, r.rejected) == (0, [])
+    assert cursors(store) == cursor
+    assert relay_once(store, db_path=path).published == 1              # retried next run
+
+
 def test_missing_db_is_empty_not_error(store, tmp_path):
     r = relay_once(store, db_path=tmp_path / "nope.db")
     assert (r.published, r.rejected) == (0, [])

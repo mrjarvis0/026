@@ -26,6 +26,9 @@ DB_PATH = _ROOT / "agents" / "T01_Smart_Binance_Intelligence" / "data" / "trades
 ENTRY, EXIT = "t01.decision.entry", "t01.decision.exit"
 __all__ = ["ENTRY", "EXIT", "RelayResult", "to_envelopes", "relay_once"]
 
+# ponytail: cursors compare with `>`: a row stamped with the exact same ISO string as one already relayed, or
+# committed late with an earlier stamp, is skipped. Ids are idempotent, so `>=` is the upgrade path (cost: one
+# duplicate per run).
 _SQL = ("SELECT id, mode, symbol, side, entry_price, exit_price, quantity, stop_loss, take_profit, status, pnl,"
         " pnl_pct, entry_reason, exit_reason, entry_factor, entry_regime, entry_adx, entry_context,"
         " opened_at, closed_at FROM trades"
@@ -85,26 +88,33 @@ def to_envelopes(row: dict, *, retrieved_at: str | None = None) -> list[dict]:
     return out
 
 
-def _read_rows(db_path: Path, last_opened: str, last_closed: str) -> list[dict] | None:
-    """Rows newer than the cursors, or None when the DB cannot be read now (missing / locked / unmigrated)."""
+def _read_rows(db_path: Path, last_opened: str, last_closed: str) -> tuple[list[dict], str | None]:
+    """(rows newer than the cursors, error). An absent file or a lock/busy condition is quiet — empty rows, no
+    error, retried next run. Anything else (no such column/table, corrupt file) is an error to surface:
+    schema drift must never look like "no trades"."""
+    if not db_path.exists():
+        return [], None
+    con = None
     try:
         con = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True, timeout=5)
-    except sqlite3.OperationalError:
-        return None
-    try:
         con.row_factory = sqlite3.Row
-        return [dict(r) for r in con.execute(_SQL, {"last_opened": last_opened, "last_closed": last_closed})]
-    except sqlite3.OperationalError:    # locked, or no trades table yet: retry next run, cursors untouched
-        return None
+        return [dict(r) for r in con.execute(_SQL, {"last_opened": last_opened, "last_closed": last_closed})], None
+    except sqlite3.DatabaseError as exc:      # OperationalError is a subclass
+        if any(word in str(exc).lower() for word in ("locked", "busy")):
+            return [], None
+        return [], f"t01 trades.db unreadable: {exc}"
     finally:
-        con.close()
+        if con is not None:
+            con.close()
 
 
 def relay_once(store: EventStore, *, db_path: Path | None = None) -> RelayResult:
     result = RelayResult()
     last_opened = store.get_state("t01", "last_opened", "") or ""
     last_closed = store.get_state("t01", "last_closed", "") or ""
-    rows = _read_rows(Path(db_path or DB_PATH), last_opened, last_closed)
+    rows, error = _read_rows(Path(db_path or DB_PATH), last_opened, last_closed)
+    if error:
+        result.rejected.append(error)       # cursors untouched: retried once T01's schema/file is readable
     if not rows:
         return result
     retrieved_at = store.now().isoformat()

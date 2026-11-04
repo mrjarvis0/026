@@ -36,7 +36,8 @@ produces:
   - {type: t01.decision.exit,  schema_version: 1}
 
 # NEW CONVENTION (2026-11-04): files this agent READS that another agent PRODUCES. Deliberately not
-# `consumes:` — that is a bus-subscription contract the sentinel checks, and T01 does not subscribe.
+# `consumes:` — that is a bus-subscription contract the sentinel checks, and T01 does not subscribe. Descriptive;
+# no checker reads it yet.
 reads_files:
   - {path: "data/market/live.json", producer: A005, purpose: "price + order book, stale after 5 s, REST fallback"}
 
