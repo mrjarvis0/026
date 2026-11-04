@@ -23,6 +23,7 @@ const SERVICES = [
 ];
 
 const started = []; // pids we own; anything already running (e.g. via start-026.vbs) is left alone
+const crashes = {}; // consecutive quick deaths per service, for the restart back-off
 let win, tray, quitting = false;
 
 const listening = (port) => new Promise((ok) => {
@@ -37,6 +38,21 @@ async function startServices(names) {
     const p = spawn(cmd, args, { cwd, windowsHide: true, stdio: ["ignore", LOG, LOG] });
     p.on("error", (e) => fs.writeSync(LOG, `[${name}] spawn failed: ${e.message}\n`));
     if (p.pid) started.push(p.pid);
+    const at = Date.now();
+    p.on("exit", (code) => {
+      const i = started.indexOf(p.pid);
+      if (i >= 0) started.splice(i, 1); // a dead pid may be reused: never taskkill it on quit
+      if (quitting) return;
+      // A service we started died (crash, or killed on this low-RAM box): bring it back, backing off if it keeps dying at once.
+      crashes[name] = Date.now() - at > 60000 ? 0 : (crashes[name] ?? 0) + 1;
+      const wait = Math.min(60000, 5000 * 2 ** Math.max(0, crashes[name] - 1));
+      fs.writeSync(LOG, `[${name}] exited (${code}); restarting in ${wait / 1000} s\n`);
+      setTimeout(async () => {
+        if (quitting) return;
+        await startServices([name]);
+        if (name === "dashboard" && (await waitForDashboard())) win.loadURL(URL); // the window was left on an error page
+      }, wait);
+    });
   }
 }
 

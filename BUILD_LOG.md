@@ -4559,3 +4559,12 @@ Platform side of the Slice 2 design (`docs/superpowers/specs/2026-10-29-slice2-t
 - **"Training":** T01 does not train a model. It self-tunes thresholds/stops from its own closed paper trades (`engine.self_tune`, `reflection`) on real prices - that continues, and now runs whenever the app is open. Paper fills are simulated against a virtual 1000 USDT wallet at real prices; that is simulation, not fake market data.
 - **Open for operator:** (1) Binance MCP - supply it if wanted; REST/WS already cover market data, an API key would only be needed for account/real orders. (2) Restarting T01 with a persisted `real_enabled=true` would trade real once the gate is open - should real mode require re-enabling after every restart? (3) Bollinger definition: align T01 to the chart or the chart to T01. (4) The sample round on `/trace` and A007's mock-only ingestion are still dummy-data paths.
 - Next: watch it for a session of live use, then take the operator's next defect list.
+
+---
+
+## 2026-11-04 (cont.) · App found not running: dashboard dead, nothing restarted it (MINOR-FIX `desktop/main.js`)
+
+- Operator report: the app was not running properly. **Found:** port 3000 had nothing listening (dashboard gone), T01 :8000 up, Electron window still open on a dead page. The dashboard I had restarted by hand after the 2026-11-04 build died silently: exit without any line in `start.err.log`, last log line "Ready". **Root cause not proven**; it was started outside the app (no owner, no restart) on a 3.9 GB RAM box, so an external kill (memory pressure / the tool session ending) is the likely cause. The real defect either way: `desktop/main.js` started each service once and never noticed it die.
+- **Fix:** each service the app starts now has an `exit` handler: it restarts after 5 s (back-off doubling to 60 s if it dies within 60 s of starting), reloads the window once the dashboard is back, and drops the dead pid from the quit-cleanup list (a reused pid must never be `taskkill`ed).
+- **Verified by execution:** all stray processes stopped; `SMOKE=1` run (the first with T01-first start order, which was never smoke-tested before) exit 0 in 82 s, no port/process left; real launch: T01 `running:true` + dashboard 200 in 18 s; killed T01 and dashboard on purpose: both back in 11 s, bot running again.
+- **Not verified:** that the window itself reloaded after the dashboard came back (not visible from here); the original cause of the silent death; processes the app did not start (e.g. via `start-026.vbs`) are still not supervised. Work is NOT committed.
