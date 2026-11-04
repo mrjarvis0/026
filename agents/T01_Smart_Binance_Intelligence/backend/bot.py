@@ -34,6 +34,8 @@ def _now_iso() -> str:
 
 
 class TradingBot:
+    price_source: str | None = None   # "a005" | "rest-fallback" of the last cycle's price; class default for __new__-built bots
+
     def __init__(self):
         self.symbol = db.get_state("active_symbol", config.DEFAULT_SYMBOL)
         self.timeframe = db.get_state("active_timeframe", config.DEFAULT_TIMEFRAME)
@@ -94,8 +96,9 @@ class TradingBot:
         try:
             held = [t["symbol"] for t in db.get_open_trades()]
         except Exception as exc:   # a DB hiccup must not stop the symbol switch
-            self.log("warn", f"watchlist: could not read open positions: {exc}")
-            held = []
+            # keep A005's last good list: an active-symbol-only list would drop held positions' feeds
+            self.log("warn", f"watchlist: could not read open positions, keeping the last list: {exc}")
+            return
         market_source.write_watchlist([self.symbol, *held])
 
     def start(self):
@@ -209,13 +212,11 @@ class TradingBot:
         ohlcv = await asyncio.to_thread(
             collector.fetch_ohlcv, self.symbol, self.timeframe, 250
         )
-        ticker = await asyncio.to_thread(collector.fetch_ticker, self.symbol)
-        try:
-            order_book = await asyncio.to_thread(
-                collector.fetch_order_book, self.symbol, 12
-            )
-        except Exception:
-            order_book = {"bids": [], "asks": []}
+        # Price + book: A005's live snapshot, else T01's own REST collector (labelled).
+        view = await asyncio.to_thread(market_source.get_market, self.symbol)
+        self.price_source = view.source
+        ticker = {"symbol": self.symbol, "last": view.price, "bid": view.bid, "ask": view.ask}
+        order_book = {"bids": view.bids, "asks": view.asks}
 
         raw = ticker["last"] or (ohlcv[-1][4] if ohlcv else 0.0)
         try:
@@ -252,8 +253,7 @@ class TradingBot:
                 if sym in mark:
                     continue
                 try:
-                    t = await asyncio.to_thread(collector.fetch_ticker, sym)
-                    mp = t.get("last")
+                    mp = (await asyncio.to_thread(market_source.get_market, sym)).price
                     if mp and float(mp) > 0:
                         mark[sym] = float(mp)
                 except Exception as exc:
@@ -314,6 +314,7 @@ class TradingBot:
                     "regime": signal.details.get("regime"),
                     "adx": signal.details.get("adx"),
                     "stop_mult": cur_params.get("atr_stop_mult", 0.0),
+                    "context": {**view.context, "source": view.source},
                 }
                 opened = await asyncio.to_thread(trader.open_trade, self.symbol, price, signal.reason, atr_v, meta)
                 if opened:

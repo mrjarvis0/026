@@ -1,4 +1,5 @@
 """Paper trading engine — simulated wallet, real market prices, no real money."""
+import json
 from datetime import datetime, timezone
 
 from backend import config
@@ -84,6 +85,7 @@ class PaperEngine:
             "entry_factor": meta.get("factor"),
             "entry_regime": meta.get("regime"),
             "entry_adx": meta.get("adx"),
+            "entry_context": json.dumps(meta["context"]) if meta.get("context") else None,
             "opened_at": datetime.now(timezone.utc).isoformat(),
         }
         trade_id = db.insert_trade(trade)

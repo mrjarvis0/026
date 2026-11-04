@@ -54,7 +54,7 @@ def snapshot_view(symbol: str, now: Optional[float] = None, path: Optional[Path]
         bids = [[float(p), float(q)] for p, q in row["book"]["bids"]]
         asks = [[float(p), float(q)] for p, q in row["book"]["asks"]]
         context = {k: row.get(k) for k in _CONTEXT_KEYS}
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         return None
     if age > config.MARKET_STALE_S or age < -_FUTURE_SKEW_S:
         return None

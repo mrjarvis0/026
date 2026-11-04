@@ -45,7 +45,7 @@ def _safe_error(exc: Exception, fallback: str) -> str:
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init_db()
-    bot.publish_watchlist()
+    bot.publish_watchlist()   # both it and write_watchlist swallow errors: start-up never fails on A005
     if config.AUTO_START and not circuit_breaker.is_stopped() and not bot.running:
         bot.start()
         bot.log("ok", "Auto-start on launch")
@@ -92,6 +92,7 @@ def status():
         "real_unlocked": performance.is_real_trading_unlocked(),
         "real_enabled": bot.real.enabled,
         "active_mode": bot.active_mode,
+        "price_source": bot.price_source,
     }
 
 
