@@ -14,7 +14,8 @@ def acquire_lock(path: Path = LOCK_PATH) -> IO | None:
     file (keep it referenced), or None if another process already holds the lock."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fh = open(path, "a+")
+    # create-if-missing without append mode: the lock file is never written to (architecture law)
+    fh = os.fdopen(os.open(path, os.O_RDWR | os.O_CREAT), "r+")
     try:
         fh.seek(0)
         if os.name == "nt":

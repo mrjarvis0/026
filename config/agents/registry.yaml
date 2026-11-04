@@ -100,6 +100,19 @@ agents:
     execution_agent: false
     origin: "Built in Hermes; rebuilt + registered + kernel-wired in 026 2026-09-21 (38 MB runtime snapshot excluded)"
 
+  A005:
+    dir: agents/A005_Market_Data_Intelligence
+    manifest: agents/A005_Market_Data_Intelligence/agent.yaml
+    name: "Market Data Intelligence"
+    domain: "Crypto spot microstructure — 1 s klines, order-book imbalance, spread, volatility, taker flow (Binance public data)"
+    status: partial
+    trust: 1
+    enabled: true
+    kernel_wired: true            # bus relay + manifest-scoped brain namespace `markets`
+    runtime_verified: false       # stays false until the final live verification task
+    execution_agent: false
+    origin: "Built in 026 2026-11-04 (feat/a005-market-feed); replaces the empty scaffold"
+
   T03:
     dir: agents/T03_Strategy_Intelligence_Hub
     manifest: agents/T03_Strategy_Intelligence_Hub/agent.yaml
