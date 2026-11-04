@@ -102,6 +102,27 @@ def test_bad_strategy_output_raises():
         raise AssertionError(f"no ValueError for {bad}")
 
 
+def test_no_lookahead():
+    from research.nq.strategies import ema_cross
+    rng = np.random.default_rng(3)
+    bars = make_bars(15000 + np.cumsum(rng.normal(0, 3, 500)))
+    full = ema_cross()(bars)
+    for cut in (300, 400, 499):
+        assert ema_cross()(bars.iloc[:cut + 1])[cut] == full[cut]
+
+
+def test_report_lists_assumptions_and_year_table():
+    from research.nq.run import build_report
+    from research.nq.strategies import ema_cross
+    rng = np.random.default_rng(5)
+    bars = make_bars(15000 + np.cumsum(rng.normal(0, 30, 500)))
+    bars.index = pd.date_range("2023-06-01", periods=500, freq="1D", tz="UTC", name="ts_event")
+    r = run(bars, ema_cross(5, 20), NQ)
+    text = build_report(r, NQ, bars)
+    for needle in ("fee_per_side", "slippage_ticks", "gross", "net", "2023", "2024"):
+        assert needle in text, needle
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
