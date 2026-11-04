@@ -123,6 +123,44 @@ def test_report_lists_assumptions_and_year_table():
         assert needle in text, needle
 
 
+def _walk(n, seed):
+    """Random walk on exact 0.25 multiples, open[i] == close[i-1] (no hidden gaps)."""
+    rng = np.random.default_rng(seed)
+    close = np.round((15000 + np.cumsum(rng.normal(0, 2, n))) * 4) / 4
+    return np.r_[close[0], close[:-1]], close
+
+
+def test_htf_no_lookahead():
+    from research.nq.strategies import htf_trend
+    o, c = _walk(6000, 11)
+    bars = make_bars(o, c)
+    full = htf_trend(60, 3, 5)(bars)
+    for cut in range(1000, 6000, 137):
+        assert htf_trend(60, 3, 5)(bars.iloc[:cut + 1])[cut] == full[cut], cut
+
+
+def test_htf_roll_gap_does_not_change_signal():
+    from research.nq.strategies import htf_trend
+    o, c = _walk(8000, 12)
+    base = htf_trend(60, 3, 5)(make_bars(o, c))
+    o2, c2 = o.copy(), c.copy()
+    o2[4000:] += 500.0
+    c2[4000:] += 500.0
+    ids = np.r_[np.ones(4000, int), np.full(4000, 2)]
+    gapped = htf_trend(60, 3, 5)(make_bars(o2, c2, ids=ids))
+    assert np.array_equal(base, gapped)
+
+
+def test_htf_signal_changes_only_when_the_hour_bar_closes():
+    from research.nq.strategies import htf_trend
+    o, c = _walk(4000, 13)
+    bars = make_bars(o, c)
+    t = htf_trend(60, 3, 5)(bars)
+    changed = np.flatnonzero(t[1:] != t[:-1]) + 1
+    assert len(changed) > 3
+    assert all(bars.index[i].minute == 59 for i in changed)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
