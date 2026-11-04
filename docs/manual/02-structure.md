@@ -28,6 +28,7 @@
 | `plugins/` | Drop-in capability packs — `available/` (installed) and `enabled/` (active). |
 | `requirements/` | Python dependency lists, layered: base, dev, prod. |
 | `sandbox/` | Isolated, guarded execution — containers and exec environments. |
+| `research/` | Research tooling, no agents, no orders. `research/nq/`: Databento NQ 1-minute fetch (cost-quoted, yearly parquet in `data/market/nq_1m/`) + a backtester that charges fees and slippage on every fill and flattens at contract rolls. `python -m research.nq.test_engine`, `python -m research.nq.test_fetch`, `python -m research.nq.run`. |
 | `scripts/` | Automation scripts: setup, dev, deploy, maintenance. |
 | `security/` | The guard rails: policies, auth, secrets handling, and the security audit. |
 | `sources/` | The source registry — the catalog of what data 026 draws on: APIs, datasets, links, MCP, models, infra. See [05 · Data sources](05-data-sources.md). |

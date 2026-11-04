@@ -1,0 +1,107 @@
+"""Databento NQ 1-minute bars -> data/market/nq_1m/year=YYYY.parquet.
+
+python -m research.nq.fetch --start 2010-06-06 --end 2026-11-04          # prints the exact cost, downloads nothing
+python -m research.nq.fetch --start 2010-06-06 --end 2026-11-04 --yes    # downloads
+Key: env DATABENTO_API_KEY only (never a CLI arg, never printed).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import os
+from pathlib import Path
+
+import pandas as pd
+
+DATASET, SCHEMA, SYMBOL = "GLBX.MDP3", "ohlcv-1m", "NQ.c.0"   # NQ.c.0 = calendar-rolled front month, unadjusted
+OUT_DIR = Path("data/market/nq_1m")
+COLS = ["open", "high", "low", "close", "volume", "instrument_id"]
+
+
+def _query(start: str, end: str) -> dict:
+    return dict(dataset=DATASET, symbols=SYMBOL, schema=SCHEMA, stype_in="continuous", start=start, end=end)
+
+
+def quote(client, start: str, end: str) -> dict:
+    kw = _query(start, end)
+    return {"cost_usd": client.metadata.get_cost(**kw),
+            "record_count": client.metadata.get_record_count(**kw),
+            "size_bytes": client.metadata.get_billable_size(**kw)}
+
+
+def download(client, start: str, end: str, out_dir: Path) -> list[Path]:
+    """One request and one parquet file per calendar year (end is exclusive)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    s, e, paths = pd.Timestamp(start), pd.Timestamp(end), []
+    for year in range(s.year, e.year + 1):
+        a, b = max(s, pd.Timestamp(year=year, month=1, day=1)), min(e, pd.Timestamp(year=year + 1, month=1, day=1))
+        if a >= b:
+            continue
+        df = client.timeseries.get_range(**_query(a.strftime("%Y-%m-%d"), b.strftime("%Y-%m-%d"))).to_df()
+        if df.empty:
+            continue   # reported as unobserved by coverage(), never filled in
+        path = out_dir / f"year={year}.parquet"
+        df[COLS].reset_index().to_parquet(path, index=False)
+        paths.append(path)
+    return paths
+
+
+def coverage(out_dir: Path) -> pd.DataFrame:
+    rows = []
+    for p in sorted(out_dir.glob("year=*.parquet")):
+        ts = pd.read_parquet(p, columns=["ts_event"])["ts_event"].sort_values()
+        rows.append({"year": int(p.stem.split("=")[1]), "bars": len(ts), "first": ts.iloc[0], "last": ts.iloc[-1],
+                     "gaps_gt_3d": int((ts.diff() > pd.Timedelta(days=3)).sum())})
+    return pd.DataFrame(rows, columns=["year", "bars", "first", "last", "gaps_gt_3d"])
+
+
+def load_bars(out_dir: Path, start: str | None = None, end: str | None = None) -> pd.DataFrame:
+    """Reads only the needed years; sorted, duplicate timestamps dropped. end is exclusive."""
+    lo = pd.Timestamp(start, tz="UTC") if start else None
+    hi = pd.Timestamp(end, tz="UTC") if end else None
+    parts = []
+    for p in sorted(out_dir.glob("year=*.parquet")):
+        y = int(p.stem.split("=")[1])
+        if (lo is not None and y < lo.year) or (hi is not None and y > hi.year):
+            continue
+        parts.append(pd.read_parquet(p))
+    if not parts:
+        raise FileNotFoundError(f"no bars for {start}..{end} in {out_dir}; run research.nq.fetch first")
+    bars = pd.concat(parts).set_index("ts_event").sort_index()
+    bars = bars[~bars.index.duplicated(keep="last")]
+    if lo is not None:
+        bars = bars[bars.index >= lo]
+    if hi is not None:
+        bars = bars[bars.index < hi]
+    return bars
+
+
+def main(argv: list[str] | None = None, client=None) -> int:
+    ap = argparse.ArgumentParser(description="Fetch NQ 1-minute bars from Databento.")
+    ap.add_argument("--start", default="2010-06-06")
+    ap.add_argument("--end", default=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))
+    ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    ap.add_argument("--yes", action="store_true", help="download after seeing the quote")
+    a = ap.parse_args(argv)
+
+    if client is None:
+        key = os.environ.get("DATABENTO_API_KEY")
+        if not key:
+            print("DATABENTO_API_KEY is not set in the environment.")
+            return 2
+        import databento   # lazy: only the real run needs it
+        client = databento.Historical(key)
+
+    q = quote(client, a.start, a.end)
+    print(f"{SYMBOL} {SCHEMA} {a.start} -> {a.end}: ${q['cost_usd']:.2f}, "
+          f"{q['record_count']:,} records, {q['size_bytes'] / 1e6:,.0f} MB")
+    if not a.yes:
+        print("Nothing downloaded. Re-run with --yes to download.")
+        return 0
+    download(client, a.start, a.end, a.out_dir)
+    print(coverage(a.out_dir).to_string(index=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
