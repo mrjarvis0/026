@@ -10,8 +10,8 @@ TICKER_URL = "https://api.binance.com/api/v3/ticker/24hr"
 WATCHLIST_PATH = Path(__file__).resolve().parents[3] / "data" / "market" / "watchlist.json"
 WS_BASE = "wss://stream.binance.com:9443/stream?streams="
 
-_LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
-_STABLE_OR_FIAT = {"USDC", "FDUSD", "TUSD", "USDP", "DAI", "EUR"}
+_PEGGED_BASES = {"USDC", "FDUSD", "TUSD", "USDP", "DAI", "EUR", "AEUR", "USD1", "RLUSD", "USDE", "PYUSD", "USDS"}
+_PEG_BAND = 0.005  # a 24 h high-low band under 0.5 % of price is a peg, not a market
 
 
 def _fetch_tickers() -> list[dict]:
@@ -19,9 +19,15 @@ def _fetch_tickers() -> list[dict]:
         return json.loads(r.read().decode("utf-8"))
 
 
+def _is_pegged(row: dict) -> bool:
+    """True when the 24 h band is tiny. Raises KeyError/TypeError/ValueError/ZeroDivisionError on
+    missing, non-numeric or zero fields; the caller skips such rows rather than guessing."""
+    return (float(row["highPrice"]) - float(row["lowPrice"])) / float(row["lastPrice"]) < _PEG_BAND
+
+
 def top_by_volume(n: int = 20, quote: str = "USDT", fetch: Callable[[], list[dict]] | None = None) -> list[str]:
-    """`"BTC/USDT"`-style symbols, highest 24 h quote volume first. Leveraged tokens and
-    stable/fiat bases are excluded."""
+    """`"BTC/USDT"`-style symbols, highest 24 h quote volume first. Pegged assets (listed bases
+    or a tiny 24 h band) are excluded; rows with unusable numbers are skipped."""
     rows = (fetch or _fetch_tickers)()
     ranked = []
     for row in rows:
@@ -29,11 +35,14 @@ def top_by_volume(n: int = 20, quote: str = "USDT", fetch: Callable[[], list[dic
         if not sym.endswith(quote):
             continue
         base = sym[: -len(quote)]
-        if not base or base.endswith(_LEVERAGED_SUFFIXES) or base in _STABLE_OR_FIAT:
+        if not base or base in _PEGGED_BASES:
             continue
         try:
-            ranked.append((float(row["quoteVolume"]), f"{base}/{quote}"))
-        except (KeyError, TypeError, ValueError):
+            vol = float(row["quoteVolume"])
+            if vol <= 0 or _is_pegged(row):
+                continue
+            ranked.append((vol, f"{base}/{quote}"))
+        except (KeyError, TypeError, ValueError, ZeroDivisionError):
             continue
     ranked.sort(key=lambda x: x[0], reverse=True)
     return [s for _, s in ranked[:n]]
