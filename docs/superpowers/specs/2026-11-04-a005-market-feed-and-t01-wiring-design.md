@@ -67,7 +67,7 @@ Rules kept: agents never call each other (T01 reads a declared file surface, not
 
 ## 6. Data contracts
 
-`live.json` (schema 1): `{schema, as_of (UTC ISO), feed:{state: live|reconnecting|down, since, symbols_live}, symbols:{"BTC/USDT":{ts_ms, price, bid, ask, spread_bps, book:{bids:[[p,q]x12], asks:[[p,q]x12]}, imbalance_10, taker_buy_ratio_10s, ret_1s, ret_10s, ret_1m, vol_1m, volume_burst_z, rel_strength_vs_btc_1m, stale_ms}}}`. About 15 KB, overwritten each second.
+`live.json` (schema 1): `{schema, as_of (UTC ISO), feed:{state: live|reconnecting|down, since, symbols_live}, symbols:{"BTC/USDT":{ts_ms, price, bid, ask, spread_bps, book:{bids:[[p,q]x12], asks:[[p,q]x12]}, imbalance_10, taker_buy_ratio_10s, ret_1s, ret_10s, ret_1m, vol_1m, volume_burst_z, rel_strength_vs_btc_1m, spread_bps_median_15m, stale_ms}}}` (`spread_bps_median_15m` is additive: the liquidity-thin detector compares a spread with its own recent median). About 15 KB, overwritten each second.
 Events: `a005.market.volatility_burst`, `a005.market.liquidity_thin` (v1; symbol + the measured numbers + observed window as `coverage`). T01: `t01.decision.entry`, `t01.decision.exit` — one per trade row transition (idempotent `event_id` = trade id + kind), carrying the signal factors, the veto result, mode, and the A005 context. Hold/scan cycles produce nothing.
 
 ## 7. Error handling
