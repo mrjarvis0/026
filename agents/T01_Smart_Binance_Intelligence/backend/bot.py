@@ -220,9 +220,14 @@ class TradingBot:
         """Check paper stops/targets on A005's fresh snapshot between 12 s cycles.
         Paper only: in real mode it returns [] and touches nothing on the real engine.
         A symbol without a fresh snapshot is skipped — the cycle covers it via REST."""
-        if not self.running or self._active_engine()[1] != "paper":
+        # Cheap checks first: the gate check (real.ready) loads the whole paper history.
+        if not self.running:
             return []
         positions = await asyncio.to_thread(self.paper.open_positions)
+        if not positions:
+            return []
+        if (await asyncio.to_thread(self._active_engine))[1] != "paper":
+            return []
         mark = {}
         for sym in {p["symbol"] for p in positions}:
             view = await asyncio.to_thread(market_source.snapshot_view, sym)
@@ -239,15 +244,18 @@ class TradingBot:
         return closed
 
     async def exit_watch_forever(self):
-        last_err: tuple[str, float] = ("", 0.0)   # (message, monotonic ts) — one log per message per minute
+        logged: dict[str, float] = {}   # message -> monotonic ts of its last log; one log per message per minute
         while True:
             await asyncio.sleep(config.EXIT_CHECK_S)
             try:
                 await self._exit_tick()
             except Exception as exc:   # never end the loop
                 msg, now = f"exit watch error: {exc}", time.monotonic()
-                if msg != last_err[0] or now - last_err[1] >= 60:
-                    last_err = (msg, now)
+                if now - logged.get(msg, -60.0) >= 60:
+                    logged.pop(msg, None)
+                    logged[msg] = now       # re-insert: dict order = oldest log first
+                    if len(logged) > 50:
+                        del logged[next(iter(logged))]
                     self.log("error", msg)
 
     # ---------- main loop ----------

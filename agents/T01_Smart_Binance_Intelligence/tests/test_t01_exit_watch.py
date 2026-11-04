@@ -126,6 +126,46 @@ def test_cycle_and_exit_tick_do_not_double_close(temp_db, monkeypatch):
         balance_before + fees.exit_proceeds(qty, 98.5, config.PAPER_FEE_PCT))   # credited once
 
 
+def test_exit_tick_skips_gate_check_without_open_positions(temp_db, monkeypatch):
+    # regression: the real-mode gate check loads up to 10k trades; it ran every second for nothing
+    b = TradingBot()
+    b.running = True
+    calls = []
+    monkeypatch.setattr(b, "_active_engine", lambda: calls.append(1) or (b.paper, "paper"))
+    _snapshot(98.5)
+    assert asyncio.run(b._exit_tick()) == []
+    assert calls == []
+
+
+def test_exit_check_interval_is_clamped():
+    # regression: EXIT_CHECK_S=0 (or negative) would busy-spin the exit loop
+    import os
+    import subprocess
+    root = Path(__file__).resolve().parent.parent
+    out = subprocess.run([sys.executable, "-c", "from backend import config; print(config.EXIT_CHECK_S)"],
+                         cwd=root, env={**os.environ, "EXIT_CHECK_S": "0"},
+                         capture_output=True, text=True, check=True)
+    assert float(out.stdout.strip()) == 0.2
+
+
+def test_exit_watch_throttles_alternating_errors(temp_db, monkeypatch):
+    # regression: only the last message was remembered, so alternating errors logged every tick
+    monkeypatch.setattr(config, "EXIT_CHECK_S", 0)
+    b = TradingBot()
+    n = {"i": 0}
+
+    async def failing():
+        n["i"] += 1
+        if n["i"] > 20:
+            raise asyncio.CancelledError
+        raise RuntimeError("feed A" if n["i"] % 2 else "feed B")
+    monkeypatch.setattr(b, "_exit_tick", failing)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(b.exit_watch_forever())
+    errors = [e["message"] for e in b.activity if e["level"] == "error"]
+    assert sorted(errors) == ["exit watch error: feed A", "exit watch error: feed B"]
+
+
 def test_learning_runs_after_exit_tick_close(temp_db, monkeypatch):
     calls = []
     monkeypatch.setattr(engine, "self_tune", lambda: calls.append("tune"))
