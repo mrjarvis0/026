@@ -1,0 +1,6 @@
+type: t01.decision.exit
+schema_version: 1
+platform: false
+data:
+  required: {trade_id: int, symbol: str, mode: str, side: str, price: number}
+  optional: {reason: str, pnl: number, pnl_pct: number, exit_price: number}

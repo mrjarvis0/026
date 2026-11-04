@@ -202,6 +202,8 @@ def test_future_dated_snapshot_is_not_healthy_and_does_not_blind_the_monitor(sto
 
 def test_main_runs_both_relays_merges_counts_and_monitors_a005(tmp_path, monkeypatch, capsys):
     from bootstrap.relays import a015 as relay_a015
+    from bootstrap.relays import t01 as relay_t01
+    monkeypatch.setattr(relay_t01, "DB_PATH", tmp_path / "no_t01.db")      # never the live trades.db
     monkeypatch.setattr(relay_a015.event_log, "EVENT_LOG_DIR", tmp_path / "no_a015_events")
     monkeypatch.setattr(relay_a015.poll_status, "POLL_STATUS_FILE", tmp_path / "no_a015_status.json")
     a005_dir = tmp_path / "a005_events"

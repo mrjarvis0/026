@@ -82,7 +82,7 @@ agents:
     status: substantial
     trust: 2
     enabled: true
-    kernel_wired: false           # SP-4 pending — standalone service, not bus/brain-wired
+    kernel_wired: true            # 2026-11-04: trades -> t01.decision.* via bootstrap/relays/t01.py (read-only on its DB); brain ns `trading`; reads A005 live.json
     runtime_verified: true        # 2026-10-28 — 53 tests pass (agents/T01_*/tests)
     execution_agent: true         # FIRST execution_enabled member; real order path is internally triple-gated
     origin: "Built in 026; registered 2026-09-18 as a T-series execution agent"

@@ -1,6 +1,6 @@
 """Relay + health monitor CLI.   python -m bootstrap.relay --once
 
-Publishes A015's new facts to the event bus, records source health, and — for every polled source
+Publishes A015's, A005's and T01's new facts to the event bus, records source health, and — for every polled source
 that is stale or never seen — publishes one ``system.source.stale`` per outage (platform source
 ``SYS``). Exit 1 if the store is busy or anything was rejected.
 """
@@ -11,6 +11,7 @@ from datetime import timezone
 
 from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
+from bootstrap.relays import t01 as relay_t01
 from bootstrap.wire import build_store, load_bus_config
 from orchestrator.event_bus.envelope import make_event_id
 from orchestrator.event_bus.store import EventStore, StoreBusy
@@ -59,10 +60,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         store = build_store(args.db)
         result = relay_a015.relay_once(store)
-        a005_result = relay_a005.relay_once(store)
-        for field in ("published", "duplicates", "files", "health_updated"):
-            setattr(result, field, getattr(result, field) + getattr(a005_result, field))
-        result.rejected = result.rejected + a005_result.rejected
+        for extra in (relay_a005.relay_once(store), relay_t01.relay_once(store)):
+            for field in ("published", "duplicates", "files", "health_updated"):
+                setattr(result, field, getattr(result, field) + getattr(extra, field))
+            result.rejected = result.rejected + extra.rejected
         sources = [f"A015:{e}" for e in cfg["a015_exchanges"]]
         max_age = cfg["a015_every_min"] * 60 * cfg["stale_factor"]
         newly_stale = monitor_once(store, sources, max_age)

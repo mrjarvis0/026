@@ -1,15 +1,16 @@
 # 026 Fleet Manifest — the contract the orchestrator, sentinel, and brain read.
 # Spec: AGENTS.md §2. T01 is the fleet's FIRST execution agent (T-series): it
 # has a real, gated order path, unlike the read-only A-series. It runs as its own
-# standalone service; kernel wiring (bus / brain / typed tools) is later work (SP-4).
+# service; kernel-wired (2026-11-04): its trades reach the event bus through bootstrap/relays/t01.py
+# (read-only on its SQLite file) and the librarian files them in brain namespace `trading`.
 # Evidence for every claim is cited in-line against agents/T01_.../ source.
 
 id: T01
 name: "Smart Binance Intelligence"
 version: 0.1.0                    # no AGENT_VERSION constant in source yet — provisional
 
-status: substantial              # boots + paper-trades live + 30 tests (tests/test_t01_*.py);
-                                 # standalone, not kernel-wired (SP-4) and not runtime-gated to the bus.
+status: substantial              # boots + paper-trades live + tests (tests/test_t01_*.py);
+                                 # kernel-wired (bus relay + brain `trading`); its execution is still internal + self-gated.
 
 role: >
   Self-learning crypto spot-trading agent for any Binance USDT pair. Computes a
@@ -22,12 +23,22 @@ model:
   tier: none                     # deterministic pandas TA — no LLM in the trade loop
   note: "rule-based signal engine; self-tuning is an interpretable feedback controller, not ML"
 
-memory:                          # standalone: own SQLite (backend/data/database.py), NOT brain-wired
-  reads:  []                     # wiring to shared brain namespaces = SP-4
-  writes: []
+memory:                          # own SQLite (backend/data/database.py); decisions reach the brain via the relay + librarian
+  reads:  [global, entities, markets, trading]
+  writes: [trading]
 
-tools: []                        # standalone service; not yet in the typed tool registry (SP-4).
-                                 # An empty surface means the bus denies-by-default until wired.
+tools: []                        # no typed tool fits yet; the empty surface keeps the bus deny-by-default.
+
+# Event types T01's trades become on the bus (published by bootstrap/relays/t01.py, never by T01 itself).
+# Schemas: config/events/. A record of a decision, never a trigger.
+produces:
+  - {type: t01.decision.entry, schema_version: 1}
+  - {type: t01.decision.exit,  schema_version: 1}
+
+# NEW CONVENTION (2026-11-04): files this agent READS that another agent PRODUCES. Deliberately not
+# `consumes:` — that is a bus-subscription contract the sentinel checks, and T01 does not subscribe.
+reads_files:
+  - {path: "data/market/live.json", producer: A005, purpose: "price + order book, stale after 5 s, REST fallback"}
 
 trust:
   level: 2                       # scoped writes to its own store; earns level 2 via evidence + tests
@@ -74,7 +85,8 @@ origin:
   built_in: "026 (not migrated) — agents/T01_Smart_Binance_Intelligence"
   registered_on: 2026-09-18
   note: >
-    Working standalone agent (FastAPI + SQLite dashboard) declared as a fleet
-    member (T-series = execution, kept separate from any A-series ID). Full
-    profile: T01_Smart_Binance_Intelligence.agent.md. Kernel wiring
-    (bus/brain/tools/sentinel gate) deferred to SP-4.
+    Working agent (FastAPI + SQLite dashboard) declared as a fleet member
+    (T-series = execution, kept separate from any A-series ID). Full profile:
+    T01_Smart_Binance_Intelligence.agent.md. Kernel_wired 2026-11-04: reads A005's
+    snapshot file (price + book) and publishes t01.decision.* through the read-only
+    bootstrap relay; real orders remain behind its own triple gate and the sentinel.

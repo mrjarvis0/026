@@ -1,0 +1,6 @@
+type: t01.decision.entry
+schema_version: 1
+platform: false
+data:
+  required: {trade_id: int, symbol: str, mode: str, side: str, price: number}
+  optional: {quantity: number, stop_loss: number, take_profit: number, reason: str, factor: str, regime: str, adx: number, context: dict}
