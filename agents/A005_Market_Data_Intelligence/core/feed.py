@@ -49,7 +49,21 @@ async def _pause(stop: asyncio.Event, delay: float, sleep) -> None:
 
 async def run_feed(state: MarketState, get_symbols: Callable[[], list[str]], stop: asyncio.Event, *,
                    connect=websockets.connect, clock=time.time, sleep=asyncio.sleep) -> None:
-    """Keep one connection alive until `stop` is set; a bad message never drops it."""
+    """Keep one connection alive until `stop` is set; a bad message never drops it.
+
+    `get_symbols` is called once per (re)connect and then about once a second to spot changes, so it
+    must be cheap (the daemon passes a cached list). If it raises, the previous list is kept."""
+    last_good: list[str] = []
+
+    def current_symbols() -> list[str]:
+        nonlocal last_good
+        try:
+            last_good = list(get_symbols())
+        except Exception as e:
+            state.symbol_errors += 1
+            log.warning("get_symbols failed, keeping previous list: %r", e)
+        return last_good
+
     def set_state(name: str) -> None:
         if state.feed_state != name:
             state.feed_state, state.feed_since = name, _iso(clock())
@@ -57,7 +71,7 @@ async def run_feed(state: MarketState, get_symbols: Callable[[], list[str]], sto
     n = 0
     try:
         while not stop.is_set():
-            symbols = get_symbols()
+            symbols = current_symbols()
             if not symbols:
                 set_state("down")
                 await _pause(stop, 1.0, sleep)
@@ -70,10 +84,13 @@ async def run_feed(state: MarketState, get_symbols: Callable[[], list[str]], sto
             try:
                 async with connect(stream_url(symbols)) as ws:
                     last_msg = clock()
+                    next_check = last_msg + 1.0
                     while not stop.is_set():
-                        if set(get_symbols()) != wanted:
-                            changed = True  # reconnect right away, no backoff
-                            break
+                        if clock() >= next_check:
+                            next_check = clock() + 1.0
+                            if set(current_symbols()) != wanted:
+                                changed = True  # reconnect right away, no backoff
+                                break
                         try:
                             raw = await asyncio.wait_for(ws.recv(), POLL_S)
                         except TimeoutError:

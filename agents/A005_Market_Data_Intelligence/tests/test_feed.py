@@ -144,10 +144,11 @@ def test_feed_survives_bad_message_and_connect_errors():
 
 def test_feed_reconnects_when_symbol_list_changes():
     state, stop = MarketState(), asyncio.Event()
-    syms = ["BTC/USDT"]
+    syms, now = ["BTC/USDT"], [1_000.0]
 
     def change():
         syms[:] = ["BTC/USDT", "ETH/USDT"]
+        now[0] += 1.5  # the symbol check is rate-limited to ~1/s
         return _kline(11_000)
 
     def fin():
@@ -155,7 +156,7 @@ def test_feed_reconnects_when_symbol_list_changes():
         return _closed()
 
     conn = Connector([_kline(), change], [fin])
-    _run(state, conn, stop, symbols=lambda: list(syms))
+    _run(state, conn, stop, symbols=lambda: list(syms), clock=lambda: now[0])
     assert len(conn.urls) == 2
     assert "ethusdt" not in conn.urls[0] and "ethusdt@kline_1s" in conn.urls[1]
     assert conn.sockets[0].closed
@@ -176,3 +177,115 @@ def test_feed_drops_silent_socket():
     conn = Connector([_kline(), stall], [fin])
     _run(state, conn, stop, clock=lambda: now[0])
     assert len(conn.urls) == 2 and conn.sockets[0].closed
+
+
+def test_backoff_resets_after_a_connection_that_delivered_a_message():
+    state, stop, sleeps = MarketState(), asyncio.Event(), []
+
+    async def sleep(d):
+        sleeps.append(d)
+        if len(sleeps) == 3:
+            stop.set()
+
+    # fail, fail, message-then-close: the third delay must restart at 2**0
+    _run(state, Connector([_closed()], [_closed()], [_kline(), _closed()], [_closed()]), stop, sleep=sleep)
+    assert sleeps == [1, 2, 1]
+
+
+def test_symbol_check_is_rate_limited():
+    state, stop, calls = MarketState(), asyncio.Event(), []
+
+    def syms():
+        calls.append(1)
+        return ["BTC/USDT"]
+
+    def fin():
+        stop.set()
+        return _closed()
+
+    _run(state, Connector([_kline(10_000 + 1000 * i) for i in range(20)] + [fin]), stop, symbols=syms,
+         clock=lambda: 1_000.0)
+    assert len(calls) <= 2  # one per connect, not one per message
+
+
+def test_get_symbols_error_keeps_previous_list_and_connection():
+    state, stop, now, n = MarketState(), asyncio.Event(), [1_000.0], [0]
+
+    def syms():
+        n[0] += 1
+        if n[0] > 1:
+            raise RuntimeError("cache broke")
+        return ["BTC/USDT"]
+
+    def tick():
+        now[0] += 1.5
+        return _kline(11_000)
+
+    def fin():
+        stop.set()
+        return _closed()
+
+    conn = Connector([_kline(), tick, _kline(12_000), fin])
+    _run(state, conn, stop, symbols=syms, clock=lambda: now[0])
+    assert len(conn.urls) == 1  # not treated as a lost connection
+    assert state.symbol_errors >= 1
+    assert [b.close for b in state.symbols["BTC/USDT"].bars][-1] == 100.0
+
+
+def test_get_symbols_error_before_first_connect_does_not_kill_feed():
+    state, stop, n = MarketState(), asyncio.Event(), [0]
+
+    def syms():
+        n[0] += 1
+        if n[0] == 1:
+            raise RuntimeError("boom")
+        return ["BTC/USDT"]
+
+    def fin():
+        stop.set()
+        return _closed()
+
+    conn = Connector([_kline(), fin])
+    _run(state, conn, stop, symbols=syms)
+    assert len(conn.urls) == 1 and state.symbol_errors == 1
+
+
+async def _until(cond, timeout=2.0):
+    end = asyncio.get_running_loop().time() + timeout
+    while not cond():
+        assert asyncio.get_running_loop().time() < end, "condition never became true"
+        await asyncio.sleep(0.01)
+
+
+def test_stop_while_socket_is_idle_closes_it_and_exits(monkeypatch):
+    from agents.A005_Market_Data_Intelligence.core import feed
+    monkeypatch.setattr(feed, "POLL_S", 0.05)
+
+    async def go():
+        state, stop = MarketState(), asyncio.Event()
+        conn = Connector([_kline()])  # then recv blocks forever
+        task = asyncio.ensure_future(run_feed(state, lambda: ["BTC/USDT"], stop, connect=conn))
+        await _until(lambda: state.feed_state == "live")
+        stop.set()
+        await asyncio.wait_for(task, 1.0)
+        assert conn.sockets[0].closed and state.feed_state == "down" and len(conn.urls) == 1
+
+    asyncio.run(go())
+
+
+def test_stop_during_backoff_wakes_immediately_without_reconnecting():
+    async def slow_sleep(d):
+        await asyncio.sleep(30)
+
+    async def go():
+        state, stop = MarketState(), asyncio.Event()
+        conn = Connector([_closed()])
+        task = asyncio.ensure_future(run_feed(state, lambda: ["BTC/USDT"], stop, connect=conn, sleep=slow_sleep))
+        await _until(lambda: conn.sockets and conn.sockets[0].closed)
+        await asyncio.sleep(0.05)  # now inside the backoff pause
+        assert not task.done()
+        stop.set()
+        await asyncio.wait_for(task, 0.5)
+        assert len(conn.urls) == 1 and state.feed_state == "down"
+
+    asyncio.run(go())

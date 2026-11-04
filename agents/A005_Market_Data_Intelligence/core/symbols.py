@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 from pathlib import Path
 from typing import Callable
@@ -10,6 +11,7 @@ TICKER_URL = "https://api.binance.com/api/v3/ticker/24hr"
 WATCHLIST_PATH = Path(__file__).resolve().parents[3] / "data" / "market" / "watchlist.json"
 WS_BASE = "wss://stream.binance.com:9443/stream?streams="
 
+_SYMBOL_RE = re.compile(r"^[A-Z0-9]{2,15}/[A-Z0-9]{2,10}$")
 _PEGGED_BASES = {"USDC", "FDUSD", "TUSD", "USDP", "DAI", "EUR", "AEUR", "USD1", "RLUSD", "USDE", "PYUSD", "USDS"}
 _PEG_BAND = 0.005  # a 24 h high-low band under 0.5 % of price is a peg, not a market
 
@@ -49,12 +51,15 @@ def top_by_volume(n: int = 20, quote: str = "USDT", fetch: Callable[[], list[dic
 
 
 def read_watchlist(path: Path = WATCHLIST_PATH) -> list[str]:
-    """Operator-pinned symbols (`{"symbols": [...]}`); `[]` if the file is missing or corrupt."""
+    """Operator-pinned symbols (`{"symbols": [...]}`, uppercase `BASE/QUOTE`); malformed entries are
+    dropped, and `[]` is returned if the file is missing, corrupt or the wrong shape."""
     try:
         syms = json.loads(Path(path).read_text(encoding="utf-8"))["symbols"]
-        return [s for s in syms if isinstance(s, str)]
     except (OSError, ValueError, KeyError, TypeError):
         return []
+    if not isinstance(syms, list):
+        return []
+    return [s for s in syms if isinstance(s, str) and _SYMBOL_RE.fullmatch(s)]
 
 
 def merged(top: list[str], watch: list[str]) -> list[str]:

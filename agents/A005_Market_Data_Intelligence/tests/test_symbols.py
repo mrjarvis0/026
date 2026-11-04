@@ -64,3 +64,16 @@ def test_stream_url_contains_both_streams_per_symbol():
     assert url.startswith("wss://stream.binance.com:9443/stream?streams=")
     for s in ("btcusdt", "ethusdt"):
         assert f"{s}@kline_1s" in url and f"{s}@depth20@1000ms" in url
+
+
+def test_read_watchlist_rejects_malformed_shapes_and_entries(tmp_path):
+    def rd(payload):
+        f = tmp_path / "w.json"
+        f.write_text(json.dumps(payload), encoding="utf-8")
+        return read_watchlist(f)
+
+    assert rd({"symbols": "BTC/USDT"}) == []
+    assert rd({"symbols": {"BTC/USDT": 1}}) == []
+    assert rd(["BTC/USDT"]) == []
+    assert rd({"symbols": ["btc/usdt", "BTCUSDT", "DOGE/USDT", 5, None, "A/USDT", "BTC/USDT; rm", "BTC/USDT\n"]}) == ["DOGE/USDT"]
+    assert rd({"symbols": ["DOGE/USDT", "1000SATS/USDT"]}) == ["DOGE/USDT", "1000SATS/USDT"]
