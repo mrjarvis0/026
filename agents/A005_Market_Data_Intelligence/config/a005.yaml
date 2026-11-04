@@ -1,0 +1,9 @@
+# A005 Market Data Intelligence - detector and feed thresholds.
+# These are unmeasured placeholders (maturity: implemented); events carry the numbers,
+# they claim nothing. Change a value here, not in code.
+burst_z: 5.0               # VOLATILITY_BURST when volume_burst_z >= this
+thin_spread_multiple: 3.0  # LIQUIDITY_THIN when spread_bps >= this * 15 min median spread
+thin_min_samples: 300      # observations (with a median) a symbol needs before LIQUIDITY_THIN may fire
+cooldown_s: 300            # min seconds between firings for one (symbol, kind)
+top_n: 20                  # symbols tracked by 24 h quote volume
+refresh_symbols_min: 60    # minutes between symbol-list refreshes

@@ -75,10 +75,10 @@ def volume_burst_z(bars: Sequence[Bar1s], window: int = 300, recent: int = 5) ->
     if recent < 1 or len(bars) < window or window - recent < 2:
         return None
     hist = [b.volume for b in bars[-window:-recent]]
-    sd = statistics.pstdev(hist)
-    if sd == 0:
+    mean, sd = statistics.fmean(hist), statistics.pstdev(hist)
+    if sd < 1e-9 * max(mean, 1e-12):  # constant history: the std is float noise, a z would be meaningless
         return None
-    return (statistics.fmean(b.volume for b in bars[-recent:]) - statistics.fmean(hist)) / sd
+    return (statistics.fmean(b.volume for b in bars[-recent:]) - mean) / sd
 
 
 def relative_strength(symbol_ret: float | None, btc_ret: float | None) -> float | None:

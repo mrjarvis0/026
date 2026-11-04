@@ -1,0 +1,99 @@
+"""Derived market events: entry-edge detectors with cooldown, plus the durable event log.
+
+Detector maturity is `implemented`: thresholds are unmeasured placeholders (config/a005.yaml),
+so an event carries the numbers it was built from and claims nothing beyond them.
+All time is injected; nothing here reads the wall clock for detector logic.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import yaml
+
+EVENT_LOG_DIR = Path(__file__).resolve().parents[1] / "memory" / "event_log"
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "a005.yaml"
+BUCKET_S = 300
+
+
+def load_config(path: Path = CONFIG_PATH) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+def event_id(symbol: str, kind: str, observed_at: datetime) -> str:
+    """Stable per (symbol, kind, 300 s bucket) so a replayed detection de-duplicates downstream."""
+    bucket = int(observed_at.timestamp()) // BUCKET_S * BUCKET_S
+    return "evt_" + hashlib.sha1(f"{symbol}|{kind}|{bucket}".encode("utf-8")).hexdigest()[:16]
+
+
+class EventDetector:
+    """Fires on state ENTRY only; re-arms when the condition clears; one firing per
+    (symbol, kind) per `cooldown_s`. An entry suppressed by cooldown still counts as that
+    episode, so it does not fire later while the condition keeps holding."""
+
+    def __init__(self, cooldown_s: int = 300, burst_z: float = 5.0, thin_multiple: float = 3.0,
+                 min_samples: int = 300):
+        self.cooldown = timedelta(seconds=cooldown_s)
+        self.burst_z = burst_z
+        self.thin_multiple = thin_multiple
+        self.min_samples = min_samples
+        self._active: dict[tuple[str, str], bool] = {}
+        self._last_fired: dict[tuple[str, str], datetime] = {}
+        # The snapshot row carries the median but not how many spread samples back it, so the
+        # detector counts its own observations (conservative: also a warm-up after restart).
+        self._spread_obs: dict[str, int] = {}
+
+    def _edge(self, symbol: str, kind: str, holds: bool, now: datetime) -> bool:
+        key = (symbol, kind)
+        was = self._active.get(key, False)
+        self._active[key] = holds
+        if not holds or was:
+            return False
+        last = self._last_fired.get(key)
+        if last is not None and now - last < self.cooldown:
+            return False
+        self._last_fired[key] = now
+        return True
+
+    def detect(self, symbol: str, row: dict, now: datetime) -> list[dict]:
+        out: list[dict] = []
+
+        def emit(kind: str, measured: dict) -> None:
+            out.append({"event_type": kind, "symbol": symbol, "observed_at": now.isoformat(),
+                        "measured": measured, "event_id": event_id(symbol, kind, now)})
+
+        z = row.get("volume_burst_z")
+        if self._edge(symbol, "VOLATILITY_BURST", z is not None and z >= self.burst_z, now):
+            emit("VOLATILITY_BURST", {"volume_burst_z": z})
+
+        spread, median = row.get("spread_bps"), row.get("spread_bps_median_15m")
+        thin = False
+        if spread is not None and median is not None:
+            self._spread_obs[symbol] = self._spread_obs.get(symbol, 0) + 1
+            thin = self._spread_obs[symbol] >= self.min_samples and spread >= self.thin_multiple * median
+        if self._edge(symbol, "LIQUIDITY_THIN", thin, now):
+            emit("LIQUIDITY_THIN", {"spread_bps": spread, "spread_bps_median_15m": median})
+        return out
+
+
+def append_events(reports: list[dict], log_dir: Path = EVENT_LOG_DIR,
+                  now: datetime | None = None) -> Path | None:
+    """Write `reports` as one atomic JSON file (name sorts chronologically); None when empty."""
+    if not reports:
+        return None
+    log_dir = Path(log_dir)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    ts = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%S%f")
+    seq = 0
+    path = log_dir / f"{ts}-{seq:03d}-a005.json"
+    while path.exists():
+        seq += 1
+        path = log_dir / f"{ts}-{seq:03d}-a005.json"
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(reports, indent=2, default=str), encoding="utf-8")
+    os.replace(tmp, path)
+    return path

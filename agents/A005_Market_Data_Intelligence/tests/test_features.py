@@ -84,6 +84,13 @@ def test_volume_burst_none_on_constant_history():
     assert volume_burst_z(_bars([100.0] * 300)) is None
 
 
+def test_volume_burst_none_on_noise_level_std():
+    vols = [1.0 + (1e-15 if i % 2 else 0.0) for i in range(300)]  # float-noise std, not a real distribution
+    bars = [Bar1s(i * 1000, 100, 100, 100, 100, v, 0.0) for i, v in enumerate(vols)]
+    bars[-5:] = [Bar1s(b.ts, 100, 100, 100, 100, 50.0, 0.0) for b in bars[-5:]]
+    assert volume_burst_z(bars) is None
+
+
 def test_relative_strength_none_if_either_missing():
     assert relative_strength(None, 0.01) is None
     assert relative_strength(0.01, None) is None
