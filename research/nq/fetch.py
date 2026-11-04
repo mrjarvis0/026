@@ -7,8 +7,14 @@ Key: env DATABENTO_API_KEY or a gitignored .env (never a CLI arg, never printed)
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
+import io
+import json
 import os
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import pandas as pd
@@ -31,6 +37,57 @@ def api_key(start: Path | None = None) -> str | None:
                 if k.strip() == "DATABENTO_API_KEY" and v.strip():
                     return v.strip().strip("\"'")
     return None
+
+
+class _Result:
+    def __init__(self, df: pd.DataFrame):
+        self._df = df
+
+    def to_df(self) -> pd.DataFrame:
+        return self._df
+
+
+class HistoricalREST:
+    """Minimal stdlib client for the Databento Historical HTTP API. Same call shape as the
+    `databento` package (metadata.get_cost, timeseries.get_range(...).to_df()), which has no
+    Python 3.14 wheels. Key goes only into the Basic-auth header, never into errors or logs."""
+
+    def __init__(self, key: str, base_url: str = "https://hist.databento.com/v0"):
+        self._auth = "Basic " + base64.b64encode(f"{key}:".encode()).decode()
+        self._base = base_url.rstrip("/")
+        outer = self
+
+        class Meta:
+            def get_cost(self, **kw): return float(json.loads(outer._call("metadata.get_cost", kw)))
+            def get_record_count(self, **kw): return int(json.loads(outer._call("metadata.get_record_count", kw)))
+            def get_billable_size(self, **kw): return int(json.loads(outer._call("metadata.get_billable_size", kw)))
+
+        class TS:
+            def get_range(self, **kw):
+                body = outer._call("timeseries.get_range",
+                                   {**kw, "encoding": "csv", "compression": "none", "pretty_px": "true",
+                                    "pretty_ts": "true", "map_symbols": "true"}, post=True)
+                if not body.strip():
+                    return _Result(pd.DataFrame(columns=COLS, index=pd.DatetimeIndex([], tz="UTC", name="ts_event")))
+                df = pd.read_csv(io.BytesIO(body))
+                df["ts_event"] = pd.to_datetime(df["ts_event"], utc=True)
+                return _Result(df.set_index("ts_event"))
+
+        self.metadata, self.timeseries = Meta(), TS()
+
+    def _call(self, name: str, params: dict, post: bool = False) -> bytes:
+        qs = urllib.parse.urlencode(params)
+        req = urllib.request.Request(
+            f"{self._base}/{name}" + ("" if post else f"?{qs}"),
+            data=qs.encode() if post else None, method="POST" if post else "GET",
+            headers={"Authorization": self._auth})
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Databento {name}: HTTP {e.code}: {e.read()[:300].decode('utf-8', 'replace')}") from None
+        except urllib.error.URLError as e:
+            raise RuntimeError(f"Databento {name}: {e.reason}") from None
 
 
 def _query(start: str, end: str) -> dict:
@@ -104,8 +161,7 @@ def main(argv: list[str] | None = None, client=None) -> int:
         if not key:
             print("DATABENTO_API_KEY not found (environment or a .env file in this or a parent folder).")
             return 2
-        import databento   # lazy: only the real run needs it
-        client = databento.Historical(key)
+        client = HistoricalREST(key)
 
     q = quote(client, a.start, a.end)
     print(f"{SYMBOL} {SCHEMA} {a.start} -> {a.end}: ${q['cost_usd']:.2f}, "

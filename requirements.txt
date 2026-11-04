@@ -37,5 +37,3 @@ redis>=5.0
 
 # NOTE: agent-level deps also exist (agents\A001_Blockchain_Intelligence\pyproject.toml)
 
-# --- research/nq (optional; only fetch.py needs it) ---------------------
-databento>=0.40
