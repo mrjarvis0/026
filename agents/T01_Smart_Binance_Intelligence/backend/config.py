@@ -81,6 +81,11 @@ ADX_TREND_MIN = _get_float("ADX_TREND_MIN", 20.0)
 REFLECT_MIN_TRADES = _get_int("REFLECT_MIN_TRADES", 8)
 REFLECT_LOSS_RATE = _get_float("REFLECT_LOSS_RATE", 0.4)   # >40% recent losses -> diagnose
 
+# --- Bot lifecycle ---
+# Start the bot loop (paper unless the real gate is fully open) as soon as the service is up.
+# An emergency stop still wins: it is never auto-cleared.
+AUTO_START = _get_bool("AUTO_START", True)
+
 # --- Server ---
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = _get_int("PORT", 8000)

@@ -1,11 +1,49 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
-import { useReducedMotion } from "motion/react";
-import type { Candle, Marker } from "./CandleScape";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { connectBinance, type BookLevel, type LiveState } from "@/lib/binance";
+import type { Level, Marker } from "./TradeChart";
 
-const CandleScape = dynamic(() => import("./CandleScape"), { ssr: false });
+const TradeChart = dynamic(() => import("./TradeChart"), { ssr: false });
+
+type Book = { bids: BookLevel[]; asks: BookLevel[] };
+type Ticker = { price: number; changePct: number };
+
+// The desk's live price and order book come straight from Binance's WebSocket, not through T01 or any store.
+// Updates are batched to 4 per second so a 10 Hz book does not re-render the whole desk.
+function useLiveMarket(symbol: string | undefined) {
+  const [book, setBook] = useState<Book | null>(null);
+  const [ticker, setTicker] = useState<Ticker | null>(null);
+  const [state, setState] = useState<LiveState>("connecting");
+  useEffect(() => {
+    if (!symbol) return;
+    setBook(null);
+    setTicker(null);
+    let nextBook: Book | null = null;
+    let nextTicker: Ticker | null = null;
+    const lvl = ([p, q]: string[]): BookLevel => [+p, +q];
+    const stop = connectBinance(
+      symbol,
+      ["depth20@100ms", "miniTicker"],
+      (name, d) => {
+        if (name === "miniTicker") nextTicker = { price: +d.c, changePct: ((+d.c - +d.o) / +d.o) * 100 };
+        else nextBook = { bids: d.bids.map(lvl), asks: d.asks.map(lvl) };
+      },
+      setState,
+    );
+    const flush = setInterval(() => {
+      if (nextBook) setBook(nextBook);
+      if (nextTicker) setTicker(nextTicker);
+      nextBook = nextTicker = null;
+    }, 250);
+    return () => {
+      stop();
+      clearInterval(flush);
+    };
+  }, [symbol]);
+  return { book, ticker, state };
+}
 
 type Trade = {
   id: number;
@@ -47,10 +85,10 @@ type Snap = {
   equity: { equity: number; ts: string }[];
   activity: { ts: string; level: string; message: string }[];
   balance: { paper_balance: number; start_balance: number };
+  health: { feed_stale: boolean; cycle_age_seconds: number | null; consecutive_errors: number };
 };
 
 const SNAP_MS = 5000;
-const MARKET_MS = 15000;
 const GOOD = "#0ca30c";
 const BAD = "#d03b3b";
 const num = (n: number | null | undefined, d = 2) =>
@@ -69,10 +107,8 @@ async function call(op: string, extra: Record<string, unknown> = {}) {
 }
 
 export function DeskView({ timeframes, confirmPhrase, startCommand }: { timeframes: string[]; confirmPhrase: string; startCommand: string }) {
-  const still = !!useReducedMotion();
   const [snap, setSnap] = useState<Snap | null>(null);
   const [down, setDown] = useState<string | null>(null);
-  const [market, setMarket] = useState<{ candles: Candle[]; book: { bids: [number, number][]; asks: [number, number][] }; error?: string } | null>(null);
   const [symbols, setSymbols] = useState<string[]>([]);
   const [symbol, setSymbol] = useState("");
   const [tf, setTf] = useState("");
@@ -95,11 +131,27 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
   }, []);
 
   const s = snap?.status;
-  const refreshMarket = useCallback(async () => {
-    if (!s?.symbol || !s?.timeframe) return;
-    const res = await fetch(`/desk/t01?op=market&symbol=${encodeURIComponent(s.symbol)}&timeframe=${s.timeframe}`, { cache: "no-store" });
-    if (res.ok) setMarket(await res.json());
-  }, [s?.symbol, s?.timeframe]);
+  const live = useLiveMarket(s?.symbol);
+
+  // The bot's trades and open positions on the chart's symbol; stable between polls so the chart only repaints on a real change.
+  const paperTrades = snap?.trades.paper;
+  const markers = useMemo<Marker[]>(
+    () =>
+      (paperTrades ?? [])
+        .filter((t) => t.symbol === s?.symbol)
+        .flatMap((t) => [
+          { id: t.id, kind: "entry" as const, ts: Date.parse(t.opened_at), price: t.entry_price, side: t.side, pnl: null },
+          ...(t.closed_at && t.exit_price != null
+            ? [{ id: t.id, kind: "exit" as const, ts: Date.parse(t.closed_at), price: t.exit_price, side: t.side, pnl: t.pnl }]
+            : []),
+        ]),
+    [paperTrades, s?.symbol],
+  );
+  const paperOpen = snap?.positions.paper;
+  const levels = useMemo<Level[]>(
+    () => (paperOpen ?? []).filter((p) => p.symbol === s?.symbol).map((p) => ({ id: p.id, entry: p.entry_price, stop: p.stop_loss, tp: p.take_profit })),
+    [paperOpen, s?.symbol],
+  );
 
   // Poll while the tab is visible; T01 keeps trading on its own either way.
   useEffect(() => {
@@ -107,11 +159,6 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
     const id = setInterval(() => document.visibilityState === "visible" && refresh(), SNAP_MS);
     return () => clearInterval(id);
   }, [refresh]);
-  useEffect(() => {
-    refreshMarket();
-    const id = setInterval(() => document.visibilityState === "visible" && refreshMarket(), MARKET_MS);
-    return () => clearInterval(id);
-  }, [refreshMarket]);
   useEffect(() => {
     if (!snap || symbols.length) return;
     fetch("/desk/t01?op=symbols").then((r) => r.json()).then((b) => setSymbols(b.symbols ?? [])).catch(() => {});
@@ -152,16 +199,8 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
 
   const st = snap.status;
   const pm = snap.metrics.paper;
-  const markers: Marker[] = snap.trades.paper
-    .filter((t) => t.symbol === st.symbol)
-    .flatMap((t) => [
-      { id: t.id, kind: "entry" as const, ts: Date.parse(t.opened_at), price: t.entry_price, side: t.side, pnl: null },
-      ...(t.closed_at && t.exit_price != null
-        ? [{ id: t.id, kind: "exit" as const, ts: Date.parse(t.closed_at), price: t.exit_price, side: t.side, pnl: t.pnl }]
-        : []),
-    ]);
   const sig = st.last_signal;
-  const trades = snap.trades[mode];
+  const shown = snap.trades[mode];
   const open = snap.positions[mode];
   const minTrades = Number(pm.min_trades);
   const threshold = Number(pm.unlock_threshold);
@@ -174,9 +213,26 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
       {down && <p className="mt-6 text-xs text-warning">Lost contact with T01 — showing the last snapshot. {down}</p>}
 
       <dl className="mt-8 grid gap-px bg-line sm:grid-cols-3 lg:grid-cols-6">
-        <Cell k="Bot" v={st.running ? "Running" : "Stopped"} dot={st.running ? GOOD : "#6b7280"} />
+        <Cell
+          k="Bot"
+          v={st.running ? "Running" : "Stopped"}
+          dot={st.running && !snap.health.feed_stale ? GOOD : st.running ? "#fab219" : BAD}
+          note={
+            st.running
+              ? snap.health.feed_stale
+                ? `feed stale${snap.health.cycle_age_seconds != null ? ` ${snap.health.cycle_age_seconds}s` : " — no cycle yet"}`
+                : snap.health.cycle_age_seconds != null
+                  ? `last cycle ${Math.round(snap.health.cycle_age_seconds)}s ago`
+                  : "starting…"
+              : "not scanning — no signals until started"
+          }
+        />
         <Cell k="Instrument" v={`${st.symbol}`} note={st.timeframe} />
-        <Cell k="Last price" v={num(st.last_price)} />
+        <Cell
+          k="Last price"
+          v={num(live.ticker?.price ?? st.last_price, (live.ticker?.price ?? st.last_price ?? 1) < 10 ? 6 : 2)}
+          note={live.ticker && live.state === "live" ? `${live.ticker.changePct >= 0 ? "+" : ""}${live.ticker.changePct.toFixed(2)}% 24h · Binance live` : "bot's last cycle — live feed offline"}
+        />
         <Cell k="Signal" v={sig ? sig.action.toUpperCase() : "—"} note={sig ? `confidence ${(sig.confidence * 100).toFixed(0)}%` : ""} />
         <Cell
           k="Trading"
@@ -187,21 +243,9 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
         <Cell k="Active mode" v={st.active_mode.toUpperCase()} dot={st.active_mode === "real" ? "#ec835a" : "#5fb8ea"} note={st.real_enabled ? "real mode enabled" : "paper — no real money"} />
       </dl>
 
-      <section className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]" aria-label="Market">
-        <div className="frame relative h-[420px] overflow-hidden bg-panel/40 sm:h-[480px]">
-          {market?.candles?.length ? (
-            <CandleScape candles={market.candles} markers={markers} last={st.last_price} still={still} />
-          ) : (
-            <p className="p-6 text-sm text-mute">{market?.error ? `No candles: ${market.error}` : "Loading candles…"}</p>
-          )}
-          <ul className="pointer-events-none absolute top-4 left-5 space-y-1 text-[11px] text-mute">
-            <li className="font-pixel text-[11px] uppercase tracking-[0.2em] text-soft">
-              {st.symbol} · {st.timeframe} · last {market?.candles?.length ?? 0} candles
-            </li>
-            <li>
-              <span className="text-[#5fb8ea]">■ up</span> · <span className="text-[#e0803c]">■ down</span> · ◆ trade entry / exit · line = last price
-            </li>
-          </ul>
+      <section className="mt-4 grid gap-4 lg:grid-cols-[2.2fr_1fr]" aria-label="Market">
+        <div className="frame relative h-[600px] overflow-hidden bg-panel/40 sm:h-[720px]">
+          <TradeChart symbol={st.symbol} botTf={st.timeframe} markers={markers} levels={levels} />
         </div>
 
         <div className="space-y-4">
@@ -229,7 +273,7 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
               <button
                 type="button"
                 disabled={!!busy || (symbol === st.symbol && tf === st.timeframe)}
-                onClick={() => act("select", `Switch to ${symbol} ${tf}`, { symbol, timeframe: tf }).then(() => setMarket(null))}
+                onClick={() => act("select", `Switch to ${symbol} ${tf}`, { symbol, timeframe: tf })}
                 className="frame px-3 text-sm text-ink disabled:opacity-40"
               >
                 Apply
@@ -276,7 +320,7 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
             </p>
           </div>
 
-          <OrderBook book={market?.book} />
+          <OrderBook book={live.book} state={live.state} />
         </div>
       </section>
 
@@ -367,7 +411,7 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
               </tr>
             </thead>
             <tbody>
-              {trades.map((t) => (
+              {shown.map((t) => (
                 <tr key={t.id} className="border-t border-line text-xs">
                   <td className="py-2 pr-3 font-pixel text-[10px] text-mute">{t.id}</td>
                   <td className="py-2 pr-3 text-ink">{t.symbol}</td>
@@ -387,7 +431,7 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
               ))}
             </tbody>
           </table>
-          {!trades.length && <p className="frame mt-2 p-6 text-center text-sm text-mute">No {mode} trades yet.</p>}
+          {!shown.length && <p className="frame mt-2 p-6 text-center text-sm text-mute">No {mode} trades yet.</p>}
         </div>
       </section>
 
@@ -535,22 +579,34 @@ function Check({ ok, text }: { ok: boolean | null; text: string }) {
   );
 }
 
-function OrderBook({ book }: { book?: { bids: [number, number][]; asks: [number, number][] } }) {
-  if (!book) return <div className="frame p-5 text-sm text-mute">Loading order book…</div>;
-  const max = Math.max(1e-9, ...book.bids.map((b) => b[1]), ...book.asks.map((a) => a[1]));
-  const row = ([p, q]: [number, number], color: string) => (
+function OrderBook({ book, state }: { book: Book | null; state: LiveState }) {
+  if (!book) return <div className="frame p-5 text-sm text-mute">{state === "offline" ? "Order book offline — reconnecting…" : "Connecting to the order book…"}</div>;
+  const rows = 12;
+  const asks = book.asks.slice(0, rows);
+  const bids = book.bids.slice(0, rows);
+  const max = Math.max(1e-9, ...bids.map((b) => b[1]), ...asks.map((a) => a[1]));
+  const d = (bids[0]?.[0] ?? 1) < 10 ? 6 : 2;
+  const spread = asks[0] && bids[0] ? asks[0][0] - bids[0][0] : null;
+  const row = ([p, q]: BookLevel, color: string) => (
     <li key={p} className="relative grid grid-cols-2 px-2 py-0.5 font-pixel text-[10px]">
       <span className="absolute inset-y-0 right-0 opacity-20" style={{ width: `${(q / max) * 100}%`, background: color }} />
-      <span className="relative text-soft tabular-nums">{num(p, p < 10 ? 6 : 2)}</span>
+      <span className="relative tabular-nums" style={{ color }}>{num(p, d)}</span>
       <span className="relative text-right text-mute tabular-nums">{q.toFixed(4)}</span>
     </li>
   );
   return (
-    <div className="frame p-5">
-      <h2 className="font-pixel text-[11px] uppercase tracking-[0.2em] text-soft">Order book</h2>
-      <ol className="mt-3 flex flex-col-reverse">{book.asks.slice(0, 8).map((a) => row(a, "#e0803c"))}</ol>
-      <div className="my-1 border-t border-line" />
-      <ol>{book.bids.slice(0, 8).map((b) => row(b, "#5fb8ea"))}</ol>
+    <div className="frame p-5" style={{ opacity: state === "live" ? 1 : 0.5 }}>
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-pixel text-[11px] uppercase tracking-[0.2em] text-soft">Order book</h2>
+        <span className="font-pixel text-[10px]" style={{ color: state === "live" ? "#26a69a" : "#ef5350" }}>
+          {state === "live" ? "● live" : "● offline — last known"}
+        </span>
+      </div>
+      <ol className="mt-3 flex flex-col-reverse">{asks.map((a) => row(a, "#ef5350"))}</ol>
+      <div className="my-1 border-y border-line py-1 text-center font-pixel text-[10px] text-mute">
+        spread {spread != null ? num(spread, d) : "—"}
+      </div>
+      <ol>{bids.map((b) => row(b, "#26a69a"))}</ol>
     </div>
   );
 }

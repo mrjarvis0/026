@@ -314,3 +314,10 @@ def test_concurrent_state_saves_do_not_collide(tmp_path):
     [t.join() for t in threads]
     assert not errors and "n" in json.loads(sup.STATE_FILE.read_text(encoding="utf-8"))
     assert not list(sup.STATE_FILE.parent.glob("state.json*.tmp"))
+
+
+def test_a001_ingest_asks_for_an_onchain_snapshot_even_when_the_ingest_fails(monkeypatch):
+    asked = []
+    monkeypatch.setattr(sup, "run", lambda *a, **k: False)
+    monkeypatch.setattr(sup, "refresh_onchain_cache", lambda: asked.append(1))
+    assert sup.a001_ingest() is False and asked == [1]

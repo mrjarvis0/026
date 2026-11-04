@@ -10,17 +10,6 @@ export async function GET(req: Request) {
   const op = url.searchParams.get("op");
   try {
     if (op === "snapshot") return Response.json({ up: true, ...(await snapshot()) });
-    if (op === "market") {
-      const symbol = url.searchParams.get("symbol") ?? "";
-      const tf = url.searchParams.get("timeframe") ?? "";
-      if (!SYMBOL_RE.test(symbol) || !TIMEFRAMES.includes(tf)) return Response.json({ error: "Bad symbol or timeframe." }, { status: 400 });
-      const q = `symbol=${encodeURIComponent(symbol)}`;
-      const [candles, book] = await Promise.all([
-        t01(`/api/candles?${q}&timeframe=${tf}&limit=120`),
-        t01(`/api/orderbook?${q}&limit=12`),
-      ]);
-      return Response.json({ candles: candles.body.candles ?? [], book: { bids: book.body.bids ?? [], asks: book.body.asks ?? [] }, error: candles.body.error ?? book.body.error });
-    }
     if (op === "symbols") {
       const r = await t01("/api/symbols?quote=USDT");
       return Response.json({ symbols: (r.body.symbols ?? []).slice(0, 400), error: r.body.error });

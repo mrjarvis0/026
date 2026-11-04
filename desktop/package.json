@@ -1,0 +1,15 @@
+{
+  "name": "026-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop shell for 026: starts supervisor + T01 + dashboard, shows the dashboard in a window.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "npm --prefix ../dashboard/frontend run build",
+    "smoke": "set SMOKE=1&& electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.2.1"
+  }
+}

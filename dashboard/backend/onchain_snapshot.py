@@ -24,14 +24,18 @@ class _Message:  # the adapter only reads `.payload`
         self.payload = {"op": op}
 
 
-def main() -> None:
+def snapshot() -> dict:
     out = {}
     for op in OPS:
         try:
             out[op] = a001_handler(_Message(op))
         except Exception as exc:  # one failing op must not hide the others
             out[op] = {"op": op, "ok": False, "error": f"{type(exc).__name__}: {exc}"}
-    print(json.dumps(out, default=str))
+    return out
+
+
+def main() -> None:
+    print(json.dumps(snapshot(), default=str))
 
 
 if __name__ == "__main__":

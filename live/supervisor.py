@@ -115,7 +115,24 @@ def a001_ingest() -> bool:
     args = ["cli.main", "ingest", "--db", A001_DB, "--blocks", str(A001_BLOCKS)]
     if A001_TOKENS:
         args.append("--tokens")
-    return run(args, "A001 ingest", cwd=A001_DIR)
+    ok = run(args, "A001 ingest", cwd=A001_DIR)
+    refresh_onchain_cache()   # even after a failed/timed-out ingest: it may have stored part of a window
+    return ok
+
+
+def refresh_onchain_cache() -> None:
+    """Fire and forget: the /onchain snapshot takes ~13 min on the F: disk, far longer than a lane may block.
+    The script skips itself while the file is fresh or another build runs; below-normal priority keeps the UI smooth."""
+    try:
+        out = REPO / "data" / "dashboard"
+        out.mkdir(parents=True, exist_ok=True)
+        with open(out / "onchain_cache.log", "a", encoding="utf-8") as logf:
+            subprocess.Popen(
+                [PY, "-m", "dashboard.backend.onchain_cache"], cwd=REPO, stdin=subprocess.DEVNULL, stdout=logf, stderr=logf,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0),
+            )
+    except Exception as exc:  # noqa: BLE001 - never let a lane die
+        log(f"  onchain cache not started: {type(exc).__name__}: {exc}")
 
 
 def a002_scan() -> bool:

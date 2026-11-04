@@ -215,3 +215,51 @@ def test_health_and_history_endpoints(temp_db):
         assert k in body
     r2 = c.get("/api/params/history?limit=5")
     assert r2.status_code == 200 and "history" in r2.json()
+
+
+# ---------------- Auto-start on launch + self-recovery ----------------
+
+def _bot_with_temp_db(temp_db):
+    from backend.bot import TradingBot
+    return TradingBot()
+
+
+def test_auto_start_runs_the_bot_on_launch(temp_db):
+    pytest.importorskip("fastapi.testclient")
+    from fastapi.testclient import TestClient
+    import backend.main as mainmod
+    mainmod.bot.running = False
+    with TestClient(mainmod.app, base_url="http://127.0.0.1:8000") as c:
+        assert c.get("/api/status").json()["running"] is True
+
+
+def test_auto_start_never_clears_an_emergency_stop(temp_db):
+    pytest.importorskip("fastapi.testclient")
+    from fastapi.testclient import TestClient
+    import backend.main as mainmod
+    from backend.safety import circuit_breaker
+    mainmod.bot.running = False
+    circuit_breaker.emergency_stop()
+    with TestClient(mainmod.app, base_url="http://127.0.0.1:8000") as c:
+        st = c.get("/api/status").json()
+    assert st["running"] is False and st["emergency_stop"] is True
+
+
+def test_auto_paused_bot_resumes_when_a_cycle_succeeds(temp_db):
+    b = _bot_with_temp_db(temp_db)
+    b.running = True
+    for _ in range(5):
+        b._note_cycle_error()
+    assert b.running is False and b.auto_paused is True
+    b._note_cycle_ok()
+    assert b.running is True and b.auto_paused is False
+
+
+def test_operator_stop_is_not_undone_by_a_good_cycle(temp_db):
+    b = _bot_with_temp_db(temp_db)
+    b.running = True
+    for _ in range(5):
+        b._note_cycle_error()
+    b.stop()                      # operator stops while the feed is down
+    b._note_cycle_ok()
+    assert b.running is False

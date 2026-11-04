@@ -18,8 +18,9 @@ export default function DeskPage() {
             Desk. <span className="font-serif text-[1.1em] italic text-accent-hi">Paper first. Real only through the gate.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-soft">
-            T01 trades on its own strategy; this desk runs it, watches it and stops it. Every figure is live from T01&apos;s service.
-            Real money stays locked until T01&apos;s own accuracy gate opens and you enable it.
+            T01 starts scanning the moment it launches and trades on its own strategy; this desk watches it and can stop it. Prices, candles and the
+            order book stream live from Binance; the bot&apos;s state, signals and trades come from T01. Paper trades fill at real market prices with a
+            virtual wallet. Real money stays locked until T01&apos;s own accuracy gate opens and you enable it.
           </p>
         </Reveal>
         <DeskView timeframes={TIMEFRAMES} confirmPhrase={REAL_CONFIRM} startCommand={T01_START} />

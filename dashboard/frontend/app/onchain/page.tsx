@@ -33,8 +33,8 @@ function Warn({ children }: { children: React.ReactNode }) {
 }
 
 export default async function OnchainPage() {
-  const records = loadChainRecords();
-  const [service, fleet] = await Promise.all([
+  const [records, service, fleet] = await Promise.all([
+    loadChainRecords(),
     loadA001Service().catch((e: Error): Awaited<ReturnType<typeof loadA001Service>> => ({ _error: e.message })),
     loadFleet(),
   ]);
@@ -93,7 +93,7 @@ export default async function OnchainPage() {
 
         <dl className="mt-10 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-5">
           {[
-            ["Chain", "Ethereum", "a001.db — the store A001 reads"],
+            ["Chain", "Ethereum", records.generatedAt ? `a001.db · snapshot ${utc(records.generatedAt)}` : "no snapshot yet"],
             ["Blocks", `${records.blocks.length}`, first && last ? `#${first.number.toLocaleString("en-US")} → #${last.number.toLocaleString("en-US")}` : "—"],
             ["Window", first && last ? `${Math.round((Date.parse(last.time) - Date.parse(first.time)) / 60000)} min` : "—", first ? utc(first.time) : "—"],
             ["Transactions", records.txTotal.toLocaleString("en-US"), `${records.tokenTotal.toLocaleString("en-US")} token · ${records.nftTotal} NFT transfers`],

@@ -53,6 +53,9 @@ class TradingBot:
         # (purana/stale feed par trade nahi) instead of trading blind.
         self.last_cycle_ts: str | None = None
         self.consecutive_errors: int = 0
+        # True only while the bot is paused by the stale-feed guard (not by the operator):
+        # the loop keeps probing and resumes by itself once a cycle succeeds again.
+        self.auto_paused: bool = False
 
     # ---------- pub/sub for websocket ----------
     def subscribe(self) -> asyncio.Queue:
@@ -86,11 +89,13 @@ class TradingBot:
 
     def start(self):
         self.running = True
+        self.auto_paused = False
         db.set_state("bot_running", "true")
         self.log("ok", "Engine STARTED — scanning market")
 
     def stop(self):
         self.running = False
+        self.auto_paused = False
         db.set_state("bot_running", "false")
         self.log("warn", "Engine STOPPED")
 
@@ -112,14 +117,18 @@ class TradingBot:
     def _note_cycle_ok(self):
         self.last_cycle_ts = _now_iso()
         self.consecutive_errors = 0
+        if self.auto_paused:
+            self.start()
+            self.log("ok", "feed recovered — resumed automatically")
 
     def _note_cycle_error(self):
         self.consecutive_errors += 1
         if self.consecutive_errors >= MAX_CONSECUTIVE_ERRORS and self.running:
             self.stop()
+            self.auto_paused = True   # after stop(), which clears it
             self.log("error",
                      f"feed stale ({self.consecutive_errors} failed cycles) — "
-                     f"auto-paused, resume manually after checking connectivity")
+                     "auto-paused, retrying until the feed is back")
 
     # ---------- decision data ----------
     def _closed_bars(self, ohlcv: list) -> list:
@@ -174,7 +183,7 @@ class TradingBot:
     async def run_forever(self):
         while True:
             try:
-                if self.running:
+                if self.running or self.auto_paused:
                     await self._cycle()
                     self._note_cycle_ok()
             except Exception as exc:  # keep the loop alive on transient errors

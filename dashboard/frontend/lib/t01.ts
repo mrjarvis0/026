@@ -22,7 +22,7 @@ export async function snapshot() {
       if (!r.ok) throw new Error(`${p} answered HTTP ${r.status}`);
       return r.body;
     });
-  const [status, paper, real, paperPos, realPos, paperTrades, realTrades, paperEquity, indicators, activity, balance] =
+  const [status, paper, real, paperPos, realPos, paperTrades, realTrades, paperEquity, indicators, activity, balance, health] =
     await Promise.all([
       get("/api/status"),
       get("/api/metrics?mode=paper"),
@@ -35,6 +35,7 @@ export async function snapshot() {
       get("/api/indicators"),
       get("/api/activity?limit=40"),
       get("/api/balance"),
+      get("/api/health"),
     ]);
   return {
     status,
@@ -45,5 +46,6 @@ export async function snapshot() {
     indicators,
     activity: activity.activity ?? [],
     balance,
+    health,
   };
 }
