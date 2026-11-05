@@ -11,3 +11,20 @@ def _isolated_watchlist(tmp_path, monkeypatch):
     """The bot publishes a watchlist for A005; tests must never touch the real data/market/ file."""
     from backend import config
     monkeypatch.setattr(config, "MARKET_WATCHLIST_PATH", tmp_path / "watchlist.json")
+
+
+@pytest.fixture(autouse=True)
+def _no_t03_import_leak(monkeypatch):
+    """T01's T03 veto puts T03's directory on sys.path and imports its `core` package, which would
+    shadow A001's `core` for every later test in the process. Tests run with T03 off unless they enable
+    it themselves (test_t01_wiring does, with a stubbed consensus); as a safety net, anything that still
+    leaks a `core` module or a sys.path entry is undone after the test."""
+    from backend import config
+    monkeypatch.setattr(config, "T03_ENABLED", False)
+    path_before = list(sys.path)
+    core_before = {k: v for k, v in sys.modules.items() if k == "core" or k.startswith("core.")}
+    yield
+    for k in [k for k in sys.modules if (k == "core" or k.startswith("core.")) and k not in core_before]:
+        del sys.modules[k]
+    sys.modules.update(core_before)
+    sys.path[:] = path_before

@@ -201,3 +201,19 @@ def test_absurd_number_in_snapshot_falls_back(tmp_path):
     row = {"price": 10 ** 400, "bid": 1.0, "ask": 1.0, "stale_ms": 1, "book": {"bids": [], "asks": []}}
     p.write_text(json.dumps({"schema": 1, "as_of": "2027-01-15T08:00:00+00:00", "symbols": {"BTC/USDT": row}}))
     assert ms.snapshot_view("BTC/USDT", now=1_800_000_000.0, path=p) is None
+
+
+def test_cycle_tests_do_not_leak_t03_core_into_sys_modules(temp_db, monkeypatch):
+    # Defect: a BUY cycle ran the real T03 veto, which put T03's dir on sys.path and imported its
+    # `core` package, shadowing A001's `core` for every later test in the process.
+    core_before = sys.modules.get("core")
+    path_before = list(sys.path)
+    monkeypatch.setattr(ms, "get_market", lambda sym, **k: ms.MarketView(100.0, 99.9, 100.1, [], [], "a005", {}))
+    monkeypatch.setattr(collector, "fetch_ohlcv", lambda *a, **k: _bars())
+    from backend.analysis.signals import Signal
+    b = TradingBot()
+    b.symbol = "BTC/USDT"
+    monkeypatch.setattr("backend.analysis.signals.generate_signal", lambda df, params: Signal("buy", 0.9, "t", 100.0, {}))
+    asyncio.run(b._cycle())
+    assert [t for t in db.get_open_trades("paper") if t["symbol"] == "BTC/USDT"]   # the BUY really happened
+    assert sys.modules.get("core") is core_before and sys.path == path_before
