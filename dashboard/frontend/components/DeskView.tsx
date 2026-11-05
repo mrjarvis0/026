@@ -65,12 +65,15 @@ type Trade = {
   closed_at: string | null;
 };
 type Metrics = Record<string, number | boolean>;
+// what the bot priced its last cycle from (T01 /api/status.price_source); null = no cycle yet, nothing shown
+const PRICE_SOURCE: Record<string, string> = { a005: "bot price: A005 live (1 s)", "rest-fallback": "bot price: REST fallback (A005 stale/down)" };
 type Snap = {
   status: {
     running: boolean;
     symbol: string;
     timeframe: string;
     last_price: number | null;
+    price_source: "a005" | "rest-fallback" | null;
     last_signal: { action: string; confidence: number; reason: string; details?: { factors?: { name: string; score: number }[]; indicators?: Record<string, number | string> } } | null;
     emergency_stop: boolean;
     trading_allowed: boolean;
@@ -227,7 +230,7 @@ export function DeskView({ timeframes, confirmPhrase, startCommand }: { timefram
               : "not scanning — no signals until started"
           }
         />
-        <Cell k="Instrument" v={`${st.symbol}`} note={st.timeframe} />
+        <Cell k="Instrument" v={`${st.symbol}`} note={[st.timeframe, PRICE_SOURCE[st.price_source ?? ""]].filter(Boolean).join(" · ")} />
         <Cell
           k="Last price"
           v={num(live.ticker?.price ?? st.last_price, (live.ticker?.price ?? st.last_price ?? 1) < 10 ? 6 : 2)}
