@@ -46,7 +46,7 @@ async function startServices(names) {
       if (i >= 0) started.splice(i, 1); // a dead pid may be reused: never taskkill it on quit
       // A service we started died (crash, or killed on this low-RAM box): bring it back, backing off if it keeps dying at once.
       // Exit code 0 is not a death ("already running" / finished): restartDelayMs says leave it.
-      crashes[name] = Date.now() - at > 60000 ? 0 : (crashes[name] ?? 0) + 1;
+      if (code !== 0) crashes[name] = Date.now() - at > 60000 ? 0 : (crashes[name] ?? 0) + 1; // a clean exit is not a crash
       const wait = restartDelayMs(code, quitting, crashes[name]);
       if (wait === null) { if (!quitting) fs.writeSync(LOG, `[${name}] exited cleanly (${code}); not restarting\n`); return; }
       fs.writeSync(LOG, `[${name}] exited (${code}); restarting in ${wait / 1000} s\n`);
