@@ -109,7 +109,7 @@ agents:
     trust: 1
     enabled: true
     kernel_wired: true            # bus relay (bootstrap/relays/a005.py) + librarian records its events into brain namespace `markets`
-    runtime_verified: false       # stays false until the final live verification task
+    runtime_verified: false       # measured 2026-11-05 (BUILD_LOG): p95 update interval 1.13 s (0.883/s < 0.9) and price_source fallback label 18 s (> 5 s) missed targets
     execution_agent: false
     origin: "Built in 026 2026-11-04 (feat/a005-market-feed); replaces the empty scaffold"
 
