@@ -73,7 +73,8 @@ def test_open_trade_at_end_is_closed_on_last_bar():
     net = backtest(pos, close, COST)
     trades = trade_returns(pos, net)
     assert len(trades) == 1  # still-open trade counted, closed at the last bar (no exit cost bar exists)
-    assert trades[0] == pytest.approx(float(np.prod(1 + net.iloc[4:].to_numpy()) - 1), abs=1e-12)
+    # hand computed: entry bar 4 earns 102/100-1 minus one side; bar 5 earns 104/102-1; no exit bar
+    assert trades[0] == pytest.approx((1 + 0.02 - SIDE) * (104 / 102) - 1, abs=1e-12)
 
 
 def test_two_trades_and_summary_metrics():
@@ -109,3 +110,53 @@ def test_inputs_not_mutated_and_index_must_match():
     assert not net.isna().any()
     with pytest.raises(ValueError):
         backtest(pos.iloc[:2], close, COST)
+
+
+def test_nan_position_raises_not_silently_long():
+    close = pd.Series([100.0, 101.0, 102.0, 103.0], index=_idx(4))
+    pos = pd.Series([1.0, 1.0, np.nan, 0.0], index=close.index)
+    with pytest.raises(ValueError, match=str(close.index[2])):
+        backtest(pos, close, COST)
+    with pytest.raises(ValueError, match=str(close.index[2])):
+        trade_returns(pos, pd.Series(0.0, index=close.index))
+
+
+def test_short_position_raises():
+    close = pd.Series([100.0, 101.0, 102.0, 103.0], index=_idx(4))
+    pos = pd.Series([0, -1, -1, 0], index=close.index)
+    with pytest.raises(ValueError, match=str(close.index[1])):
+        backtest(pos, close, COST)
+    with pytest.raises(ValueError):
+        backtest(pd.Series([0.0, 0.5, 0.0, 0.0], index=close.index), close, COST)
+
+
+def test_bool_and_int_positions_accepted_and_equal():
+    close = pd.Series([100.0, 101.0, 102.0, 101.0], index=_idx(4))
+    b = pd.Series([True, True, False, False], index=close.index)
+    nb = backtest(b, close, COST)
+    pd.testing.assert_series_equal(nb, backtest(b.astype(int), close, COST))
+    pd.testing.assert_series_equal(nb, backtest(b.astype(float), close, COST))
+    assert trade_returns(b.astype(int), nb) == trade_returns(b, nb)
+
+
+@pytest.mark.parametrize("bad", [0.0, -1.0, np.inf])
+def test_bad_close_raises_naming_index(bad):
+    close = pd.Series([100.0, 101.0, bad, 102.0], index=_idx(4))
+    pos = pd.Series(False, index=close.index)
+    with pytest.raises(ValueError, match=str(close.index[2])):
+        backtest(pos, close, COST)
+
+
+def test_empty_series_metrics_are_none():
+    s = summarize(pd.Series([], dtype=float), [], 8760)
+    assert s["bars"] == 0
+    assert s["n_trades"] == 0
+    assert s["net_return"] is None and s["max_drawdown"] is None
+    assert s["sharpe_bar"] is None and s["hit_rate"] is None
+
+
+def test_trade_returns_index_mismatch_raises():
+    idx = _idx(4)
+    pos = pd.Series([True, False, False, False], index=idx)
+    with pytest.raises(ValueError):
+        trade_returns(pos, pd.Series(0.0, index=_idx(5)[1:]))
