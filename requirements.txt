@@ -26,13 +26,17 @@ redis>=5.0
 #   chromadb            memory/base/long_term.py  - vector store backend
 #   grpcio              tools/adapters/grpc.py    - gRPC tool adapter
 #   msgpack             planning/utils/serialization.py - msgpack codec
-#   PyYAML              planning/utils/serialization.py - YAML codec
 #   opentelemetry-api   config/logging.py         - trace correlation in logs
 #
 # chromadb>=0.5
 # grpcio>=1.62
 # msgpack>=1.0
-# PyYAML>=6.0
 # opentelemetry-api>=1.25
+
+# --- A005 live market feed ----------------------------------------------
+# agents/A005_Market_Data_Intelligence: Binance WebSocket client + config/a005.yaml.
+# Unguarded imports: without them `cli run` dies with ImportError and the launcher respawns it.
+websockets>=12.0
+PyYAML>=6.0      # also planning/utils/serialization.py (YAML codec, guarded there)
 
 # NOTE: agent-level deps also exist (agents\A001_Blockchain_Intelligence\pyproject.toml)

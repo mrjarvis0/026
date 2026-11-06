@@ -60,6 +60,8 @@ def snapshot_view(symbol: str, now: Optional[float] = None, path: Optional[Path]
         return None
     if stale_ms is None or stale_ms > config.MARKET_STALE_S * 1000:
         return None
+    if max(age, 0.0) + stale_ms / 1000 > config.MARKET_STALE_S:     # file age and symbol silence add up
+        return None
     if price is None or price <= 0 or bid is None or ask is None:
         return None
     return MarketView(price, bid, ask, bids, asks, "a005", context)

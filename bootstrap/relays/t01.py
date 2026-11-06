@@ -6,7 +6,8 @@ collides with other agents) and turns each trade into validated envelopes:
 
 * ``t01.decision.entry`` when a trade opens, ``t01.decision.exit`` when it closes. A decision RECORD, not
   a trigger: real-mode trades are published too (the mode is in the data).
-* Idempotent by ``event_id`` (``make_event_id("t01", mode, id, kind)``); the cursors in
+* Idempotent by ``event_id`` (``make_event_id("t01", mode, id, opened_at, kind)`` — ``opened_at`` because ids restart at 1 in a recreated
+  ``trades.db``); the cursors in
   ``store.set_state("t01", ...)`` only avoid rescanning, so a lost cursor makes duplicates, not facts.
 """
 from __future__ import annotations
@@ -49,7 +50,7 @@ def _context(raw) -> dict | None:
 
 
 def _envelope(row: dict, kind: str, observed_at: str, data: dict, retrieved_at: str) -> dict:
-    event_id = make_event_id("t01", row["mode"], str(row["id"]), kind)
+    event_id = make_event_id("t01", row["mode"], str(row["id"]), row["opened_at"], kind)
     return {
         "event_id": event_id,
         "type": ENTRY if kind == "entry" else EXIT,

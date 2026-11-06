@@ -240,3 +240,28 @@ def test_relay_main_runs_the_t01_relay(t01db, tmp_path, monkeypatch):
     bus = tmp_path / "bus2.db"
     assert relay.main(["--once", "--db", str(bus)]) == 0
     assert ("t01.decision.entry", 1) in types(build_store(bus))
+
+
+def test_recreated_trades_db_with_reused_ids_still_reaches_the_bus(t01db, store, tmp_path):
+    """Defect: ids are AUTOINCREMENT per DB file, so a recreated trades.db restarted at id 1 and every new
+    trade hashed to an id already on the bus -> counted as a duplicate, never published."""
+    db, path1 = t01db
+    assert open_trade(db, opened_at="2026-11-04T10:00:00+00:00") == 1
+    assert relay_once(store, db_path=path1).published == 1
+    path2 = tmp_path / "recreated.db"
+    db.DB_PATH = path2                                            # the fixture restores the module on teardown
+    db.init_db()
+    assert open_trade(db, opened_at="2026-11-06T09:00:00+00:00") == 1       # same id, later trade
+    again = relay_once(store, db_path=path2)
+    assert (again.published, again.duplicates) == (1, 0)
+    assert len([e for e in store.read(0, 100) if e["source"] == "T01"]) == 2
+
+
+def test_event_id_pairs_entry_and_exit_by_opened_at(t01db):
+    db, path = t01db
+    tid = open_trade(db)
+    db.close_trade(tid, 110.0, 5.0, 10.0, "take profit")
+    entry, exit_ = to_envelopes(rows_of(path)[tid])
+    assert entry["event_id"] != exit_["event_id"]
+    assert entry["event_id"] == relay_t01.make_event_id("t01", "paper", str(tid), "2026-11-04T10:00:00+00:00", "entry")
+    assert exit_["event_id"] == relay_t01.make_event_id("t01", "paper", str(tid), "2026-11-04T10:00:00+00:00", "exit")

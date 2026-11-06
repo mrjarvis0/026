@@ -188,3 +188,11 @@ def test_rest_ticker_without_usable_last_raises_clear_error(tmp_path, last):
             return {"last": last, "bid": None, "ask": None}
     with pytest.raises(ValueError, match="REST ticker has no last price"):
         ms.get_market("BTC/USDT", now=NOW, path=tmp_path / "nope.json", rest=NoLast())
+
+
+def test_file_age_plus_symbol_stale_ms_is_judged_together(tmp_path):
+    """Each check alone passed (3 s file + 3 s silence) while the data was ~6 s old; the sum must fit MARKET_STALE_S."""
+    p = _write(tmp_path / "live.json", {"BTC/USDT": _row(stale_ms=3000)})
+    assert ms.snapshot_view("BTC/USDT", now=NOW + 3, path=p) is None
+    p = _write(tmp_path / "live.json", {"BTC/USDT": _row(stale_ms=1000)})
+    assert ms.snapshot_view("BTC/USDT", now=NOW + 1, path=p) is not None

@@ -1,5 +1,7 @@
 """Behavior tests for the derived-event detector, event ids and the atomic event log."""
 import json
+
+import pytest
 from datetime import datetime, timedelta, timezone
 
 from agents.A005_Market_Data_Intelligence.core import events as ev
@@ -115,3 +117,13 @@ def test_load_config_has_declared_keys():
     cfg = ev.load_config()
     assert cfg == {"burst_z": 5.0, "thin_spread_multiple": 3.0, "thin_min_samples": 300,
                    "cooldown_s": 300, "top_n": 20, "refresh_symbols_min": 60}
+
+
+def test_load_config_rejects_cooldown_below_the_event_id_bucket(tmp_path):
+    """event_id buckets time by BUCKET_S: a shorter cooldown would let two real episodes share one id."""
+    cfg = tmp_path / "a005.yaml"
+    cfg.write_text("cooldown_s: 299", encoding="utf-8")
+    with pytest.raises(ValueError, match="cooldown_s"):
+        ev.load_config(cfg)
+    cfg.write_text("cooldown_s: 300", encoding="utf-8")
+    assert ev.load_config(cfg)["cooldown_s"] == 300

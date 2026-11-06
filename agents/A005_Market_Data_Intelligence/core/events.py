@@ -21,7 +21,10 @@ BUCKET_S = 300
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
     with open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        cfg = yaml.safe_load(fh)
+    if cfg["cooldown_s"] < BUCKET_S:    # event_id buckets time by BUCKET_S: two episodes would share an id
+        raise ValueError(f"cooldown_s {cfg['cooldown_s']} is below the event-id bucket {BUCKET_S} s")
+    return cfg
 
 
 def event_id(symbol: str, kind: str, observed_at: datetime) -> str:

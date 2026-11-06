@@ -51,6 +51,19 @@ def monitor_once(store: EventStore, sources: list[str], max_age_s: float) -> lis
     return newly
 
 
+def _extra(module, store: EventStore):
+    """One extra relay's result; a crash inside it (bad YAML, non-sqlite error) is a rejection, so it cannot
+    take the A015 stale monitor down with it. StoreBusy still aborts the pass."""
+    try:
+        return module.relay_once(store)
+    except StoreBusy:
+        raise
+    except Exception as exc:
+        failed = relay_a015.RelayResult()
+        failed.rejected.append(f"{module.__name__.rsplit('.', 1)[-1]} relay failed: {type(exc).__name__}: {exc}")
+        return failed
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bootstrap.relay")
     parser.add_argument("--once", action="store_true", help="run one relay + monitor pass and exit")
@@ -60,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         store = build_store(args.db)
         result = relay_a015.relay_once(store)
-        for extra in (relay_a005.relay_once(store), relay_t01.relay_once(store)):
+        for extra in (_extra(relay_a005, store), _extra(relay_t01, store)):
             for field in ("published", "duplicates", "files", "health_updated"):
                 setattr(result, field, getattr(result, field) + getattr(extra, field))
             result.rejected = result.rejected + extra.rejected
