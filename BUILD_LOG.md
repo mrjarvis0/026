@@ -4641,3 +4641,27 @@ Process note: on this machine `python` resolves to a WindowsApps launcher stub t
 **Where the next session starts.** Decide the two misses (fixed-rate daemon tick `next_tick += 1`; set `price_source` from the exit loop or shorten the label lag), fix the T01 test `sys.modules` pollution, then re-run this measurement; after that the operator launches the app once and the idea-lab sub-project can start.
 
 **Re-measure after the tick-drift fix (180 s, 2026-11-06).** Daemon ticks now run on absolute monotonic deadlines (`start + n*interval`, overrun deadlines skipped and counted as `ticks_skipped`, `as_of` still wall clock). Live 180 s, 100 ms sampler: 181 distinct `as_of`, new `as_of` in 100 % of wall-clock seconds (1.000/s), interval mean 1.000 s / p95 1.010 / p99 1.013 / max 1.015, first-minute mean 1.0002 s vs last-minute 1.0000 s (drift gone; before: p95 1.133 s, 0.883/s, mean 1.03 to 1.09 s), `as_of` age p50 520 ms / p99 1001 ms, worst `stale_ms` 873 (BTC/USDT). An earlier 180 s run of the same build showed worst `stale_ms` 2961 and my first "0.82" fraction was a metric artifact (seconds aligned to tick phase), not a miss; one 3-minute run on one machine, the 600 s re-run is still open.
+
+## 2026-11-06 · Final review corrections (A005 live market feed + T01 wiring)
+
+Fix wave after the final whole-branch review of `feat/a005-market-feed`. Code fixes are in the commit "Final-review fixes" (MINOR-FIX); this section records the corrections to earlier statements and the disclosures the review asked for.
+
+**Corrections to earlier entries.**
+- The order-dependent test failure recorded in 2026-11-05 as "Not fixed" (T01 tests before `bootstrap` in one pytest process; `sys.modules` pollution by T03's `core` package) **was fixed** by commit 03f086b (an autouse fixture keeps T03 and its `core` package out of the process, plus a regression test). The "next session starts with fixing the `sys.modules` pollution" item is closed. Production `_t03_consensus` still mutates `sys.path`; that is harmless in T01's own process.
+- AGENTS.md section 3, A005 row: it said "OHLCV / quotes / orderbook across crypto, equities, FX". What exists is the Binance crypto spot feed only (1 s snapshot, order book, two derived events); the row text was corrected (targeted one-line replacement).
+
+**Measurement follow-up.** Tick-drift fix 36e720e and its 180 s re-measure: 1.000 new `as_of` per second, interval mean 1.000 s / p95 1.010 / p99 1.013, `as_of` age p50 520 ms / p99 1001 ms, worst `stale_ms` 873. An earlier 180 s run of the same build showed worst `stale_ms` 2961; that was not reproduced. The **600 s re-run is still OPEN**. The `price_source` label lag (17.95 s measured against a ~5 s target) is by design: the label is set once per 12 s cycle while the data path falls back per call. It stays a documented miss. A005 `runtime_verified` stays **false** (also: no network-cut test, no live exit).
+
+**Disclosures.**
+- *Paper results feeding the real-money gate.* Per-second PAPER exits (stops, targets, trailing ratchet judged on the 1 s last-trade snapshot price instead of the 12 s cycle) change the paper results that feed the real-trading accuracy gate (>= 70 % over >= 50 paper trades). The gate's history now mixes both exit regimes. **Operator question:** should the gate count restart from the deploy of this change?
+- *Real-mode price source.* In real mode the cycle's price (used for sizing and the real stop/target checks) now comes from A005's snapshot when it is fresh (Binance data, fresh within 5 s; the age and the symbol's `stale_ms` are now summed against `MARKET_STALE_S`). `real_engine.py` is unchanged.
+- *Launcher exit-code rule.* "Exit code 0 is not restarted" applies to **every** service (T01 uvicorn, dashboard, supervisor), not only A005: a gracefully stopped service stays down until the app is relaunched.
+
+**Fixes (tests first, RED then GREEN).**
+- Undeclared dependencies: `websockets>=12.0` and `PyYAML>=6.0` are now in the root `requirements.txt`; `test_requirements_a005.py` scans A005's non-test imports against it.
+- T01 relay event id now includes `opened_at` (`make_event_id("t01", mode, id, opened_at, kind)`): trade ids restart at 1 in a recreated `trades.db`, so new trades used to hash to ids already on the bus and were silently counted as duplicates. Entry and exit of one trade share the same `opened_at`. Nothing had been published to a real bus, so no migration.
+- `snapshot_view` rejects when file age + `stale_ms` exceeds `MARKET_STALE_S` (it accepted ~10 s old data against a documented 5 s).
+- `bootstrap/relay.py::main` isolates a crash inside the A005 or T01 relay as a rejection (`"<name> relay failed: <Type>: <msg>"`, exit 1) so the A015 stale monitor still runs; `StoreBusy` still aborts as before.
+- A005 `load_config` raises if `cooldown_s` is below the 300 s event-id bucket.
+
+**Deferred (not fixed on purpose):** the reset-paper lock, `bot.py` size, relay cursor-loop duplication, other minors.

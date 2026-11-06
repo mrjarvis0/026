@@ -109,7 +109,7 @@ agents:
     trust: 1
     enabled: true
     kernel_wired: true            # bus relay (bootstrap/relays/a005.py) + librarian records its events into brain namespace `markets`
-    runtime_verified: false       # measured 2026-11-05 (BUILD_LOG): p95 update interval 1.13 s (0.883/s < 0.9) and price_source fallback label 18 s (> 5 s) missed targets
+    runtime_verified: false       # 2026-11-06: update rate OK after the tick fix (1.000/s, p95 1.010 s, 180 s run); false because price_source label lag (17.95 s vs ~5 s) is by design but a documented miss, no network-cut test, no live exit, 600 s re-run open
     execution_agent: false
     origin: "Built in 026 2026-11-04 (feat/a005-market-feed); replaces the empty scaffold"
 
