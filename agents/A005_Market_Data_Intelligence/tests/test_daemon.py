@@ -197,6 +197,58 @@ def test_symbol_maintenance_failure_does_not_end_the_loop(tmp_path, monkeypatch)
          log_dir=tmp_path / "events", interval_s=0.02, watchlist_path=tmp_path / "wl.json")
 
 
+class FakeTime:
+    """Fake monotonic clock + sleep: sleeping just moves the clock; work is simulated by `spend`."""
+    def __init__(self):
+        self.now = 1000.0
+
+    def monotonic(self):
+        return self.now
+
+    async def sleep(self, delay):
+        self.now += delay
+        await asyncio.sleep(0)
+
+    def spend(self, seconds):
+        self.now += seconds
+
+
+def _scheduled_ticks(tmp_path, monkeypatch, work, n_ticks):
+    """Run the daemon on a fake monotonic clock; return tick start offsets (s since loop start)."""
+    ft, starts, real = FakeTime(), [], daemon.build_snapshot
+    t0 = ft.now
+
+    def build(state, now_ms):
+        if len(starts) < n_ticks:
+            starts.append(ft.now - t0)
+            ft.spend(work(len(starts) - 1))
+        return real(state, now_ms)
+
+    monkeypatch.setattr(daemon, "build_snapshot", build)
+
+    async def driver(stop):
+        await _until(lambda: len(starts) >= n_ticks)
+
+    _run(driver, symbols=["BTC/USDT"], connect=Connector(), snapshot_path=tmp_path / "live.json",
+         log_dir=tmp_path / "events", interval_s=1.0, monotonic=ft.monotonic, sleep=ft.sleep)
+    return starts
+
+
+def test_ticks_stay_on_absolute_deadlines_despite_work_time(tmp_path, monkeypatch):
+    starts = _scheduled_ticks(tmp_path, monkeypatch, lambda i: 0.07, 100)
+    assert len(starts) == 100
+    assert starts[99] == pytest.approx(99.0, abs=0.001)  # a work+sleep loop would be at ~106.9
+    assert all(b - a == pytest.approx(1.0, abs=0.001) for a, b in zip(starts, starts[1:]))
+
+
+def test_overrunning_tick_skips_deadlines_without_bursting(tmp_path, monkeypatch, caplog):
+    caplog.set_level("INFO", logger="a005.daemon")
+    starts = _scheduled_ticks(tmp_path, monkeypatch, lambda i: 2.5 if i == 0 else 0.01, 4)
+    # tick 0 ends at 2.5 s: deadlines 1.0 and 2.0 are missed, the next tick is at 3.0, not a burst at 2.5
+    assert starts == [pytest.approx(v, abs=0.001) for v in (0.0, 3.0, 4.0, 5.0)]
+    assert "ticks_skipped=2" in caplog.text
+
+
 def test_watchlist_change_is_picked_up_without_a_rest_refresh(tmp_path):
     wl, conn = tmp_path / "wl.json", Connector()
 

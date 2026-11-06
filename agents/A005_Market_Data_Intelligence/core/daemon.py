@@ -12,7 +12,7 @@ from pathlib import Path
 import websockets
 
 from .events import EVENT_LOG_DIR, EventDetector, append_events, load_config
-from .feed import run_feed
+from .feed import _pause, run_feed
 from .snapshot import SNAPSHOT_PATH, STALE_AFTER_MS, build_snapshot, write_snapshot
 from .state import MarketState
 from .symbols import WATCHLIST_PATH, merged, read_watchlist, top_by_volume
@@ -35,9 +35,14 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
                      connect=websockets.connect, snapshot_path: Path = SNAPSHOT_PATH,
                      log_dir: Path = EVENT_LOG_DIR, interval_s: float = 1.0, clock=time.time,
                      refresh=None, config: dict | None = None,
-                     watchlist_path: Path = WATCHLIST_PATH) -> None:
+                     watchlist_path: Path = WATCHLIST_PATH, monotonic=time.monotonic,
+                     sleep=asyncio.sleep) -> None:
     """`symbols` pins a fixed list (no REST, no watchlist). Otherwise the list is
-    `merged(refresh(), watchlist)`; `refresh` defaults to the Top-N by 24 h quote volume."""
+    `merged(refresh(), watchlist)`; `refresh` defaults to the Top-N by 24 h quote volume.
+
+    Ticks run on absolute deadlines `start + n * interval_s` of `monotonic` (work time does not
+    accumulate as drift); `as_of` and event times still come from the wall `clock`. A tick that
+    overruns skips the deadlines it missed (no catch-up burst) and counts them in `ticks_skipped`."""
     cfg = {**load_config(), **(config or {})}
     refresh_s = cfg["refresh_symbols_min"] * 60
     fetch = None if symbols is not None else (refresh or (lambda: top_by_volume(cfg["top_n"])))
@@ -52,7 +57,7 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
     refresh_task: asyncio.Task | None = None
     logged: dict[str, float] = {}
     pending: list[dict] = []  # detected but not yet durably written (the detector already advanced)
-    ticks = failed = 0
+    ticks = failed = ticks_skipped = 0
 
     def log_once(msg: str, now: float) -> None:
         if now - logged.get(msg, -LOG_EVERY_S) >= LOG_EVERY_S:
@@ -126,6 +131,7 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
         guard("event write", now, flush, at, now)
 
     feed_task: asyncio.Task | None = None
+    start, n = monotonic(), 0  # n = index of the deadline the current tick belongs to
     try:
         while not stop.is_set():
             now = clock()
@@ -136,10 +142,10 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
                     run_feed(state, lambda: current, stop, connect=connect, clock=clock))
             guard("symbol maintenance", now, maintain_symbols, now)
             tick(now)
-            try:
-                await asyncio.wait_for(stop.wait(), interval_s)
-            except TimeoutError:
-                pass
+            m = int((monotonic() - start) // interval_s) + 1  # the next deadline still in the future
+            ticks_skipped += m - (n + 1)
+            n = m
+            await _pause(stop, max(0.0, start + n * interval_s - monotonic()), sleep)
     finally:
         stop.set()
         for t in (feed_task, refresh_task):
@@ -149,5 +155,5 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
             await asyncio.gather(feed_task, return_exceptions=True)  # feed marks itself 'down' on the way out
         tick(clock())  # final, honest snapshot: feed state is 'down'
         bars = sum(len(s.bars) for s in state.symbols.values())
-        log.info("daemon stopped: ticks=%d failed_ticks=%d bars_held=%d bad_messages=%d symbol_errors=%d",
-                 ticks, failed, bars, state.bad_messages, state.symbol_errors)
+        log.info("daemon stopped: ticks=%d ticks_skipped=%d failed_ticks=%d bars_held=%d bad_messages=%d symbol_errors=%d",
+                 ticks, ticks_skipped, failed, bars, state.bad_messages, state.symbol_errors)
