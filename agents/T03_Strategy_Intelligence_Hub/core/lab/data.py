@@ -67,7 +67,13 @@ def file_sha1(path: Path | str) -> str:
 # --- reading (damage tolerant) ----------------------------------------------------
 
 def _decompress_prefix(raw: bytes) -> bytes:
-    """Whatever decompresses cleanly from the start of a gzip stream; never raises."""
+    """Decompressed bytes of a gzip stream; never raises.
+
+    Truncation (stream just ends, ``eof`` False) keeps the valid prefix. ANY stream error
+    (bad code/distance mid-stream, CRC/length mismatch at the end) means the file is
+    untrusted: a flipped bit can leave every line parseable with a wrong digit, so
+    nothing is returned. Trailing bytes after a clean end of stream are ignored.
+    """
     d = zlib.decompressobj(wbits=31)
     out = bytearray()
     try:
@@ -76,8 +82,12 @@ def _decompress_prefix(raw: bytes) -> bytes:
             if d.eof:
                 break
     except (zlib.error, EOFError, OSError, ValueError):
-        pass
+        return b""
     return bytes(out)
+
+
+def _ohlcv_ok(o: float, h: float, l: float, c: float, v: float) -> bool:
+    return l > 0 and h >= max(o, c) and l <= min(o, c) and v >= 0
 
 
 def _parse_row(line: str) -> tuple[pd.Timestamp, list[float]] | None:
@@ -89,7 +99,7 @@ def _parse_row(line: str) -> tuple[pd.Timestamp, list[float]] | None:
         vals = [float(p) for p in parts[1:]]
     except ValueError:
         return None
-    if not all(math.isfinite(v) for v in vals):
+    if not all(math.isfinite(v) for v in vals) or not _ohlcv_ok(*vals):
         return None
     return pd.Timestamp(ts), vals
 
@@ -153,7 +163,12 @@ def _write_atomic(path: Path, df: pd.DataFrame) -> None:
 
 
 def _clean_fetched(df: pd.DataFrame, tf_seconds: int, now: datetime) -> pd.DataFrame:
-    """UTC, numeric, finite, de-duplicated, sorted, and without the still-forming bar."""
+    """UTC, numeric, finite, de-duplicated, sorted, without the still-forming bar.
+
+    Raises ValueError (naming the first offending timestamp) if a complete bar violates
+    Low > 0, High >= max(Open, Close), Low <= min(Open, Close), Volume >= 0: invalid
+    exchange data is never stored.
+    """
     df = df[COLUMNS].apply(pd.to_numeric, errors="coerce")
     idx = pd.DatetimeIndex(df.index)
     df.index = idx.tz_localize("UTC") if idx.tz is None else idx.tz_convert("UTC")
@@ -161,7 +176,12 @@ def _clean_fetched(df: pd.DataFrame, tf_seconds: int, now: datetime) -> pd.DataF
     df = df[df.apply(lambda col: col.map(math.isfinite)).all(axis=1)]
     df = df[~df.index.duplicated(keep="last")].sort_index()
     complete = df.index + pd.Timedelta(seconds=tf_seconds) <= pd.Timestamp(now)
-    return df[complete].astype(float)
+    df = df[complete].astype(float)
+    ok = df.apply(lambda r: _ohlcv_ok(r.Open, r.High, r.Low, r.Close, r.Volume), axis=1)
+    if len(df) and not ok.all():
+        bad = df.index[~ok.to_numpy()][0]
+        raise ValueError(f"invalid OHLCV row at {bad.strftime(_TS_FMT)}: {df.loc[bad].to_dict()}")
+    return df
 
 
 def ensure_klines(symbol: str, tf: str, start: str, end: str, *,
@@ -171,7 +191,9 @@ def ensure_klines(symbol: str, tf: str, start: str, end: str, *,
     ``start``/``end`` are ``YYYY-MM-DD`` (UTC). ``end`` is clamped to today UTC and the
     still-forming last bar is dropped. An existing cache is resumed from its last good
     bar's date (that day is refetched and de-duplicated, newest row wins); a requested
-    ``start`` earlier than the cache's first bar refetches from ``start``.
+    ``start`` earlier than the cache's first bar refetches from ``start``. A hole older
+    than the resume day is only reported by ``continuity`` and is never repaired, unless
+    a request with an earlier ``start`` refetches it.
     """
     step = _tf_seconds(tf)
     if fetch is None:
@@ -218,7 +240,7 @@ def continuity(df: pd.DataFrame, tf: str) -> dict:
     step = pd.Timedelta(seconds=_tf_seconds(tf))
     idx = pd.DatetimeIndex(df.index).unique().sort_values()
     if len(idx) == 0:
-        return {"expected": 0, "present": 0, "missing": 0, "gaps": []}
+        return {"expected": 0, "present": 0, "missing": 0, "n_gaps": 0, "gaps": []}
     expected = int(round((idx[-1] - idx[0]) / step)) + 1
     gaps = []
     for a, b in zip(idx[:-1], idx[1:]):
@@ -251,8 +273,13 @@ def top_symbols(n: int = 20, quote: str = "USDT", fetch: Callable[[], list[dict]
 
     Excluded: bases in PEGGED_BASES and pairs whose 24 h (high-low)/last < 0.005. Rows
     with missing, zero or non-numeric fields are skipped, never guessed.
+
+    Network/JSON errors propagate (URLError, HTTPError, JSONDecodeError). ValueError
+    ("no usable tickers") if the response is not a list or no row survives parsing.
     """
     tickers = (fetch or _http_tickers)()
+    if not isinstance(tickers, list):
+        raise ValueError("no usable tickers")
     ranked = []
     for t in tickers:
         sym = t.get("symbol") if isinstance(t, dict) else None
@@ -267,5 +294,7 @@ def top_symbols(n: int = 20, quote: str = "USDT", fetch: Callable[[], list[dict]
         if (hi - lo) / last < MIN_BAND:
             continue
         ranked.append((qv, f"{base}/{quote}"))
+    if not ranked:
+        raise ValueError("no usable tickers")
     ranked.sort(key=lambda r: -r[0])
     return [s for _, s in ranked[: max(n, 0)]]

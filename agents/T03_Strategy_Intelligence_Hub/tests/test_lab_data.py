@@ -20,6 +20,7 @@ from core.lab import data as lab_data
 
 NOW = datetime(2024, 1, 10, 12, 30, tzinfo=timezone.utc)
 HEADER = "ts,Open,High,Low,Close,Volume"
+LATE = datetime(2024, 3, 1, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
@@ -175,13 +176,122 @@ def test_corrupt_tail_is_dropped_and_redownloaded():
     assert fake4.calls[0][2] == "2024-01-01"
     assert len(lab_data.load("BTC/USDT", "1h")) == 4 * 24
 
-    # (e) mid-stream bit flip: decoded prefix kept, rest redownloaded, no raise
+    # (e) mid-stream bit flip: the CRC/stream error makes the file untrusted -> full
+    # redownload from start; the result equals the fetched truth VALUE FOR VALUE
     raw = bytearray(path.read_bytes())
     raw[len(raw) // 2] ^= 0xFF
     path.write_bytes(bytes(raw))
-    _ensure(FakeFetch(), end="2024-01-04")
+    fake5 = FakeFetch()
+    _ensure(fake5, end="2024-01-04")
+    assert fake5.calls[0][2] == "2024-01-01"
+    _assert_same(lab_data.load("BTC/USDT", "1h"), fake("BTC/USDT", "1h", "2024-01-01", "2024-01-04"))
+
+
+def _assert_same(df, truth):
+    assert len(df) == len(truth)
+    assert (df.index == truth.index).all()
+    assert np.array_equal(df[lab_data.COLUMNS].to_numpy(), truth[lab_data.COLUMNS].to_numpy())
+
+
+def test_truncated_tail_still_recovers_valid_prefix():
+    path = _ensure(FakeFetch(), end="2024-01-04")
+    truth = FakeFetch()("BTC/USDT", "1h", "2024-01-01", "2024-01-04")
+    good = path.read_bytes()
+    path.write_bytes(good[: int(len(good) * 0.6)])
+    prefix = lab_data.load("BTC/USDT", "1h")
+    assert 0 < len(prefix) < len(truth)
+    _assert_same(prefix, truth.iloc[: len(prefix)])
+
+
+def test_random_bit_flips_never_yield_wrong_values():
+    import random  # 720 rows: several 4 KiB chunks, as in real caches
+    path = _ensure(FakeFetch(), end="2024-01-30", now=LATE)
+    good = path.read_bytes()
+    truth = FakeFetch()("BTC/USDT", "1h", "2024-01-01", "2024-01-30")
+    rng = random.Random(7)
+    for _ in range(200):
+        raw = bytearray(good)
+        raw[rng.randrange(len(raw))] ^= 1 << rng.randrange(8)
+        path.write_bytes(bytes(raw))
+        try:
+            got = lab_data.load("BTC/USDT", "1h")
+            # equal, or (a flip that makes the stream look truncated) a correct prefix
+            _assert_same(got, truth.iloc[: len(got)])
+        except ValueError:
+            pass  # a clear error is fine; different values are not
+        _ensure(FakeFetch(), end="2024-01-30", now=LATE)
+        _assert_same(lab_data.load("BTC/USDT", "1h"), truth)
+
+
+def _bad_row_fetch(kind):
+    def fetch(symbol, timeframe, start, end):
+        df = FakeFetch()(symbol, timeframe, start, end)
+        t = df.index[5]
+        if kind == "low_gt_open":
+            df.loc[t, "Low"] = df.loc[t, "Open"] + 10
+        elif kind == "high_lt_close":
+            df.loc[t, "High"] = df.loc[t, "Close"] - 1
+        elif kind == "neg_volume":
+            df.loc[t, "Volume"] = -1.0
+        elif kind == "zero_low":
+            df.loc[t, ["Open", "Low"]] = [0.0, 0.0]
+        return df
+    return fetch
+
+
+@pytest.mark.parametrize("kind", ["low_gt_open", "high_lt_close", "neg_volume", "zero_low"])
+def test_fetched_row_violating_ohlcv_invariants_raises_and_is_not_stored(kind):
+    bad_ts = FakeFetch()("BTC/USDT", "1h", "2024-01-01", "2024-01-02").index[5]
+    with pytest.raises(ValueError, match=bad_ts.strftime("%Y-%m-%dT%H:%M:%SZ")):
+        _ensure(_bad_row_fetch(kind), end="2024-01-02")
+    assert not lab_data.cache_path("BTC/USDT", "1h").exists()
+
+
+def test_cached_row_violating_ohlcv_invariants_ends_the_valid_prefix():
+    path = lab_data.cache_path("BTC/USDT", "1h")
+    truth = FakeFetch()("BTC/USDT", "1h", "2024-01-01", "2024-01-02")
+    lines = [HEADER]
+    for i, (ts, r) in enumerate(truth.iterrows()):
+        o, h, l, c, v = (float(r[k]) for k in lab_data.COLUMNS)
+        if i == 7:
+            h = min(o, c) - 1  # High below Open/Close
+        lines.append(f"{ts.strftime('%Y-%m-%dT%H:%M:%SZ')},{o!r},{h!r},{l!r},{c!r},{v!r}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", newline="\n") as fh:
+        fh.write("\n".join(lines) + "\n")
     df = lab_data.load("BTC/USDT", "1h")
-    assert len(df) == 4 * 24 and not df.isna().any().any()
+    assert len(df) == 7
+    fake = FakeFetch()
+    _ensure(fake, end="2024-01-02")
+    assert fake.calls[0][2] == "2024-01-01"
+    _assert_same(lab_data.load("BTC/USDT", "1h"), truth)
+
+
+def test_temp_file_removed_and_old_cache_intact_when_replace_fails(monkeypatch):
+    path = _ensure(FakeFetch(), end="2024-01-02")
+    before = path.read_bytes()
+
+    def boom(*a, **k):
+        raise OSError("disk says no")
+
+    monkeypatch.setattr(lab_data.os, "replace", boom)
+    with pytest.raises(OSError):
+        _ensure(FakeFetch(), end="2024-01-05")
+    monkeypatch.undo()
+    assert path.read_bytes() == before
+    assert [p.name for p in path.parent.iterdir()] == [path.name]
+
+
+def test_forming_bar_boundary_is_exact():
+    world = "2024-01-10T12:00:00Z"
+    _ensure(FakeFetch(world_end=world), start="2024-01-09", end="2024-01-10",
+            now=datetime(2024, 1, 10, 12, 0, 0, tzinfo=timezone.utc))
+    # bar 11:00 closes exactly at now: complete. bar 12:00 is forming.
+    assert lab_data.load("BTC/USDT", "1h").index[-1] == pd.Timestamp("2024-01-10T11:00:00Z")
+    lab_data.cache_path("BTC/USDT", "1h").unlink()
+    _ensure(FakeFetch(world_end=world), start="2024-01-09", end="2024-01-10",
+            now=datetime(2024, 1, 10, 11, 59, 59, tzinfo=timezone.utc))
+    assert lab_data.load("BTC/USDT", "1h").index[-1] == pd.Timestamp("2024-01-10T10:00:00Z")
 
 
 def test_failed_fetch_leaves_cache_untouched():
@@ -242,7 +352,7 @@ def test_continuity_caps_listed_gaps_at_20_largest_first_and_handles_empty():
     assert sizes == sorted(sizes, reverse=True)
     assert rep["missing"] == sum((i % 5) + 1 for i in range(29))
     empty = lab_data.continuity(pd.DataFrame(), "1h")
-    assert empty == {"expected": 0, "present": 0, "missing": 0, "gaps": []}
+    assert empty == {"expected": 0, "present": 0, "missing": 0, "n_gaps": 0, "gaps": []}
 
 
 def _t(sym, qv, hi, lo, last):
@@ -269,3 +379,13 @@ def test_top_symbols_excludes_pegged_by_name_and_band():
     assert got == ["BTC/USDT", "ETH/USDT", "JUP/USDT", "SYRUP/USDT"]
     assert lab_data.top_symbols(n=2, fetch=lambda: tickers) == ["BTC/USDT", "ETH/USDT"]
     assert lab_data.top_symbols(n=0, fetch=lambda: tickers) == []
+
+
+def test_top_symbols_band_boundary_and_no_usable_tickers():
+    # (101-100)/200 is exactly 0.005 in IEEE arithmetic: NOT below the threshold -> kept
+    keep = _t("EDGEUSDT", "10", "101", "100", "200")
+    drop = _t("FLATUSDT", "20", "100.9", "100", "200")  # 0.0045 -> excluded
+    assert lab_data.top_symbols(fetch=lambda: [keep, drop]) == ["EDGE/USDT"]
+    for bad in ([], [_t("BADUSDT", "x", "2", "1", "1.5")], {"code": -1}, None):
+        with pytest.raises(ValueError, match="no usable tickers"):
+            lab_data.top_symbols(fetch=lambda bad=bad: bad)
