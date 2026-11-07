@@ -22,7 +22,7 @@
 
 | Layer | Series | Can it act on the world? | Trust (§6 of `AGENTS.md`) | Members today |
 |---|---|---|---|---|
-| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes | A001, A002, A007 *(A006 scaffolded; A003–A005 reserved)* |
+| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes *(A005 is the exception: trust 1 in its manifest and the registry)* | A001, A002, A005, A007 *(A006 scaffolded; A003–A004 reserved)* |
 | **Execution** | `T0N` | Yes — but **gated** (ADR-0002): paper-trade proof required before real orders, real orders must pass the sentinel gate. | not yet assigned — see [§4](#4-open-item-t01-is-not-yet-onboarded) | T01; T02 *(simulation only — never places an order, so by the one-line test below it is really intelligence‑flavoured; numbering is an open call, see §2)* |
 | **Platform** | actor | Runs the fleet itself — not a domain question-answerer. | 3 — human-adjacent | `orchestrator`, `sentinel`, `librarian`, `operator-io` |
 
@@ -44,8 +44,10 @@ read-only intelligence agent would make the name lie about
 | `A001` | Blockchain Intelligence | Intelligence | On-chain: whales, flows, anomaly | substantial | ✅ `agent.yaml` + `config/agents/registry.yaml` |
 | `A002` | News Intelligence | Intelligence | Fake-news / rumor / market impact | substantial | ✅ `agent.yaml` + `config/agents/registry.yaml` |
 | `A007` | Public-Record Intelligence | Intelligence | Government/insider records — Congress & insider trades, 13F, lobbying, patents, clinical trials | partial (pipeline + 2 detectors + tests; ingestion **mock-only**, no live fetch/CLI — merged 2026-09-18) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS) |
-| `T01` | Smart Binance Intelligence | Execution | Binance spot trading — paper-trade now, real orders locked behind a 70%-accuracy gate | built (live FastAPI dashboard; paper trading with fee-aware PnL, ATR/trailing stops, VWAP confluence, loss reflection — see agent.md §8, updated 2026-09-18) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS; corrected 2026-10-28 — see [§4](#4-open-item-t01-is-not-yet-onboarded)) |
+| `A005` | Market Data Intelligence | Intelligence | Crypto spot microstructure — Binance public WebSocket (Top-20 USDT pairs by 24 h volume + `data/market/watchlist.json`): 1 s klines, order-book imbalance, spread, volatility, taker flow; overwrites `data/market/live.json` every second and records `a005.market.volatility_burst` / `a005.market.liquidity_thin` on state entry | partial (built 2026-11-04: feed, snapshot, 2 detectors at `implemented` / unmeasured, CLI `run`/`doctor`/`snapshot`, own test suite; live-smoke-tested ~20 s only) | ✅ `agent.yaml` + `config/agents/registry.yaml` (trust 1, `execution_enabled: false`, **kernel-wired**: `bootstrap/relays/a005.py` -> bus, librarian -> brain `markets`; `runtime_verified: false`) |
+| `T01` | Smart Binance Intelligence | Execution | Binance spot trading — paper-trade now, real orders locked behind a 70%-accuracy gate | built (live FastAPI dashboard; paper trading with fee-aware PnL, ATR/trailing stops, VWAP confluence, loss reflection — see agent.md §8, updated 2026-09-18; **2026-11-04: prices from A005's live snapshot with REST fallback, per-second paper exits, `entry_context` on every trade**) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS; corrected 2026-10-28 — see [§4](#4-open-item-t01-is-not-yet-onboarded)); **kernel-wired 2026-11-04**: `bootstrap/relays/t01.py` publishes `t01.decision.entry` / `t01.decision.exit` from a read-only view of `trades.db`, brain namespace `trading`; no typed tools yet; real order path unchanged (self-gated, no sentinel money-gate yet) |
 | `T02` | Swarm Trading Intelligence | Execution* | Market consensus: a 1000-bot agent-based swarm simulating how a market reacts to a trade event | built (swarm sim + SQLite store + CLI; 4 tests pass) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS) |
+| `T03` | Strategy Intelligence Hub | Execution | Multi-strategy hub: scanner consensus, backtests, MTF + candle predictor, testnet futures scalper; **Idea Lab** (`core/lab/`, `scripts/lab.py`, 2026-11-07): tests 2520 long-only ideas on real Binance klines with a 4-stage funnel and a null calibration — both first real runs said `NO EDGE FOUND`; recommends and trades nothing | partial (T03 tests 209 pass; lab data under git-ignored `data/research/`) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel HOLD: no `evidence.detectors`, capped to trust 1) |
 
 **\*T02's numbering is an open call.** By §1's one-line test — *does it ever place
 an order?* — T02 is **No** (`execution_enabled: false`, reports simulated reactions
@@ -55,7 +57,7 @@ branch gave it; renumbering it into the `A`-series (e.g. a Market/Consensus slot
 is a decision left to the operator. Unlike T01, T02 **is** registered in the fleet
 contract and passes the sentinel scan.
 
-*(Reserved, not yet built: `A003` DeFi Flow, `A004` Sentiment, `A005` Market Data
+*(Reserved, not yet built: `A003` DeFi Flow, `A004` Sentiment. `A005` Market Data was built 2026-11-04
 — `AGENTS.md` §3. `A006` Macro/Econ is **scaffolded** — manifest + README,
 `enabled: false`, no pipeline yet.)*
 
@@ -132,8 +134,8 @@ server) and `S120` (Whale Options, a separate local MCP); the Broker SDK is
 | `trackers_*` — 10 of 18 datasets (Congress trades, insider Forms 3/4/5, 13F, lobbying, campaign finance, PAC, patents, clinical trials, FDA, hearings) | **`A007`** *(new, scaffolded)* | New agent | Doesn't fit `A004`/`A006` without blurring both — see [`agents/A007_Public_Record_Intelligence/README.md`](../../agents/A007_Public_Record_Intelligence/README.md) |
 | `trackers_*` — COT, Fed communications, legislation | `A006` Macro/Econ *(reserved)* | Upgrade — first real source | Matches `A006`'s existing domain (rates, indicators, filings) |
 | `trackers_*` — Wikipedia pageviews | `A004` Sentiment *(reserved)* | Upgrade — first real source | Attention/interest proxy, not a filing |
-| `edge_*` (Edge Stats — historical win-rate, N + 95% CI) | `A005` Market Data *(reserved)* | Upgrade — first real source | Matches `A005`'s domain (OHLCV/quotes/orderbook) |
-| Whale Options (16 local tools — options prints, net GEX) | `A005` Market Data *(reserved)* | Upgrade | Same domain as Edge Stats — market microstructure |
+| `edge_*` (Edge Stats — historical win-rate, N + 95% CI) | `A005` Market Data *(built 2026-11-04 on Binance public data; this source still unbuilt)* | Upgrade — first real source | Matches `A005`'s domain (OHLCV/quotes/orderbook) |
+| Whale Options (16 local tools — options prints, net GEX) | `A005` Market Data *(built 2026-11-04; this source still unbuilt)* | Upgrade | Same domain as Edge Stats — market microstructure |
 | `library_*` (850+ trading concepts + Pine source) | `librarian` → `brain/global/` (Platform) | Upgrade | Shared reference, not agent-specific — any agent can cite it |
 | `propfirms_*` (Monte Carlo pass-probability simulator) | `T01` (existing, built) | Upgrade — new tool/skill | Stateless calculator, not an evidence-gathering agent; T01 already does paper-trade-before-real gating — same job |
 | `journal_*` (OAuth) + Broker SDK (local, operator's own keys) | **Open question** | Not assigned | Operator's own trading data, doesn't fit A001–A006's "external world" domains. See `PROJECT_STATE.md` → *Open questions for the operator* |

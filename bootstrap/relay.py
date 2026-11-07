@@ -1,6 +1,6 @@
 """Relay + health monitor CLI.   python -m bootstrap.relay --once
 
-Publishes A015's new facts to the event bus, records source health, and — for every polled source
+Publishes A015's, A005's and T01's new facts to the event bus, records source health, and — for every polled source
 that is stale or never seen — publishes one ``system.source.stale`` per outage (platform source
 ``SYS``). Exit 1 if the store is busy or anything was rejected.
 """
@@ -9,7 +9,9 @@ from __future__ import annotations
 import argparse
 from datetime import timezone
 
+from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
+from bootstrap.relays import t01 as relay_t01
 from bootstrap.wire import build_store, load_bus_config
 from orchestrator.event_bus.envelope import make_event_id
 from orchestrator.event_bus.store import EventStore, StoreBusy
@@ -49,6 +51,19 @@ def monitor_once(store: EventStore, sources: list[str], max_age_s: float) -> lis
     return newly
 
 
+def _extra(module, store: EventStore):
+    """One extra relay's result; a crash inside it (bad YAML, non-sqlite error) is a rejection, so it cannot
+    take the A015 stale monitor down with it. StoreBusy still aborts the pass."""
+    try:
+        return module.relay_once(store)
+    except StoreBusy:
+        raise
+    except Exception as exc:
+        failed = relay_a015.RelayResult()
+        failed.rejected.append(f"{module.__name__.rsplit('.', 1)[-1]} relay failed: {type(exc).__name__}: {exc}")
+        return failed
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bootstrap.relay")
     parser.add_argument("--once", action="store_true", help="run one relay + monitor pass and exit")
@@ -58,9 +73,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         store = build_store(args.db)
         result = relay_a015.relay_once(store)
+        for extra in (_extra(relay_a005, store), _extra(relay_t01, store)):
+            for field in ("published", "duplicates", "files", "health_updated"):
+                setattr(result, field, getattr(result, field) + getattr(extra, field))
+            result.rejected = result.rejected + extra.rejected
         sources = [f"A015:{e}" for e in cfg["a015_exchanges"]]
         max_age = cfg["a015_every_min"] * 60 * cfg["stale_factor"]
         newly_stale = monitor_once(store, sources, max_age)
+        newly_stale += monitor_once(store, [relay_a005.SOURCE], cfg["a005_stale_s"])
     except StoreBusy as exc:
         print(f"[relay] bus database busy: {exc}")
         return 1

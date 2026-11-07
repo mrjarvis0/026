@@ -82,7 +82,7 @@ agents:
     status: substantial
     trust: 2
     enabled: true
-    kernel_wired: false           # SP-4 pending — standalone service, not bus/brain-wired
+    kernel_wired: true            # 2026-11-04: trades -> t01.decision.* via bootstrap/relays/t01.py (read-only on its DB); brain ns `trading`; reads A005 live.json
     runtime_verified: true        # 2026-10-28 — 53 tests pass (agents/T01_*/tests)
     execution_agent: true         # FIRST execution_enabled member; real order path is internally triple-gated
     origin: "Built in 026; registered 2026-09-18 as a T-series execution agent"
@@ -99,6 +99,19 @@ agents:
     runtime_verified: true        # 2026-10-28 — 37 agent tests pass (fake exchange; no live poll run); cli doctor + demo OK
     execution_agent: false
     origin: "Built in Hermes; rebuilt + registered + kernel-wired in 026 2026-09-21 (38 MB runtime snapshot excluded)"
+
+  A005:
+    dir: agents/A005_Market_Data_Intelligence
+    manifest: agents/A005_Market_Data_Intelligence/agent.yaml
+    name: "Market Data Intelligence"
+    domain: "Crypto spot microstructure — 1 s klines, order-book imbalance, spread, volatility, taker flow (Binance public data)"
+    status: partial
+    trust: 1
+    enabled: true
+    kernel_wired: true            # bus relay (bootstrap/relays/a005.py) + librarian records its events into brain namespace `markets`
+    runtime_verified: false       # 2026-11-06: update rate OK after the tick fix (1.000/s, p95 1.010 s, 180 s run); false because price_source label lag (17.95 s vs ~5 s) is by design but a documented miss, no network-cut test, no live exit, 600 s re-run open
+    execution_agent: false
+    origin: "Built in 026 2026-11-04 (feat/a005-market-feed); replaces the empty scaffold"
 
   T03:
     dir: agents/T03_Strategy_Intelligence_Hub

@@ -13,15 +13,21 @@ from orchestrator.event_bus.store import ConsumeStats, EventStore
 
 NAME = "librarian"
 NAMESPACE = "markets"
-TYPES = ["a015.*"]
+TYPES = ["a015.*", "a005.*", "t01.*"]
+
+
+def namespace_for(event: dict) -> str:
+    """T01 decisions go to `trading`; market facts (A015, A005) to `markets`."""
+    return "trading" if str(event.get("type", "")).startswith("t01.") else NAMESPACE
 
 
 def librarian_handler(brain: Brain) -> Callable[[dict], None]:
     def handle(event: dict) -> None:
+        namespace = namespace_for(event)
         key = f"event:{event['event_id']}"
-        if brain.history(NAMESPACE, key):          # already recorded: redelivery is a no-op
+        if brain.history(namespace, key):          # already recorded: redelivery is a no-op
             return
-        brain.write(NAMESPACE, key, {k: v for k, v in event.items() if k != "seq"}, by=NAME)
+        brain.write(namespace, key, {k: v for k, v in event.items() if k != "seq"}, by=NAME)
 
     return handle
 

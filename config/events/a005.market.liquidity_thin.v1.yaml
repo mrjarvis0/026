@@ -1,0 +1,6 @@
+type: a005.market.liquidity_thin
+schema_version: 1
+platform: false
+data:
+  required: {symbol: str, measured: dict}
+  optional: {observed_window_s: int}

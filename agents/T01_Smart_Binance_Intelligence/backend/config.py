@@ -101,6 +101,13 @@ T03_ENABLED = _get_bool("T03_ENABLED", True)
 T03_SYMBOL = os.getenv("T03_SYMBOL", "BTC/USDT")
 T03_TIMEFRAME = os.getenv("T03_TIMEFRAME", "1h")
 
+# --- A005 market feed (live snapshot read by T01; REST collector is the fallback) ---
+_MARKET_DIR = BASE_DIR.parents[1] / "data" / "market"   # <repo root>/data/market
+MARKET_SNAPSHOT_PATH = Path(os.getenv("MARKET_SNAPSHOT_PATH") or _MARKET_DIR / "live.json")
+MARKET_WATCHLIST_PATH = Path(os.getenv("MARKET_WATCHLIST_PATH") or _MARKET_DIR / "watchlist.json")
+MARKET_STALE_S = _get_float("MARKET_STALE_S", 5.0)   # snapshot older than this -> REST fallback
+EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check cadence; floor stops a busy-spin
+
 # --- Paths ---
 DATA_DIR = BASE_DIR / "data"
 LOGS_DIR = BASE_DIR / "logs"

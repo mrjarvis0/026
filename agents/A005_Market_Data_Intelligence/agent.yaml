@@ -1,0 +1,56 @@
+# 026 Fleet Manifest — A005 Market Data Intelligence.
+# Spec: AGENTS.md §2. A-series, read-only. Design: docs/superpowers/specs/2026-11-04-a005-market-feed-and-t01-wiring-design.md
+
+id: A005
+name: "Market Data Intelligence"
+version: 0.1.0
+status: partial              # live feed + snapshot + derived events work; detectors unmeasured; live run not yet verified
+
+role: >
+  Streams crypto spot microstructure (1 s klines, order-book imbalance, spread,
+  volatility, taker flow) from Binance public data, keeps a per-symbol live
+  snapshot, and records derived events (volatility burst, thin liquidity) as
+  timestamped facts with the numbers they were built from. Reports deviation
+  only — never advice, never a trade.
+
+model:
+  tier: none                 # deterministic features + rule-based detectors, no LLM
+  note: "stdlib urllib + websockets only; thresholds in config/a005.yaml (unmeasured placeholders)"
+
+memory:                      # target brain namespaces; relay wiring in bootstrap/
+  reads:  [global, entities, markets, projects.*]
+  writes: [markets]
+
+tools:                       # read-only public market data
+  - http.get
+  - brain.query
+
+trust:
+  level: 1                   # read-only toward the outside world
+
+invariants:
+  execution_enabled: false   # PROOF: no order/sign/wallet primitive; tests/test_architecture_a005.py
+  reports_deviation_only: true   # events carry measured numbers, never bullish/bearish/buy/sell
+
+evidence:
+  detectors:
+    - { id: DET-MKT-BURST-01, maturity: implemented, note: "1 s volume burst z-score on entry; thresholds unmeasured (config/a005.yaml)" }
+    - { id: DET-MKT-THIN-01,  maturity: implemented, note: "spread >= multiple of its 15 min median on entry; needs min_samples; thresholds unmeasured" }
+  coverage_required_for_absence: true   # no live snapshot / too few samples -> no claim
+
+# Event types this agent's facts become on the bus (published by a bootstrap relay, never by the agent).
+# Schemas: config/events/.
+produces:
+  - {type: a005.market.volatility_burst, schema_version: 1}
+  - {type: a005.market.liquidity_thin,   schema_version: 1}
+
+charter: |
+  - Facts, not advice. Report the measurement; never buy/sell, never bullish/bearish.
+  - "Cannot be determined" outranks a guess (stale or missing snapshot -> no value, never an invented one).
+  - Read-only: public Binance market data only; no order / sign / wallet / key path exists.
+  - Raw ticks are never persisted; events fire on state entry only.
+  - Stop and ask before any action outside the declared tools.
+
+origin:
+  built_in: "026 (worktree feat/a005-market-feed)"
+  registered_on: 2026-11-04

@@ -1,0 +1,2 @@
+# A005 runtime state - the derived-event log is generated at run time, NOT source.
+memory/event_log/*

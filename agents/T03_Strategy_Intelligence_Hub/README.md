@@ -90,3 +90,32 @@ python scripts/papertrade.py '$001-dennis'
 Paper/testnet only. `papertrade.py` never sends a live order; real-money trading requires a separate,
 explicit human step (Constitution R-B.4). Secrets live in `.env`, never committed. Backtests are
 historical simulations — **not financial advice**, past performance ≠ future results.
+
+## Idea Lab (`core/lab/`, `scripts/lab.py`)
+
+Answers one question: *does any idea have an edge on unseen data after fees, given that thousands were tried?*
+It recommends and trades nothing; survivors are only labelled `candidate`. Real Binance public klines only (no key);
+long-only, position applied on the next bar, cost 0.10 % fee + 0.05 % slippage per side (`core/lab/lab.yaml`).
+
+```
+python scripts/lab.py doctor                       # config, idea count, klines cache, runs, disk
+python scripts/lab.py fetch --config RUN.yaml      # download/extend klines (resumable, gaps reported, never filled)
+python scripts/lab.py run   --config RUN.yaml      # funnel in chunks, resumable; run in the background
+python scripts/lab.py null  --config RUN.yaml      # null calibration alone (random entries, block-shuffled frames)
+python scripts/lab.py report <run_id>              # write report.md for data/research/runs/<run_id>/ (`run` itself does not)
+```
+
+RUN.yaml keys: `symbols` (list, or `top20`), `timeframes` (coarsest = screen, finer = deep pass on stage-2 survivors),
+`start`, `end` (use a fixed past `end` so a rerun sees the same bars), `max_ideas?`, `chunk`, `seed`, `null_samples`.
+Runtime data (git-ignored): `data/research/klines/<SYMBOL>_<tf>.csv.gz`, `data/research/runs/<run_id>/`
+(`manifest.json` with data hashes + git SHA + seed + thresholds, `evals.jsonl`, `results.csv`, `report.md`),
+`data/research/configs/` (the run configs).
+
+Reading `report.md`: the first line is the verdict, `EDGE FOUND (n survivors, null pass rate x %)` or `NO EDGE FOUND`,
+followed by what was observed (symbols, bars, period), the funnel counts per stage, the null pass rates per stage and
+the list of excluded ideas. Funnel: (1) net return > 0 and >= 30 trades on a symbol (train); (2) positive on >= 60 % of
+symbols and pooled (validation); (3) deflated-Sharpe probability >= 0.95 with `n_trials` = ideas screened; (4) the final
+20 % holdout, evaluated once, only for survivors. An edge is reported only if survivors exceed the null pass rate by the
+configured margin. Thresholds are starting values with no measured error rate; changing them is a new, separately
+recorded run. Limits: one market regime, long-only, position-based exits (no ATR stops), Top-20 chosen with hindsight
+(survivorship), correlated symbols. Not financial advice.

@@ -5,7 +5,9 @@ from datetime import datetime, timedelta
 import pytest
 
 from bootstrap import relay
+from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
+from bootstrap.relays import t01 as relay_t01
 from bootstrap.relays.a015 import EVENT_TYPES, relay_once, to_envelope
 from orchestrator.event_bus.envelope import load_schemas, validate_event
 from orchestrator.event_bus.store import EventStore, StoreBusy
@@ -178,11 +180,15 @@ def test_main_exits_1_when_the_store_is_busy(tmp_path, monkeypatch):
 def test_main_once_runs_and_flags_unseen_sources(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(relay_a015.event_log, "EVENT_LOG_DIR", tmp_path / "no_events")
     monkeypatch.setattr(relay_a015.poll_status, "POLL_STATUS_FILE", tmp_path / "no_status.json")
+    monkeypatch.setattr(relay_a005, "EVENT_LOG_DIR", tmp_path / "no_a005_events")
+    monkeypatch.setattr(relay_a005, "SNAPSHOT_PATH", tmp_path / "no_live.json")
     db = tmp_path / "bus.db"
     assert relay.main(["--once", "--db", str(db)]) == 0
     cfg = relay.load_bus_config()
     store = EventStore(db)
-    assert len(store.read(types=["system.source.stale"])) == len(cfg["a015_exchanges"])
+    # every polled A015 exchange plus A005:feed (Task 7) is never-seen -> one stale event each
+    flagged = {e["data"]["source"] for e in store.read(types=["system.source.stale"])}
+    assert flagged == {f"A015:{e}" for e in cfg["a015_exchanges"]} | {"A005:feed"}
     assert "published" in capsys.readouterr().out
 
 
@@ -279,3 +285,33 @@ def test_a_systemic_contract_failure_does_not_consume_the_file(log_dir, tmp_path
 def test_a015_text_is_marked_untrusted():
     # review #15: symbol / status strings come from an exchange, i.e. third-party text
     assert to_envelope(report(), {})["untrusted"] is True
+
+
+# ---- a failing extra relay must not take the A015 monitor down with it --------------------------------
+
+@pytest.mark.parametrize("module,label", [(relay_a005, "a005"), (relay_t01, "t01")])
+def test_a_crashing_extra_relay_is_reported_and_the_monitor_still_runs(tmp_path, monkeypatch, capsys, module, label):
+    monkeypatch.setattr(relay_a015.event_log, "EVENT_LOG_DIR", tmp_path / "no_events")
+    monkeypatch.setattr(relay_a015.poll_status, "POLL_STATUS_FILE", tmp_path / "no_status.json")
+    monkeypatch.setattr(relay_a005, "EVENT_LOG_DIR", tmp_path / "no_a005_events")
+    monkeypatch.setattr(relay_a005, "SNAPSHOT_PATH", tmp_path / "no_live.json")
+    monkeypatch.setattr(relay_t01, "DB_PATH", tmp_path / "no_t01.db")
+
+    def boom(*a, **k):
+        raise ValueError("bad yaml")
+
+    monkeypatch.setattr(module, "relay_once", boom)
+    db = tmp_path / "bus.db"
+    assert relay.main(["--once", "--db", str(db)]) == 1
+    out = capsys.readouterr().out
+    assert f"rejected: {label} relay failed: ValueError: bad yaml" in out
+    flagged = {e["data"]["source"] for e in EventStore(db).read(types=["system.source.stale"])}
+    assert "A015:binance" in flagged        # the A015 stale monitor still ran
+
+
+def test_a_busy_store_inside_an_extra_relay_still_exits_1_as_before(tmp_path, monkeypatch):
+    def busy(*a, **k):
+        raise StoreBusy("locked")
+
+    monkeypatch.setattr(relay_t01, "relay_once", busy)
+    assert relay.main(["--once", "--db", str(tmp_path / "bus.db")]) == 1

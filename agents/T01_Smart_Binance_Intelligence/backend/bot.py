@@ -1,11 +1,12 @@
 """Background trading bot loop — analyzes the selected symbol and paper-trades."""
 import asyncio
+import time
 from collections import deque
 from datetime import datetime, timezone
 
 from backend import config
 from backend.analysis import indicators, signals
-from backend.data import collector, database as db
+from backend.data import collector, database as db, market_source
 from backend.strategy import engine, reflection
 from backend.safety import circuit_breaker
 from backend.trading.paper_engine import PaperEngine
@@ -34,6 +35,10 @@ def _now_iso() -> str:
 
 
 class TradingBot:
+    # "a005" | "rest-fallback" for the last cycle's price; None until a cycle gets a price, and again
+    # while get_market fails (never claims a source it did not just use). Class default so __new__-built bots work.
+    price_source: str | None = None
+
     def __init__(self):
         self.symbol = db.get_state("active_symbol", config.DEFAULT_SYMBOL)
         self.timeframe = db.get_state("active_timeframe", config.DEFAULT_TIMEFRAME)
@@ -56,6 +61,11 @@ class TradingBot:
         # True only while the bot is paused by the stale-feed guard (not by the operator):
         # the loop keeps probing and resumes by itself once a cycle succeeds again.
         self.auto_paused: bool = False
+        # Serialises the engine sections of _cycle (check_exits; entry/signal-sell) with the
+        # per-second exit loop, so a position can close only once. Never held across _decide
+        # (it may wait T03_TIMEOUT_S) or across the learning block (own lock, never nested).
+        self._trade_lock = asyncio.Lock()
+        self._learn_lock = asyncio.Lock()
 
     # ---------- pub/sub for websocket ----------
     def subscribe(self) -> asyncio.Queue:
@@ -86,6 +96,18 @@ class TradingBot:
             self.timeframe = timeframe
             db.set_state("active_timeframe", timeframe)
         self.log("info", f"Instrument switched to {symbol} @ {self.timeframe}")
+        self.publish_watchlist()
+
+    def publish_watchlist(self):
+        """Tell A005 which symbols to cover: the active one plus every open position
+        (paper AND real), so a held symbol keeps a live feed after a switch."""
+        try:
+            held = [t["symbol"] for t in db.get_open_trades()]
+        except Exception as exc:   # a DB hiccup must not stop the symbol switch
+            # keep A005's last good list: an active-symbol-only list would drop held positions' feeds
+            self.log("warn", f"watchlist: could not read open positions, keeping the last list: {exc}")
+            return
+        market_source.write_watchlist([self.symbol, *held])
 
     def start(self):
         self.running = True
@@ -179,6 +201,63 @@ class TradingBot:
             self.log("info", f"{out.reason}")
         return out
 
+    async def _after_close(self, mode: str, did_close: bool):
+        """Learn only when a trade actually resolved — not every wall-clock tick, which
+        would drive the threshold to its clamp in minutes. self_tune moves the global
+        net_threshold; reflection then diagnoses WHY recent trades lost and corrects the
+        specific cause (different knobs, no collision). Both run off the event loop, under
+        _learn_lock so the cycle and the exit loop never read-modify-write params at once."""
+        if not did_close:
+            return
+        async with self._learn_lock:
+            await asyncio.to_thread(engine.self_tune)
+            corrections = await asyncio.to_thread(reflection.diagnose_and_correct, mode)
+        if corrections:
+            self.log("info", f"[{mode.upper()}] reflection tuned: {', '.join(corrections)}")
+
+    # ---------- per-second paper exits ----------
+    async def _exit_tick(self) -> list[dict]:
+        """Check paper stops/targets on A005's fresh snapshot between 12 s cycles.
+        Paper only: in real mode it returns [] and touches nothing on the real engine.
+        A symbol without a fresh snapshot is skipped — the cycle covers it via REST."""
+        # Cheap checks first: the gate check (real.ready) loads the whole paper history.
+        if not self.running:
+            return []
+        positions = await asyncio.to_thread(self.paper.open_positions)
+        if not positions:
+            return []
+        if (await asyncio.to_thread(self._active_engine))[1] != "paper":
+            return []
+        mark = {}
+        for sym in {p["symbol"] for p in positions}:
+            view = await asyncio.to_thread(market_source.snapshot_view, sym)
+            if view is not None:
+                mark[sym] = view.price
+        if not mark:
+            return []
+        async with self._trade_lock:
+            closed = await asyncio.to_thread(self.paper.check_exits, mark)
+        for c in closed:
+            self.log("trade", f"EXIT {c['symbol']} @ {mark[c['symbol']]:.4f} "
+                              f"{c['exit_reason']} PnL {c['pnl']:+.2f}")
+        await self._after_close("paper", bool(closed))
+        return closed
+
+    async def exit_watch_forever(self):
+        logged: dict[str, float] = {}   # message -> monotonic ts of its last log; one log per message per minute
+        while True:
+            await asyncio.sleep(config.EXIT_CHECK_S)
+            try:
+                await self._exit_tick()
+            except Exception as exc:   # never end the loop
+                msg, now = f"exit watch error: {exc}", time.monotonic()
+                if now - logged.get(msg, -60.0) >= 60:
+                    logged.pop(msg, None)
+                    logged[msg] = now       # re-insert: dict order = oldest log first
+                    if len(logged) > 50:
+                        del logged[next(iter(logged))]
+                    self.log("error", msg)
+
     # ---------- main loop ----------
     async def run_forever(self):
         while True:
@@ -198,15 +277,14 @@ class TradingBot:
         ohlcv = await asyncio.to_thread(
             collector.fetch_ohlcv, self.symbol, self.timeframe, 250
         )
-        ticker = await asyncio.to_thread(collector.fetch_ticker, self.symbol)
-        try:
-            order_book = await asyncio.to_thread(
-                collector.fetch_order_book, self.symbol, 12
-            )
-        except Exception:
-            order_book = {"bids": [], "asks": []}
+        # Price + book: A005's live snapshot, else T01's own REST collector (labelled).
+        self.price_source = None
+        view = await asyncio.to_thread(market_source.get_market, self.symbol)
+        self.price_source = view.source
+        ticker = {"symbol": self.symbol, "last": view.price, "bid": view.bid, "ask": view.ask}
+        order_book = {"bids": view.bids, "asks": view.asks}
 
-        raw = ticker["last"] or (ohlcv[-1][4] if ohlcv else 0.0)
+        raw = ticker["last"]   # get_market guarantees a positive finite price on the fallback path
         try:
             price = float(raw)
         except (TypeError, ValueError):
@@ -241,8 +319,7 @@ class TradingBot:
                 if sym in mark:
                     continue
                 try:
-                    t = await asyncio.to_thread(collector.fetch_ticker, sym)
-                    mp = t.get("last")
+                    mp = (await asyncio.to_thread(market_source.get_market, sym)).price
                     if mp and float(mp) > 0:
                         mark[sym] = float(mp)
                 except Exception as exc:
@@ -265,7 +342,8 @@ class TradingBot:
 
         # Manage existing positions first (stop-loss / take-profit)
         try:
-            closed = await asyncio.to_thread(trader.check_exits, mark)
+            async with self._trade_lock:
+                closed = await asyncio.to_thread(trader.check_exits, mark)
         except Exception as exc:
             self.log("error", f"exit check failed ({mode}): {exc}")
             closed = []
@@ -295,43 +373,37 @@ class TradingBot:
         opened = None
         tag = mode.upper()
         try:
-            if allowed and signal.action == "buy":
-                # Tag the entry with its loss-attribution context so reflection can
-                # later say WHY it lost; stop_mult carries any reflection-widened stop.
-                meta = {
-                    "factor": signal.details.get("dominant_factor"),
-                    "regime": signal.details.get("regime"),
-                    "adx": signal.details.get("adx"),
-                    "stop_mult": cur_params.get("atr_stop_mult", 0.0),
-                }
-                opened = await asyncio.to_thread(trader.open_trade, self.symbol, price, signal.reason, atr_v, meta)
-                if opened:
-                    self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
-                                      f"qty {opened['quantity']:.6f}")
+            # positions are re-read inside the lock: one the exit loop just closed is gone
+            async with self._trade_lock:
+                if allowed and signal.action == "buy":
+                    # Tag the entry with its loss-attribution context so reflection can
+                    # later say WHY it lost; stop_mult carries any reflection-widened stop.
+                    meta = {
+                        "factor": signal.details.get("dominant_factor"),
+                        "regime": signal.details.get("regime"),
+                        "adx": signal.details.get("adx"),
+                        "stop_mult": cur_params.get("atr_stop_mult", 0.0),
+                        "context": {**view.context, "source": view.source},
+                    }
+                    opened = await asyncio.to_thread(trader.open_trade, self.symbol, price, signal.reason, atr_v, meta)
+                    if opened:
+                        self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
+                                          f"qty {opened['quantity']:.6f}")
+                    else:
+                        self.log("info", f"[{tag}] BUY signal — skipped (limit/dup/halt/min-notional)")
+                elif signal.action == "sell":
+                    for pos in await asyncio.to_thread(trader.open_positions):
+                        if pos["symbol"] == self.symbol:
+                            res = await asyncio.to_thread(trader.close_trade, pos, price, "signal_sell")
+                            did_close = True
+                            self.log("trade", f"[{tag}] EXIT SELL {self.symbol} @ {price:.4f} "
+                                              f"PnL {res['pnl']:+.2f}")
                 else:
-                    self.log("info", f"[{tag}] BUY signal — skipped (limit/dup/halt/min-notional)")
-            elif signal.action == "sell":
-                for pos in await asyncio.to_thread(trader.open_positions):
-                    if pos["symbol"] == self.symbol:
-                        res = await asyncio.to_thread(trader.close_trade, pos, price, "signal_sell")
-                        did_close = True
-                        self.log("trade", f"[{tag}] EXIT SELL {self.symbol} @ {price:.4f} "
-                                          f"PnL {res['pnl']:+.2f}")
-            else:
-                self.log("scan", f"{self.symbol} {price:.4f} · {signal.reason}")
+                    self.log("scan", f"{self.symbol} {price:.4f} · {signal.reason}")
         except Exception as exc:
             self.log("error", f"order failed ({mode}): {exc}")
 
-        # Learn only when a trade actually resolved this cycle — not every
-        # wall-clock tick, which would drive the threshold to its clamp in minutes.
-        # self_tune moves the global net_threshold; reflection then diagnoses WHY
-        # recent trades lost and corrects the specific cause (different knobs, no
-        # collision). Both run off the event loop.
-        if did_close:
-            await asyncio.to_thread(engine.self_tune)
-            corrections = await asyncio.to_thread(reflection.diagnose_and_correct, mode)
-            if corrections:
-                self.log("info", f"[{tag}] reflection tuned: {', '.join(corrections)}")
+        await self._after_close(mode, did_close)
         params = engine.load_params()
 
         await self._broadcast({

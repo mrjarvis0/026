@@ -102,7 +102,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
 | `A003` | *(reserved)* DeFi Flow    | planned   | Cross-protocol liquidity          |
 | `A004` | *(reserved)* Sentiment    | planned   | Social/market sentiment fusion    |
-| `A005` | Market Data Intelligence  | planned   | Market OHLCV / quotes / orderbook across crypto, equities, FX |
+| `A005` | Market Data Intelligence  | partial   | Binance crypto-spot live feed (1 s snapshot, order book, derived events); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades, insider filings, 13F, lobbying, patents, clinical trials, FDA, hearings |
 | `A015` | Exchange Listing/Delisting Intelligence | partial | CEX listing/delisting/pair-status events — CCXT poll-diff across 17 exchanges, read-only |
@@ -129,7 +129,7 @@ raises `RealTradingLocked` unless accuracy ≥ 70 % over ≥ 50 paper trades **a
 keys are set **and** the operator explicitly enabled real mode. Paper is the default.
 Its execution is internal and self-gated; the shared bus denies every execution-kind
 action anyway until the money-gate exists (ADR-0002, `security/sentinel/gate.py`). It
-still runs as its own service — not yet kernel-wired (no shared brain / typed tools; SP-4).
+still runs as its own service but is **kernel-wired as of 2026-11-04**: it reads A005's live snapshot (`data/market/live.json`, REST fallback) and its trades reach the event bus as `t01.decision.entry` / `t01.decision.exit` through the read-only relay `bootstrap/relays/t01.py`, filed by the librarian in brain namespace `trading` (records, never triggers; no typed tools yet).
 
 `T02` was merged on 2026-09-18 from the Jules branch `feat/t02-swarm-intelligence`
 — a working agent-based market-reaction simulator (1000 bots, 6 strategy types,

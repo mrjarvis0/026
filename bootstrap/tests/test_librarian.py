@@ -4,7 +4,7 @@ import sqlite3
 import pytest
 
 from bootstrap import bus_stats, consume
-from bootstrap.consumers.librarian import NAME, NAMESPACE, run_once
+from bootstrap.consumers.librarian import NAME, NAMESPACE, namespace_for, run_once
 from brain.store import Brain
 from orchestrator.event_bus.store import EventStore
 from orchestrator.event_bus.tests.helpers import MANIFESTS, FakeClock, event_n
@@ -120,3 +120,28 @@ def test_consume_cli_can_retry_parked_events(store, brain, tmp_path, capsys):
     assert consume.main(["--once", "--retry-parked", "--db", str(tmp_path / "bus.db"),
                          "--brain", str(tmp_path / "b2.db")]) == 0
     assert "retried 1" in capsys.readouterr().out and store.parked(NAME) == []
+
+
+# ---- Task 7: A005 facts land in `markets`, T01 decisions in `trading` -----------------------------------------
+
+def test_namespace_for_routes_t01_to_trading():
+    assert namespace_for({"type": "t01.decision.entry"}) == "trading"
+    assert namespace_for({"type": "t01.decision.exit"}) == "trading"
+    assert namespace_for({"type": "a005.market.volatility_burst"}) == "markets"
+    assert namespace_for({"type": "a015.listing.new"}) == "markets"
+
+
+def test_librarian_records_a005_event_once(tmp_path, brain):
+    from bootstrap.relays.a005 import to_envelope
+    from bootstrap.wire import build_store
+    live = build_store(tmp_path / "real.db")
+    env = to_envelope({"event_type": "VOLATILITY_BURST", "symbol": "BTC/USDT",
+                       "observed_at": "2026-11-04T10:00:05+00:00", "measured": {"volume_burst_z": 6.2},
+                       "event_id": "evt_00000000000000a5"}, {})
+    live.publish(env)
+    assert run_once(live, brain).delivered == 1
+    key = f"event:{env['event_id']}"
+    assert brain.read("markets", key, by="test")["type"] == "a005.market.volatility_burst"
+    sqlite3.connect(tmp_path / "real.db").execute("UPDATE consumers SET cursor = 0").connection.commit()
+    assert run_once(live, brain).delivered == 1                   # redelivered ...
+    assert len(brain.history("markets", key)) == 1                # ... recorded once
