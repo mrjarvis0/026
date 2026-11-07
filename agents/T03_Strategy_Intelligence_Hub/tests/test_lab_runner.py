@@ -6,6 +6,7 @@ import importlib.util
 import json
 import socket
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 T03_ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +63,7 @@ def test_interrupted_run_resumes_to_identical_results(tmp_path):
     assert any("chunk 1/4 already done" in x for x in lines)
     run(CONFIG, loader=loader, out_dir=tmp_path / "b", progress=lambda m: None)
     assert (tmp_path / "a" / "results.csv").read_bytes() == (tmp_path / "b" / "results.csv").read_bytes()
+    assert json.loads((tmp_path / "b" / "manifest.json").read_text())["holdout_prior_runs"] == 1  # run a used the same data
 
 
 def test_short_and_flat_symbols_are_skipped_with_reason(tmp_path):
@@ -135,3 +137,40 @@ def test_deep_timeframe_uses_the_screens_all_ideas_variance_scaled(tmp_path):
     m = json.loads((run(cfg, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None) / "manifest.json").read_text())
     assert m["timeframes"] == ["1h", "15m"] and m["trial_variance"]["1h"] > 0
     assert m["trial_variance"]["15m"] == pytest.approx(m["trial_variance"]["1h"] * 0.25)  # 900 s / 3600 s
+
+
+def test_resume_refuses_a_stale_manifest_and_names_what_differs(tmp_path):
+    d = run(CONFIG, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None)
+    orig = (d / "manifest.json").read_text()
+    tampers = {"thresholds": lambda m: m["thresholds"].update(min_trades=31), "git_sha": lambda m: m.update(git_sha="other"),
+               "ideas_sha1": lambda m: m.update(ideas_sha1="other"), "cost": lambda m: m["cost"].update(fee=0.5),
+               "data_sha1": lambda m: m["data_sha1"].update({"AAA|1h": "0" * 40})}
+    for key, tamper in tampers.items():
+        m = json.loads(orig)
+        tamper(m)
+        (d / "manifest.json").write_text(json.dumps(m))
+        with pytest.raises(ValueError, match=f"cannot resume.*{key}"):
+            run(CONFIG, loader=loader, out_dir=d, progress=lambda m: None)
+    run(CONFIG, loader=loader, out_dir=d, resume=False, progress=lambda m: None)  # fresh start is allowed
+
+
+def test_resume_keeps_the_original_start_time(tmp_path):
+    t1, t2 = datetime(2026, 1, 1, tzinfo=timezone.utc), datetime(2026, 2, 2, tzinfo=timezone.utc)
+    d = run(CONFIG, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None, now=t1)
+    run(CONFIG, loader=loader, out_dir=d, progress=lambda m: None, now=t2)
+    m = json.loads((d / "manifest.json").read_text())
+    assert m["started"] == t1.isoformat() and m["finished"] == t2.isoformat()
+
+
+def test_torn_trailing_line_in_evals_is_skipped_on_resume(tmp_path):
+    def boom(msg):
+        if "chunk 2/" in msg:
+            raise RuntimeError("killed")
+
+    with pytest.raises(RuntimeError):
+        run(CONFIG, loader=loader, out_dir=tmp_path / "a", progress=boom)
+    with open(tmp_path / "a" / "evals.jsonl", "a", encoding="utf-8") as f:
+        f.write('{"chunk": "1h:2", "results": [{"idea_id": ')  # a kill in the middle of a write
+    run(CONFIG, loader=loader, out_dir=tmp_path / "a", progress=lambda m: None)
+    run(CONFIG, loader=loader, out_dir=tmp_path / "b", progress=lambda m: None)
+    assert (tmp_path / "a" / "results.csv").read_bytes() == (tmp_path / "b" / "results.csv").read_bytes()

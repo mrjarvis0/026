@@ -94,11 +94,16 @@ def _read_state(run_dir: Path) -> tuple[set[str], dict[str, list[dict]]]:
     done = set(done_f.read_text(encoding="utf-8").split()) if done_f.exists() else set()
     evals: dict[str, list[dict]] = {}
     if ev_f.exists():
-        for line in ev_f.read_text(encoding="utf-8").splitlines():
-            if line.strip():
+        lines = [x for x in ev_f.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()]
+        for n, line in enumerate(lines):
+            try:
                 rec = json.loads(line)
-                if rec["chunk"] in done:
-                    evals[rec["chunk"]] = rec["results"]  # a re-run chunk replaces its earlier line
+            except ValueError:
+                if n == len(lines) - 1:  # a kill during the last write: that chunk is not in chunks.done, it re-runs
+                    continue
+                raise
+            if rec["chunk"] in done:
+                evals[rec["chunk"]] = rec["results"]  # a re-run chunk replaces its earlier line
     return done, evals
 
 
@@ -133,6 +138,19 @@ def _write_results(run_dir: Path, final: dict[str, list[IdeaResult]]) -> None:
     (run_dir / "results.csv").write_bytes(buf.getvalue().encode("utf-8"))
 
 
+def _prior_runs(run_dir: Path, shas: dict) -> int:
+    """Other run directories next to this one that used the same data (and so the same final holdout)."""
+    n = 0
+    for d in run_dir.parent.iterdir() if run_dir.parent.exists() else []:
+        mf = d / "manifest.json"
+        if d != run_dir and mf.exists():
+            try:
+                n += json.loads(mf.read_text(encoding="utf-8")).get("data_sha1") == shas
+            except (OSError, ValueError):
+                pass
+    return n
+
+
 # ------------------------------------------------------------------------------- run
 def run(config: dict, *, loader: Callable | None = None, out_dir: Path | None = None, resume: bool = True,
         progress: Callable[[str], None] = print, now: datetime | None = None) -> Path:
@@ -165,17 +183,22 @@ def run(config: dict, *, loader: Callable | None = None, out_dir: Path | None = 
         "run_id": run_dir.name, "symbols": config["symbols"], "timeframes": tfs, "start": config["start"],
         "end": config["end"], "ranges": ranges, "data_sha1": shas, "continuity": cont,
         "cost": {"fee": cfg.fee, "slippage": cfg.slippage, "model": "per side, on turnover; position applied next bar"},
-        "thresholds": dataclasses.asdict(cfg), "n_ideas": len(ideas), "seed": seed, "git_sha": git_sha(),
+        "thresholds": dataclasses.asdict(cfg), "n_ideas": len(ideas),
+        "ideas_sha1": hashlib.sha1(",".join(by_id).encode()).hexdigest(),
+        "holdout_prior_runs": _prior_runs(run_dir, shas), "seed": seed, "git_sha": git_sha(),
         "started": started.isoformat(), "finished": None, "config": config, "skipped": skipped,
         "stages": [f"screen on {tfs[0]}: all ideas"] + [f"deep on {t}: only ideas that passed stage 2 on the previous timeframe"
                                                          for t in tfs[1:]],
     }
     old_mf = run_dir / "manifest.json"
-    if resume and old_mf.exists():  # saved chunks are only valid for the same config and the same data
+    if resume and old_mf.exists():  # saved chunks are only valid for the same code, ideas, costs, thresholds and data
         prev = json.loads(old_mf.read_text(encoding="utf-8"))
-        same = lambda a, b: json.dumps(a, sort_keys=True, default=str) == json.dumps(b, sort_keys=True, default=str)
-        if not (same(prev.get("config"), config) and same(prev.get("data_sha1"), shas)):
-            raise ValueError(f"{run_dir} holds a different run (config or data changed); use resume=False or another out_dir")
+        same = lambda a, b: json.dumps(a, sort_keys=True, default=str) == json.dumps(b, sort_keys=True, default=str)  # noqa: E731
+        diff = [k for k in ("config", "data_sha1", "thresholds", "git_sha", "ideas_sha1", "cost") if not same(prev.get(k), manifest[k])]
+        if diff:
+            raise ValueError(f"cannot resume {run_dir}: {', '.join(diff)} differ from the stored manifest; "
+                             "use resume=False or another out_dir")
+        manifest["started"] = prev["started"]  # a resumed run keeps its original start time
     old_mf.write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
 
     if not resume:
