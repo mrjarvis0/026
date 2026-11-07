@@ -83,3 +83,12 @@ def deflated_sharpe(sr: float, n_trials: int, n_obs: int, skew: float, kurt: flo
         raise ValueError(f"non-positive Sharpe variance term {denom} (skew={skew}, kurt={kurt}, sr={sr})")
     z = (sr - expected_max_sharpe(n_trials, var_sr_trials)) * math.sqrt(n_obs - 1) / math.sqrt(denom)
     return _N.cdf(z)
+
+
+def wilson_upper(k: int, n: int, z: float = 1.96) -> float:
+    """Upper bound of the Wilson score interval (default 95 %) for ``k`` successes in ``n`` trials; 1.0 if n = 0."""
+    if n <= 0:
+        return 1.0
+    p = k / n
+    d = 1.0 + z * z / n
+    return min(1.0, (p + z * z / (2 * n) + z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d)

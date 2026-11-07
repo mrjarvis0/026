@@ -87,9 +87,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "run":
         print(run(cfg, out_dir=Path(a.out) if a.out else None, resume=not a.no_resume, progress=lambda m: print(m, flush=True)))
         return 0
-    tf = sorted(cfg["timeframes"], key=lambda t: lab_data.TF_SECONDS[t])[0]  # null: finest timeframe, cached data
-    frames = load_frames(cfg, tf, None)[0]
-    res = calibrate(generate(cfg), frames, load_config(), n_null=int(cfg.get("null_samples", 50)), seed=int(cfg.get("seed", 0)))
+    tfs = sorted(cfg["timeframes"], key=lambda t: -lab_data.TF_SECONDS[t])  # coarse -> fine, like the run
+    tf_frames = [(tf, load_frames(cfg, tf, None)[0]) for tf in tfs]
+    res = calibrate(generate(cfg), tf_frames, load_config(), n_null=int(cfg.get("null_samples", 200)), seed=int(cfg.get("seed", 0)))
     print(json.dumps(res, indent=1))
     return 0
 

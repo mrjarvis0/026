@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 
 from core.lab.ideas import make_idea
-from core.lab.null import block_shuffle_frame, calibrate, random_entry_position
+import core.lab.null as null_mod
+from core.lab.null import block_shuffle_frame, calibrate, random_entry_position, shuffled_frames
 from core.lab.select import evaluate_all, load_config
 from test_lab_select import noise_frame, planted_frame
 
@@ -50,14 +51,14 @@ def test_block_shuffle_preserves_return_distribution_but_destroys_order():
 
 def test_calibrate_is_deterministic_for_a_seed():
     frames = {"X": noise_frame(seed=3)}
-    a = calibrate(IDEAS, frames, CFG, n_null=4, seed=11)
-    assert a == calibrate(IDEAS, frames, CFG, n_null=4, seed=11)
+    a = calibrate(IDEAS, [("1h", frames)], CFG, n_null=4, seed=11)
+    assert a == calibrate(IDEAS, [("1h", frames)], CFG, n_null=4, seed=11)
     assert a["n_null"] == 4 and set(a["pass_rate_by_stage"]) == {1, 2, 3}
 
 
 def test_null_pass_rate_is_low_on_noise():
     frames = {"X": noise_frame(seed=5)}
-    res = calibrate(IDEAS, frames, CFG, n_null=6, seed=1)
+    res = calibrate(IDEAS, [("1h", frames)], CFG, n_null=6, seed=1)
     assert res["pass_rate_by_stage"][3] < 0.10
 
 
@@ -65,5 +66,22 @@ def test_planted_edge_beats_the_null():
     frames = {"A": planted_frame(seed=1), "B": planted_frame(seed=2)}
     real = evaluate_all(IDEAS[:3], frames, CFG)
     real_rate = sum(r.stage_reached >= 3 for r in real) / len(real)
-    null = calibrate(IDEAS[:3], frames, CFG, n_null=3, seed=1)["pass_rate_by_stage"][3]
+    null = calibrate(IDEAS[:3], [("1h", frames)], CFG, n_null=3, seed=1)["pass_rate_by_stage"][3]
     assert real_rate >= 2 / 3 and null < real_rate - 0.3
+
+
+def test_equal_length_symbols_share_one_shuffle_permutation():
+    # synthetic: two symbols with identical bars; a shared permutation must shuffle them identically
+    f = noise_frame(n=500, seed=2)
+    sh = shuffled_frames({"A": f, "B": f.copy(), "C": noise_frame(n=450, seed=3)}, "1h", 7, 24)
+    pd.testing.assert_frame_equal(sh["A"], sh["B"])
+    assert not np.allclose(sh["A"]["Close"].pct_change().dropna(), f["Close"].pct_change().dropna())
+
+
+def test_calibrate_uses_screen_then_deep_with_the_real_trial_count(monkeypatch):
+    seen = []
+    orig = null_mod.screen_then_deep
+    monkeypatch.setattr(null_mod, "screen_then_deep", lambda i, tfs, c, **k: (seen.append((len(tfs), k["n_trials"])), orig(i, tfs, c, **k))[1])
+    f = noise_frame(seed=1)
+    res = calibrate(IDEAS, [("1h", {"X": f}), ("30m", {"X": f})], CFG, n_null=3, seed=2)
+    assert seen == [(2, len(IDEAS)), (2, len(IDEAS))] and res["n_pooled"] == 6 and set(res["pass_counts"]) == {1, 2, 3}

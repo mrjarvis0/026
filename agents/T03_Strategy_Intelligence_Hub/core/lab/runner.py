@@ -138,7 +138,7 @@ def run(config: dict, *, loader: Callable | None = None, out_dir: Path | None = 
         progress: Callable[[str], None] = print, now: datetime | None = None) -> Path:
     """Run the funnel described by ``config`` and return the run directory.
 
-    ``config``: symbols, timeframes, start, end, templates?, max_ideas?, chunk (250), seed, null_samples.
+    ``config``: symbols, timeframes, start, end, templates?, max_ideas?, chunk (250), seed, null_samples (200 per kind).
     ``loader(symbol, tf) -> DataFrame`` replaces the Binance cache (tests inject one).
     """
     cfg = load_config()
@@ -218,9 +218,10 @@ def run(config: dict, *, loader: Callable | None = None, out_dir: Path | None = 
     cands = [r for r in final[last_tf] if r.stage_reached == 4]
     cands.sort(key=lambda r: (-(r.dsr or 0.0), r.idea_id))
     null = None
-    if int(config.get("null_samples", 0)) > 0:
-        null = calibrate(ideas, frames_by_tf[last_tf], cfg, n_null=int(config["null_samples"]), seed=seed)
-        null["pass_rate_by_stage"] = {str(k): v for k, v in null["pass_rate_by_stage"].items()}
+    if int(config.get("null_samples", 200)) > 0:  # per kind; same screen-then-deep path and variance rule as the real run
+        null = calibrate(ideas, [(tf, frames_by_tf[tf]) for tf in tfs], cfg, n_null=int(config.get("null_samples", 200)), seed=seed)
+        for k in ("pass_rate_by_stage", "pass_counts"):
+            null[k] = {str(s): v for s, v in null[k].items()}
     used = frames_by_tf[last_tf]
     manifest.update({
         "finished": (now or datetime.now(timezone.utc)).isoformat(), "stage_counts": stage_counts, "trial_variance": trial_var, "null": null,

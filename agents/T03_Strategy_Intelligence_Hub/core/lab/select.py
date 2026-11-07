@@ -248,10 +248,12 @@ def deep_variance(var_screen: float | None, screen_tf: str, deep_tf: str) -> flo
 
 
 def screen_then_deep(ideas: list[Idea], tf_frames: list[tuple[str, dict[str, pd.DataFrame]]], cfg: FunnelConfig, *,
-                     holdout: bool = False, position_fn: PositionFn | None = None) -> list[list[IdeaResult]]:
+                     holdout: bool = False, position_fn: PositionFn | None = None,
+                     n_trials: int | None = None) -> list[list[IdeaResult]]:
     """The funnel over timeframes ordered coarse -> fine: every idea on the first (screen), then only the
     stage-2 survivors on each finer one. ``n_trials`` and the Sharpe variance always come from the full screen.
-    Holdout (if requested) is evaluated on the LAST timeframe only. One result list per timeframe."""
+    Holdout (if requested) is evaluated on the LAST timeframe only. One result list per timeframe.
+    ``n_trials`` defaults to ``len(ideas)`` (the null calibration passes the real run's count)."""
     out, todo, var_screen = [], ideas, None
     for ti, (tf, frames) in enumerate(tf_frames):
         ev = [evaluate(i, frames, cfg, position_fn=position_fn) for i in todo]
@@ -260,7 +262,7 @@ def screen_then_deep(ideas: list[Idea], tf_frames: list[tuple[str, dict[str, pd.
         else:
             var = deep_variance(var_screen, tf_frames[0][0], tf)
         last = ti == len(tf_frames) - 1
-        out.append([finalize(r, frames, cfg, n_trials=len(ideas), var_sr_trials=var, holdout=holdout and last) for r in ev])
+        out.append([finalize(r, frames, cfg, n_trials=n_trials or len(ideas), var_sr_trials=var, holdout=holdout and last) for r in ev])
         todo = [r.idea for r in ev if r.stage_reached >= 2]
     return out
 

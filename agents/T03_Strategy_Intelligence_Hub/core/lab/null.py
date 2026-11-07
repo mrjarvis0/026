@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .ideas import Idea, positions
-from .select import FunnelConfig, evaluate, finalize, trial_variance
+from .select import FunnelConfig, screen_then_deep
 
 
 def random_entry_position(like: pd.Series, rng: np.random.Generator) -> pd.Series:
@@ -66,30 +66,38 @@ def _sample(ideas: list[Idea], n: int, rng: np.random.Generator) -> list[Idea]:
     return [ideas[i] for i in sorted(rng.choice(len(ideas), size=n, replace=False))]
 
 
-def _stage_rates(results) -> dict[int, float]:
-    return {s: (sum(r.stage_reached >= s for r in results) / len(results) if results else None) for s in (1, 2, 3)}
+def shuffled_frames(frames: dict[str, pd.DataFrame], tf: str, seed: int, block: int) -> dict[str, pd.DataFrame]:
+    """Block-shuffle every symbol with ONE permutation per series length, so symbols of equal length keep
+    their cross-symbol co-movement (a per-symbol shuffle would understate the false-discovery rate)."""
+    return {s: block_shuffle_frame(df, block, _rng(seed, "shuffle", tf, str(len(df)))) for s, df in frames.items()}
 
 
-def calibrate(ideas: list[Idea], frames: dict[str, pd.DataFrame], cfg: FunnelConfig, *,
+def calibrate(ideas: list[Idea], tf_frames: list[tuple[str, dict[str, pd.DataFrame]]], cfg: FunnelConfig, *,
               n_null: int, seed: int, block: int = 24) -> dict:
     """Stages 1-3 on ``n_null`` random-entry ideas and ``n_null`` real ideas on shuffled frames.
 
-    ``n_trials`` is ``len(ideas)`` (the real run's number of trials) in both nulls. Returns the pooled
-    pass rate by stage (share of null ideas that PASSED each stage) plus the per-kind breakdown.
+    ``tf_frames`` is ordered coarse -> fine and goes through the SAME screen-then-deep path as the real run
+    (``n_trials`` = ``len(ideas)``, Sharpe variance from the full screen, scaled for deeper timeframes). A rate is
+    the share of ALL sampled null ideas that PASSED a stage on the final timeframe. Random entries are drawn
+    independently per symbol (cross-symbol correlation is NOT reproduced for that null).
     """
-    n_trials = len(ideas)
     sample = _sample(ideas, n_null, _rng(seed, "sample"))
 
-    def run(fr: dict[str, pd.DataFrame], pos_fn=None):
-        res = [evaluate(i, fr, cfg, position_fn=pos_fn) for i in sample]
-        var = trial_variance(res)
-        return [finalize(r, fr, cfg, n_trials=n_trials, var_sr_trials=var, holdout=False) for r in res]
-
     def random_pos(idea: Idea, sym: str, df: pd.DataFrame) -> pd.Series:
-        return random_entry_position(positions(idea, df), _rng(seed, "entry", idea.id, sym))
+        step = str(df.index[1] - df.index[0]) if len(df) > 1 else ""
+        return random_entry_position(positions(idea, df), _rng(seed, "entry", idea.id, sym, step))
 
-    shuffled = {s: block_shuffle_frame(df, block, _rng(seed, "shuffle", s)) for s, df in frames.items()}
-    a = run(frames, random_pos)
-    b = run(shuffled)
-    return {"n_null": len(sample), "pass_rate_by_stage": _stage_rates(a + b), "seed": seed, "block": block,
-            "by_kind": {"random_entry": _stage_rates(a), "block_shuffle": _stage_rates(b)}}
+    real = screen_then_deep(sample, tf_frames, cfg, n_trials=len(ideas), position_fn=random_pos)[-1]
+    shuf = screen_then_deep(sample, [(tf, shuffled_frames(fr, tf, seed, block)) for tf, fr in tf_frames], cfg,
+                            n_trials=len(ideas))[-1]
+    n = len(sample)
+
+    def counts(res):
+        return {s: sum(r.stage_reached >= s for r in res) for s in (1, 2, 3)}
+
+    ca, cb = counts(real), counts(shuf)
+    pooled = {s: ca[s] + cb[s] for s in (1, 2, 3)}
+    rate = lambda c, d: {s: (c[s] / d if d else None) for s in (1, 2, 3)}  # noqa: E731
+    return {"n_null": n, "n_pooled": 2 * n, "pass_counts": pooled, "pass_rate_by_stage": rate(pooled, 2 * n),
+            "seed": seed, "block": block,
+            "by_kind": {"random_entry": rate(ca, n), "block_shuffle": rate(cb, n)}}

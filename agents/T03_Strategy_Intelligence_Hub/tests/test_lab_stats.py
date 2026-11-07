@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from core.lab.stats import deflated_sharpe, expected_max_sharpe, moments, split_with_embargo, subfolds
+from core.lab.stats import deflated_sharpe, expected_max_sharpe, moments, split_with_embargo, subfolds, wilson_upper
 
 
 def test_segments_do_not_overlap_and_respect_embargo():
@@ -69,3 +69,10 @@ def test_dsr_is_between_0_and_1_and_handles_zero_variance():
     s, k = moments(x)
     assert abs(s) < 0.15 and k == pytest.approx(3.0, abs=0.3)
     assert all(np.isnan(v) for v in moments(pd.Series([0.0, 0.0, 0.0])))
+
+
+def test_wilson_upper_bound_against_a_hand_value():
+    # hand calc, k=0 of n=20, z=1.96: (z^2/2n + z*sqrt(z^2/4n^2)) / (1 + z^2/n) = 0.16114
+    assert wilson_upper(0, 20) == pytest.approx(0.16114, abs=1e-4)
+    assert wilson_upper(0, 0) == 1.0 and wilson_upper(20, 20) == pytest.approx(1.0)
+    assert wilson_upper(0, 400) < 0.01

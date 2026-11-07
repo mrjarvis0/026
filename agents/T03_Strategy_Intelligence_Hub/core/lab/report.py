@@ -4,30 +4,53 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .stats import wilson_upper
+
 LIMITS = [
     "Exits are position-based only: ATR stops/targets (T01) are not modelled.",
     "About two years of one market: one regime, no claim about any other.",
     "All funnel thresholds are starting values with no measured error rate (see Thresholds).",
+    "Symbols are highly correlated, so the 60 %-of-symbols test is closer to ONE test than N; symbols are averaged per bar, not stacked.",
+    "Survivorship / hindsight: `top20` is resolved at run time from CURRENT volume, so the past is chosen with hindsight; "
+    "long-only drift in a rising market is positively biased.",
+    "The null draws random entries independently per symbol (cross-symbol correlation is not reproduced for that null); "
+    "the shuffle null keeps it. Near-duplicate parameter settings are not independent: see survivors by template.",
+    "Repeat runs on the same data reuse the same final holdout; see `holdout_prior_runs` in the manifest.",
+    "results.csv only exists after a completed run (resume state is evals.jsonl + chunks.done).",
     "Long-only spot; costs are the fee + slippage per side shown above, nothing else (no funding, no market impact).",
     "Survivors are labelled `candidate` only. The lab recommends nothing and trades nothing; promoting any "
     "detector to VALIDATED stays a human decision (AGENTS.md section 10).",
 ]
 
 
+def survivors_by_template(m: dict) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for d in m.get("candidate_details", []):
+        out[d["template"]] = out.get(d["template"], 0) + 1
+    return dict(sorted(out.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
 def verdict(m: dict) -> str:
+    """EDGE FOUND only if survivors/ideas beats the UPPER 95 % Wilson bound of the null stage-3 pass rate by
+    ``null_margin`` AND the survivors come from >= ``min_template_clusters`` distinct templates."""
     n_ideas, cands = m["n_ideas"], m.get("candidates", [])
-    obs = m["observed"]
-    null = (m.get("null") or {}).get("pass_rate_by_stage", {})
-    null3 = null.get("3", null.get(3))
-    margin = m["thresholds"]["null_margin"]
-    if cands and null3 is not None and len(cands) / n_ideas > null3 + margin:
-        return f"EDGE FOUND ({len(cands)} candidates; null pass rate {null3:.1%})"
+    obs, th = m["observed"], m["thresholds"]
+    null = m.get("null") or {}
+    k3, n_null = (null.get("pass_counts") or {}).get("3"), null.get("n_pooled")
+    by_t = survivors_by_template(m)
+    upper = wilson_upper(k3, n_null) if k3 is not None and n_null else None
+    if cands and upper is not None and len(cands) / n_ideas > upper + th["null_margin"]             and len(by_t) >= th["min_template_clusters"]:
+        return (f"EDGE FOUND ({len(cands)} candidates from {len(by_t)} templates; null stage-3 pass rate "
+                f"{k3 / n_null:.1%}, upper 95% bound {upper:.1%})")
     why = ""
-    if cands and null3 is None:
+    if cands and upper is None:
         why = f" {len(cands)} candidate(s) survived but the null calibration was not run, so no edge is claimed."
+    elif cands and len(cands) / n_ideas <= upper + th["null_margin"]:
+        why = (f" {len(cands)} candidate(s) of {n_ideas} ideas ({len(cands) / n_ideas:.2%}) do not exceed the upper 95% bound "
+               f"{upper:.2%} of the null stage-3 pass rate ({k3}/{n_null}) by the margin {th['null_margin']:.0%}.")
     elif cands:
-        why = (f" {len(cands)} candidate(s) of {n_ideas} ideas ({len(cands) / n_ideas:.2%}) do not exceed the null "
-               f"stage-3 pass rate {null3:.2%} by the margin {margin:.0%}.")
+        why = (f" {len(cands)} candidate(s) come from only {len(by_t)} distinct template(s) "
+               f"(< min_template_clusters {th['min_template_clusters']}): near-duplicate settings are one finding, not many.")
     return (f"NO EDGE FOUND (observed: {obs['symbols']} symbols, {obs['bars']} bars, "
             f"{obs['period'][0][:10]} to {obs['period'][1][:10]}){why}")
 
@@ -51,7 +74,8 @@ def write_report(run_dir: Path) -> Path:
     null = m.get("null")
     if null:
         L.append(f"{null['n_null']} sampled ideas per null kind, seed {null['seed']}; share passing each stage "
-                 f"(pooled): {json.dumps(null['pass_rate_by_stage'])}; by kind: {json.dumps(null['by_kind'])}")
+                 f"(pooled over {null['n_pooled']}): {json.dumps(null['pass_rate_by_stage'])}, counts {json.dumps(null['pass_counts'])}; "
+                 f"by kind: {json.dumps(null['by_kind'])}")
     else:
         L.append("Not run (null_samples = 0): no edge can be claimed without it.")
     L += ["", "## Candidates (survived stage 4; label `candidate`, maturity `implemented`)", ""]
@@ -62,6 +86,9 @@ def write_report(run_dir: Path) -> Path:
                      f"| {d['holdout_net_return_pooled']:.2%} | {d['holdout_trades']} |")
     else:
         L.append("None.")
+    by_t = survivors_by_template(m)
+    L += ["", "Survivors by template: " + (", ".join(f"{t} {n}" for t, n in by_t.items()) or "none"),
+          f"Earlier runs on the same data (same holdout reused): {m.get('holdout_prior_runs', 'unknown')}"]
     L += ["", "## Skipped symbols", ""]
     L += [f"- {s['symbol']} {s['timeframe']}: {s['reason']}" for s in m["skipped"]] or ["None."]
     L += ["", "## Data gaps (missing bars are reported, never filled)", ""]

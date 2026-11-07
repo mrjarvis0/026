@@ -91,17 +91,30 @@ def test_verdict_says_no_edge_when_nothing_survives_and_lists_observations(tmp_p
     assert line.startswith("**Verdict: NO EDGE FOUND (observed: 3 symbols, 1800 bars, ")
 
 
-def test_edge_verdict_requires_survivors_to_beat_the_null_by_the_margin(tmp_path):
+def _verdict(tmp_path, n_ideas, templates, k3, n_null):
     d = run(CONFIG, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None)
     m = json.loads((d / "manifest.json").read_text())
-    det = {"idea_id": "x", "template": "sma_cross", "params": {"fast": 3, "slow": 10}, "dsr": 0.97,
-           "holdout_net_return_pooled": 0.05, "holdout_trades": 12}
-    # hand-made: 4 of 40 ideas (10 %) survive; null stage-3 pass rate 2 % -> edge; 9 % -> inside the margin of 2 %
-    for null3, expect in ((0.02, "EDGE FOUND (4 candidates; null pass rate 2.0%)"), (0.09, "NO EDGE FOUND")):
-        m.update(candidates=["a", "b", "c", "d"], candidate_details=[det] * 4,
-                 null={"n_null": 4, "seed": 5, "pass_rate_by_stage": {"1": 1, "2": 1, "3": null3}, "by_kind": {}})
-        (d / "manifest.json").write_text(json.dumps(m))
-        assert expect in write_report(d).read_text(encoding="utf-8")
+    det = [{"idea_id": str(i), "template": t, "params": {}, "dsr": 0.97, "holdout_net_return_pooled": 0.05, "holdout_trades": 12}
+           for i, t in enumerate(templates)]
+    m.update(n_ideas=n_ideas, candidates=[x["idea_id"] for x in det], candidate_details=det,
+             null={"n_null": n_null // 2, "n_pooled": n_null, "seed": 5, "pass_counts": {"3": k3}, "pass_rate_by_stage": {"3": k3 / n_null},
+                   "by_kind": {}})
+    (d / "manifest.json").write_text(json.dumps(m))
+    return next(x for x in write_report(d).read_text(encoding="utf-8").splitlines() if x.startswith("**Verdict"))
+
+
+def test_verdict_uses_the_wilson_upper_bound_of_the_null_not_its_raw_rate(tmp_path):
+    two = ["sma_cross", "rsi_reversion"] * 5  # 10 survivors of 100 ideas = 10 %
+    # 0 null passes out of 20 (raw rate 0, upper bound 16.1 %): not enough -> NO EDGE with the bound stated
+    assert "NO EDGE FOUND" in _verdict(tmp_path, 100, two, 0, 20)
+    assert "upper 95% bound 16.11%" in _verdict(tmp_path / "b", 100, two, 0, 20)
+    # 0 of 400 (upper bound 0.95 %) + margin 2 % < 10 % -> EDGE
+    assert "EDGE FOUND (10 candidates from 2 templates" in _verdict(tmp_path / "c", 100, two, 0, 400)
+
+
+def test_one_template_cluster_is_not_an_edge_even_when_the_margin_is_met(tmp_path):
+    line = _verdict(tmp_path, 100, ["sma_cross"] * 60, 0, 400)
+    assert line.startswith("**Verdict: NO EDGE FOUND") and "only 1 distinct template" in line
 
 
 def test_cli_doctor_runs_without_network(monkeypatch, capsys):
