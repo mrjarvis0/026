@@ -15,7 +15,10 @@ import pandas as pd
 import pytest
 
 from core.lab.ideas import make_idea
-from core.lab.select import DEFAULT_YAML, evaluate, evaluate_all, finalize, load_config
+import core.lab.select as select
+from core.lab.select import (DEFAULT_YAML, deep_variance, evaluate, evaluate_all, finalize, load_config,
+                             screen_then_deep, trial_variance)
+from core.lab.stats import deflated_sharpe
 
 CFG = load_config()
 IDEA = make_idea("sma_cross", fast=3, slow=10)
@@ -87,3 +90,60 @@ def test_invalid_config_value_raises_naming_the_key(tmp_path):
     bad.write_text(DEFAULT_YAML.read_text().replace("dsr_min: 0.95", "dsr_min: 1.5"))
     with pytest.raises(ValueError, match="dsr_min"):
         load_config(bad)
+
+
+def test_deep_variance_scales_with_bar_duration():
+    assert deep_variance(0.04, "1h", "15m") == pytest.approx(0.01)
+    assert deep_variance(None, "1h", "15m") is None
+
+
+def test_deep_pass_uses_all_ideas_variance_in_deep_units(monkeypatch):
+    # synthetic planted frames; the deep pass must reuse the SCREEN's all-ideas variance x 0.5 (30m vs 1h),
+    # never a variance recomputed from the (fewer) survivors
+    ideas = [make_idea("sma_cross", fast=f, slow=s) for f, s in [(3, 10), (4, 12), (5, 15)]]
+    frames = {"A": planted_frame(seed=1), "B": planted_frame(seed=2)}
+    used, orig = [], select.finalize
+    monkeypatch.setattr(select, "finalize", lambda r, *a, **k: (used.append(k["var_sr_trials"]), orig(r, *a, **k))[1])
+    screen_then_deep(ideas, [("1h", frames), ("30m", frames)], CFG)
+    assert len(used) > 3 and used[0] > 0
+    assert all(v == pytest.approx(used[0] * 0.5) for v in used[3:])
+
+
+def test_undefined_benchmark_and_bad_denominator_fail_stage3_without_crashing():
+    frames = {"A": planted_frame(seed=1), "B": planted_frame(seed=2)}
+    r = evaluate(IDEA, frames, CFG)
+    assert r.stage_reached == 2 and trial_variance([r]) is None
+    out = finalize(r, frames, CFG, n_trials=50, var_sr_trials=None, holdout=False)
+    assert out.stage_reached == 2 and "benchmark undefined" in out.reason
+    bad = dataclasses.replace(r, sr_pooled=5.0, skew=10.0, kurt=1.0)  # non-positive variance term
+    out = finalize(bad, frames, CFG, n_trials=2, var_sr_trials=0.01, holdout=False)
+    assert out.stage_reached == 2 and "undefined" in out.reason
+
+
+def test_planted_edge_dsr_beats_noise_and_stage3_has_teeth():
+    frames = {"A": planted_frame(seed=1), "B": planted_frame(seed=2)}
+    r, n = evaluate(IDEA, frames, CFG), evaluate(IDEA, {"X": noise_frame(seed=1)}, CFG)
+
+    def dsr(x):
+        return deflated_sharpe(x.sr_pooled, 100, x.n_obs, x.skew, x.kurt, 1e-4)
+    assert dsr(r) > dsr(n)
+    ok = finalize(r, frames, CFG, n_trials=5000, var_sr_trials=0.0, holdout=False)
+    hi = finalize(r, frames, CFG, n_trials=5000, var_sr_trials=1.0, holdout=False)  # lucky-max benchmark above the edge
+    assert ok.stage_reached == 3 and hi.stage_reached == 2 and hi.reason.startswith("stage3")
+
+
+def test_symbols_are_averaged_not_stacked():
+    # synthetic: two identical symbols carry the information of one (n_obs = bars, not symbols x bars)
+    f = planted_frame(seed=1)
+    one, two = evaluate(IDEA, {"A": f}, CFG), evaluate(IDEA, {"A": f, "B": f.copy()}, CFG)
+    assert two.n_obs == one.n_obs
+    assert two.net_return_pooled == pytest.approx(one.net_return_pooled)
+
+
+def test_min_trades_validation_and_holdout_are_enforced():
+    frames = {"A": planted_frame(seed=1), "B": planted_frame(seed=2)}
+    r = evaluate(IDEA, frames, dataclasses.replace(CFG, min_trades_validation=10**6))
+    assert r.stage_reached == 1 and "pooled validation trades" in r.reason
+    cfg = dataclasses.replace(CFG, min_trades_holdout=10**6)
+    [h] = evaluate_all([IDEA], frames, cfg, holdout=True)
+    assert h.stage_reached == 3 and "pooled holdout trades" in h.reason

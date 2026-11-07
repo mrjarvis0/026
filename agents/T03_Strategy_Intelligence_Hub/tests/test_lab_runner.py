@@ -115,3 +115,10 @@ def test_cli_doctor_runs_without_network(monkeypatch, capsys):
     assert mod.main(["doctor"]) == 0
     out = capsys.readouterr().out
     assert "config: ok" in out and "disk free" in out
+
+
+def test_deep_timeframe_uses_the_screens_all_ideas_variance_scaled(tmp_path):
+    cfg = {**CONFIG, "timeframes": ["15m", "1h"], "null_samples": 0}
+    m = json.loads((run(cfg, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None) / "manifest.json").read_text())
+    assert m["timeframes"] == ["1h", "15m"] and m["trial_variance"]["1h"] > 0
+    assert m["trial_variance"]["15m"] == pytest.approx(m["trial_variance"]["1h"] * 0.25)  # 900 s / 3600 s

@@ -29,7 +29,7 @@ from ..config import DATA_DIR, HUB_ROOT
 from . import data as lab_data
 from .ideas import Idea, generate
 from .null import calibrate
-from .select import FunnelConfig, IdeaResult, evaluate, finalize, load_config, trial_variance
+from .select import FunnelConfig, IdeaResult, deep_variance, evaluate, finalize, load_config, trial_variance
 
 RUNS_DIR: Path = DATA_DIR / "research" / "runs"
 MIN_BARS = 400
@@ -81,12 +81,12 @@ def load_frames(config: dict, tf: str, loader: Callable | None):
 def _dump(r: IdeaResult) -> dict:
     return {"idea_id": r.idea_id, "per_symbol": r.per_symbol, "stage_reached": r.stage_reached, "reason": r.reason,
             "sr_pooled": r.sr_pooled, "n_obs": r.n_obs, "skew": r.skew, "kurt": r.kurt,
-            "net_return_pooled": r.net_return_pooled, "subfold_returns": r.subfold_returns}
+            "net_return_pooled": r.net_return_pooled, "n_trades_validation": r.n_trades_validation, "subfold_returns": r.subfold_returns}
 
 
 def _load(d: dict, by_id: dict[str, Idea]) -> IdeaResult:
     return IdeaResult(d["idea_id"], d["per_symbol"], d["stage_reached"], d["reason"], None, None, d["sr_pooled"],
-                      d["n_obs"], d["skew"], d["kurt"], d["net_return_pooled"], d["subfold_returns"], by_id[d["idea_id"]])
+                      d["n_obs"], d["skew"], d["kurt"], d["net_return_pooled"], d["n_trades_validation"], d["subfold_returns"], by_id[d["idea_id"]])
 
 
 def _read_state(run_dir: Path) -> tuple[set[str], dict[str, list[dict]]]:
@@ -185,7 +185,7 @@ def run(config: dict, *, loader: Callable | None = None, out_dir: Path | None = 
 
     final: dict[str, list[IdeaResult]] = {}
     stage_counts: dict[str, dict] = {}
-    todo = ideas
+    todo, var_screen, trial_var = ideas, None, {}
     for ti, tf in enumerate(tfs):
         frames, chunks = frames_by_tf[tf], [todo[i:i + chunk] for i in range(0, len(todo), chunk)]
         evaluated: list[IdeaResult] = []
@@ -202,7 +202,12 @@ def run(config: dict, *, loader: Callable | None = None, out_dir: Path | None = 
                 evals[cid] = recs
                 progress(f"[{tf}] chunk {k + 1}/{len(chunks)} ({len(batch)} ideas)")
             evaluated += [_load(d, by_id) for d in evals[cid]]
-        var, last = trial_variance(evaluated), ti == len(tfs) - 1
+        if ti == 0:  # the Sharpe variance is over ALL ideas screened, carried to deeper timeframes in their units
+            var_screen = var = trial_variance(evaluated)
+        else:
+            var = deep_variance(var_screen, tfs[0], tf)
+        trial_var[tf] = var
+        last = ti == len(tfs) - 1
         final[tf] = [finalize(r, frames, cfg, n_trials=len(ideas), var_sr_trials=var, holdout=last) for r in evaluated]
         stage_counts[tf] = {"evaluated": len(evaluated),
                             **{str(s): sum(r.stage_reached >= s for r in final[tf]) for s in (1, 2, 3, 4)}}
@@ -218,7 +223,7 @@ def run(config: dict, *, loader: Callable | None = None, out_dir: Path | None = 
         null["pass_rate_by_stage"] = {str(k): v for k, v in null["pass_rate_by_stage"].items()}
     used = frames_by_tf[last_tf]
     manifest.update({
-        "finished": (now or datetime.now(timezone.utc)).isoformat(), "stage_counts": stage_counts, "null": null,
+        "finished": (now or datetime.now(timezone.utc)).isoformat(), "stage_counts": stage_counts, "trial_variance": trial_var, "null": null,
         "candidates": [r.idea_id for r in cands],
         "candidate_details": [{"idea_id": r.idea_id, "template": r.idea.template, "params": dict(r.idea.params),
                                "dsr": r.dsr, "holdout_net_return_pooled": r.holdout["net_return_pooled"],

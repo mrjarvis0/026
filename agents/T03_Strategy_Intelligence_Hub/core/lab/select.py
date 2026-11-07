@@ -8,9 +8,14 @@
 Stages (``stage_reached`` = last stage PASSED, 0 = failed stage 1):
   1  some symbol has train net return > 0 and >= min_trades trades
   2  validation net return > 0 on >= min_symbol_frac of ALL symbols (a skipped symbol is a miss),
-     pooled validation net return > 0, and >= 2 of 3 validation sub-folds positive (pooled)
-  3  deflated-Sharpe probability of the pooled validation Sharpe >= dsr_min
-  4  pooled holdout net return > 0
+     pooled validation net return > 0, >= min_trades_validation pooled trades, and >= 2 of 3 validation
+     sub-folds positive (pooled)
+  3  deflated-Sharpe probability of the pooled validation Sharpe >= dsr_min; the benchmark needs the
+     cross-idea Sharpe variance over ALL ideas screened -- if it cannot be established stage 3 FAILS
+  4  pooled holdout net return > 0 and >= min_trades_holdout pooled trades
+
+"Pooled" = equal-weight average of the symbols' net returns at each timestamp (symbols are NOT treated
+as independent observations): n_obs is the number of aligned bars.
 """
 from __future__ import annotations
 
@@ -23,18 +28,23 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from .data import TF_SECONDS
 from .engine import CostModel, backtest, summarize, trade_returns
 from .ideas import Idea, lookback, positions
 from .stats import deflated_sharpe, moments, split_with_embargo, subfolds
 
 DEFAULT_YAML = Path(__file__).with_name("lab.yaml")
-_KEYS = {"min_trades", "min_symbol_frac", "dsr_min", "null_margin", "fee", "slippage", "split"}
+_KEYS = {"min_trades", "min_trades_validation", "min_trades_holdout", "min_template_clusters", "min_symbol_frac",
+         "dsr_min", "null_margin", "fee", "slippage", "split"}
 PositionFn = Callable[[Idea, str, pd.DataFrame], pd.Series]
 
 
 @dataclass(frozen=True)
 class FunnelConfig:
     min_trades: int
+    min_trades_validation: int
+    min_trades_holdout: int
+    min_template_clusters: int
     min_symbol_frac: float
     dsr_min: float
     null_margin: float
@@ -68,6 +78,9 @@ def load_config(path: Path | None = None) -> FunnelConfig:
     inf = float("inf")
     return FunnelConfig(
         min_trades=_num(raw, "min_trades", 1, inf, integer=True),
+        min_trades_validation=_num(raw, "min_trades_validation", 1, inf, integer=True),
+        min_trades_holdout=_num(raw, "min_trades_holdout", 1, inf, integer=True),
+        min_template_clusters=_num(raw, "min_template_clusters", 1, inf, integer=True),
         min_symbol_frac=_num(raw, "min_symbol_frac", 0, 1, lo_open=True),
         dsr_min=_num(raw, "dsr_min", 0, 1, lo_open=True, hi_open=True),
         null_margin=_num(raw, "null_margin", 0, 1, hi_open=True),
@@ -89,6 +102,7 @@ class IdeaResult:
     skew: float | None = None
     kurt: float | None = None
     net_return_pooled: float | None = None
+    n_trades_validation: int = 0
     subfold_returns: list = field(default_factory=list)
     idea: Idea | None = None
 
@@ -105,6 +119,11 @@ def _segment(pos: pd.Series, close: pd.Series, cost: CostModel, a: int, b: int):
     p, c = pos.iloc[a:b], close.iloc[a:b]
     net = backtest(p, c, cost)
     return net, summarize(net, trade_returns(p, net), 1)
+
+
+def _pool(nets: list[pd.Series]) -> pd.Series:
+    """Equal-weight average across symbols at each timestamp (over the symbols that have that bar)."""
+    return pd.concat(nets, axis=1).mean(axis=1)
 
 
 def _compound(x: pd.Series) -> float | None:
@@ -135,13 +154,14 @@ def evaluate(idea: Idea, frames: dict[str, pd.DataFrame], cfg: FunnelConfig, *,
 
     res = IdeaResult(idea.id, per, 0, None, None, None, idea=idea)
     if val_nets:
-        pooled = pd.concat(val_nets, ignore_index=True)
+        pooled = _pool(val_nets)
+        res.n_trades_validation = sum(d["validation"]["n_trades"] for d in per.values() if "validation" in d)
         res.n_obs, res.net_return_pooled = len(pooled), _compound(pooled)
         sd = float(pooled.std(ddof=1)) if len(pooled) > 1 else 0.0
         res.sr_pooled = float(pooled.mean()) / sd if sd > 0 else None
         sk, ku = moments(pooled)
         res.skew, res.kurt = (None if np.isnan(sk) else sk), (None if np.isnan(ku) else ku)
-        res.subfold_returns = [_compound(pd.concat(s, ignore_index=True)) for s in sub_nets]
+        res.subfold_returns = [_compound(_pool(s)) for s in sub_nets]
 
     ok1 = [s for s, d in per.items() if "train" in d and (d["train"]["net_return"] or 0.0) > 0
            and d["train"]["n_trades"] >= cfg.min_trades]
@@ -156,6 +176,8 @@ def evaluate(idea: Idea, frames: dict[str, pd.DataFrame], cfg: FunnelConfig, *,
         res.reason = f"stage2: validation positive on {n_pos}/{len(frames)} symbols (< {cfg.min_symbol_frac:.0%})"
     elif not (res.net_return_pooled or 0.0) > 0:
         res.reason = "stage2: pooled validation net return not positive"
+    elif res.n_trades_validation < cfg.min_trades_validation:
+        res.reason = f"stage2: only {res.n_trades_validation} pooled validation trades (< {cfg.min_trades_validation})"
     elif n_sub < 2:
         res.reason = f"stage2: only {n_sub} of 3 validation sub-folds positive"
     else:
@@ -164,7 +186,7 @@ def evaluate(idea: Idea, frames: dict[str, pd.DataFrame], cfg: FunnelConfig, *,
 
 
 def finalize(result: IdeaResult, frames: dict[str, pd.DataFrame], cfg: FunnelConfig, *,
-             n_trials: int, var_sr_trials: float, holdout: bool) -> IdeaResult:
+             n_trials: int, var_sr_trials: float | None, holdout: bool) -> IdeaResult:
     """Stage 3 for stage-2 survivors, then (``holdout=True``) stage 4. Returns a new result."""
     if result.stage_reached != 2:
         return result
@@ -172,7 +194,14 @@ def finalize(result: IdeaResult, frames: dict[str, pd.DataFrame], cfg: FunnelCon
     if r.sr_pooled is None or r.skew is None or r.kurt is None:
         r.reason = "stage3: pooled validation Sharpe undefined"
         return r
-    r.dsr = deflated_sharpe(r.sr_pooled, n_trials, r.n_obs, r.skew, r.kurt, var_sr_trials)
+    if n_trials >= 2 and var_sr_trials is None:  # never silently treat an unknown benchmark as 0
+        r.reason = "stage3: benchmark undefined (cross-idea Sharpe variance not established)"
+        return r
+    try:
+        r.dsr = deflated_sharpe(r.sr_pooled, n_trials, r.n_obs, r.skew, r.kurt, var_sr_trials or 0.0)
+    except ValueError as e:
+        r.reason = f"stage3: deflated Sharpe undefined ({e})"
+        return r
     if r.dsr < cfg.dsr_min:
         r.reason = f"stage3: deflated Sharpe {r.dsr:.3f} < {cfg.dsr_min}"
         return r
@@ -191,24 +220,52 @@ def finalize(result: IdeaResult, frames: dict[str, pd.DataFrame], cfg: FunnelCon
         net, summ = _segment(positions(r.idea, df), df["Close"], cost, *seg["holdout"])
         per[sym] = summ
         nets.append(net)
-    pooled = _compound(pd.concat(nets, ignore_index=True)) if nets else None
-    r.holdout = {"per_symbol": per, "net_return_pooled": pooled,
-                 "n_trades": sum(d["n_trades"] for d in per.values() if "n_trades" in d)}
-    if (pooled or 0.0) > 0:
-        r.stage_reached = 4
-    else:
+    pooled = _compound(_pool(nets)) if nets else None
+    n_tr = sum(d["n_trades"] for d in per.values() if "n_trades" in d)
+    r.holdout = {"per_symbol": per, "net_return_pooled": pooled, "n_trades": n_tr}
+    if not (pooled or 0.0) > 0:
         r.reason = "stage4: pooled holdout net return not positive"
+    elif n_tr < cfg.min_trades_holdout:
+        r.reason = f"stage4: only {n_tr} pooled holdout trades (< {cfg.min_trades_holdout})"
+    else:
+        r.stage_reached = 4
     return r
 
 
-def trial_variance(results: list[IdeaResult]) -> float:
-    """Cross-idea variance of the pooled per-bar Sharpe (0.0 with fewer than two defined values)."""
+def trial_variance(results: list[IdeaResult]) -> float | None:
+    """Cross-idea variance of the pooled per-bar Sharpe over ALL ideas screened; None if < 2 are defined."""
     srs = [r.sr_pooled for r in results if r.sr_pooled is not None]
-    return float(np.var(srs, ddof=1)) if len(srs) >= 2 else 0.0
+    return float(np.var(srs, ddof=1)) if len(srs) >= 2 else None
+
+
+def deep_variance(var_screen: float | None, screen_tf: str, deep_tf: str) -> float | None:
+    """The screen's all-ideas Sharpe variance in the deep timeframe's per-bar units.
+
+    Per-bar Sharpe variance scales with 1/bars-per-year, i.e. with the bar duration: a 15m bar vs a 1h screen
+    gives x 900/3600.
+    """
+    return None if var_screen is None else var_screen * TF_SECONDS[deep_tf] / TF_SECONDS[screen_tf]
+
+
+def screen_then_deep(ideas: list[Idea], tf_frames: list[tuple[str, dict[str, pd.DataFrame]]], cfg: FunnelConfig, *,
+                     holdout: bool = False, position_fn: PositionFn | None = None) -> list[list[IdeaResult]]:
+    """The funnel over timeframes ordered coarse -> fine: every idea on the first (screen), then only the
+    stage-2 survivors on each finer one. ``n_trials`` and the Sharpe variance always come from the full screen.
+    Holdout (if requested) is evaluated on the LAST timeframe only. One result list per timeframe."""
+    out, todo, var_screen = [], ideas, None
+    for ti, (tf, frames) in enumerate(tf_frames):
+        ev = [evaluate(i, frames, cfg, position_fn=position_fn) for i in todo]
+        if ti == 0:
+            var_screen = var = trial_variance(ev)
+        else:
+            var = deep_variance(var_screen, tf_frames[0][0], tf)
+        last = ti == len(tf_frames) - 1
+        out.append([finalize(r, frames, cfg, n_trials=len(ideas), var_sr_trials=var, holdout=holdout and last) for r in ev])
+        todo = [r.idea for r in ev if r.stage_reached >= 2]
+    return out
 
 
 def evaluate_all(ideas: list[Idea], frames: dict[str, pd.DataFrame], cfg: FunnelConfig, *,
                  holdout: bool = False) -> list[IdeaResult]:
-    res = [evaluate(i, frames, cfg) for i in ideas]
-    var = trial_variance(res)
-    return [finalize(r, frames, cfg, n_trials=len(ideas), var_sr_trials=var, holdout=holdout) for r in res]
+    """Single-timeframe convenience: evaluate everything, then finalize with the cross-idea variance."""
+    return screen_then_deep(ideas, [("", frames)], cfg, holdout=holdout)[0]

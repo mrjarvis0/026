@@ -2,6 +2,9 @@
 # STARTING VALUES, UNMEASURED: none of these has a measured error rate yet. They stay configurable and
 # every run records the values it used in its manifest.
 min_trades: 30          # stage 1: minimum trades in the train segment on a symbol
+min_trades_validation: 10   # stage 2: minimum pooled trades in the validation segment
+min_trades_holdout: 10      # stage 4: minimum pooled trades in the final holdout
+min_template_clusters: 2    # verdict: survivors must come from at least this many distinct templates
 min_symbol_frac: 0.6    # stage 2: share of symbols (skipped ones count as misses) positive on validation
 dsr_min: 0.95           # stage 3: deflated-Sharpe probability
 null_margin: 0.02       # verdict: survivors/ideas must exceed the null stage-3 pass rate by this much
