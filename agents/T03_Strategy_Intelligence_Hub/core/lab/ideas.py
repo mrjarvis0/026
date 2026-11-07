@@ -20,9 +20,14 @@ position sizing, no shorting. Ideas for other horizons than "until the exit sign
 $009 scalper, which is not a StrategySpec) with the parameters from each agent's
 ``config.yaml`` and keep only the long side (``position > 0``). A wrapper whose
 ``generate_signals`` fails the causality test must be removed from the space and listed in
-``EXCLUDED`` (name -> reason); the test is never loosened. Currently none are excluded.
-Known residual: $003/$007 guard volume with ``volume.sum() > 0`` (a full-sample test); it is
-causal in practice for real exchange klines, where Volume > 0.
+``EXCLUDED`` (name -> reason); the test is never loosened. Currently $003-darvas and
+$007-oneil are excluded: their ``volume.sum() > 0`` test looks at the whole series. T03's
+strategy agents are not edited by the lab.
+
+Wrapper ids fold in a short hash of the agent's ``config.yaml`` params (``cfg``), so a changed
+config yields different ideas; ``positions`` refuses an idea minted under another config.
+Numeric params are canonicalized in ``make_idea`` (numpy scalars -> Python, integral floats
+-> int, other floats rounded to 12 places) so an id never depends on the numeric type.
 """
 from __future__ import annotations
 
@@ -38,7 +43,12 @@ import pandas as pd
 from ..registry import load_agent_config, load_strategy, resolve_agent
 
 #: wrappers removed from the idea space because their signals are not causal: name -> reason
-EXCLUDED: dict[str, str] = {}
+_VOLSUM = ("uses a whole-series volume.sum() > 0 test (strategy.py:{line}): "
+           "output for early bars depends on later data")
+EXCLUDED: dict[str, str] = {
+    "t03:$003-darvas": _VOLSUM.format(line=47),
+    "t03:$007-oneil": _VOLSUM.format(line=51),
+}
 
 #: T03's strategy agents (folder names); $009-scalper is a scalper, not a StrategySpec
 T03_AGENTS: tuple[str, ...] = (
@@ -55,6 +65,7 @@ class Template:
     default: dict[str, Any]                 # one representative grid point
     lookback: Callable[[dict], int]         # bars (incl. the current) needed before the first possible True
     valid: Callable[[dict], bool] = field(default=lambda p: True)  # grid constraint
+    fixed: Callable[[], dict] = field(default=lambda: {})          # params added to every idea
 
 
 @dataclass(frozen=True)
@@ -68,8 +79,20 @@ def _idea_id(template: str, params: tuple) -> str:
     return hashlib.sha1((template + "|" + repr(params)).encode()).hexdigest()[:12]
 
 
+def _canon(v: Any) -> Any:
+    if isinstance(v, np.generic):
+        v = v.item()
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return v
+    if isinstance(v, float):
+        return int(v) if v.is_integer() else round(v, 12)
+    return v
+
+
 def make_idea(template: str, **params: Any) -> Idea:
-    p = tuple(sorted(params.items()))
+    tpl = TEMPLATES.get(template)
+    merged = {**(tpl.fixed() if tpl else {}), **params}
+    p = tuple(sorted((k, _canon(v)) for k, v in merged.items()))
     return Idea(template=template, params=p, id=_idea_id(template, p))
 
 
@@ -223,16 +246,26 @@ def rsi_trend_filter(df, rsi_n, level, sma_n, gap):
 
 
 # ------------------------------------------------------------------ t03 agent wrappers
+def _cfg_hash(params: dict) -> str:
+    return hashlib.sha1(repr(sorted(params.items())).encode()).hexdigest()[:8]
+
+
 @lru_cache(maxsize=None)
 def _agent(agent: str):
     d = resolve_agent(agent)
     params = load_agent_config(d)["params"]
-    return load_strategy(d, **params), dict(params)
+    return load_strategy(d, **params), dict(params), _cfg_hash(params)
+
+
+def _current_cfg(agent: str) -> str:
+    return _cfg_hash(load_agent_config(resolve_agent(agent))["params"])
 
 
 def _t03_fn(agent: str) -> Callable[..., pd.Series]:
-    def fn(df: pd.DataFrame) -> pd.Series:
-        strat, _ = _agent(agent)
+    def fn(df: pd.DataFrame, cfg: str) -> pd.Series:
+        strat, _, loaded = _agent(agent)
+        if cfg != loaded:
+            raise ValueError(f"template 't03:{agent}': idea minted under config {cfg}, loaded {loaded}")
         return _b(strat.generate_signals(df)["position"] > 0)
     return fn
 
@@ -240,11 +273,9 @@ def _t03_fn(agent: str) -> Callable[..., pd.Series]:
 _T03_LOOKBACK: dict[str, Callable[[dict], int]] = {
     "$001-dennis": lambda p: p["entry_donchian"] + 1,
     "$002-donchian": lambda p: p["channel"] + 1,
-    "$003-darvas": lambda p: max(p["box_period"] + 1, p["vol_period"] if p["vol_confirm"] else 0),
     "$004-williams": lambda p: 2,
     "$005-seykota": lambda p: max(p["fast"], p["slow"]),
     "$006-raschke": lambda p: p["lookback"] + 1,
-    "$007-oneil": lambda p: max(p["base_period"] + 1, p["market_ma"], p["vol_period"] if p["vol_confirm"] else 0),
     "$008-tudorjones": lambda p: p["ma_period"] + max(1, p["confirm_days"]) - 1,
 }
 
@@ -333,8 +364,11 @@ TEMPLATES: dict[str, Template] = {
 }
 
 for _a in T03_AGENTS:
-    if _a not in EXCLUDED:
-        TEMPLATES[f"t03:{_a}"] = _T(_t03_fn(_a), {}, {}, _t03_lookback(_a))
+    if f"t03:{_a}" not in EXCLUDED:
+        TEMPLATES[f"t03:{_a}"] = Template(
+            fn=_t03_fn(_a), grid={}, default={}, lookback=_t03_lookback(_a),
+            fixed=(lambda a=_a: {"cfg": _current_cfg(a)}),
+        )
 
 
 # ---------------------------------------------------------------------------- API
@@ -374,7 +408,8 @@ def lookback(idea: Idea) -> int:
     """Bars (including the current one) needed before the idea's first possible True.
 
     The first True can appear at index ``lookback - 1``; positions before that are warm-up
-    False. Used as the embargo size.
+    False. Used as the embargo size. It is a WARM-UP bound (no True before bar lookback-1), not
+    a memory bound: EMA / ``_hold`` state and the wrapper state machines carry memory beyond it.
     """
     return int(TEMPLATES[idea.template].lookback(dict(idea.params)))
 

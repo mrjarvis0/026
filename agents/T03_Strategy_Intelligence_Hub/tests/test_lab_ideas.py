@@ -1,6 +1,7 @@
 """Idea Lab Task 3: idea templates, ids, and the causality guard."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -38,31 +39,56 @@ DF600 = _frame(600)
 DF1500 = _frame(1500, seed=11)
 
 
-def _grid_points(tpl: Template) -> list[dict]:
-    """default + first + middle + last point of the (validity-filtered) grid."""
+def _grid_points(tpl: Template, name: str) -> list[dict]:
+    """default + first + middle + last point of the (validity-filtered) grid.
+
+    A point that never goes long on DF1500 would make the causality test vacuous (an
+    all-False series matches any prefix), so such a target is replaced by the NEAREST grid
+    point (by grid index, outward, earlier first) that does trade. Deterministic.
+    """
     pts = ideas_mod.grid_points(tpl)
-    return [dict(tpl.default), dict(pts[0]), dict(pts[len(pts) // 2]), dict(pts[-1])]
+
+    def trades(p: dict) -> bool:
+        return bool(positions(make_idea(name, **p), DF1500).any())
+
+    out = [dict(tpl.default)]
+    for target in (0, len(pts) // 2, len(pts) - 1):
+        for d in range(len(pts)):
+            hit = next((pts[j] for j in (target - d, target + d) if 0 <= j < len(pts) and trades(pts[j])), None)
+            if hit is not None:
+                out.append(dict(hit))
+                break
+        else:
+            raise AssertionError(f"{name}: no grid point trades on DF1500")
+    uniq: list[dict] = []
+    for p in out:
+        if p not in uniq:
+            uniq.append(p)
+    return uniq
 
 
 def _cut_points(full: pd.Series) -> list[int]:
-    """Cut at 150/300/450 plus right after bars where a look-ahead would show: position
-    changes (entries/exits) and long bars. A single cut at an arbitrary bar rarely lands on a
-    bar whose value depends on the future, so a fixed trio alone can pass a leaky template."""
+    """Fixed fractions of the frame plus right after bars where a look-ahead would show:
+    position changes (entries/exits) and long bars. A single cut at an arbitrary bar rarely
+    lands on a bar whose value depends on the future, so fixed cuts alone can pass a leaky
+    template. All positions are relative to len(full)."""
+    n = len(full)
     v = full.to_numpy()
     flips = np.flatnonzero(v[1:] != v[:-1]) + 1          # bars where the position changed
     longs = np.flatnonzero(v)
 
     def pick(ix: np.ndarray, k: int) -> list[int]:
-        ix = ix[(ix >= 120) & (ix <= 580)]
+        ix = ix[(ix >= n // 5) & (ix <= n - 20)]
         return [] if len(ix) == 0 else [int(i) + 1 for i in ix[np.linspace(0, len(ix) - 1, min(k, len(ix))).astype(int)]]
 
-    return sorted({150, 300, 450, *pick(flips, 10), *pick(longs, 6)})
+    fixed = {n // 4, n // 2, (3 * n) // 4}
+    return sorted(fixed | set(pick(flips, 10)) | set(pick(longs, 6)))
 
 
 CAUSAL_CASES = [
     pytest.param(name, params, id=f"{name}-{i}")
     for name, tpl in sorted(TEMPLATES.items())
-    for i, params in enumerate(_grid_points(tpl))
+    for i, params in enumerate(_grid_points(tpl, name))
 ]
 
 
@@ -96,7 +122,7 @@ def test_template_set_matches_brief():
     assert expected <= set(TEMPLATES)
     all_wrappers = {f"t03:{a}" for a in ideas_mod.T03_AGENTS}
     assert len(all_wrappers) == 8
-    assert wrappers == all_wrappers - {f"t03:{a}" for a in EXCLUDED}
+    assert wrappers == all_wrappers - set(EXCLUDED)
     assert set(TEMPLATES) == expected | wrappers
 
 
@@ -114,8 +140,9 @@ def test_grids_are_principled():
 
 
 def test_positions_bool_no_nan_and_warmup_false():
-    sample = generate({})[::40]
-    assert len(sample) > 40
+    # every 40th idea + the default idea of EVERY template and non-excluded wrapper
+    sample = list(generate({})[::40]) + [make_idea(n, **t.default) for n, t in sorted(TEMPLATES.items())]
+    assert len(sample) > 40 + len(TEMPLATES) - 1
     for idea in sample:
         pos = positions(idea, DF600)
         assert pos.dtype == bool, idea
@@ -138,9 +165,11 @@ def test_default_params_actually_trade(name):
 @pytest.mark.parametrize("name,params", CAUSAL_CASES)
 def test_every_template_is_causal(name, params):
     idea = make_idea(name, **params)
-    full = positions(idea, DF600)
+    full = positions(idea, DF1500)
+    # a series that never goes long matches any prefix: that would be a vacuous pass
+    assert full.any(), f"{name} {params} never goes long on DF1500: choose a frame/grid point that trades"
     for t in _cut_points(full):
-        part = positions(idea, DF600.iloc[:t])
+        part = positions(idea, DF1500.iloc[:t])
         assert full.iloc[:t].equals(part), (name, params, t)
 
 
@@ -158,7 +187,7 @@ def test_t03_wrappers_are_long_only():
     assert pos.equals(raw > 0)
     # every wrapper that exists equals "> 0" of its own strategy with its own config params
     for agent in ideas_mod.T03_AGENTS:
-        if agent in EXCLUDED:
+        if f"t03:{agent}" in EXCLUDED:
             continue
         d = resolve_agent(agent)
         c = load_agent_config(d)
@@ -226,3 +255,87 @@ def test_per_template_counts_are_reported(capsys):
     print("TOTAL", len(ideas), counts)
     assert sum(counts.values()) == len(ideas)
     assert all(c >= 1 for c in counts.values())
+
+
+# --------------------------------------------------------------------------- fix round 1
+def _zero_volume_prefix_frame() -> pd.DataFrame:
+    df = _frame(800, seed=5).copy()
+    df.iloc[:300, df.columns.get_loc("Volume")] = 0.0
+    return df
+
+
+DF_ZV = _zero_volume_prefix_frame()
+NONCAUSAL_WRAPPERS = ("t03:$003-darvas", "t03:$007-oneil")
+
+
+def test_noncausal_wrappers_are_excluded_with_reason():
+    """$003/$007 gate the volume filter on the whole-series `volume.sum() > 0`: early bars
+    depend on later data. They must be excluded from the idea space, not wrapped."""
+    from core.registry import load_agent_config, load_strategy, resolve_agent
+
+    for name in NONCAUSAL_WRAPPERS:
+        assert name in EXCLUDED and "volume.sum()" in EXCLUDED[name]
+        assert name not in TEMPLATES
+        assert name not in {i.template for i in generate({})}
+        # why: the raw strategy really is non-causal on a zero-volume prefix
+        d = resolve_agent(name[len("t03:"):])
+        strat = load_strategy(d, **load_agent_config(d)["params"])
+        full = strat.generate_signals(DF_ZV)["position"][:300]
+        part = strat.generate_signals(DF_ZV.iloc[:300])["position"]
+        assert not full.equals(part), name
+    assert len(generate({})) == 2520
+    assert len([n for n in TEMPLATES if n.startswith("t03:")]) == 6
+
+
+def test_remaining_wrappers_causal_on_zero_volume_prefix():
+    names = [n for n in TEMPLATES if n.startswith("t03:")]
+    assert len(names) == 6
+    for name in names:
+        idea = make_idea(name)
+        full = positions(idea, DF_ZV)
+        assert full.any(), name
+        for t in _cut_points(full) + [150, 300]:
+            assert full.iloc[:t].equals(positions(idea, DF_ZV.iloc[:t])), (name, t)
+
+
+def test_ids_ignore_numeric_python_type():
+    import numpy as np
+    a = make_idea("bollinger_reversion", period=np.int64(20), k=np.float64(2.0), exit_at="mid")
+    b = make_idea("bollinger_reversion", period=20, k=2, exit_at="mid")
+    c = make_idea("bollinger_reversion", period=20, k=2.0, exit_at="mid")
+    assert a.id == b.id == c.id and a.params == b.params == c.params
+    assert all(type(v) in (int, str, float, bool) for _, v in a.params)
+    assert make_idea("momentum", lookback=20, z=0).id == make_idea("momentum", lookback=20, z=0.0).id
+    assert make_idea("momentum", lookback=20, z=np.float64(0.1 + 0.2)).id ==         make_idea("momentum", lookback=20, z=0.3).id
+    assert make_idea("adx_trend", period=14, adx_min=25, rising=np.bool_(True)).id ==         make_idea("adx_trend", period=14, adx_min=25, rising=True).id
+    assert make_idea("adx_trend", period=14, adx_min=25, rising=True).id !=         make_idea("adx_trend", period=14, adx_min=25, rising=False).id
+
+
+def test_generate_ids_are_canonical_and_stable():
+    ideas = generate({})
+    assert len(ideas) == 2520
+    for i in ideas[::25]:
+        assert make_idea(i.template, **dict(i.params)).id == i.id
+
+
+def test_wrapper_id_encodes_config(monkeypatch):
+    base = make_idea("t03:$005-seykota")
+    assert dict(base.params).get("cfg")
+    assert base.id == make_idea("t03:$005-seykota").id
+    positions(base, DF600)  # warm the strategy cache with the real config
+    real = ideas_mod.load_agent_config
+
+    def changed(agent_dir):
+        cfg = real(agent_dir)
+        if agent_dir.name == "$005-seykota":
+            cfg = {**cfg, "params": {**cfg["params"], "fast": cfg["params"]["fast"] + 1}}
+        return cfg
+
+    monkeypatch.setattr(ideas_mod, "load_agent_config", changed)
+    other = make_idea("t03:$005-seykota")
+    assert other.id != base.id
+    assert make_idea("t03:$001-dennis").id == generate({"templates": ["t03:$001-dennis"]})[0].id
+    assert [i for i in generate({"templates": ["t03:$005-seykota"]})][0].id == other.id
+    # an idea minted under a different config must not run silently against the cached strategy
+    with pytest.raises(ValueError, match=re.escape("t03:$005-seykota")):
+        positions(other, DF600)
