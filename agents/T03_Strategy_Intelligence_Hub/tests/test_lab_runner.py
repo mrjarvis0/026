@@ -1,0 +1,117 @@
+"""Idea Lab Task 7: runner, provenance, report, CLI. Synthetic loader frames appear ONLY here."""
+from __future__ import annotations
+
+import csv
+import importlib.util
+import json
+import socket
+import sys
+from pathlib import Path
+
+T03_ROOT = Path(__file__).resolve().parent.parent
+if str(T03_ROOT) not in sys.path:
+    sys.path.insert(0, str(T03_ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # sibling helpers (noise frames)
+
+import pytest
+
+from core.lab.report import write_report
+from core.lab.runner import run
+from test_lab_select import noise_frame
+
+CONFIG = {"symbols": ["AAA", "BBB", "CCC"], "timeframes": ["1h"], "start": "2024-01-01", "end": "2024-02-01",
+          "templates": ["sma_cross", "rsi_reversion"], "max_ideas": 40, "chunk": 10, "seed": 5, "null_samples": 4}
+SEED_OF = {"AAA": 1, "BBB": 2, "CCC": 3, "SHORT": 4, "FLAT": 5}
+
+
+def loader(symbol, tf):
+    # synthetic noise, 600 bars per symbol; SHORT is under the 400-bar floor, FLAT has a constant close
+    if symbol == "SHORT":
+        return noise_frame(n=300, seed=SEED_OF[symbol])
+    df = noise_frame(n=600, seed=SEED_OF[symbol])
+    if symbol == "FLAT":
+        df[["Open", "High", "Low", "Close"]] = 100.0
+    return df
+
+
+def test_end_to_end_run_writes_manifest_results_and_report(tmp_path):
+    lines = []
+    d = run(CONFIG, loader=loader, out_dir=tmp_path / "r", progress=lines.append)
+    rows = list(csv.DictReader((d / "results.csv").open(encoding="utf-8")))
+    assert list(rows[0]) == ["idea_id", "template", "params_json", "symbol", "timeframe", "segment", "net_return",
+                             "sharpe_bar", "n_trades", "hit_rate", "max_drawdown", "stage_reached", "reason"]
+    assert {r["symbol"] for r in rows} == {"AAA", "BBB", "CCC"}
+    m = json.loads((d / "manifest.json").read_text())
+    assert m["n_ideas"] == 40 and m["finished"] and m["null"]["n_null"] == 4
+    assert sum("chunk" in x and "already" not in x for x in lines) == 4
+    rep = write_report(d).read_text(encoding="utf-8")
+    assert "**Verdict:" in rep and "## Limits" in rep and "fee 0.10%" in rep
+
+
+def test_interrupted_run_resumes_to_identical_results(tmp_path):
+    def boom(msg):
+        if "chunk 1/" in msg:
+            raise RuntimeError("killed after chunk 1")
+
+    with pytest.raises(RuntimeError, match="killed"):
+        run(CONFIG, loader=loader, out_dir=tmp_path / "a", progress=boom)
+    assert not (tmp_path / "a" / "results.csv").exists()
+    assert (tmp_path / "a" / "chunks.done").read_text().split() == ["1h:0"]
+    lines = []
+    run(CONFIG, loader=loader, out_dir=tmp_path / "a", progress=lines.append)
+    assert any("chunk 1/4 already done" in x for x in lines)
+    run(CONFIG, loader=loader, out_dir=tmp_path / "b", progress=lambda m: None)
+    assert (tmp_path / "a" / "results.csv").read_bytes() == (tmp_path / "b" / "results.csv").read_bytes()
+
+
+def test_short_and_flat_symbols_are_skipped_with_reason(tmp_path):
+    cfg = {**CONFIG, "symbols": ["AAA", "SHORT", "FLAT"]}
+    m = json.loads((run(cfg, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None) / "manifest.json").read_text())
+    reasons = {s["symbol"]: s["reason"] for s in m["skipped"]}
+    assert reasons["SHORT"].startswith("only 300 bars") and reasons["FLAT"].startswith("flat close")
+    assert m["observed"]["symbols"] == 1
+
+
+def test_no_result_is_written_without_provenance(tmp_path):
+    d = run(CONFIG, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None)
+    m = json.loads((d / "manifest.json").read_text())
+    assert set(m["data_sha1"]) == {f"{s}|1h" for s in CONFIG["symbols"]} and all(len(h) == 40 for h in m["data_sha1"].values())
+    assert m["seed"] == 5 and m["git_sha"] and m["thresholds"]["min_trades"] == 30 and m["cost"]["fee"] == 0.001
+    from core.lab.runner import _write_results
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(RuntimeError, match="without a manifest"):
+        _write_results(tmp_path / "empty", {})
+
+
+def test_verdict_says_no_edge_when_nothing_survives_and_lists_observations(tmp_path):
+    d = run(CONFIG, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None)
+    m = json.loads((d / "manifest.json").read_text())
+    assert m["candidates"] == []
+    line = next(x for x in write_report(d).read_text(encoding="utf-8").splitlines() if x.startswith("**Verdict"))
+    assert line.startswith("**Verdict: NO EDGE FOUND (observed: 3 symbols, 1800 bars, ")
+
+
+def test_edge_verdict_requires_survivors_to_beat_the_null_by_the_margin(tmp_path):
+    d = run(CONFIG, loader=loader, out_dir=tmp_path / "r", progress=lambda m: None)
+    m = json.loads((d / "manifest.json").read_text())
+    det = {"idea_id": "x", "template": "sma_cross", "params": {"fast": 3, "slow": 10}, "dsr": 0.97,
+           "holdout_net_return_pooled": 0.05, "holdout_trades": 12}
+    # hand-made: 4 of 40 ideas (10 %) survive; null stage-3 pass rate 2 % -> edge; 9 % -> inside the margin of 2 %
+    for null3, expect in ((0.02, "EDGE FOUND (4 candidates; null pass rate 2.0%)"), (0.09, "NO EDGE FOUND")):
+        m.update(candidates=["a", "b", "c", "d"], candidate_details=[det] * 4,
+                 null={"n_null": 4, "seed": 5, "pass_rate_by_stage": {"1": 1, "2": 1, "3": null3}, "by_kind": {}})
+        (d / "manifest.json").write_text(json.dumps(m))
+        assert expect in write_report(d).read_text(encoding="utf-8")
+
+
+def test_cli_doctor_runs_without_network(monkeypatch, capsys):
+    def no_net(*a, **k):
+        raise AssertionError("doctor touched the network")
+
+    monkeypatch.setattr(socket, "socket", no_net)
+    spec = importlib.util.spec_from_file_location("lab_cli", T03_ROOT / "scripts" / "lab.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.main(["doctor"]) == 0
+    out = capsys.readouterr().out
+    assert "config: ok" in out and "disk free" in out
