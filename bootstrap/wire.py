@@ -14,7 +14,7 @@ from orchestrator.event_bus.store import DEFAULT_DB, EventStore
 from orchestrator.event_bus.trace import TraceLog
 from security.sentinel.fleet import load_fleet
 from security.sentinel.policy import load_policy
-from bootstrap.adapters import a001_handler, a002, a015
+from bootstrap.adapters import a001_handler, a002, a003, a015
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,5 +59,6 @@ def build_bus(repo_root: Path | None = None, store: EventStore | None = None) ->
     bus.register("A001", a001_handler, manifests.get("A001"))
     # A002 / A015 carry a manifest-scoped brain view; no persistent Brain exists yet (Phase 1).
     a002.register(bus, manifest=manifests.get("A002"))
+    a003.register(bus, manifest=manifests.get("A003"))
     a015.register(bus, manifest=manifests.get("A015"))
     return bus

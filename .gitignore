@@ -114,3 +114,6 @@ live/state.json.*.tmp
 
 # 026 desktop shell (Electron)
 desktop/node_modules/
+
+# A003 runtime state
+agents/A003_DeFi_Flow_Intelligence/memory/

@@ -4689,3 +4689,19 @@ Fix wave after the final whole-branch review of `feat/a005-market-feed`. Code fi
 **Open questions for the operator** (spec section 7). (1) Coins: the Top-20 by volume at run time is what ran (default yes); add the coins the bot trades, and drop tokenized stocks and gold from the list? (2) With "no edge" on both runs, the proposed next step is the learning loop on a smaller, honest target (cost-aware exits, filters on the existing T01 signal) rather than new strategies: confirm that direction. (3) Different thresholds would be a new, separately recorded run, not an edit of these two: do you want one (for example a relaxed stage 2) and on which data?
 
 **Next session starts at** sub-project 3, the learning loop, using the lab as its validator (every change it proposes must pass the funnel and null calibration before it may touch anything). Nothing links the lab to the money-gate and nothing in this work trades.
+
+## 2026-11-07 · A003 DeFi Flow Intelligence: docs-first design (BUILD-NEW agents/A003_*/{agent.yaml,README.md,config/*,docs/*,BUILD_LOG.md}, config/sources/a003.yaml; MINOR-FIX config/agents/registry.yaml, AGENTS.md fleet row)
+
+**Goal.** Reviewed design before code. Research report `reports/A003 DeFi flow design review.md`; operator's 145-source registry kept as roadmap (`docs/source-registry-D001-D145.md`), ~12 sources in Phase 1.
+**Decisions.** maturity `implemented` (not `planned`), confidence withheld (0.60 policy cap), FLOW-01 quantity-based (dTVL = P+F+C), v1 detectors FLOW-01/DRAIN-02/STABLE-05, tier none, trust 1, ns `defi`. AGENTS.md row: "(reserved)" removed so the sentinel parser sees it; status `scaffold` in manifest, registry and table.
+**Not done.** No code/tests/adapter; `sources/README.md` S135+ merge and A001 ownership of S075/S102/S103/S104 untouched (operator call); docs/manual not yet updated beyond what is listed in PROJECT_STATE.
+**Self-critique.** All source limits unverified; formula and history rules are our derivations; sentinel acceptance of `secrets`/`budget` keys depends on the run below.
+**Next session starts at** A003 BUILD_LOG step 2 (rate-limit probe), then fixtures + first test.
+
+## 2026-11-08 · A003 DeFi Flow Intelligence: offline build + kernel wiring (BUILD-NEW agents/A003_*/{core,sensors,ingestion,validation,normalization,store,detectors,tests,cli.py}, bootstrap/adapters/a003.py, bootstrap/tests/test_a003_adapter.py; MINOR-FIX bootstrap/wire.py, bootstrap/tests/test_wire_fleet.py, config/agents/registry.yaml, AGENTS.md row, .gitignore)
+
+**Goal.** Build A003 from docs to a tested offline agent on the kernel. **Result.** status `partial` (manifest, registry, AGENTS.md row all match), `kernel_wired: true`, `runtime_verified: false`. 3 muted v1 detectors; 24 new tests; sentinel PASS; 205 passed in agent+bootstrap+security+tests suites. **Not done:** live poll, backtest, bus events/relay, MIGRATE-03/UTIL-04, ex_looped, seasonality. Details and self-critique in `agents/A003_DeFi_Flow_Intelligence/BUILD_LOG.md`. **Next:** first live poll to verify DeFiLlama payload shape.
+
+## 2026-11-08 (later) · A003 real-data run, hardening, calibration (see agents/A003_DeFi_Flow_Intelligence/BUILD_LOG.md)
+
+Live-probed DeFiLlama/DexScreener/yields; fixed 8 gaps found (negative balances, 31 MB payloads, paid bridges, no DexScreener history, spoofed stablecoin symbols, partial-day tail, whole-history baseline, noisy CLI); hardened sensors; calibrated FLOW-01 on 249 real protocols (test false-alert 0.35%/protocol-day, recall 51% of hacks, not better than naive USD-TVL rule). Detectors stay `implemented`/muted; promotion is the operator's call. `runtime_verified: true` for A003. Tests: 52 agent + 4 adapter.

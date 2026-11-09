@@ -1,0 +1,98 @@
+"""Regression tests, each named for the defect it guards."""
+import pytest
+
+from agents.A003_DeFi_Flow_Intelligence import cli
+from agents.A003_DeFi_Flow_Intelligence.core import demo_data
+from agents.A003_DeFi_Flow_Intelligence.core.models import ProtocolSnapshot
+from agents.A003_DeFi_Flow_Intelligence.core.robust import robust_z
+from agents.A003_DeFi_Flow_Intelligence.detectors import drain, flow
+from agents.A003_DeFi_Flow_Intelligence.validation.checks import PayloadError, valid_protocol_rows
+
+
+def test_usd_only_tvl_series_is_rejected_because_flow_cannot_be_derived():
+    with pytest.raises(PayloadError):
+        valid_protocol_rows({"tvl": [{"date": 1, "totalLiquidityUSD": 5}]})
+
+
+def test_negative_balance_is_flagged_not_lost_and_nan_is_dropped_and_counted():
+    payload = {"tokens": [{"date": 1, "tokens": {"A": -1}}, {"date": 2, "tokens": {"A": float("nan")}},
+                          {"date": 3, "tokens": {"A": 1}}],
+               "tokensInUsd": [{"date": 1, "tokens": {"A": 1}}, {"date": 2, "tokens": {"A": 1}},
+                               {"date": 3, "tokens": {"A": 1}}]}
+    rows, dropped = valid_protocol_rows(payload)
+    assert len(rows) == 2 and dropped == 1
+    assert rows[0][3] == frozenset({"negative_balance"}) and rows[1][3] == frozenset()
+
+
+def test_zero_mad_does_not_divide_by_zero():
+    assert robust_z([1.0] * 30, 1.0) == 0.0
+    assert robust_z([1.0] * 30, 2.0) > 100
+
+
+def test_token_appearing_between_snapshots_keeps_identity():
+    from agents.A003_DeFi_Flow_Intelligence.core.decompose import decompose
+    a = ProtocolSnapshot("p", 0, {"ETH": (10.0, 20000.0)})
+    b = ProtocolSnapshot("p", 1, {"ETH": (10.0, 19000.0), "NEW": (5.0, 500.0)})
+    assert abs(decompose(a, b)["identity_error"]) < 1e-9
+
+
+def test_zero_prior_tvl_yields_cannot_be_determined_not_crash():
+    snaps = [ProtocolSnapshot("z", i * 86400, {"A": (0.0, 0.0)}) for i in range(60)]
+    assert flow.run(snaps)[0].status == "cannot_be_determined"
+
+
+def test_pool_below_liquidity_filter_is_not_scored():
+    snaps = [demo_data.PoolSnapshot("tiny", demo_data.T0 + i * 86400, 1000.0) for i in range(60)]
+    assert drain.run("tiny", snaps).status == "cannot_be_determined"
+
+
+def test_failed_source_in_poll_is_reported_and_exit_nonzero(monkeypatch, tmp_path):
+    from agents.A003_DeFi_Flow_Intelligence.sensors import defillama, dexscreener
+    from agents.A003_DeFi_Flow_Intelligence.store import db
+
+    def boom(*a, **k):
+        raise OSError("network down")
+    monkeypatch.setattr(defillama, "protocol", boom)
+    monkeypatch.setattr(defillama, "stablecoins", boom)
+    monkeypatch.setattr(dexscreener, "search", boom)
+    monkeypatch.setattr(db, "DEFAULT_DB", tmp_path / "t.db")
+    monkeypatch.setattr(cli, "Store", lambda: db.Store(tmp_path / "t.db"))
+    assert cli.poll(["aave-v3"]) == 1
+
+
+def test_flagged_latest_day_does_not_fall_back_to_an_older_day():
+    snaps = demo_data.protocol_series("f", days=70, last_flow_mult=0.5)
+    last = snaps[-1]
+    snaps[-1] = ProtocolSnapshot(last.protocol, last.ts, last.tokens, None, frozenset({"negative_balance"}))
+    assert flow.run(snaps)[0].status == "cannot_be_determined"
+
+
+def test_partial_day_tail_row_is_not_scored_but_previous_complete_day_is():
+    snaps = demo_data.protocol_series("t", days=70)
+    tail = snaps[-1]
+    snaps.append(ProtocolSnapshot(tail.protocol, tail.ts + 40000, tail.tokens))   # ~11h later, like real DeFiLlama
+    assert flow.run(snaps)[0].status == "none_observed"
+
+
+def test_large_inflow_is_not_flagged_because_inflow_side_is_uncalibrated():
+    f = flow.run(demo_data.protocol_series("in", last_flow_mult=1.8))[0]
+    assert f.status == "none_observed" and f.metrics["flow_ratio"] > 0.5
+
+
+def test_backtest_scoring_equals_detector_scoring():
+    """Guard against the evaluation drifting from the detector it claims to measure."""
+    from agents.A003_DeFi_Flow_Intelligence.core.decompose import decompose
+    from agents.A003_DeFi_Flow_Intelligence.detectors.common import daily_steps
+    from agents.A003_DeFi_Flow_Intelligence.evaluation.backtest import scored_days
+    snaps = demo_data.protocol_series("eq", days=90, last_flow_mult=0.5)
+    rows = [[b.ts, decompose(a, b)["flow_ratio"], 0, 0] for a, b in daily_steps(snaps)]
+    ts, z_bt, ratio, _ = list(scored_days(rows, 90, 56, 0.001))[-1]
+    f = flow.run(snaps)[0]
+    assert abs(f.metrics["robust_z"] - z_bt) < 1e-9 and abs(f.metrics["flow_ratio"] - ratio) < 1e-12
+
+
+def test_calibrated_thresholds_come_from_config_not_code():
+    from agents.A003_DeFi_Flow_Intelligence.core import config_loader as cfg
+    c = cfg.detector("DET-DEFI-FLOW-01")
+    assert c["z_cutoff"] == 8.0 and c["min_abs_flow_ratio"] == 0.2 and c["alert_direction"] == "outflow"
+    assert c["maturity"] == "implemented"          # measuring is not promoting

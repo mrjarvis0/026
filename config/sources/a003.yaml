@@ -1,0 +1,26 @@
+# 026 machine-config — A003 (DeFi Flow Intelligence) source access.
+# Key NAMES only; real keys live in `.env` ONLY. Full index: agents/A003_DeFi_Flow_Intelligence/docs/source-registry-D001-D145.md
+# Phases/flags: agents/A003_DeFi_Flow_Intelligence/docs/sources.md. Every entry is UNVERIFIED until its probe is done.
+# D### are A003-local IDs; global S### (S135+) are assigned when merged into sources/README.md (ownership of S075/S102/S103/S104 still open).
+version: 1
+agent: A003
+updated: 2026-11-07
+verified: false
+
+phase_1:
+  defillama:      { ids: [D001, D003, D004, D005, D008], base: "https://api.llama.fi", auth: none, status: unverified, family: defillama, note: "probe free rate limit + ToS first" }
+  defillama_hacks: { ids: [D007], auth: none, status: unverified, note: "free vs Pro unconfirmed; annotation + backtest labels only" }
+  dexscreener:    { ids: [D022], auth: none, status: unverified, note: "snapshot only, no history" }
+  publicnode:     { ids: [D083], auth: none, status: unverified, note: "small block windows for eth_getLogs" }
+phase_1b:
+  blockscout:     { ids: [D091], auth: key, key_env: BLOCKSCOUT_API_KEY, status: unverified }
+phase_2:
+  defillama_more: { ids: [D002, D006], auth: none, status: unverified, note: "D006 free status unverified" }
+  geckoterminal:  { ids: [D023], auth: none, status: unverified, note: "limit conflict 30 vs 10/min; assume 10" }
+  etherscan_v2:   { ids: [D092], auth: key, key_env: ETHERSCAN_API_KEY, status: unverified }
+  thegraph:       { ids: [D096, D027, D042], auth: key, key_env: THEGRAPH_API_KEY, status: unverified, note: "per-query budget" }
+  cross_check:    { ids: [D013, D014, D064, D065], auth: none, status: unverified }
+  prices:         { ids: [D103, D106, D107], auth: optional, key_env: COINGECKO_API_KEY, status: unverified, note: "price cross-check only" }
+phase_3: { ids: "rest of P2/P3 in registry", status: queued }
+bus_only: { ids: [D109, D126, D127, D128, D129, D130, D131, D132, D133, D134], note: "from A005/A002/A004 over the bus; no connector" }
+deferred_paid: [D020, D021, D135, D084]

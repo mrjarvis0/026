@@ -1,0 +1,54 @@
+# A003 detector config. Thresholds are UNMEASURED placeholders (convention, not calibrated):
+# they must be re-set from a backtest false-alarm budget before any detector may alert.
+version: 1
+common:
+  method: robust_z            # median/MAD on log-normalised series, scale 1.4826
+  mad_floor_abs: 0.001        # MAD can be 0 on sparse pools; absolute floor
+  seasonal: stl               # weekly/daily seasonality removed before scoring
+  min_history:                # below this -> "cannot be determined"
+    hourly_days: 28           # rule of thumb, unverified
+    daily_weeks: 8
+  min_snapshots_for_delta: 2
+  confidence: withheld        # until a backtest measures error rate
+  baseline_window: 90         # trailing usable daily steps used as the baseline (backtest uses the same)
+  false_alert_budget_per_protocol_day: 0.005   # calibration target (evaluation/backtest.py)
+  ceiling: 0.60               # policy cap
+  variants: [raw, ex_native, ex_looped]   # reported side by side
+  uncertainty_template: >
+    Observed {metric} {delta} vs {baseline_days}d baseline (robust z={z}, coverage {coverage}%).
+    Not separable from: {alternatives}.
+detectors:
+  DET-DEFI-FLOW-01:
+    version: v1
+    maturity: implemented
+    metric: "F / TVL(t-1), F = sum(dq * p_prev) per token"
+    identity_check: "dTVL == P + F + C"
+    # CALIBRATED 2026-11-08 on REAL DeFiLlama history, train < 2025-01-01 only (docs/backtest.md):
+    z_cutoff: 8.0
+    min_abs_flow_ratio: 0.2
+    alert_direction: outflow   # inflow side is NOT calibrated, so it is never flagged as a deviation
+    measured_test: {far_per_protocol_day: 0.0035, recall: 0.51, recall_ci95: [0.38, 0.63], events: 57, neg_days: 125024}
+    adapter_change: flag_as_data_revision
+  DET-DEFI-DRAIN-02:
+    version: v1
+    maturity: implemented
+    metric: "pool liquidity change + top-N share / HHI"
+    z_cutoff: 8.0              # NOT MEASURED: borrowed from FLOW-01's calibration; no labelled pool-drain set exists yet
+    min_abs_drop: 0.2          # NOT MEASURED, same note
+    min_pool_liquidity_usd: 100000
+    min_pool_age_days: 7
+  DET-DEFI-STABLE-05:
+    version: v1
+    maturity: implemented
+    metric: "peg deviation bps across >=2 venues + duration + pool composition imbalance"
+    peg_bps_alert: 50
+    min_duration_min: 15
+  DET-DEFI-MIGRATE-03:
+    version: v2
+    maturity: implemented
+    enabled: false            # needs D006 (free status unverified) + both-chain coverage proof
+  DET-DEFI-UTIL-04:
+    version: v2
+    maturity: implemented
+    enabled: false            # needs on-chain params; normalise to the market's current kink
+later_candidates: [BRIDGE-BACKING, ORACLE-DIVERGENCE, LIQUIDATION-CASCADE, NEW-POOL-INDICATORS]

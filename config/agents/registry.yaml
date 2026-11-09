@@ -38,6 +38,19 @@ agents:
     runtime_verified: true       # SP-5 done 2026-09-07 (tests pass on py3.14) — see BUILD_LOG
     origin: "CIE-OS migration 2026-09-06"
 
+  A003:
+    dir: agents/A003_DeFi_Flow_Intelligence
+    manifest: agents/A003_DeFi_Flow_Intelligence/agent.yaml
+    name: "DeFi Flow Intelligence"
+    domain: "Cross-protocol DeFi liquidity — TVL flow net of price, pool liquidity, stablecoin supply/peg"
+    status: partial
+    trust: 1
+    enabled: true
+    kernel_wired: true            # bootstrap/adapters/a003.py registered in bootstrap/wire.py (bus + manifest-scoped brain `defi`)
+    runtime_verified: true        # 2026-11-08: live poll (15 protocols, 30 pools, stablecoins) + 52 agent tests + 4 adapter tests; detectors still muted
+    execution_agent: false
+    origin: "Scaffolded 2026-09-19; docs 2026-11-07; offline pipeline + detectors + adapter built 2026-11-08"
+
   A006:
     dir: agents/A006_Macro_Econ_Intelligence
     manifest: agents/A006_Macro_Econ_Intelligence/agent.yaml

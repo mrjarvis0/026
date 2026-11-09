@@ -1,0 +1,74 @@
+# 026 Fleet Manifest — A003 DeFi Flow Intelligence.
+# Spec: AGENTS.md §2. A-series, read-only. Design: README.md, docs/. Review: reports/A003 DeFi flow design review.md.
+# Built 2026-11-08: pipeline (sensors..store), 3 v1 detectors, CLI doctor/demo/poll, kernel adapter. Live poll NOT yet run.
+
+id: A003
+name: "DeFi Flow Intelligence"
+version: 0.1.0
+status: partial             # live-polled on real data; FLOW-01 calibrated+backtested; DRAIN/STABLE unmeasured; 52 tests. Must match config/agents/registry.yaml and the AGENTS.md fleet row
+
+role: >
+  Observes liquidity movement across DeFi protocols (TVL flow net of price effect, pool
+  liquidity, stablecoin supply and peg) and reports measured deviations from a stated
+  baseline, with sourced provenance and coverage. Reports deviation only — never advice,
+  never a trade, never a verdict on intent.
+
+model:
+  tier: none                # deterministic statistics, no LLM (A015 pattern)
+  note: "Robust-z on quantity-based flow; thresholds config-driven (config/detectors.yaml)"
+
+memory:                     # exact namespace spelling `defi` everywhere (namespace drift is a known bug class)
+  reads:  [global, entities, defi, projects.*]
+  writes: [defi, projects.*]
+
+tools:                      # target tools; typed registry is still empty, names follow A002/A015
+  - http.get
+  - brain.query
+  - brain.write
+  - store.read
+
+secrets:                    # key NAMES only; values live in .env, never in git
+  - BLOCKSCOUT_API_KEY      # Phase 1b
+  - ETHERSCAN_API_KEY       # Phase 2 fallback
+  - THEGRAPH_API_KEY        # Phase 2
+  - COINGECKO_API_KEY       # Phase 2, optional, price cross-check only
+
+trust:
+  level: 1                  # capped at 1 until detectors + tests exist (AGENTS.md §2)
+  requires_approval:
+    - external.post
+    - store.delete
+
+budget:
+  per_poll_calls: 200       # placeholder; tune after the rate-limit probe (docs/sources.md §4)
+  on_exhaustion: degrade_coarser   # fewer protocols per poll, never go silent
+
+invariants:
+  execution_enabled: false  # no order / sign / wallet primitive anywhere; sentinel execution-scan enforces
+  reports_deviation_only: true   # no bullish/bearish/buy/sell/signal/manipulation wording
+  # coverage_required_for_absence is under evidence below
+
+evidence:
+  detectors:
+    - { id: DET-DEFI-FLOW-01,    maturity: implemented, ceiling: 0.60, note: "v1; quantity-based flow F/TVL(t-1), price effect separated" }
+    - { id: DET-DEFI-DRAIN-02,   maturity: implemented, ceiling: 0.60, note: "v1; pool liquidity drop + concentration (top-N/HHI)" }
+    - { id: DET-DEFI-STABLE-05,  maturity: implemented, ceiling: 0.60, note: "v1; peg deviation bps + duration + composition imbalance" }
+    - { id: DET-DEFI-MIGRATE-03, maturity: implemented, ceiling: 0.60, note: "v2; needs bridge/destination data (D006 free status unverified)" }
+    - { id: DET-DEFI-UTIL-04,    maturity: implemented, ceiling: 0.60, note: "v2; utilisation vs current kink, needs on-chain params" }
+  # ceiling is a policy cap. Confidence is WITHHELD until a labelled backtest measures error rate.
+  coverage_required_for_absence: true   # no snapshot / stale source -> "cannot be determined"
+
+charter: |
+  - Never fabricate a source. Cite every claim (source_id, endpoint, fetched_at, response hash).
+  - "Cannot be determined" outranks a guess. Stale or missing source -> no claim.
+  - Deviation, not judgement. Observed change + baseline + coverage + alternative explanations.
+  - USD TVL is not flow. Flow is derived from token quantities; USD-only series are labelled so.
+  - Report raw, ex-native and ex-looped variants side by side; their disagreement is itself a finding.
+  - Read-only: public data only; no order / sign / wallet path exists.
+  - Stop and ask before any action outside the declared tools.
+
+origin:
+  scaffolded: 2026-09-19
+  manifest_written: 2026-11-07
+  built_offline: 2026-11-08
+  note: "Docs-first. Design reviewed by research report 2026-11-07; operator source registry D001-D145 adopted as roadmap, not build list."

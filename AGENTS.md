@@ -100,7 +100,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | ----- | ------------------------- | --------- | --------------------------------- |
 | `A001` | Blockchain Intelligence   | substantial | On-chain: whales, flows, anomaly  |
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
-| `A003` | *(reserved)* DeFi Flow    | planned   | Cross-protocol liquidity          |
+| `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, offline pipeline, live poll unverified |
 | `A004` | *(reserved)* Sentiment    | planned   | Social/market sentiment fusion    |
 | `A005` | Market Data Intelligence  | partial   | Binance crypto-spot live feed (1 s snapshot, order book, derived events); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
@@ -550,4 +550,4 @@ python agents/A002_News_Intelligence/tests/test_phase7.py     # Phase 7 (13 asse
 - **No binary FAKE/REAL output** â€” epistemic status + confidence + impact range + uncertainty
 - **FOMO â‰  Truth â‰  Coordination** â€” three separate scores
 - Source-level dedup mandatory: 10 articles copying 1 tweet = 1 underlying source, not 10 confirmations
-- Python 3.14, pydantic 2.13; async-first I/O
+- Python 3.14, pydantic 2.13; async-first I/O
