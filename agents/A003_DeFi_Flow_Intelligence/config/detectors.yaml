@@ -33,8 +33,8 @@ detectors:
     version: v1
     maturity: implemented
     metric: "pool liquidity change + top-N share / HHI"
-    z_cutoff: 8.0              # NOT MEASURED: borrowed from FLOW-01's calibration; no labelled pool-drain set exists yet
-    min_abs_drop: 0.2          # NOT MEASURED, same note
+    z_cutoff: 15.0             # measured 2026-11-09 on real yields pool history (docs/backtest.md): in-sample, NO holdout.
+    min_abs_drop: 0.2          # borrowed FLOW-01 z=8 gave 0.60% false alerts (> 0.5% budget); z=15 gives 0.35%, recall 16% (10-24%)
     min_pool_liquidity_usd: 100000
     min_pool_age_days: 7
   DET-DEFI-STABLE-05:

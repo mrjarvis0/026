@@ -50,9 +50,21 @@ K = key needed (declare name in manifest) · V = verify before use
 4. Etherscan free chain list (Base/Optimism).
 5. PublicNode / Blockscout limits on `eth_getLogs`.
 
-## 5. Ownership (open)
+## 5. Ownership (decided as a reversible default, 2026-11-09)
 
-S075 (DeFiLlama), S102 (DexScreener), S103 (GeckoTerminal), S104 (Jupiter) are assigned to A001 in `sources/README.md` and `config/sources/a001.yaml`. Default proposal: A003 uses them at protocol/pool level, A001 at address level, each with its own thin client. Not edited yet — operator decision.
+S075 (DeFiLlama), S102 (DexScreener), S103 (GeckoTerminal), S104 (Jupiter) stay registered to A001 in `sources/README.md` / `config/sources/a001.yaml` (not edited). A003 consumes the same public endpoints through **its own thin, hardened clients** (`sensors/`) at protocol/pool/stablecoin level; A001 uses them at address level. No shared client, no shared state: a bug or ban in one cannot corrupt the other, and neither imports the other (downward-only imports, bus only). Cost: two throttles against one provider (A003 caps itself at 1 req/s per host and >= 15 min between polls). Operator may veto: the alternative is a shared `sources/` client, which couples the agents.
+
+## 5a. Verified 2026-11-09 (live, from the issuer / provider pages)
+
+| Item | Result |
+|---|---|
+| USDC addresses (ethereum, base, arbitrum, solana) | match Circle's developers.circle.com/stablecoins/usdc-contract-addresses |
+| USDT ethereum | matches tether.to/en/supported-protocols |
+| USDT arbitrum | NOT found on Tether's page -> **removed** from `config/protocols.yaml` (canonical filter only gets stricter) |
+| USDT solana | not re-checked on Tether's page (listed but unverified) |
+| DAI ethereum | matches Sky's chainlog (chainlog.sky.money) |
+| DeFiLlama free rate limit | **no official number published**; secondary sources conflict (none / ~500 per 5 min). Pro tier is 1,000/min. A003 stays at 1 req/s, >= 15 min between polls |
+| DeFiLlama Terms of Use (defillama.com/terms, eff. 2025-06-24) | forbid republishing the data in any form without permission and scraping/exploiting it for **commercial** purposes without written consent; only the official public API may be used programmatically; access may be cut at any time. A003 is internal research, redistributes nothing, and uses only official endpoints. **If 026 is ever productised or findings are shown to third parties, get written consent or use the Pro API.** |
 
 ## 6. Per-source verify checklist
 

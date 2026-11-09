@@ -38,3 +38,19 @@ def test_envelope_rejects_non_deviation():
     from datetime import datetime, timezone
     with pytest.raises(EnvelopeError):
         to_envelope({"status": "none_observed", "detector": "DET-DEFI-FLOW-01"}, datetime.now(timezone.utc))
+
+
+def test_scheduler_wrapper_polls_then_relays_each_cycle(monkeypatch, tmp_path):
+    """Defect guarded: scheduled poll that never reaches the bus (or a wrapper that sleeps for real in tests)."""
+    from agents.A003_DeFi_Flow_Intelligence import cli
+    from bootstrap.relays import a003 as relay
+
+    calls = []
+    monkeypatch.setattr(cli, "poll", lambda p, n: calls.append("poll") or 0)
+    monkeypatch.setattr(relay, "relay_once", lambda s, **k: calls.append("relay") or relay.RelayResult())
+    monkeypatch.setattr(relay, "build_store", lambda *a, **k: None, raising=False)
+    import bootstrap.wire as wire
+    monkeypatch.setattr(wire, "build_store", lambda *a, **k: None)
+    monkeypatch.setattr(cli.time, "sleep", lambda s: None)
+    assert relay.main(["--cycles", "2"]) == 0
+    assert calls == ["poll", "relay", "poll", "relay"]

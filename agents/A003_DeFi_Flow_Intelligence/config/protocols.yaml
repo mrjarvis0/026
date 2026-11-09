@@ -12,7 +12,7 @@ exclusions:
   hack_feed: D007             # annotate, never suppress a finding
 
 # Canonical stablecoin contracts. Peg checks use ONLY these (never a bare symbol): live probe 2026-11-08 showed
-# DexScreener returning fake/bridged "USDC" at $0.0005 with $4M liquidity. Addresses are public; re-verify against
+# DexScreener returning fake/bridged "USDC" at $0.0005 with $4M liquidity. USDC (4 chains), USDT-ethereum and DAI were verified 2026-11-09 against issuer pages (docs/sources.md 5a); USDT-solana still unverified. Re-verify against
 # issuer documentation before relying on them (BUILD_LOG).
 canonical_stables:
   USDC:
@@ -22,7 +22,6 @@ canonical_stables:
     solana: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
   USDT:
     ethereum: "0xdAC17F958D2ee523a2206206994597C13D831ec7"
-    arbitrum: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9"
     solana: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
   DAI:
     ethereum: "0x6B175474E89094C44Da98b954EedeAC495271d0F"

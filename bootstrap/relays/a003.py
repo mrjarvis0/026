@@ -77,3 +77,30 @@ def relay_once(store: EventStore, *, db_path=None) -> RelayResult:
         result.duplicates += dup
         result.published += not dup
     return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`python -m bootstrap.relays.a003 --every 3600`: A003's scheduled poll, then publish deviations to the bus each cycle.
+    The agent itself never imports the platform; this wrapper (platform side) joins them."""
+    import argparse
+
+    from agents.A003_DeFi_Flow_Intelligence import cli
+    from bootstrap.wire import build_store
+
+    ap = argparse.ArgumentParser(prog="a003-relay")
+    ap.add_argument("--every", type=int, default=3600)
+    ap.add_argument("--cycles", type=int, default=None)
+    ap.add_argument("--pools", type=int, default=0)
+    a = ap.parse_args(argv)
+    protos = cli.cfg.protocols_cfg().get("protocols", {}).get("phase_1_seed") or []
+
+    def poll_and_relay(p, n):
+        rc = cli.poll(p, n)
+        r = relay_once(build_store())
+        print(f"[A003] relay: published {r.published}, duplicates {r.duplicates}, rejected {len(r.rejected)}")
+        return rc
+    return cli.watch(protos, a.pools, a.every, a.cycles, poll_fn=poll_and_relay)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

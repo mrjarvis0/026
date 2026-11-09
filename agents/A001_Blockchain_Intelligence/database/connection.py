@@ -187,9 +187,12 @@ class Database:
             return {"path": self._path, "open": False}
 
         counts: dict[str, int] = {}
-        for table in ("blocks", "transactions"):
-            row = self._connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()
-            counts[table] = int(row[0]) if row else 0
+        # blocks: exact. transactions: COUNT(*) scans the whole table (24 s on a 423k-row / 500 MB file, which timed out the
+        # bus `metrics` op), so use the highest rowid: O(log n), exact unless rows were deleted (then an upper bound).
+        row = self._connection.execute("SELECT COUNT(*) FROM blocks").fetchone()
+        counts["blocks"] = int(row[0]) if row else 0
+        row = self._connection.execute("SELECT COALESCE(MAX(rowid), 0) FROM transactions").fetchone()
+        counts["transactions"] = int(row[0]) if row else 0
 
         withdrawn = self._connection.execute(
             "SELECT COUNT(*) FROM blocks WHERE canonical = 0"
@@ -201,6 +204,7 @@ class Database:
             "schema_version": self.schema_version(),
             "expected_version": CURRENT_VERSION,
             "rows": counts,
+            "rows_approximate": ["transactions"],
             "withdrawn_blocks": int(withdrawn[0]) if withdrawn else 0,
         }
 

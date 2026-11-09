@@ -148,6 +148,34 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
     return 1 if failures else 0
 
 
+MIN_EVERY_S = 900          # floor: ~15 polls/h of 15+ protocols would hammer a free API (1 req/s throttle already applies)
+MAX_BACKOFF_S = 6 * 3600
+
+
+def watch(protocols: list[str], pools: int = 0, every: int = 3600, max_cycles: int | None = None,
+          sleep=None, poll_fn=None) -> int:
+    """Scheduler: poll every `every` s (never below MIN_EVERY_S), double the wait after a failed cycle (capped), stop on Ctrl-C
+    or after `max_cycles`. Each cycle is the same isolated, throttled `poll`; bus publishing is the platform wrapper's job (bootstrap/relays/a003.py)."""
+    poll_fn, sleep = poll_fn or poll, sleep or time.sleep
+    every, wait, cycles, bad = max(int(every), MIN_EVERY_S), max(int(every), MIN_EVERY_S), 0, 0
+    try:
+        while max_cycles is None or cycles < max_cycles:
+            cycles += 1
+            try:
+                rc = poll_fn(protocols, pools)
+            except Exception as e:                      # a crash must not kill the loop silently
+                print(f"[A003] watch cycle {cycles} crashed ({type(e).__name__}: {e})")
+                rc = 1
+            bad += rc != 0
+            wait = every if rc == 0 else min(wait * 2, MAX_BACKOFF_S)
+            print(f"[A003] watch cycle {cycles} done rc={rc}; next in {wait}s")
+            if max_cycles is None or cycles < max_cycles:
+                sleep(wait)
+    except KeyboardInterrupt:
+        print("[A003] watch stopped")
+    return 1 if cycles and bad == cycles else 0
+
+
 def backtest() -> int:
     from agents.A003_DeFi_Flow_Intelligence.evaluation import backtest as bt
     return bt.main()
@@ -165,9 +193,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--protocols", nargs="*", default=None)
     p.add_argument("--pools", type=int, default=0)
     p.add_argument("-v", "--verbose", action="store_true")
+    w = sub.add_parser("watch", help="poll on a schedule")
+    w.add_argument("--protocols", nargs="*", default=None)
+    w.add_argument("--pools", type=int, default=0)
+    w.add_argument("--every", type=int, default=3600, help=f"seconds between polls (min {MIN_EVERY_S})")
+    w.add_argument("--cycles", type=int, default=None)
     a = ap.parse_args(argv)
     if a.cmd == "seed":
         return seed(a.n)
+    if a.cmd == "watch":
+        protos = a.protocols if a.protocols is not None else (cfg.protocols_cfg().get("protocols", {}).get("phase_1_seed") or [])
+        return watch(protos, a.pools, a.every, a.cycles)
     if a.cmd == "poll":
         protos = a.protocols if a.protocols is not None else (cfg.protocols_cfg().get("protocols", {}).get("phase_1_seed") or [])
         return poll(protos, a.pools, a.verbose)

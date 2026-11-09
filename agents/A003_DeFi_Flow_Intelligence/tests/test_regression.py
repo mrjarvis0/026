@@ -96,3 +96,20 @@ def test_calibrated_thresholds_come_from_config_not_code():
     c = cfg.detector("DET-DEFI-FLOW-01")
     assert c["z_cutoff"] == 8.0 and c["min_abs_flow_ratio"] == 0.2 and c["alert_direction"] == "outflow"
     assert c["maturity"] == "implemented"          # measuring is not promoting
+
+
+def test_watch_enforces_interval_floor_backs_off_on_failure_and_survives_crash():
+    """Defect guarded: a scheduler that hammers the API (tiny interval), dies on one crash, or retries at full speed after failures."""
+    from agents.A003_DeFi_Flow_Intelligence import cli
+    waits, rcs = [], iter([1, RuntimeError("boom"), 0])
+
+    def fake_poll(protos, pools):
+        r = next(rcs)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    rc = cli.watch(["x"], every=5, max_cycles=3, sleep=waits.append, poll_fn=fake_poll)
+    assert waits == [cli.MIN_EVERY_S * 2, cli.MIN_EVERY_S * 4]      # failures double the wait; floor applied; no sleep after last cycle
+    assert rc == 0                                                  # last cycle succeeded
+    assert cli.watch(["x"], max_cycles=1, sleep=waits.append, poll_fn=lambda *a: 1) == 1

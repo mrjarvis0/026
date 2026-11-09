@@ -51,6 +51,21 @@ All detectors stay `implemented` / muted, confidence `withheld`. Measured error 
 
 DeFiLlama `/stablecoinprices` (free, 2,136 days from 2021). Daily single-source prints cannot test the multi-venue/15-min rule, so only the threshold's alert pressure is measured. At 50 bps, one daily print is off-peg on **USDC 2.5%, USDT 2.2%, DAI 2.2% of days** (mostly 2021 noise), so a single-source 50 bps alert would be unusable; the detector's joint >=2-venue + duration requirement is what keeps it quiet. The Mar-2023 depeg is visible (USDC daily low 0.961, DAI 0.963; intraday was worse). No depeg labels were fitted; STABLE-05 stays unmeasured at the venue level.
 
+## DRAIN-02 on real pool history (`evaluation/drain.py`, 2026-11-09)
+
+Labels: the same DeFiLlama hacks, mapped to DeFiLlama yields projects of the same slug (top 5 live pools each): 107 event-pool windows with history (83 had none). Controls: 80 pools of projects with no labelled event; 155,091 negative pool-days (pool TVL >= $100k). Same scoring as the detector, drops only.
+
+| Setting | False alerts / pool-day | Recall (95% CI) |
+|---|---|---|
+| Borrowed FLOW-01 (z>=8, drop>=20%) | 0.60% (over the 0.5% budget) | 19.6% (21/107; 13-28%) |
+| **Chosen: z>=15, drop>=20%** | 0.35% | 15.9% (17/107; 10-24%) |
+
+Caveats: **in-sample** (too few events to hold out); survivorship (`/pools` lists only live pools, drained pools are missing, and a hack usually hits one pool, not all five sampled); recall is therefore low and is not a protocol-level hit rate. Verdict: DRAIN-02 now has a measured false-alert rate but weak recall; stays `implemented`/muted.
+
+## Seasonality (`evaluation/seasonality.py`, 2026-11-09)
+
+Median |flow ratio| is ~33% lower on two weekdays (weekend effect: 0.0010 vs 0.0015). A weekday-matched baseline gave test false alerts 0.34% vs 0.35% and identical recall (29/57). **No measurable gain, so STL/weekday adjustment is not added** (YAGNI; measured). `ex_looped` stays blocked: DeFiLlama exposes no per-position leverage data.
+
 ## Next improvements (not done)
 
-Add hack-label sources beyond DeFiLlama (Rekt, De.Fi); confidence calibration bins; seasonality (STL); an ex-looped variant; intraday multi-venue depeg history for STABLE-05; pool-drain labels for DRAIN-02.
+Add hack-label sources beyond DeFiLlama (Rekt, De.Fi: not evaluated — no API checked, and scraping their sites is a ToS risk); confidence calibration bins; intraday multi-venue depeg history for STABLE-05.

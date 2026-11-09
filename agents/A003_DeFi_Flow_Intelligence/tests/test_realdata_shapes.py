@@ -84,3 +84,15 @@ def test_dexscreener_token_address_is_validated():
     with pytest.raises(UnsafeRequest):
         dexscreener.token("../../etc/passwd", fetcher=lambda u: b"{}")
     dexscreener.token("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", fetcher=lambda u: b"{}")
+
+
+def test_drain_scoring_flags_only_a_real_drop_and_ignores_gaps():
+    """Defect guarded: z scored across a data gap, or an inflow counted as a drain."""
+    from agents.A003_DeFi_Flow_Intelligence.evaluation.drain import _scored
+    day = 86400
+    rows = [[i * day, 1e6 * (1 + 0.01 * (i % 3))] for i in range(80)]
+    rows.append([80 * day, rows[-1][1] * 0.5])
+    s = _scored(rows)
+    assert s[-1][2] < -0.4 and s[-1][1] is not None and s[-1][1] < -8
+    gapped = rows[:60] + [[70 * day, 5e5]]                      # 10-day gap -> not a usable step
+    assert all(x[0] != 70 * day for x in _scored(gapped))

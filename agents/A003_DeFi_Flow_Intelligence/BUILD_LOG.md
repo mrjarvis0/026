@@ -35,3 +35,12 @@
 ## 2026-11-09 — BUILD-NEW
 - Committed 9be79dc. `evaluation/depeg.py` + `sensors/defillama.stablecoin_prices` (D003 `/stablecoinprices`): measured 50 bps base rate on real daily prices (USDC 2.5%, USDT 2.2%, DAI 2.2% of days) — see docs/backtest.md.
 - `bootstrap/relays/a003.py` + 3 event schemas + `produces` in agent.yaml + `bootstrap/tests/test_relay_a003.py` (4 tests). Still open: poll scheduler, DRAIN/STABLE labels, STL, ex_looped, A001 ownership of S075/S102/S103/S104, issuer-verified stablecoin addresses, DeFiLlama ToS/limits.
+
+## 2026-11-09 (later) — BUILD-NEW / MINOR-FIX
+- `cli watch` scheduler (interval floor 15 min, doubling backoff on failure, survives a crashed cycle) + platform wrapper `python -m bootstrap.relays.a003` (poll then publish each cycle; the agent never imports the platform — test_architecture caught my first attempt).
+- DRAIN-02 measured on real yields pool history (`evaluation/drain.py`): borrowed z=8 gave 0.60% false alerts (over budget) / 19.6% recall; set z_cutoff 15 -> 0.35% / 15.9% (in-sample, survivorship caveats in docs/backtest.md).
+- Seasonality tested (`evaluation/seasonality.py`): weekend effect exists but a weekday-matched baseline changes nothing (0.34% vs 0.35%, recall 29/57) -> STL not added. `ex_looped` stays blocked (no per-position data).
+- Verified from issuer pages: USDC x4 (Circle), USDT-eth (Tether), DAI (Sky chainlog). USDT-arbitrum not found -> removed. DeFiLlama: no official free limit published; ToS bars republishing and commercial scraping without consent (docs/sources.md 5a).
+- Ownership of S075/S102/S103/S104: default "A003 uses its own thin clients, A001 keeps the registry entries" (docs/sources.md 5), reversible.
+- Cross-agent fix (MINOR-FIX): A001 `database/connection.py health()` used COUNT(*) on a 423k-row table (24 s) which timed out the bus `metrics` op; now MAX(rowid) for transactions (exact unless rows deleted; reported in `rows_approximate`). A001 database + interfaces tests (66) and bus adapter tests pass.
+- Still open: Rekt/De.Fi labels (not evaluated), intraday multi-venue depeg history, confidence-calibration bins, USDT-solana address unverified, DeFiLlama published limit.
