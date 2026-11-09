@@ -1,0 +1,6 @@
+type: a003.flow.deviation
+schema_version: 1
+platform: false
+data:
+  required: {subject: str, finding: str, metrics: dict}
+  optional: {alternatives: list}

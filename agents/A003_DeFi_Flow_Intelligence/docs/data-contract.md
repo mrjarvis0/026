@@ -30,4 +30,4 @@ Key names only in `agent.yaml` / `config/sources/a003.yaml`; values in `.env`. C
 
 ## Bus (later, after detectors exist)
 
-Events published by `bootstrap/relays/a003.py`, never by the agent: `a003.flow.deviation`, `a003.pool.drain`, `a003.stable.peg_deviation`, `system.source.stale`. Schemas in `config/events/`. Not built.
+Built 2026-11-09: `bootstrap/relays/a003.py` (never the agent) publishes only `deviation` findings as `a003.flow.deviation`, `a003.pool.drain`, `a003.stable.peg_deviation` (schemas in `config/events/`, declared in `agent.yaml produces`); confidence None, maturity copied, idempotent per detector+subject+day. Stale sources go to bus health `A003:store` (`system.source.stale` is platform-only). Scheduling of the poll is still manual.

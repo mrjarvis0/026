@@ -58,6 +58,11 @@ evidence:
   # ceiling is a policy cap. Confidence is WITHHELD until a labelled backtest measures error rate.
   coverage_required_for_absence: true   # no snapshot / stale source -> "cannot be determined"
 
+produces:
+  - {type: a003.flow.deviation,        schema_version: 1}
+  - {type: a003.pool.drain,            schema_version: 1}
+  - {type: a003.stable.peg_deviation,  schema_version: 1}
+
 charter: |
   - Never fabricate a source. Cite every claim (source_id, endpoint, fetched_at, response hash).
   - "Cannot be determined" outranks a guess. Stale or missing source -> no claim.

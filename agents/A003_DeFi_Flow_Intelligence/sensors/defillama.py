@@ -36,3 +36,8 @@ def yield_chart(pool: str, fetcher: Fetcher | None = None):
 
 def hacks(fetcher: Fetcher | None = None):
     return get_json(f"{BASE}/hacks", "D007", FAMILY, fetcher)
+
+
+def stablecoin_prices(fetcher: Fetcher | None = None):
+    """D003 /stablecoinprices: daily USD price per stablecoin since 2021 (~6 MB, free, probed 2026-11-09)."""
+    return get_json(f"{STABLE_BASE}/stablecoinprices", "D003", FAMILY, fetcher)

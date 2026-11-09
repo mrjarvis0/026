@@ -47,6 +47,10 @@ Reading: the chosen thresholds are the same at all three cutoffs (not a one-spli
 
 All detectors stay `implemented` / muted, confidence `withheld`. Measured error rates now exist for FLOW-01 only. Promotion to `validated` is the operator's call (AGENTS.md section 10); recommendation: **do not promote yet** — the edge over a naive rule is unproven, confidence is uncalibrated, and the label set is small.
 
+## STABLE-05 base rate (real daily prices, `evaluation/depeg.py`, 2026-11-09)
+
+DeFiLlama `/stablecoinprices` (free, 2,136 days from 2021). Daily single-source prints cannot test the multi-venue/15-min rule, so only the threshold's alert pressure is measured. At 50 bps, one daily print is off-peg on **USDC 2.5%, USDT 2.2%, DAI 2.2% of days** (mostly 2021 noise), so a single-source 50 bps alert would be unusable; the detector's joint >=2-venue + duration requirement is what keeps it quiet. The Mar-2023 depeg is visible (USDC daily low 0.961, DAI 0.963; intraday was worse). No depeg labels were fitted; STABLE-05 stays unmeasured at the venue level.
+
 ## Next improvements (not done)
 
-Add hack-label sources beyond DeFiLlama (Rekt, De.Fi); confidence calibration bins; seasonality (STL); an ex-looped variant; a labelled depeg set (USDC Mar-2023, UST) for STABLE-05; pool-drain labels for DRAIN-02.
+Add hack-label sources beyond DeFiLlama (Rekt, De.Fi); confidence calibration bins; seasonality (STL); an ex-looped variant; intraday multi-venue depeg history for STABLE-05; pool-drain labels for DRAIN-02.

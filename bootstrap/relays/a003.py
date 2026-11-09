@@ -1,0 +1,79 @@
+"""A003 -> event bus relay. A003 stays bus-unaware; this reads its SQLite store, runs its (muted) detectors and
+publishes only ``deviation`` findings as validated envelopes. Idempotent by event_id (detector + subject + day).
+
+Honest by construction: confidence is always None (unmeasured), maturity is copied from the finding, a
+"none_observed"/"cannot_be_determined" result is never published as an event, and stale sources become bus health
+(coverage proof), not a platform-only ``system.source.stale`` event.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+
+from bootstrap.relays.a015 import RelayResult
+from orchestrator.event_bus.envelope import ContractError, EnvelopeError, make_event_id
+from orchestrator.event_bus.store import EventStore
+
+TYPES = {"DET-DEFI-FLOW-01": "a003.flow.deviation", "DET-DEFI-DRAIN-02": "a003.pool.drain",
+         "DET-DEFI-STABLE-05": "a003.stable.peg_deviation"}
+__all__ = ["TYPES", "RelayResult", "to_envelope", "relay_once"]
+
+
+def to_envelope(f: dict, now: datetime) -> dict:
+    """Pure mapping of one finding dict (dataclasses.asdict of Finding). Raises EnvelopeError if not a deviation."""
+    if f.get("status") != "deviation" or f.get("detector") not in TYPES:
+        raise EnvelopeError("only deviation findings of known detectors are relayed")
+    provs = f.get("provenance") or []
+    observed = max((p["fetched_at"] for p in provs), default=now.isoformat())
+    day = observed[:10]
+    event_id = make_event_id("a003", f["detector"], f["subject"], day)
+    return {
+        "event_id": event_id, "type": TYPES[f["detector"]], "schema_version": 1, "source": "A003",
+        "subject": f"defi:{f['subject']}", "event_time": None, "event_window": None, "observed_at": observed,
+        "known_at": None, "trace_id": "trc_" + event_id[4:], "causation_id": None,
+        "detector": {"id": f["detector"], "maturity": f.get("maturity", "implemented"), "ceiling": None},
+        "confidence": None,
+        "coverage": {"complete": bool(f.get("coverage")), "as_of": observed, "lag_s": None,
+                     "note": "A003 poll; coverage detail in data.metrics"},
+        "evidence": [{"source": p["source_id"], "locator": p["endpoint"], "retrieved_at": p["fetched_at"]} for p in provs]
+                    or [{"source": "A003.store", "locator": f["subject"], "retrieved_at": now.isoformat()}],
+        "untrusted": True,                                  # protocol / token names come from external APIs
+        "data": {"subject": f["subject"], "finding": f["text"], "metrics": f.get("metrics") or {},
+                 **({"alternatives": f["alternatives"]} if f.get("alternatives") else {})},
+    }
+
+
+def relay_once(store: EventStore, *, db_path=None) -> RelayResult:
+    import dataclasses
+
+    from agents.A003_DeFi_Flow_Intelligence.detectors import run_all
+    from agents.A003_DeFi_Flow_Intelligence.detectors.coverage import stale_sources
+    from agents.A003_DeFi_Flow_Intelligence.store.db import DEFAULT_DB, Store
+
+    result = RelayResult()
+    db = Path(db_path or DEFAULT_DB)
+    if str(db) != ":memory:" and not db.exists():
+        store.record_health("A003:store", ok=False, detail="no a003 store yet")
+        result.health_updated += 1
+        return result
+    a003 = Store(db)
+    now = store.now()
+    stale = stale_sources(a003, int(now.timestamp()))
+    store.record_health("A003:store", ok=not stale,
+                        detail=f"{len(stale)} stale source(s)" if stale else "all observed sources fresh", at=now)
+    result.health_updated += 1
+    envelopes = []
+    for f in map(dataclasses.asdict, run_all(a003)):
+        if f["status"] != "deviation":
+            continue
+        try:
+            e = to_envelope(f, now)
+            store.validate(e)
+        except (ContractError, EnvelopeError) as exc:
+            result.rejected.append(f"{f.get('detector')}/{f.get('subject')}: {exc}")
+            continue
+        envelopes.append(e)
+    for _, dup in store.publish_many(envelopes):
+        result.duplicates += dup
+        result.published += not dup
+    return result

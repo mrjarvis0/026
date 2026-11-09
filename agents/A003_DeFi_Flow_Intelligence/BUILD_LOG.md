@@ -31,3 +31,7 @@
 ## 2026-11-08 (pre-commit check) — MINOR-FIX / BUILD-NEW
 - `evaluation/backtest.py`: `evaluate(split=...)` + `--multi` (3 cutoffs, 2023/2024/2025). Result in docs/backtest.md: same thresholds chosen each time, false alerts < 0.5% out of sample; edge over naive rule only at 2023.
 - 52 agent tests pass; sentinel A003 PASS. Unrelated: `bootstrap/tests/test_adapters.py::test_a001_metrics_db_query_through_bus` times out (60 s) — A001 untouched in git; a001.db is 500 MB and was being written today. Not caused by A003; unfixed.
+
+## 2026-11-09 — BUILD-NEW
+- Committed 9be79dc. `evaluation/depeg.py` + `sensors/defillama.stablecoin_prices` (D003 `/stablecoinprices`): measured 50 bps base rate on real daily prices (USDC 2.5%, USDT 2.2%, DAI 2.2% of days) — see docs/backtest.md.
+- `bootstrap/relays/a003.py` + 3 event schemas + `produces` in agent.yaml + `bootstrap/tests/test_relay_a003.py` (4 tests). Still open: poll scheduler, DRAIN/STABLE labels, STL, ex_looped, A001 ownership of S075/S102/S103/S104, issuer-verified stablecoin addresses, DeFiLlama ToS/limits.
