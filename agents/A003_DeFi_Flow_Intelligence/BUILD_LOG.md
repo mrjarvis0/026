@@ -44,3 +44,16 @@
 - Ownership of S075/S102/S103/S104: default "A003 uses its own thin clients, A001 keeps the registry entries" (docs/sources.md 5), reversible.
 - Cross-agent fix (MINOR-FIX): A001 `database/connection.py health()` used COUNT(*) on a 423k-row table (24 s) which timed out the bus `metrics` op; now MAX(rowid) for transactions (exact unless rows deleted; reported in `rows_approximate`). A001 database + interfaces tests (66) and bus adapter tests pass.
 - Still open: Rekt/De.Fi labels (not evaluated), intraday multi-venue depeg history, confidence-calibration bins, USDT-solana address unverified, DeFiLlama published limit.
+
+## 2026-11-11 — BUILD-NEW (the "cannot do" list)
+- Inflow: measured false-alert gate z>=25/>=20% (test 0.36%); recall unmeasurable (no labels). flow.py + detectors.yaml + test; an old regression test asserting "inflow never flagged" was deliberately superseded.
+- Intraday depeg: `sensors/binance.py` + `evaluation/depeg_intraday.py`; **api.binance.com added to the sensor allowlist** (public klines, history only; live prices stay A005's). Mar-2023: alert 15 min after first print; hourly base rate 0.065%.
+- Shadow ledger: `Store.record_shadow/label_shadow`, `cli shadow [--label ...]`, filled by every `poll`. The ONLY route to measured precision / `validated` / live alerts; needs >= 30 human-labelled outcomes.
+- Probed and still blocked: poolsBorrow 402 (UTIL-04), bridges 402 (MIGRATE-03). Address-level stays A001's by design.
+
+## 2026-11-27 — BUILD-NEW / MINOR-FIX (weakness list)
+- `evaluation/labels_extra.py` + `sensors/http.get_text` + allowlist host `raw.githubusercontent.com` (labels only) + `defillama.defihacklabs_readme`: second label source; result 0/3 independent events detected (n too small), 20/32 overlap. Test caught a real parser bug (`10.2BNB` read as $10): fixed.
+- `detectors.mark_corroboration`: every finding carries `independent_families`; single-family deviations say so. Relay coverage note + `terms:` block in config/sources/a003.yaml (DeFiLlama internal-use) + `tests/test_independence.py` (5 tests).
+- USDT-solana removed from canonical stables (unverifiable). Concurrent session also edited cli/store/flow/http (inflow, shadow ledger, Binance depeg); my edits there were small, in-place.
+- Scheduler: first live attempt (2 cycles) hit DNS failures on every request — the loop survived, backed off and exited rc=1 (that is the failure path working); see run 2 below.
+- Scheduler run 2 (live, 2026-11-27): `watch --every 900 --cycles 1 --pools 10` -> 15 protocols + stablecoins + 10 pools polled, rc=0, 0 deviations (FLOW 14 none_observed, DRAIN 28, STABLE 3), old pool ids correctly reported `system.source.stale` (384 h). Only one cycle was run live; the multi-cycle loop is covered by tests plus the failed first run (survived, backed off, exited rc=1).

@@ -39,8 +39,9 @@ def run(snaps: list[ProtocolSnapshot], native: frozenset[str] = frozenset(), min
         cov = 100.0 * len(pairs) / total
         revision = abs(cur["dTVL"]) > 0 and abs(cur["identity_error"]) > 1e-6 * max(1.0, abs(cur["dTVL"]))
         deviating = z is not None and abs(z) >= c["z_cutoff"] and abs(last) >= c["min_abs_flow_ratio"]
-        if deviating and c.get("alert_direction") == "outflow" and last >= 0:
-            deviating = False                      # inflow side is uncalibrated: observed, never flagged
+        if deviating and last >= 0:                # inflow has its own, stricter, separately measured thresholds (none -> never flagged)
+            deviating = (c.get("inflow_z_cutoff") is not None and abs(z) >= c["inflow_z_cutoff"]
+                         and last >= c.get("inflow_min_abs_flow_ratio", c["min_abs_flow_ratio"]))
         alts = list(BASE_ALTERNATIVES) + (["data revision flagged (identity mismatch)"] if revision else [])
         status = "deviation" if deviating else "none_observed"
         text = (deviation_text(f"net flow/TVL[{name}]", f"{last:+.2%}", len(hist), z or 0.0, cov, alts, provs(pairs[-1]))

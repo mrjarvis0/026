@@ -20,7 +20,9 @@ from agents.A003_DeFi_Flow_Intelligence.core.models import Provenance
 
 Fetcher = Callable[[str], bytes]
 UA = "026-A003/0.1 (read-only research)"
-ALLOWED_HOSTS = frozenset({"api.llama.fi", "stablecoins.llama.fi", "yields.llama.fi", "api.dexscreener.com"})
+ALLOWED_HOSTS = frozenset({"api.llama.fi", "stablecoins.llama.fi", "yields.llama.fi", "api.dexscreener.com",
+                           "api.binance.com",    # public klines, HISTORY for evaluation only (live prices belong to A005)
+                           "raw.githubusercontent.com"})   # evaluation labels only: DeFiHackLabs README (Apache-2.0), fixed paths
 MAX_BYTES = 64 * 1024 * 1024          # aave-v3 /protocol is ~31 MB; anything beyond 64 MB is refused
 TIMEOUT_S = 60
 MIN_INTERVAL_S = {"api.llama.fi": 1.0, "stablecoins.llama.fi": 1.0, "yields.llama.fi": 1.0, "api.dexscreener.com": 1.0}
@@ -97,9 +99,7 @@ def _urllib_fetch(url: str) -> bytes:
     raise RuntimeError("unreachable")
 
 
-def get_json(url: str, source_id: str, family: str, fetcher: Fetcher | None = None) -> tuple[bytes, object, Provenance]:
-    """Return (raw_body, parsed_json, provenance). Raises on unsafe URL / network / JSON error;
-    callers isolate failures per source."""
+def _get(url: str, source_id: str, family: str, fetcher: Fetcher | None) -> tuple[bytes, None, Provenance]:
     check_url(url)
     body = (fetcher or _urllib_fetch)(url)
     if len(body) > MAX_BYTES:
@@ -107,4 +107,17 @@ def get_json(url: str, source_id: str, family: str, fetcher: Fetcher | None = No
     prov = Provenance(source_id=source_id, endpoint=url,
                       fetched_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                       response_hash=hashlib.sha256(body).hexdigest(), family=family)
+    return body, None, prov
+
+
+def get_text(url: str, source_id: str, family: str, fetcher: Fetcher | None = None) -> tuple[bytes, str, Provenance]:
+    """Same guards as get_json, for plain-text bodies (markdown label lists)."""
+    body, _, prov = _get(url, source_id, family, fetcher)
+    return body, body.decode("utf-8", errors="replace"), prov
+
+
+def get_json(url: str, source_id: str, family: str, fetcher: Fetcher | None = None) -> tuple[bytes, object, Provenance]:
+    """Return (raw_body, parsed_json, provenance). Raises on unsafe URL / network / JSON error;
+    callers isolate failures per source."""
+    body, _, prov = _get(url, source_id, family, fetcher)
     return body, json.loads(body), prov

@@ -120,6 +120,36 @@ def evaluate(window: int = 90, need: int = 56, mad_floor: float = 0.001, budget:
             "grid_train": grid_train}
 
 
+def inflow_far(split: int = SPLIT, window: int = 90, need: int = 56, mad_floor: float = 0.001, budget: float = 0.005) -> dict:
+    """INFLOW side: there are NO labelled inflow events, so only the false-alert rate is measurable (recall is not).
+    Calibrate on days < split to the budget (largest min-size at smallest z that stays under it), report days >= split."""
+    hacks, protos = d.index()
+    days = []
+    for p in protos:
+        rows = d._load(f"series_{p['slug']}.json") if p.get("slug") else None
+        if rows:
+            days += [x for x in scored_days(rows, window, need, mad_floor) if x[1] is not None and x[2] > 0]
+    allp = sum(1 for p in protos if p.get("slug") and d._load(f"series_{p['slug']}.json"))
+    cells = []
+    for z in Z_GRID:
+        for m in ABS_GRID:
+            tr = [x for x in days if x[0] < split]
+            fa = sum(x[1] >= z and x[2] >= m for x in tr)
+            cells.append((fa, z, m))
+    # denominator = ALL scored days (an alert is judged against every day, inflow or not)
+    tot_train = tot_test = 0
+    for p in protos:
+        rows = d._load(f"series_{p['slug']}.json") if p.get("slug") else None
+        if rows:
+            for x in scored_days(rows, window, need, mad_floor):
+                tot_train += x[0] < split
+                tot_test += x[0] >= split
+    ok = [(fa / tot_train, z, m) for fa, z, m in cells if fa / tot_train <= budget]
+    far, z, m = min(ok, key=lambda c: (c[1], c[2]))          # loosest cell inside the budget
+    te = sum(x[0] >= split and x[1] >= z and x[2] >= m for x in days)
+    return {"z": z, "min_abs": m, "train_far": far, "test_far": te / tot_test, "test_alerts": te, "test_days": tot_test, "protocols": allp}
+
+
 def multi_split(years=(2023, 2024, 2025)) -> list[dict]:
     """Repeat calibrate-on-past / test-on-later for several cutoffs: is the chosen rule stable, or a one-split fluke?"""
     out = []
@@ -132,6 +162,9 @@ def multi_split(years=(2023, 2024, 2025)) -> list[dict]:
 
 def main() -> int:
     import sys
+    if "--inflow" in sys.argv:
+        print(json.dumps(inflow_far(), indent=1))
+        return 0
     if "--multi" in sys.argv:
         for m in multi_split():
             t, n = m["test"], m["naive_test"]

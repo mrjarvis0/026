@@ -74,9 +74,11 @@ def test_partial_day_tail_row_is_not_scored_but_previous_complete_day_is():
     assert flow.run(snaps)[0].status == "none_observed"
 
 
-def test_large_inflow_is_not_flagged_because_inflow_side_is_uncalibrated():
+def test_inflow_flag_requires_the_measured_inflow_gate_not_the_outflow_one():
+    """Superseded 2026-11-11: inflow used to be never flagged (uncalibrated). It now has its own measured gate (z>=25, >=20%);
+    test_behavior covers the gate being the stricter one. A huge synthetic inflow clears it and says so honestly."""
     f = flow.run(demo_data.protocol_series("in", last_flow_mult=1.8))[0]
-    assert f.status == "none_observed" and f.metrics["flow_ratio"] > 0.5
+    assert f.status == "deviation" and f.metrics["flow_ratio"] > 0.5 and f.confidence == "withheld" and not f.alert_allowed
 
 
 def test_backtest_scoring_equals_detector_scoring():
@@ -113,3 +115,19 @@ def test_watch_enforces_interval_floor_backs_off_on_failure_and_survives_crash()
     assert waits == [cli.MIN_EVERY_S * 2, cli.MIN_EVERY_S * 4]      # failures double the wait; floor applied; no sleep after last cycle
     assert rc == 0                                                  # last cycle succeeded
     assert cli.watch(["x"], max_cycles=1, sleep=waits.append, poll_fn=lambda *a: 1) == 1
+
+
+def test_shadow_ledger_dedups_per_day_keeps_only_deviations_and_labels_once():
+    """Defect guarded: duplicate shadow rows per poll, non-deviations leaking in, or an invalid outcome accepted."""
+    import pytest
+    from agents.A003_DeFi_Flow_Intelligence.core.models import Finding
+    from agents.A003_DeFi_Flow_Intelligence.store.db import Store
+    s = Store(":memory:")
+    dev, quiet = Finding("D", "x", "deviation", "t"), Finding("D", "y", "none_observed", "t")
+    assert s.record_shadow([dev, quiet], 1_700_000_000) == 1
+    assert s.record_shadow([dev], 1_700_000_100) == 0                       # same UTC day
+    assert s.record_shadow([dev], 1_700_000_000 + 86400) == 1               # next day
+    day = s.shadow()[0]["day"]
+    assert s.label_shadow("D", "x", day, "confirmed", "n", 1) and s.shadow()[0]["outcome"] == "confirmed"
+    with pytest.raises(ValueError):
+        s.label_shadow("D", "x", day, "maybe", "", 1)

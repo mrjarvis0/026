@@ -24,3 +24,15 @@ phase_2:
 phase_3: { ids: "rest of P2/P3 in registry", status: queued }
 bus_only: { ids: [D109, D126, D127, D128, D129, D130, D131, D132, D133, D134], note: "from A005/A002/A004 over the bus; no connector" }
 deferred_paid: [D020, D021, D135, D084]
+
+# Terms checked 2026-11-09 (defillama.com/terms, effective 2025-06-24). Enforced by tests/test_independence.py.
+terms:
+  defillama:
+    use: internal_research_only
+    redistribution: forbidden_without_consent
+    commercial: needs_written_consent_or_pro_api
+    api: official_public_api_only
+    free_rate_limit: not_published        # A003 self-limits: 1 req/s per host, >= 15 min between polls
+  defihacklabs:
+    use: evaluation_labels_only
+    licence: Apache-2.0                   # github.com/SunWeb3Sec/DeFiHackLabs

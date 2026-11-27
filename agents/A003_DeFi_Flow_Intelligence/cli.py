@@ -143,7 +143,11 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
         print(f"[A003] pools: {len(ids)} requested")
     for s in stale_sources(store, now):
         print(f"[A003] system.source.stale: {s['source']}/{s['subject']} age {s['age_s']//3600}h - no claim for it")
-    _print(run_all(store), verbose)
+    findings = run_all(store)
+    _print(findings, verbose)
+    added = store.record_shadow(findings, now)
+    if added:
+        print(f"[A003] shadow ledger: {added} new deviation(s) awaiting a human outcome label (cli shadow)")
     print(f"[A003] raw pruned: {prune()} old bodies removed")
     return 1 if failures else 0
 
@@ -176,6 +180,27 @@ def watch(protocols: list[str], pools: int = 0, every: int = 3600, max_cycles: i
     return 1 if cycles and bad == cycles else 0
 
 
+def shadow(label: list[str] | None = None) -> int:
+    """List the shadow ledger with precision-so-far, or `--label DETECTOR SUBJECT DAY OUTCOME [NOTE]` an entry."""
+    from agents.A003_DeFi_Flow_Intelligence.evaluation.backtest import wilson
+    store = Store()
+    if label:
+        if len(label) < 4:
+            print("usage: shadow --label DETECTOR SUBJECT DAY confirmed|false_alarm|unclear [NOTE]")
+            return 2
+        ok = store.label_shadow(*label[:4], " ".join(label[4:]), int(time.time()))
+        print("labelled" if ok else "no such entry")
+        return 0 if ok else 1
+    rows = store.shadow()
+    for r in rows:
+        print(f"{r['day']} {r['detector']} {r['subject']}: {r['outcome'] or 'UNLABELLED'}")
+    done = [r for r in rows if r["outcome"] in ("confirmed", "false_alarm")]
+    k = sum(r["outcome"] == "confirmed" for r in done)
+    lo, hi = wilson(k, len(done))
+    print(f"[A003] shadow: {len(rows)} deviations, {len(done)} labelled, precision {k}/{len(done)}" + (f" (95% CI {lo:.0%}-{hi:.0%}; need >= 30 labelled before any maturity change)" if done else ""))
+    return 0
+
+
 def backtest() -> int:
     from agents.A003_DeFi_Flow_Intelligence.evaluation import backtest as bt
     return bt.main()
@@ -187,6 +212,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor")
     sub.add_parser("demo")
     sub.add_parser("backtest")
+    sh = sub.add_parser("shadow")
+    sh.add_argument("--label", nargs="+", default=None)
     sd = sub.add_parser("seed")
     sd.add_argument("--n", type=int, default=20)
     p = sub.add_parser("poll")
@@ -201,6 +228,8 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "seed":
         return seed(a.n)
+    if a.cmd == "shadow":
+        return shadow(a.label)
     if a.cmd == "watch":
         protos = a.protocols if a.protocols is not None else (cfg.protocols_cfg().get("protocols", {}).get("phase_1_seed") or [])
         return watch(protos, a.pools, a.every, a.cycles)

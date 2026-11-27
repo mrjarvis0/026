@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 from agents.A003_DeFi_Flow_Intelligence.core.models import (
@@ -14,6 +15,7 @@ CREATE TABLE IF NOT EXISTS proto(protocol TEXT, ts INT, tokens TEXT, source_id T
 CREATE TABLE IF NOT EXISTS pool(pool_id TEXT, ts INT, liquidity REAL, source_id TEXT, fetched_at TEXT, hash TEXT, PRIMARY KEY(pool_id, ts));
 CREATE TABLE IF NOT EXISTS peg(asset TEXT, ts INT, venue TEXT, price REAL, source_id TEXT, fetched_at TEXT, hash TEXT, PRIMARY KEY(asset, ts, venue));
 CREATE TABLE IF NOT EXISTS observed(source TEXT, subject TEXT, ts INT, PRIMARY KEY(source, subject));
+CREATE TABLE IF NOT EXISTS shadow(detector TEXT, subject TEXT, day TEXT, first_seen INT, text TEXT, outcome TEXT, note TEXT, labelled_at INT, PRIMARY KEY(detector, subject, day));
 """
 
 
@@ -81,6 +83,29 @@ class Store:
 
     def peg_assets(self) -> list[str]:
         return [r[0] for r in self.db.execute("SELECT DISTINCT asset FROM peg")]
+
+    def record_shadow(self, findings, now: int) -> int:
+        """Shadow ledger: every `deviation` is kept (once per detector/subject/UTC day) with outcome NULL until a human labels it.
+        This is the only route to measured precision, hence to `validated` (AGENTS.md section 10). Returns rows added."""
+        day, n = datetime.fromtimestamp(now, timezone.utc).date().isoformat(), 0
+        for f in findings:
+            if f.status == "deviation":
+                n += self.db.execute("INSERT OR IGNORE INTO shadow(detector, subject, day, first_seen, text) VALUES(?,?,?,?,?)",
+                                     (f.detector, f.subject, day, now, f.text)).rowcount
+        self.db.commit()
+        return n
+
+    def label_shadow(self, detector: str, subject: str, day: str, outcome: str, note: str, now: int) -> bool:
+        if outcome not in ("confirmed", "false_alarm", "unclear"):
+            raise ValueError("outcome must be confirmed | false_alarm | unclear")
+        c = self.db.execute("UPDATE shadow SET outcome=?, note=?, labelled_at=? WHERE detector=? AND subject=? AND day=?",
+                            (outcome, note, now, detector, subject, day))
+        self.db.commit()
+        return c.rowcount == 1
+
+    def shadow(self) -> list[dict]:
+        cur = self.db.execute("SELECT detector, subject, day, text, outcome, note FROM shadow ORDER BY day, detector, subject")
+        return [dict(zip(("detector", "subject", "day", "text", "outcome", "note"), r)) for r in cur]
 
     def mark_observed(self, source: str, subject: str, ts: int) -> None:
         self.db.execute("INSERT OR REPLACE INTO observed VALUES(?,?,?)", (source, subject, ts))

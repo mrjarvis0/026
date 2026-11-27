@@ -6,7 +6,7 @@ D004 protocol list. NOTE D006 bridges.llama.fi returned 402 Payment Required: pa
 """
 from __future__ import annotations
 
-from agents.A003_DeFi_Flow_Intelligence.sensors.http import Fetcher, get_json, safe_pool_id, safe_slug
+from agents.A003_DeFi_Flow_Intelligence.sensors.http import Fetcher, get_json, get_text, safe_pool_id, safe_slug
 
 BASE = "https://api.llama.fi"
 STABLE_BASE = "https://stablecoins.llama.fi"
@@ -41,3 +41,10 @@ def hacks(fetcher: Fetcher | None = None):
 def stablecoin_prices(fetcher: Fetcher | None = None):
     """D003 /stablecoinprices: daily USD price per stablecoin since 2021 (~6 MB, free, probed 2026-11-09)."""
     return get_json(f"{STABLE_BASE}/stablecoinprices", "D003", FAMILY, fetcher)
+
+
+def defihacklabs_readme(year: int | None = None, fetcher: Fetcher | None = None):
+    """Independent incident labels (Apache-2.0 repo SunWeb3Sec/DeFiHackLabs). year=None -> current-year README; else past/<year>."""
+    base = "https://raw.githubusercontent.com/SunWeb3Sec/DeFiHackLabs/main"
+    path = "README.md" if year is None else f"past/{int(year)}/README.md"
+    return get_text(f"{base}/{path}", "L001", "defihacklabs", fetcher)

@@ -34,7 +34,7 @@ def to_envelope(f: dict, now: datetime) -> dict:
         "detector": {"id": f["detector"], "maturity": f.get("maturity", "implemented"), "ceiling": None},
         "confidence": None,
         "coverage": {"complete": bool(f.get("coverage")), "as_of": observed, "lag_s": None,
-                     "note": "A003 poll; coverage detail in data.metrics"},
+                     "note": "A003 poll; INTERNAL USE: DeFiLlama ToS bars redistribution and commercial use without consent"},
         "evidence": [{"source": p["source_id"], "locator": p["endpoint"], "retrieved_at": p["fetched_at"]} for p in provs]
                     or [{"source": "A003.store", "locator": f["subject"], "retrieved_at": now.isoformat()}],
         "untrusted": True,                                  # protocol / token names come from external APIs

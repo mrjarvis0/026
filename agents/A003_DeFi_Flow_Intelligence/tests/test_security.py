@@ -60,3 +60,13 @@ def test_no_secret_is_sent_in_headers_or_url(monkeypatch):
     defillama.protocol("aave-v3", fetcher=fake)
     assert "key" not in seen["url"].lower() and "token" not in seen["url"].lower()
     assert "Authorization" not in http.UA
+
+
+def test_binance_klines_rejects_bad_symbol_interval_and_limit():
+    import pytest
+    from agents.A003_DeFi_Flow_Intelligence.sensors import binance
+    from agents.A003_DeFi_Flow_Intelligence.sensors.http import UnsafeRequest
+    for args in (("USDC/USDT", "1m", 0), ("USDCUSDT", "1s", 0), ("USDCUSDT&x=1", "1m", 0), ("USDCUSDT", "1m", -1)):
+        with pytest.raises(UnsafeRequest):
+            binance.klines(*args, fetcher=lambda u: b"[]")
+    binance.klines("USDCUSDT", "1m", 0, fetcher=lambda u: b"[]")

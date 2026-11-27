@@ -66,6 +66,35 @@ Caveats: **in-sample** (too few events to hold out); survivorship (`/pools` list
 
 Median |flow ratio| is ~33% lower on two weekdays (weekend effect: 0.0010 vs 0.0015). A weekday-matched baseline gave test false alerts 0.34% vs 0.35% and identical recall (29/57). **No measurable gain, so STL/weekday adjustment is not added** (YAGNI; measured). `ex_looped` stays blocked: DeFiLlama exposes no per-position leverage data.
 
+## Inflow side (`backtest --inflow`, 2026-11-11)
+
+No labelled inflow events exist, so **only the false-alert rate is measurable; recall is not**. Calibrated on days < 2025 to the 0.5% budget: z>=25 and >=20% (inflows are noisier than outflows: airdrops, deposits, migrations in). Train 0.45%, test 0.36% per protocol-day (463 alerts / 127,371 days, 249 protocols). Now wired as `inflow_z_cutoff` / `inflow_min_abs_flow_ratio`; an inflow deviation is an anomaly report, not a threat claim.
+
+## STABLE-05 intraday (Binance USDC/USDT klines, `evaluation/depeg_intraday.py`, 2026-11-11)
+
+Real 1-minute history for the Mar-2023 USDC depeg (single venue, USDT-quoted: a proxy, **not** a test of the >=2-venue rule). 1-min low 0.905. The 50 bps / 15 min rule fires **15 minutes after the first >=50 bps print**, and the first alerting run lasted 3,107 min. Over 38,537 hourly bars 2022-01..2026-11 outside that episode only 25 bars (0.065%) were off-peg by >=50 bps, all on 2022-05-11/12 (UST) and 2023-03-15 (tail of the same episode): no noise, only real stress. Limits: one venue, one coin, hourly bars cannot test the 15-min rule.
+
+## Blocked, re-proved 2026-11-11
+
+`yields.llama.fi/poolsBorrow` (lending supply/borrow, would feed UTIL-04) returned **402 Payment Required**; `bridges.llama.fi` is 402 too. MIGRATE-03 and UTIL-04 need a paid key or another source; nothing was faked.
+
 ## Next improvements (not done)
 
-Add hack-label sources beyond DeFiLlama (Rekt, De.Fi: not evaluated — no API checked, and scraping their sites is a ToS risk); confidence calibration bins; intraday multi-venue depeg history for STABLE-05.
+Add hack-label sources beyond DeFiLlama (Rekt, De.Fi: not evaluated — no API checked, and scraping their sites is a ToS risk); confidence calibration bins; intraday **multi-venue** depeg history (needs a second venue with history, e.g. GeckoTerminal OHLCV) for STABLE-05; shadow-mode labels (below).
+
+## Independent labels (DeFiHackLabs, `evaluation/labels_extra.py`, 2026-11-27)
+
+A second curator (public PoC repo, Apache-2.0; parsed from README + past/2021-2025): 914 incidents, 589 with a USD loss, 32 map by exact normalised name to a listed non-CEX protocol at >= $1M. **20 of those 32 are also in DeFiLlama /hacks** (agreement 62%); 12 are new. Frozen FLOW-01 thresholds (no re-tuning): **0 of 3 evaluable new events detected** (VeloCore, Shezmu, Platypus; 95% CI 0-56%). Three events say almost nothing, but they give no support either: the independent set is too small to confirm the 51% recall. Lesson kept: label bias is real (38% of mapped incidents are not in the first source), and the only fix is more independent labels / the shadow ledger.
+
+## Known limits (investigator list, status 2026-11-27)
+
+| Weakness | Status |
+|---|---|
+| Single label source | Partly addressed: second source added, tiny overlap-adjusted sample (n=3) |
+| "False alert" includes real unlabelled flows | Open by nature: only the shadow ledger (`cli shadow`, >= 30 human labels) measures precision |
+| DRAIN-02 survivorship (`/pools` lists live pools only) | Open: no free source of dead pools; forward shadow data avoids it |
+| One data family | Mitigated: every finding carries `independent_families`; single-family deviations say so in their text |
+| Small test set (57) | Open; each new independent label helps; CIs are printed, never hidden |
+| USDT-solana address | Resolved by removal (not on Tether's page); only verified addresses remain |
+| DeFiLlama ToS | Guarded: `terms:` in config/sources/a003.yaml (tested), relay coverage note says internal use only; productising needs consent or Pro API |
+| Scheduler never run live | See BUILD_LOG 2026-11-27 |

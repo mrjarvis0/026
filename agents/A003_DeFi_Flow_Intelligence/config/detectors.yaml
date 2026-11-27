@@ -26,7 +26,11 @@ detectors:
     # CALIBRATED 2026-11-08 on REAL DeFiLlama history, train < 2025-01-01 only (docs/backtest.md):
     z_cutoff: 8.0
     min_abs_flow_ratio: 0.2
-    alert_direction: outflow   # inflow side is NOT calibrated, so it is never flagged as a deviation
+    alert_direction: outflow   # outflow thresholds above; hacks are outflows
+    # INFLOW (2026-11-11): no labelled inflow events exist, so ONLY the false-alert rate is measured (recall is NOT):
+    # z>=25 & >=20% keeps train 0.45% / test 0.36% per protocol-day (docs/backtest.md). An inflow deviation is an anomaly, not a threat.
+    inflow_z_cutoff: 25.0
+    inflow_min_abs_flow_ratio: 0.2
     measured_test: {far_per_protocol_day: 0.0035, recall: 0.51, recall_ci95: [0.38, 0.63], events: 57, neg_days: 125024}
     adapter_change: flag_as_data_revision
   DET-DEFI-DRAIN-02:

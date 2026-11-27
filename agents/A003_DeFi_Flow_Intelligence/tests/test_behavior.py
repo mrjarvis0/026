@@ -72,3 +72,15 @@ def test_provenance_is_captured_and_roundtrips_through_store():
     back = s.snapshots("x")[0]
     assert dropped == 0 and back.prov.source_id == "D001" and back.prov.response_hash == prov.response_hash
     assert back.tokens["ETH"] == (2.0, 4000.0)
+
+
+def test_inflow_is_flagged_only_at_its_own_threshold(monkeypatch):
+    """Defect guarded: inflow never flagged (uncalibrated) vs flagged at the outflow threshold (inflows are noisier)."""
+    real = flow.cfg.detector
+    inflow, outflow = demo_data.protocol_series("o", last_flow_mult=1.8), demo_data.protocol_series("o", last_flow_mult=0.6)
+    assert any(f.status == "deviation" for f in flow.run(inflow))                       # passes the configured inflow gate
+    monkeypatch.setattr(flow.cfg, "detector", lambda d: {**real(d), "inflow_z_cutoff": 1e9})
+    assert all(f.status != "deviation" for f in flow.run(inflow))                       # stricter inflow gate blocks it
+    assert any(f.status == "deviation" for f in flow.run(outflow))                      # outflow unaffected
+    monkeypatch.setattr(flow.cfg, "detector", lambda d: {k: v for k, v in real(d).items() if not k.startswith("inflow")})
+    assert all(f.status != "deviation" for f in flow.run(inflow))                       # no inflow config -> never flagged

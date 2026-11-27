@@ -14,4 +14,15 @@ def run_all(store: Store) -> list:
         out.append(drain.run(pid, store.pools(pid)))
     for asset in store.peg_assets():
         out.append(stable.run(asset, store.pegs(asset)))
+    for f in out:
+        mark_corroboration(f)
     return out
+
+
+def mark_corroboration(f) -> None:
+    """Record how many INDEPENDENT source families back a finding (all DeFiLlama endpoints are one family). A deviation
+    resting on one family says so in its own text: one provider's glitch would look identical."""
+    fams = {p.family for p in f.provenance if p.family}
+    f.coverage["independent_families"] = len(fams)
+    if f.status == "deviation" and len(fams) < 2:
+        f.text += " Corroboration: single data family, not independently confirmed."
