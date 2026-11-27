@@ -27,7 +27,9 @@ class Store:
     def __init__(self, path: Path | str = DEFAULT_DB):
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(path))
+        self.db = sqlite3.connect(str(path), timeout=30)       # a poll and `cli shadow --label` may overlap: wait, don't fail
+        if str(path) != ":memory:":
+            self.db.execute("PRAGMA journal_mode=WAL")          # readers never block the poller's writes
         self.db.executescript(_SCHEMA)
         try:
             self.db.execute("ALTER TABLE proto ADD COLUMN flags TEXT DEFAULT ''")   # migrate older DBs
@@ -63,7 +65,7 @@ class Store:
     def pools(self, pool_id: str) -> list[PoolSnapshot]:
         q = self.db.execute("SELECT ts,liquidity,source_id,fetched_at,hash FROM pool WHERE pool_id=? ORDER BY ts",
                             (pool_id,))
-        return [PoolSnapshot(pool_id, ts, l, _prov(a, b, c)) for ts, l, a, b, c in q]
+        return [PoolSnapshot(pool_id, ts, liq, _prov(a, b, c)) for ts, liq, a, b, c in q]
 
     def pool_ids(self) -> list[str]:
         return [r[0] for r in self.db.execute("SELECT DISTINCT pool_id FROM pool")]

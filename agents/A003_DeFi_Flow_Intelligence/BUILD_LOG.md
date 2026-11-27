@@ -57,3 +57,5 @@
 - USDT-solana removed from canonical stables (unverifiable). Concurrent session also edited cli/store/flow/http (inflow, shadow ledger, Binance depeg); my edits there were small, in-place.
 - Scheduler: first live attempt (2 cycles) hit DNS failures on every request — the loop survived, backed off and exited rc=1 (that is the failure path working); see run 2 below.
 - Scheduler run 2 (live, 2026-11-27): `watch --every 900 --cycles 1 --pools 10` -> 15 protocols + stablecoins + 10 pools polled, rc=0, 0 deviations (FLOW 14 none_observed, DRAIN 28, STABLE 3), old pool ids correctly reported `system.source.stale` (384 h). Only one cycle was run live; the multi-cycle loop is covered by tests plus the failed first run (survived, backed off, exited rc=1).
+- Shadow mode started 2026-11-27: detached hourly `cli watch --every 3600 --pools 30` (log memory/watch_shadow.log). Label outcomes with `cli shadow --label`.
+- 2026-11-27 bug sweep: SQLite WAL + 30 s timeout (poll vs `cli shadow` lock), bad label outcome no longer a traceback, stale-source log capped at 5 lines, dead var / unused import / ambiguous name cleanups; shadow watch restarted (new pid) to load fixes.

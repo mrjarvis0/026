@@ -141,8 +141,11 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
                 failures += 1
                 print(f"[A003] pool {pid[:8]}: FAILED ({type(e).__name__}: {e})")
         print(f"[A003] pools: {len(ids)} requested")
-    for s in stale_sources(store, now):
+    stale = stale_sources(store, now)
+    for s in stale[:5]:                                   # rotating pool ids can make this long: show 5, count the rest
         print(f"[A003] system.source.stale: {s['source']}/{s['subject']} age {s['age_s']//3600}h - no claim for it")
+    if len(stale) > 5:
+        print(f"[A003] ... and {len(stale) - 5} more stale subjects")
     findings = run_all(store)
     _print(findings, verbose)
     added = store.record_shadow(findings, now)
@@ -188,7 +191,11 @@ def shadow(label: list[str] | None = None) -> int:
         if len(label) < 4:
             print("usage: shadow --label DETECTOR SUBJECT DAY confirmed|false_alarm|unclear [NOTE]")
             return 2
-        ok = store.label_shadow(*label[:4], " ".join(label[4:]), int(time.time()))
+        try:
+            ok = store.label_shadow(*label[:4], " ".join(label[4:]), int(time.time()))
+        except ValueError as e:
+            print(f"[A003] {e}")
+            return 2
         print("labelled" if ok else "no such entry")
         return 0 if ok else 1
     rows = store.shadow()

@@ -131,3 +131,15 @@ def test_shadow_ledger_dedups_per_day_keeps_only_deviations_and_labels_once():
     assert s.label_shadow("D", "x", day, "confirmed", "n", 1) and s.shadow()[0]["outcome"] == "confirmed"
     with pytest.raises(ValueError):
         s.label_shadow("D", "x", day, "maybe", "", 1)
+
+
+def test_store_survives_a_concurrent_writer_and_bad_label_outcome_is_reported(tmp_path, monkeypatch):
+    """Defects guarded: 'database is locked' when `cli shadow` overlaps a poll (no WAL/timeout); traceback on a typo'd outcome."""
+    from agents.A003_DeFi_Flow_Intelligence import cli
+    from agents.A003_DeFi_Flow_Intelligence.store.db import Store
+    a, b = Store(tmp_path / "x.db"), Store(tmp_path / "x.db")
+    assert a.db.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    a.add_snapshots(demo_data.protocol_series("o", days=3))       # writer commits; the second connection reads/writes after
+    b.mark_observed("D001", "o", 1)
+    monkeypatch.setattr(cli, "Store", lambda: Store(tmp_path / "x.db"))     # never touch the live ledger
+    assert cli.shadow(["DET", "s", "2026-01-01", "typo"]) == 2

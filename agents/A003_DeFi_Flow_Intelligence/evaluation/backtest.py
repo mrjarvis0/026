@@ -94,7 +94,7 @@ def evaluate(window: int = 90, need: int = 56, mad_floor: float = 0.001, budget:
                 "far_ci": wilson(fa, len(negs)), "detected": tp, "events": len(evs), "recall": tp / len(evs) if evs else None,
                 "recall_ci": wilson(tp, len(evs))}
 
-    far, big = 0, 10 ** 18
+    big = 10 ** 18
     grid_train = [cell(z, m, 0, split, di) for z in Z_GRID for m in ABS_GRID for di in DIRECTIONS]
     ok = [c for c in grid_train if c["far"] is not None and c["far"] <= budget]
     chosen = max(ok, key=lambda c: (c["recall"] or 0, c["z"], c["min_abs"])) if ok else min(grid_train, key=lambda c: c["far"])

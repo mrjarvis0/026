@@ -45,7 +45,7 @@ def test_no_import_of_other_agents_or_platform():
     for p in _py():
         for mod in _imports(p):
             assert not re.match(r"agents\.(?!A003_)", mod), f"{p.name} imports {mod}"
-            assert not mod.split(".")[0] in {"bootstrap", "orchestrator", "security", "brain"}, f"{p.name} imports {mod}"
+            assert mod.split(".")[0] not in {"bootstrap", "orchestrator", "security", "brain"}, f"{p.name} imports {mod}"
 
 
 def test_no_execution_primitives_or_advice_wording_in_live_code():

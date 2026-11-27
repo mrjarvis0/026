@@ -7,7 +7,7 @@ Honest by construction: confidence is always None (unmeasured), maturity is copi
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 from bootstrap.relays.a015 import RelayResult
