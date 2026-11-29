@@ -21,7 +21,7 @@
 
 | ID | Sev | ✓ | Kami | Evidence | Next step |
 |---|---|---|---|---|---|
-| G-A-01 | H | ✅ | 18 A-slots me sirf 4 me code | `.py` count: A001 802, A002 49, A007 13, A015 26; A006 0 (manifest-only); A003, A004, A005, A008–A014, A016–A018 = 0 (README-only) | [01 §3](01-intelligence-team.md) priority |
+| G-A-01 | H | ✅ | 18 A-slots me sirf 4 me code | `.py` count: A001 802, A002 49, A007 13, A015 26; A006 0 (manifest-only); A003, A004, A005, A008–A014, A016–A018 = 0 (README-only) *(update 2026-11-28: A003 ab built hai)* | [01 §3](01-intelligence-team.md) priority |
 | G-A-02 | H | ✅📄 | **A005 Market Data fleet ka critical path** par README-only | A005 me 0 `.py` ✅; "intended feeds" A005 → A009/A010/A012/A013/A014/T01/T02/T03 📄 (audit §2) | A005 sabse pehle |
 | G-A-03 | M | ✅ | A007 ingestion mock-only | `registry.yaml:62` "MOCK data only"; PROJECT_STATE | live MCP fetch + CLI |
 | G-A-04 | M | ✅ | Bus par ek hi producer aur ek hi consumer | `bootstrap/relays/` = `a015.py`; `bootstrap/consumers/` = `librarian.py`; A002 relay (Slice 3) bana nahi | A002 relay; X02 |

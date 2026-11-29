@@ -22,7 +22,7 @@
 
 | Layer | Series | Can it act on the world? | Trust (§6 of `AGENTS.md`) | Members today |
 |---|---|---|---|---|
-| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes *(A005 is the exception: trust 1 in its manifest and the registry)* | A001, A002, A005, A007 *(A003, A006 scaffolded; A004 reserved)* |
+| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes *(A005 is the exception: trust 1 in its manifest and the registry)* | A001, A002, A003, A005, A007 *(A006 scaffolded; A004 reserved)* |
 | **Execution** | `T0N` | Yes — but **gated** (ADR-0002): paper-trade proof required before real orders, real orders must pass the sentinel gate. | not yet assigned — see [§4](#4-open-item-t01-is-not-yet-onboarded) | T01; T02 *(simulation only — never places an order, so by the one-line test below it is really intelligence‑flavoured; numbering is an open call, see §2)* |
 | **Platform** | actor | Runs the fleet itself — not a domain question-answerer. | 3 — human-adjacent | `orchestrator`, `sentinel`, `librarian`, `operator-io` |
 
@@ -43,7 +43,7 @@ read-only intelligence agent would make the name lie about
 |---|---|---|---|---|---|
 | `A001` | Blockchain Intelligence | Intelligence | On-chain: whales, flows, anomaly | substantial | ✅ `agent.yaml` + `config/agents/registry.yaml` |
 | `A002` | News Intelligence | Intelligence | Fake-news / rumor / market impact | substantial | ✅ `agent.yaml` + `config/agents/registry.yaml` |
-| `A003` | DeFi Flow Intelligence | Intelligence | Cross-protocol liquidity — TVL flow net of price, pool liquidity, stablecoin peg | partial (live pipeline + 3 muted detectors (FLOW-01, DRAIN-02 measured on real data) + scheduler `watch` + bus relay `bootstrap/relays/a003.py` + tests — 2026-11-09) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS) + `bootstrap/adapters/a003.py` + relay |
+| `A003` | DeFi Flow Intelligence | Intelligence | Cross-protocol liquidity — TVL flow net of price, pool liquidity, stablecoin peg | partial (live pipeline + 3 muted detectors (FLOW-01, DRAIN-02 measured on real data) + scheduler `watch` + bus relay `bootstrap/relays/a003.py` + tests + hourly supervisor job — 2026-11-28) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS) + `bootstrap/adapters/a003.py` + relay |
 | `A007` | Public-Record Intelligence | Intelligence | Government/insider records — Congress & insider trades, 13F, lobbying, patents, clinical trials | partial (pipeline + 2 detectors + tests; ingestion **mock-only**, no live fetch/CLI — merged 2026-09-18) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS) |
 | `A005` | Market Data Intelligence | Intelligence | Crypto spot microstructure — Binance public WebSocket (Top-20 USDT pairs by 24 h volume + `data/market/watchlist.json`): 1 s klines, order-book imbalance, spread, volatility, taker flow; overwrites `data/market/live.json` every second and records `a005.market.volatility_burst` / `a005.market.liquidity_thin` on state entry | partial (built 2026-11-04: feed, snapshot, 2 detectors at `implemented` / unmeasured, CLI `run`/`doctor`/`snapshot`, own test suite; live-smoke-tested ~20 s only) | ✅ `agent.yaml` + `config/agents/registry.yaml` (trust 1, `execution_enabled: false`, **kernel-wired**: `bootstrap/relays/a005.py` -> bus, librarian -> brain `markets`; `runtime_verified: false`) |
 | `T01` | Smart Binance Intelligence | Execution | Binance spot trading — paper-trade now, real orders locked behind a 70%-accuracy gate | built (live FastAPI dashboard; paper trading with fee-aware PnL, ATR/trailing stops, VWAP confluence, loss reflection — see agent.md §8, updated 2026-09-18; **2026-11-04: prices from A005's live snapshot with REST fallback, per-second paper exits, `entry_context` on every trade**) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS; corrected 2026-10-28 — see [§4](#4-open-item-t01-is-not-yet-onboarded)); **kernel-wired 2026-11-04**: `bootstrap/relays/t01.py` publishes `t01.decision.entry` / `t01.decision.exit` from a read-only view of `trades.db`, brain namespace `trading`; no typed tools yet; real order path unchanged (self-gated, no sentinel money-gate yet) |
@@ -58,7 +58,7 @@ branch gave it; renumbering it into the `A`-series (e.g. a Market/Consensus slot
 is a decision left to the operator. Unlike T01, T02 **is** registered in the fleet
 contract and passes the sentinel scan.
 
-*(Reserved, not yet built: `A004` Sentiment. `A003` DeFi Flow is scaffolded (manifest + docs, 2026-11-07; see `agents/A003_DeFi_Flow_Intelligence/README.md`). `A005` Market Data was built 2026-11-04
+*(Reserved, not yet built: `A004` Sentiment. `A003` DeFi Flow is built (2026-11-08; see `agents/A003_DeFi_Flow_Intelligence/README.md`). `A005` Market Data was built 2026-11-04
 — `AGENTS.md` §3. `A006` Macro/Econ is **scaffolded** — manifest + README,
 `enabled: false`, no pipeline yet.)*
 

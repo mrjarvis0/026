@@ -4,7 +4,8 @@
 What it does (all local, no new services):
   - On start: run A001 ingest + A002 scan once, step by step. This is the
     "PC on -> rescan" behaviour: launch it at logon and the fleet refreshes.
-  - Then on a schedule: A001 ingest every 30 min, A002 scan every 2 hours.
+  - Then on a schedule: A001 ingest every 30 min, A002 scan every 2 hours,
+    A003 poll + bus relay every hour.
   - After each A002 scan it asks A002 for upcoming scheduled events (its
     best-effort `events` command). For each event it fires BOTH agents twice,
     5 minutes apart, around the event time.
@@ -37,6 +38,8 @@ A001_DB = "data/a001.db"
 
 # Cadence (minutes). Defaults per operator.
 A001_EVERY_MIN = 30
+A003_EVERY_MIN = 60
+A003_POOLS = 30                 # top yield pools per poll (same as the shadow run)
 A002_EVERY_MIN = 120
 # A001 tuning. Token-transfer fetching is ~600 logs/block and very slow on a free
 # RPC key, so the live loop fetches headers+transactions only (fast: ~30 blocks/80s).
@@ -67,10 +70,10 @@ _BUS_DEFAULTS = {"a015_exchanges": ["binance", "coinbase", "okx"], "a015_every_m
 A015_CLI = "agents.A015_Exchange_Listing_Delisting_Intelligence.cli"
 BUS_EVERY_MIN = 5             # relay + consume are two short subprocesses; A015 only produces every 15 min
 PRUNE_EVERY_MIN = 7 * 24 * 60  # retention: weekly
-JOB_NAMES = ("a001", "a002", "a015", "bus", "prune")
+JOB_NAMES = ("a001", "a002", "a003", "a015", "bus", "prune")
 # Two lanes run in parallel threads: a long A001 ingest (up to RUN_TIMEOUT_SEC) must not delay the
 # 15-minute A015 poll past its stale window. Each lane owns disjoint state keys.
-LANES = {"slow": ("a002", "a001"), "fast": ("a015", "bus", "prune")}
+LANES = {"slow": ("a002", "a003", "a001"), "fast": ("a015", "bus", "prune")}
 
 
 def load_bus_config(path: Path | None = None) -> dict:
@@ -137,6 +140,12 @@ def refresh_onchain_cache() -> None:
 
 def a002_scan() -> bool:
     return run(["agents.A002_News_Intelligence.cli", "scan"], "A002 scan")
+
+
+def a003_cycle() -> bool:
+    """One A003 poll + relay of its deviations. Slow lane: protocol payloads are large."""
+    # ponytail: one failed source = non-zero exit = whole poll retried with backoff; add a partial-ok exit if it gets noisy
+    return run(["bootstrap.relays.a003", "--cycles", "1", "--pools", str(A003_POOLS)], "A003 poll")
 
 
 def a015_poll() -> bool:
@@ -326,6 +335,7 @@ def tick(state: dict, now: datetime, clock=lambda: datetime.now(UTC), lane: str 
     lane also watches events (A002 first — events depend on it). ``clock`` reads the time after a job
     finishes; ``now`` decides what is due."""
     jobs = (("a002", A002_EVERY_MIN, lambda: a002_scan()),
+            ("a003", A003_EVERY_MIN, lambda: a003_cycle()),
             ("a001", A001_EVERY_MIN, lambda: a001_ingest()),
             ("a015", A015_EVERY_MIN, lambda: a015_poll()),
             ("bus", BUS_EVERY_MIN, lambda: bus_cycle()),
@@ -366,7 +376,7 @@ def main() -> None:
         log("another supervisor already holds the lock — exiting")
         return
     log("=" * 60)
-    log(f"026 supervisor start · A001 every {A001_EVERY_MIN}m · A002 every {A002_EVERY_MIN}m · py={PY}")
+    log(f"026 supervisor start · A001 every {A001_EVERY_MIN}m · A002 every {A002_EVERY_MIN}m · A003 every {A003_EVERY_MIN}m · py={PY}")
     state = load_state()
 
     # PC-on refresh: make both jobs due now (A002 first, then A001), whatever the last stamps say.

@@ -1,11 +1,11 @@
 # 026 Fleet Manifest — A003 DeFi Flow Intelligence.
 # Spec: AGENTS.md §2. A-series, read-only. Design: README.md, docs/. Review: reports/A003 DeFi flow design review.md.
-# Built 2026-11-08: pipeline (sensors..store), 3 v1 detectors, CLI doctor/demo/poll, kernel adapter. Live poll NOT yet run.
+# Built 2026-11-08: pipeline, 3 v1 detectors, CLI, kernel adapter. Live-polled on real data; hourly poll via live/supervisor.py.
 
 id: A003
 name: "DeFi Flow Intelligence"
 version: 0.1.0
-status: partial             # live-polled on real data; FLOW-01 calibrated+backtested; DRAIN/STABLE unmeasured; 52 tests. Must match config/agents/registry.yaml and the AGENTS.md fleet row
+status: partial             # live-polled on real data; FLOW-01 calibrated+backtested; DRAIN/STABLE unmeasured; tests in tests/. Must match config/agents/registry.yaml and the AGENTS.md fleet row
 
 role: >
   Observes liquidity movement across DeFi protocols (TVL flow net of price effect, pool
@@ -53,8 +53,7 @@ evidence:
     - { id: DET-DEFI-FLOW-01,    maturity: implemented, ceiling: 0.60, note: "v1; quantity-based flow F/TVL(t-1), price effect separated" }
     - { id: DET-DEFI-DRAIN-02,   maturity: implemented, ceiling: 0.60, note: "v1; pool liquidity drop + concentration (top-N/HHI)" }
     - { id: DET-DEFI-STABLE-05,  maturity: implemented, ceiling: 0.60, note: "v1; peg deviation bps + duration + composition imbalance" }
-    - { id: DET-DEFI-MIGRATE-03, maturity: implemented, ceiling: 0.60, note: "v2; needs bridge/destination data (D006 free status unverified)" }
-    - { id: DET-DEFI-UTIL-04,    maturity: implemented, ceiling: 0.60, note: "v2; utilisation vs current kink, needs on-chain params" }
+    # DET-DEFI-MIGRATE-03 and DET-DEFI-UTIL-04 are NOT built (their data is paid, HTTP 402): declare them only once code exists.
   # ceiling is a policy cap. Confidence is WITHHELD until a labelled backtest measures error rate.
   coverage_required_for_absence: true   # no snapshot / stale source -> "cannot be determined"
 

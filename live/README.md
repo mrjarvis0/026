@@ -70,6 +70,11 @@ python live/supervisor.py --status
 
   Exit 0 = running with a fresh heartbeat; exit 1 = not running or stale.
 
+## A003 job
+
+Slow lane, every `A003_EVERY_MIN` (60) min: `python -m bootstrap.relays.a003 --cycles 1 --pools 30`
+(poll, then publish deviations). Do not also run `cli watch` beside the supervisor.
+
 ## Tuning (top of `supervisor.py`)
 
 - `A001_EVERY_MIN` / `A002_EVERY_MIN` — cadence.

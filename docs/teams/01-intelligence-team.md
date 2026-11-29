@@ -27,7 +27,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 | Domain | Agent | Haal | Pehle kya chahiye |
 |---|---|---|---|
 | **On-chain** | `A001` Blockchain | substantial; 4 validated detectors; read-only bus adapter | bus relay (flows, exploit outflow); checkpoint-vs-store hole (audit) |
-| | `A003` DeFi Flow | README-only | A001 ke saath overlap tay karna, phir manifest |
+| | `A003` DeFi Flow | partial (code + 3 muted detectors, 2026-11-28) | shadow labels; A001 source ownership tay karna |
 | | `A016` Protocol/Infra Event | README-only (detailed spec) | manifest + `produces` |
 | | `A018` Token Unlock/Vesting | README-only (detailed spec) | DefiLlama free-vs-Pro sawal (README me open) |
 | **News / social** | `A002` News | substantial; narratives + learning loop | bus relay (Slice 3, narrative ka natural key pehle) |

@@ -36,7 +36,15 @@ class Store:
         except sqlite3.OperationalError:
             pass
 
+    def _supersede(self, table: str, key: str, rows) -> None:
+        """A batch is the source's history from its first ts on: drop older partial-day rows an earlier poll left there."""
+        first: dict[str, int] = {}
+        for k, ts in rows:
+            first[k] = min(ts, first.get(k, ts))
+        self.db.executemany(f"DELETE FROM {table} WHERE {key}=? AND ts>=?", list(first.items()))
+
     def add_snapshots(self, snaps: list[ProtocolSnapshot]) -> None:
+        self._supersede("proto", "protocol", [(s.protocol, s.ts) for s in snaps])
         for s in snaps:
             p = s.prov
             self.db.execute("INSERT OR REPLACE INTO proto VALUES(?,?,?,?,?,?,?)",
@@ -55,6 +63,7 @@ class Store:
         return [r[0] for r in self.db.execute("SELECT DISTINCT protocol FROM proto")]
 
     def add_pools(self, pools: list[PoolSnapshot]) -> None:
+        self._supersede("pool", "pool_id", [(s.pool_id, s.ts) for s in pools])
         for s in pools:
             p = s.prov
             self.db.execute("INSERT OR REPLACE INTO pool VALUES(?,?,?,?,?,?)",
@@ -112,6 +121,10 @@ class Store:
     def mark_observed(self, source: str, subject: str, ts: int) -> None:
         self.db.execute("INSERT OR REPLACE INTO observed VALUES(?,?,?)", (source, subject, ts))
         self.db.commit()
+
+    def tracked_pools(self) -> list[str]:
+        """Yield-pool ids ever polled (stored as 'yl:<id>')."""
+        return [r[0][3:] for r in self.db.execute("SELECT subject FROM observed WHERE source='D002' AND subject LIKE 'yl:%'")]
 
     def last_observed(self, source: str, subject: str) -> int | None:
         r = self.db.execute("SELECT ts FROM observed WHERE source=? AND subject=?", (source, subject)).fetchone()

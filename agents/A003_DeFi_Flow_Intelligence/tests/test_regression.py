@@ -143,3 +143,32 @@ def test_store_survives_a_concurrent_writer_and_bad_label_outcome_is_reported(tm
     b.mark_observed("D001", "o", 1)
     monkeypatch.setattr(cli, "Store", lambda: Store(tmp_path / "x.db"))     # never touch the live ledger
     assert cli.shadow(["DET", "s", "2026-01-01", "typo"]) == 2
+
+
+def test_repeated_polls_do_not_pile_up_partial_day_rows():
+    # defect: each poll left its partial "today" row behind, so after two polls FLOW/DRAIN said cannot_be_determined
+    from agents.A003_DeFi_Flow_Intelligence.core.models import PoolSnapshot
+    from agents.A003_DeFi_Flow_Intelligence.detectors.common import daily_steps, tail_ok
+    from agents.A003_DeFi_Flow_Intelligence.store.db import Store
+    s = Store(":memory:")
+    history = [PoolSnapshot("p", d * 86400, 1.0, None) for d in range(5)]
+    for partial in (40_000, 50_000, 60_000):
+        s.add_pools(history + [PoolSnapshot("p", 4 * 86400 + partial, 1.0, None)])
+    rows = s.pools("p")
+    assert len(rows) == 6 and tail_ok(rows, daily_steps(rows))
+
+
+def test_doctor_passes_with_planned_detectors_listed():
+    """Defect guarded: marking MIGRATE/UTIL `planned` made `doctor` FAIL."""
+    from agents.A003_DeFi_Flow_Intelligence import cli
+    assert cli.doctor() == 0
+
+
+def test_tracked_pools_survive_dropping_out_of_the_top_list():
+    """Defect guarded: a pool leaving the top-N was never polled again and stayed stale forever."""
+    from agents.A003_DeFi_Flow_Intelligence.store.db import Store
+    s = Store(":memory:")
+    s.mark_observed("D002", "yl:abc", 1)
+    s.mark_observed("D002", "pools", 1)
+    s.mark_observed("D001", "lido", 1)
+    assert s.tracked_pools() == ["abc"]

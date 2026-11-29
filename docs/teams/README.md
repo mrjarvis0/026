@@ -71,7 +71,7 @@ Misaal: `sentinel` rule **enforce** karta hai; `X04 Rulesmith` rule **design/ver
 | ID | Naam | Team | Domain | Haal (2026-10-28) |
 |---|---|---|---|---|
 | `A001` | Blockchain Intelligence | A | on-chain | substantial; read-only bus adapter |
-| `A003` | DeFi Flow | A | on-chain | README-only |
+| `A003` | DeFi Flow | A | on-chain | partial |
 | `A016` | Protocol/Infrastructure Event | A | on-chain | README-only |
 | `A018` | Token Unlock/Vesting | A | on-chain | README-only |
 | `A002` | News Intelligence | A | news / social | substantial; adapter + brain view; bus relay nahi |

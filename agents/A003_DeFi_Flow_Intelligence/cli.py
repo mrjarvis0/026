@@ -30,7 +30,8 @@ def doctor() -> int:
     det = cfg.detectors_cfg()
     ids = set(det.get("detectors", {}))
     maturities = {d.get("maturity") for d in det["detectors"].values()}
-    ok = EXPECTED <= ids and maturities == {"implemented"} and det["common"]["confidence"] == "withheld"
+    ok = (EXPECTED <= ids and maturities <= {"implemented", "planned"} and det["common"]["confidence"] == "withheld"
+          and all(det["detectors"][i].get("maturity") == "implemented" for i in EXPECTED & ids))
     print(f"[A003] detectors configured : {sorted(ids)}")
     print(f"[A003] maturity set         : {sorted(maturities)} (all muted until a backtest validates)")
     print(f"[A003] chains (phase 1)     : {cfg.protocols_cfg()['chains']['phase_1']}")
@@ -124,7 +125,9 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
         try:
             body, payload, prov = defillama.yield_pools()
             save_raw(body, prov)
-            ids = _top_pools(payload, pools)
+            # keep following pools already tracked: a drained pool drops out of the top-N exactly when it matters
+            # ponytail: tracked set only grows (a few per week); add an age-out if polls get slow
+            ids = list(dict.fromkeys(_top_pools(payload, pools) + store.tracked_pools()))
             store.mark_observed("D002", "pools", now)
         except Exception as e:
             failures += 1

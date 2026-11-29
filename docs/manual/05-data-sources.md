@@ -48,6 +48,10 @@ Full legend, rules, and the research findings are in
 - **Tier marks cost:** `FREE` · `FREE*` (limited) · `PAID-LATER` · `DEAD` ·
   `INFRA`/`MODEL` (not a feed).
 
+A003's `D###` roadmap is not yet merged into the global IDs: see
+[its sources doc](../../agents/A003_DeFi_Flow_Intelligence/docs/sources.md)
+(DeFiLlama terms: internal use only, no republishing).
+
 ## The four layers a source passes through
 
 | Layer | Where | Role |

@@ -21,6 +21,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(sup, "LOG_FILE", tmp_path / "supervisor.log")
     monkeypatch.setattr(sup, "refresh_events", lambda state, now: None)  # no agent calls
     monkeypatch.setattr(sup, "bus_prune", lambda: True)                  # never prune the real bus.db from a test
+    monkeypatch.setattr(sup, "a003_cycle", lambda: True)                # never live-poll from a test
 
 
 @pytest.fixture
@@ -229,7 +230,7 @@ REAL_BUS_PRUNE = sup.bus_prune   # captured before the autouse stub replaces it
 @pytest.fixture
 def spies(monkeypatch):
     ran: list[str] = []
-    for name, fn in (("a001", "a001_ingest"), ("a002", "a002_scan"), ("a015", "a015_poll"),
+    for name, fn in (("a001", "a001_ingest"), ("a002", "a002_scan"), ("a003", "a003_cycle"), ("a015", "a015_poll"),
                      ("bus", "bus_cycle"), ("prune", "bus_prune")):
         monkeypatch.setattr(sup, fn, lambda n=name: ran.append(n) or True)
     return ran
@@ -241,7 +242,7 @@ def test_lanes_split_the_jobs(spies):
     assert sorted(spies) == ["a015", "bus", "prune"]
     spies.clear()
     sup.tick(state, NOW, clock=lambda: NOW, lane="slow")
-    assert sorted(spies) == ["a001", "a002"]
+    assert sorted(spies) == ["a001", "a002", "a003"]
 
 
 def test_fast_lane_runs_while_the_slow_lane_is_busy(monkeypatch):

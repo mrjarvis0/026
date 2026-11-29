@@ -239,6 +239,10 @@ Seven sources are not what they seem — flagged in their rows too:
 - **Glassnode / CryptoQuant / Dune → API is paid** (free tiers have no/*minimal* API).
 - **Kaiko → free = research charts only**; raw feeds enterprise.
 
+## A003 (DeFi Flow) sources
+
+A003 reads the same public endpoints as S075 / S102 through its own clients (reversible default). Its local `D###` roadmap is in [source-registry-D001-D145.md](../agents/A003_DeFi_Flow_Intelligence/docs/source-registry-D001-D145.md); global IDs are not assigned yet.
+
 ## What lives elsewhere (not here)
 
 | Layer | Where | When |

@@ -100,7 +100,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | ----- | ------------------------- | --------- | --------------------------------- |
 | `A001` | Blockchain Intelligence   | substantial | On-chain: whales, flows, anomaly  |
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
-| `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, offline pipeline, live poll unverified |
+| `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, live-polled on real data, hourly via supervisor |
 | `A004` | *(reserved)* Sentiment    | planned   | Social/market sentiment fusion    |
 | `A005` | Market Data Intelligence  | partial   | Binance crypto-spot live feed (1 s snapshot, order book, derived events); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |

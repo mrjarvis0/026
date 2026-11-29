@@ -59,3 +59,18 @@
 - Scheduler run 2 (live, 2026-11-27): `watch --every 900 --cycles 1 --pools 10` -> 15 protocols + stablecoins + 10 pools polled, rc=0, 0 deviations (FLOW 14 none_observed, DRAIN 28, STABLE 3), old pool ids correctly reported `system.source.stale` (384 h). Only one cycle was run live; the multi-cycle loop is covered by tests plus the failed first run (survived, backed off, exited rc=1).
 - Shadow mode started 2026-11-27: detached hourly `cli watch --every 3600 --pools 30` (log memory/watch_shadow.log). Label outcomes with `cli shadow --label`.
 - 2026-11-27 bug sweep: SQLite WAL + 30 s timeout (poll vs `cli shadow` lock), bad label outcome no longer a traceback, stale-source log capped at 5 lines, dead var / unused import / ambiguous name cleanups; shadow watch restarted (new pid) to load fixes.
+
+## 2026-11-28 - A003 check-up (MINOR-FIX live/supervisor.py + tests, agents/A003_*/{agent.yaml,config/detectors.yaml}; data correction docs)
+- A003 had no scheduler after reboot (detached `cli watch` gone, shadow ledger 0 rows): added job `a003` (hourly, slow lane) to the supervisor.
+- Manifest claimed MIGRATE-03 / UTIL-04 `implemented` with no code: removed from `evidence.detectors`; config marks them `planned`.
+- Docs synced (README, detectors, data-contract, AGENTS row, PROJECT_STATE, manual, teams, sources).
+- Fragile: the supervisor itself must be running (it was not: last heartbeat 2026-11-09); one failed source retries the whole poll. Untested: long-run behaviour of the hourly job.
+- Open: widen beyond 15 protocols (30 labels would otherwise take about 1.5 years, estimate); A001 source ownership.
+- Next: label shadow outcomes (`cli shadow --label`).
+- MINOR-FIX (store/db.py + regression test): each poll left its partial-day row behind, so FLOW-01 said cannot_be_determined for 14/15 protocols. A new batch now supersedes rows from its first ts. Live re-poll: FLOW 14 none_observed (was 1), DRAIN 34 (was 6). 99 tests (A003 + adapter + relay + live) pass; sentinel A003 PASS (fleet HOLD is T03, not from this change). Shadow results from 2026-11-27/28 polls before the fix are unreliable.
+
+## 2026-11-29 - live check (MINOR-FIX cli.py, store/db.py, tests)
+- 273 tests (A003 + bootstrap + security + live) passed before the fixes, 66 A003 tests after; sentinel A003 PASS (fleet HOLD = T03).
+- Fixed: `doctor` FAILED once MIGRATE/UTIL were marked `planned`. Pools leaving the top-30 were never re-polled (stale forever, bus health bad, a drained pool lost): poll now follows every tracked pool. Live re-poll: 39 pools, 0 stale, 0 deviations, rc=0.
+- Found: supervisor was not running after the 2026-11-28 reboot (no autostart). Started by hand. Open (operator): install a Startup shortcut to start-live.vbs.
+- Fragile: tracked pool set only grows. Shadow ledger still 0 rows, so precision is unmeasured and detectors stay muted.

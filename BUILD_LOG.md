@@ -4705,3 +4705,15 @@ Fix wave after the final whole-branch review of `feat/a005-market-feed`. Code fi
 ## 2026-11-08 (later) · A003 real-data run, hardening, calibration (see agents/A003_DeFi_Flow_Intelligence/BUILD_LOG.md)
 
 Live-probed DeFiLlama/DexScreener/yields; fixed 8 gaps found (negative balances, 31 MB payloads, paid bridges, no DexScreener history, spoofed stablecoin symbols, partial-day tail, whole-history baseline, noisy CLI); hardened sensors; calibrated FLOW-01 on 249 real protocols (test false-alert 0.35%/protocol-day, recall 51% of hacks, not better than naive USD-TVL rule). Detectors stay `implemented`/muted; promotion is the operator's call. `runtime_verified: true` for A003. Tests: 52 agent + 4 adapter.
+
+## 2026-11-28 - A003 check-up (MINOR-FIX live/supervisor.py + tests, agents/A003_*/{agent.yaml,config/detectors.yaml}; data correction docs)
+- A003 had no scheduler after reboot (detached `cli watch` gone, shadow ledger 0 rows): added job `a003` (hourly, slow lane) to the supervisor.
+- Manifest claimed MIGRATE-03 / UTIL-04 `implemented` with no code: removed from `evidence.detectors`; config marks them `planned`.
+- Docs synced (README, detectors, data-contract, AGENTS row, PROJECT_STATE, manual, teams, sources).
+- Fragile: the supervisor itself must be running (it was not: last heartbeat 2026-11-09); one failed source retries the whole poll. Untested: long-run behaviour of the hourly job.
+- Open: widen beyond 15 protocols (30 labels would otherwise take about 1.5 years, estimate); A001 source ownership.
+- Next: label shadow outcomes (`cli shadow --label`).
+- MINOR-FIX (store/db.py + regression test): each poll left its partial-day row behind, so FLOW-01 said cannot_be_determined for 14/15 protocols. A new batch now supersedes rows from its first ts. Live re-poll: FLOW 14 none_observed (was 1), DRAIN 34 (was 6). 99 tests (A003 + adapter + relay + live) pass; sentinel A003 PASS (fleet HOLD is T03, not from this change). Shadow results from 2026-11-27/28 polls before the fix are unreliable.
+
+## 2026-11-29 - A003 live check (MINOR-FIX agents/A003_*)
+doctor FAIL and permanently-stale pools fixed; supervisor was not running, started by hand (no autostart). Details: agents/A003_DeFi_Flow_Intelligence/BUILD_LOG.md.

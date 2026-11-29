@@ -1,10 +1,10 @@
-# A003 detector config. Thresholds are UNMEASURED placeholders (convention, not calibrated):
-# they must be re-set from a backtest false-alarm budget before any detector may alert.
+# A003 detector config. FLOW-01 and DRAIN-02 thresholds come from a false-alarm budget (docs/backtest.md);
+# STABLE-05 has only a measured base rate. No detector is validated, so none may alert.
 version: 1
 common:
   method: robust_z            # median/MAD on log-normalised series, scale 1.4826
   mad_floor_abs: 0.001        # MAD can be 0 on sparse pools; absolute floor
-  seasonal: stl               # weekly/daily seasonality removed before scoring
+  seasonal: none              # weekday adjustment measured, no gain (docs/backtest.md)
   min_history:                # below this -> "cannot be determined"
     hourly_days: 28           # rule of thumb, unverified
     daily_weeks: 8
@@ -13,7 +13,7 @@ common:
   baseline_window: 90         # trailing usable daily steps used as the baseline (backtest uses the same)
   false_alert_budget_per_protocol_day: 0.005   # calibration target (evaluation/backtest.py)
   ceiling: 0.60               # policy cap
-  variants: [raw, ex_native, ex_looped]   # reported side by side
+  variants: [raw, ex_native]   # ex_looped blocked: no per-position data
   uncertainty_template: >
     Observed {metric} {delta} vs {baseline_days}d baseline (robust z={z}, coverage {coverage}%).
     Not separable from: {alternatives}.
@@ -49,10 +49,10 @@ detectors:
     min_duration_min: 15
   DET-DEFI-MIGRATE-03:
     version: v2
-    maturity: implemented
+    maturity: planned
     enabled: false            # needs D006 (free status unverified) + both-chain coverage proof
   DET-DEFI-UTIL-04:
     version: v2
-    maturity: implemented
+    maturity: planned
     enabled: false            # needs on-chain params; normalise to the market's current kink
 later_candidates: [BRIDGE-BACKING, ORACLE-DIVERGENCE, LIQUIDATION-CASCADE, NEW-POOL-INDICATORS]

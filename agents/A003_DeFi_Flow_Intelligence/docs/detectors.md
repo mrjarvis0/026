@@ -1,6 +1,6 @@
 # A003 Detectors
 
-All detectors: `maturity: implemented` (muted), ceiling 0.60 = policy cap, **confidence withheld** until a labelled backtest measures error rate. Thresholds in `config/detectors.yaml` are unmeasured placeholders. Output is deviation only.
+Built detectors (FLOW-01, DRAIN-02, STABLE-05): `maturity: implemented` (muted), ceiling 0.60 = policy cap, **confidence withheld**. Thresholds are in `config/detectors.yaml`; measurements in [backtest.md](backtest.md). Output is deviation only.
 
 ## Output template (every finding)
 
@@ -8,7 +8,7 @@ All detectors: `maturity: implemented` (muted), ceiling 0.60 = policy cap, **con
 
 ## Method (shared)
 
-- Series: log-normalised; score = median/MAD x 1.4826 on STL-residuals (weekly/daily seasonality removed). Heavy tails make normal-table z meaningless, so the cutoff is a hyperparameter set from the backtest false-alarm budget (3.0 placeholder).
+- Series: median/MAD x 1.4826 against a trailing 90-step baseline. No STL/weekday adjustment (measured: no gain). Heavy tails make normal-table z meaningless, so cutoffs come from the backtest false-alarm budget.
 - MAD = 0 on sparse pools: absolute floor (`mad_floor_abs`).
 - Minimum history (rule of thumb, unverified): 28 days hourly, 8 weeks daily; less -> "cannot be determined".
 - Multiple pools -> control for multiple testing; report false alerts per pool-day.
@@ -36,11 +36,11 @@ Pool liquidity change robust z + top-N share / HHI. Filters: min liquidity and m
 
 Peg deviation in bps on >= 2 independent venues + duration + pool composition imbalance (3pool-style one-sided withdrawal). Cross-check issuer transparency (D064/D065). No "failure" label. Stablecoin supply/chain shift from DeFiLlama stablecoins endpoints.
 
-## DET-DEFI-MIGRATE-03 (v2, disabled)
+## DET-DEFI-MIGRATE-03 (v2, not built)
 
 Bridge locked vs destination minted. Needs coverage proof for both chains and D006 free-status verified.
 
-## DET-DEFI-UTIL-04 (v2, disabled)
+## DET-DEFI-UTIL-04 (v2, not built)
 
 Utilisation normalised to the market's *current* kink (governance changes it; Aave USDT kink 94% -> 92% on 2026-10-21 per secondary sources). Needs on-chain params.
 

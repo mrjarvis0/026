@@ -1,8 +1,8 @@
 # A003 — DeFi Flow Intelligence
 
 > **Status: `partial`** · trust 1 (read-only) · `execution_enabled: false` · Intelligence Team (A-series)
-> Built 2026-11-08 and run on REAL data: live poll of 15 protocols + 30 pools + stablecoins works; FLOW-01 calibrated and backtested on 249 real protocols (see [docs/backtest.md](docs/backtest.md)); 3 muted detectors, hardened sensors, kernel adapter, 52 tests. Source rate limits still unverified; DRAIN/STABLE thresholds unmeasured.
-> Run: `python -m agents.A003_DeFi_Flow_Intelligence.cli doctor | demo | poll --protocols <slug...>`; tests: `python -m pytest agents/A003_DeFi_Flow_Intelligence/tests`.
+> Runs on real data: 15 protocols + top yield pools + stablecoins, hourly via `live/supervisor.py`. FLOW-01 backtested, DRAIN-02 false-alert rate measured (recall weak), STABLE-05 base rate only. All 3 detectors muted; MIGRATE-03 / UTIL-04 not built (paid data). See [docs/backtest.md](docs/backtest.md).
+> Run: `python -m agents.A003_DeFi_Flow_Intelligence.cli doctor | demo | seed | poll | watch | shadow | backtest`; tests: `python -m pytest agents/A003_DeFi_Flow_Intelligence/tests`.
 > Manifest: [agent.yaml](agent.yaml). Docs: [detectors](docs/detectors.md) · [sources](docs/sources.md) · [data contract](docs/data-contract.md) · [BUILD_LOG](BUILD_LOG.md).
 
 ## Role (one line)
@@ -48,23 +48,18 @@ Source-ownership conflict (DeFiLlama S075, DexScreener S102, GeckoTerminal S103,
 sensors -> ingestion -> validation -> normalization -> store -> skills -> intelligence -> decision
 ```
 
-Layout (target; created as built): `config/ (detectors.yaml, protocols.yaml)`, `docs/`, then pipeline packages and `tests/` (behavior, regression, architecture). Raw responses go to `data/raw/` with provenance; only aggregates are kept long-term. See [data contract](docs/data-contract.md).
+Layout: `config/`, `docs/`, pipeline packages, `evaluation/`, `tests/`. Raw responses go to `memory/raw/` with provenance (git-ignored). See [data contract](docs/data-contract.md).
 
 ## Fleet fit
 
 Correlation rules from AGENTS.md §4 apply: fusion takes the *weakest* input's confidence, conflicts are recorded not resolved, provenance stays split, a correlation is a hypothesis until each half clears its own maturity gate.
 Examples: A001 whale outflow + A003 pool drain; A002 exploit rumor + A003 TVL fall.
 
-## Build order (offline first)
+## Remaining
 
-1. Manifest, README, docs, config, registry row (`enabled: false`) — **this step**.
-2. Probe the free rate limits of DeFiLlama / GeckoTerminal / PublicNode; verify `/bridges` and `/hacks` free status.
-3. Offline fixtures + `doctor` / `demo` CLI (A015 style), tests first: behavior, regression, architecture, and the identity check `dTVL = P + F + C`.
-4. Provenance + coverage layer (raw store, last-observed, stale handling).
-5. v1 detectors: FLOW-01, DRAIN-02, STABLE-05 (`implemented`, muted).
-6. Live poll (keyless DeFiLlama + DexScreener), then Phase 1b Blockscout.
-7. Backtest on labelled events -> `validated`; then `bootstrap/adapters/a003.py`, bus events, relay.
-8. v2 detectors (MIGRATE-03, UTIL-04) when their data is available.
+1. `validated` needs >= 30 human-labelled shadow outcomes (`cli shadow`); at 15 protocols that is very slow.
+2. More independent hack labels; multi-venue depeg history for STABLE-05.
+3. MIGRATE-03 / UTIL-04 need a paid or new source.
 
 ## Open questions for the operator
 
