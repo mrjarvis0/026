@@ -1,0 +1,2 @@
+{"opened_at": "2026-11-30T16:28:41.443779+00:00", "recipe": "PREREGISTRATION.md", "configs": ["15m_ahead_1h", "15m_ahead_4h", "1h_ahead_4h", "1h_ahead_24h", "1m_ahead_15m", "1m_ahead_60m"]}
+{"opened_at": "2026-11-30T16:34:34.946787+00:00", "recipe": "timing.py (descriptive, no tuning)", "configs": ["15m_ahead_1h", "1m_ahead_15m", "1h_ahead_4h"]}

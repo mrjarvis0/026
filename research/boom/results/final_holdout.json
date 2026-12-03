@@ -1,0 +1,212 @@
+{
+ "15m_ahead_1h": {
+  "period": [
+   "2026-06-14",
+   "2026-11-06"
+  ],
+  "alerts": 1636,
+  "alerts_per_day": 11.3,
+  "usual_boom_rate": 0.03665327734161037,
+  "boom_after_alert": 0.24633251833740832,
+  "boom_after_alert_ci": [
+   0.20691558291294487,
+   0.28135286554775896
+  ],
+  "right_side": 0.15158924205378974,
+  "wrong_side": 0.09474327628361859,
+  "direction_when_boom": 0.6153846153846154,
+  "direction_ci": [
+   0.5239205969469127,
+   0.6955472449418855
+  ],
+  "momentum_when_boom": 0.6029776674937966,
+  "booms_after_alerts": 403,
+  "after_cost": -0.0023754891615944494,
+  "after_cost_ci": [
+   -0.003914784906310803,
+   -0.0010401373652923563
+  ],
+  "after_cost_median": -0.00345190482647961,
+  "share_of_alerts_losing": 0.6479217603911981,
+  "verdict": {
+   "boom_warning": "pass",
+   "direction": "pass",
+   "money": "fail"
+  }
+ },
+ "15m_ahead_4h": {
+  "period": [
+   "2026-06-14",
+   "2026-11-06"
+  ],
+  "alerts": 656,
+  "alerts_per_day": 4.5,
+  "usual_boom_rate": 0.04149990108201062,
+  "boom_after_alert": 0.21189024390243902,
+  "boom_after_alert_ci": [
+   0.15334918005729578,
+   0.2618639635115909
+  ],
+  "right_side": 0.13567073170731708,
+  "wrong_side": 0.07621951219512195,
+  "direction_when_boom": 0.6402877697841727,
+  "direction_ci": [
+   0.48717391304347823,
+   0.7590524890258709
+  ],
+  "momentum_when_boom": 0.5683453237410072,
+  "booms_after_alerts": 139,
+  "after_cost": -0.00014883132566899924,
+  "after_cost_ci": [
+   -0.004763320305505184,
+   0.00416729541041147
+  ],
+  "after_cost_median": -0.003,
+  "share_of_alerts_losing": 0.5670731707317073,
+  "verdict": {
+   "boom_warning": "pass",
+   "direction": "fail",
+   "money": "fail"
+  }
+ },
+ "1h_ahead_4h": {
+  "period": [
+   "2026-06-17",
+   "2026-11-06"
+  ],
+  "alerts": 408,
+  "alerts_per_day": 2.9,
+  "usual_boom_rate": 0.03842327779159413,
+  "boom_after_alert": 0.24019607843137256,
+  "boom_after_alert_ci": [
+   0.13744740983395962,
+   0.31049615016629456
+  ],
+  "right_side": 0.12745098039215685,
+  "wrong_side": 0.11274509803921569,
+  "direction_when_boom": 0.5306122448979592,
+  "direction_ci": [
+   0.42621733484823887,
+   0.6905219780219778
+  ],
+  "momentum_when_boom": 0.6530612244897959,
+  "booms_after_alerts": 98,
+  "after_cost": 0.0013972925727088002,
+  "after_cost_ci": [
+   -0.003100029599426629,
+   0.006622308373828577
+  ],
+  "after_cost_median": -0.0031434659312758436,
+  "share_of_alerts_losing": 0.5808823529411765,
+  "verdict": {
+   "boom_warning": "pass",
+   "direction": "fail",
+   "money": "fail"
+  }
+ },
+ "1h_ahead_24h": {
+  "period": [
+   "2026-06-17",
+   "2026-11-05"
+  ],
+  "alerts": 172,
+  "alerts_per_day": 1.2,
+  "usual_boom_rate": 0.04311096351031591,
+  "boom_after_alert": 0.21511627906976744,
+  "boom_after_alert_ci": [
+   0.07751937984496124,
+   0.357487922705314
+  ],
+  "right_side": 0.1744186046511628,
+  "wrong_side": 0.040697674418604654,
+  "direction_when_boom": 0.8108108108108109,
+  "direction_ci": [
+   0.5454545454545454,
+   0.9189459459459458
+  ],
+  "momentum_when_boom": 0.6756756756756757,
+  "booms_after_alerts": 37,
+  "after_cost": 0.012097963714829652,
+  "after_cost_ci": [
+   -0.004597679521146317,
+   0.029677753839392345
+  ],
+  "after_cost_median": -0.0011656120715297065,
+  "share_of_alerts_losing": 0.5232558139534884,
+  "verdict": {
+   "boom_warning": "fail",
+   "direction": "pass",
+   "money": "fail"
+  }
+ },
+ "1m_ahead_15m": {
+  "period": [
+   "2026-10-19",
+   "2026-11-06"
+  ],
+  "alerts": 497,
+  "alerts_per_day": 27.4,
+  "usual_boom_rate": 0.03551456280929691,
+  "boom_after_alert": 0.24346076458752516,
+  "boom_after_alert_ci": [
+   0.16984345745787394,
+   0.3139617940199335
+  ],
+  "right_side": 0.17706237424547283,
+  "wrong_side": 0.06639839034205232,
+  "direction_when_boom": 0.7272727272727273,
+  "direction_ci": [
+   0.5888725490196078,
+   0.8082384177312605
+  ],
+  "momentum_when_boom": 0.6859504132231405,
+  "booms_after_alerts": 121,
+  "after_cost": -0.002436431982523615,
+  "after_cost_ci": [
+   -0.0034805411248431716,
+   -0.00141672003386138
+  ],
+  "after_cost_median": -0.003072014145308552,
+  "share_of_alerts_losing": 0.7847082494969819,
+  "verdict": {
+   "boom_warning": "pass",
+   "direction": "pass",
+   "money": "fail"
+  }
+ },
+ "1m_ahead_60m": {
+  "period": [
+   "2026-10-19",
+   "2026-11-06"
+  ],
+  "alerts": 159,
+  "alerts_per_day": 8.8,
+  "usual_boom_rate": 0.0404466139946204,
+  "boom_after_alert": 0.16981132075471697,
+  "boom_after_alert_ci": [
+   0.0774168606584636,
+   0.30065473741944326
+  ],
+  "right_side": 0.14465408805031446,
+  "wrong_side": 0.025157232704402517,
+  "direction_when_boom": 0.8518518518518519,
+  "direction_ci": [
+   0.6875,
+   1.0
+  ],
+  "momentum_when_boom": 0.7407407407407407,
+  "booms_after_alerts": 27,
+  "after_cost": -0.0016777504758487124,
+  "after_cost_ci": [
+   -0.0032698438431814194,
+   0.0004358378440846819
+  ],
+  "after_cost_median": -0.0033108509183249453,
+  "share_of_alerts_losing": 0.7169811320754716,
+  "verdict": {
+   "boom_warning": "fail",
+   "direction": "not enough evidence",
+   "money": "fail"
+  }
+ }
+}

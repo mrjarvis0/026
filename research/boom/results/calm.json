@@ -1,0 +1,164 @@
+{
+ "15m_ahead_1h": {
+  "calm_share": 0.4958472314705469,
+  "usual_boom_rate_calm": 0.015670645188214673,
+  "share_of_all_booms_that_start_calm": 0.2095131817547775,
+  "logistic": {
+   "alerts": 1156,
+   "alerts_per_day": 7.98,
+   "precision": 0.037197231833910036,
+   "lift": 2.3736885997447463,
+   "lift_low": 1.5899858375729674
+  },
+  "trees": {
+   "alerts": 1023,
+   "alerts_per_day": 7.06,
+   "precision": 0.05474095796676442,
+   "lift": 3.4932166039936323,
+   "lift_low": 2.292215657257625
+  },
+  "direction_on_calm_booms": {
+   "n": 1502,
+   "accuracy": 0.6644474034620506,
+   "ci": [
+    0.6043759723905551,
+    0.7266142950345647
+   ]
+  }
+ },
+ "15m_ahead_4h": {
+  "calm_share": 0.6016979155229049,
+  "usual_boom_rate_calm": 0.024138290842057666,
+  "share_of_all_booms_that_start_calm": 0.37681552870910817,
+  "logistic": {
+   "alerts": 685,
+   "alerts_per_day": 4.73,
+   "precision": 0.06423357664233577,
+   "lift": 2.6610656513599364,
+   "lift_low": 1.7041091846443173
+  },
+  "trees": {
+   "alerts": 716,
+   "alerts_per_day": 4.95,
+   "precision": 0.07541899441340782,
+   "lift": 3.124454623025776,
+   "lift_low": 1.6443594290263166
+  },
+  "direction_on_calm_booms": {
+   "n": 2776,
+   "accuracy": 0.6664265129682997,
+   "ci": [
+    0.5661960684561917,
+    0.7611868108622293
+   ]
+  }
+ },
+ "1h_ahead_4h": {
+  "calm_share": 0.5101252849762606,
+  "usual_boom_rate_calm": 0.022992016055145937,
+  "share_of_all_booms_that_start_calm": 0.24477473293079424,
+  "logistic": {
+   "alerts": 426,
+   "alerts_per_day": 3.01,
+   "precision": 0.046948356807511735,
+   "lift": 2.041941719895591,
+   "lift_low": 1.0873339658444023
+  },
+  "trees": {
+   "alerts": 503,
+   "alerts_per_day": 3.55,
+   "precision": 0.06560636182902585,
+   "lift": 2.8534410236870995,
+   "lift_low": 1.2892109421250313
+  },
+  "direction_on_calm_booms": {
+   "n": 527,
+   "accuracy": 0.6603415559772297,
+   "ci": [
+    0.5378231955739446,
+    0.7551043117543753
+   ]
+  }
+ },
+ "1h_ahead_24h": {
+  "calm_share": 0.6163965873251883,
+  "usual_boom_rate_calm": 0.02899808366778754,
+  "share_of_all_booms_that_start_calm": 0.32234726688102894,
+  "logistic": {
+   "alerts": 182,
+   "alerts_per_day": 1.29,
+   "precision": 0.07142857142857142,
+   "lift": 2.463216957605985,
+   "lift_low": 0.6535156687940865
+  },
+  "trees": {
+   "alerts": 181,
+   "alerts_per_day": 1.29,
+   "precision": 0.03314917127071823,
+   "lift": 1.143150411264656,
+   "lift_low": 0.21688702771373453
+  },
+  "direction_on_calm_booms": {
+   "n": 802,
+   "accuracy": 0.6246882793017456,
+   "ci": [
+    0.4712707587131541,
+    0.7598395950931003
+   ]
+  }
+ },
+ "1m_ahead_15m": {
+  "calm_share": 0.5911785298979781,
+  "usual_boom_rate_calm": 0.01498283217147019,
+  "share_of_all_booms_that_start_calm": 0.270042194092827,
+  "logistic": {
+   "alerts": 278,
+   "alerts_per_day": 15.34,
+   "precision": 0.03597122302158273,
+   "lift": 2.400829336530775,
+   "lift_low": 0.6085531847732646
+  },
+  "trees": {
+   "alerts": 200,
+   "alerts_per_day": 11.04,
+   "precision": 0.09,
+   "lift": 6.006875,
+   "lift_low": 3.5334558823529414
+  },
+  "direction_on_calm_booms": {
+   "n": 1152,
+   "accuracy": 0.7152777777777778,
+   "ci": [
+    0.621143992360334,
+    0.7822390350877192
+   ]
+  }
+ },
+ "1m_ahead_60m": {
+  "calm_share": 0.6016966037273173,
+  "usual_boom_rate_calm": 0.023607771534376567,
+  "share_of_all_booms_that_start_calm": 0.36091999213681936,
+  "logistic": {
+   "alerts": 192,
+   "alerts_per_day": 10.62,
+   "precision": 0.078125,
+   "lift": 3.309291598583878,
+   "lift_low": 1.7136989876214623
+  },
+  "trees": {
+   "alerts": 106,
+   "alerts_per_day": 5.86,
+   "precision": 0.04716981132075472,
+   "lift": 1.9980628519751717,
+   "lift_low": 0.7058363436053944
+  },
+  "direction_on_calm_booms": {
+   "n": 1836,
+   "accuracy": 0.590958605664488,
+   "ci": [
+    0.4495675601430283,
+    0.7107561174050534
+   ]
+  }
+ }
+}
