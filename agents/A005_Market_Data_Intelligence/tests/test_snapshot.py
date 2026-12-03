@@ -18,11 +18,11 @@ def test_snapshot_schema_and_stale_ms():
     s = m.symbol("BTC/USDT")
     s.on_kline(_k(1_000, c="100"), 1_500)
     s.on_depth([["99", "2"]] * 12 + [["1", "1"]] * 3, [["101", "1"]] * 12, 3_000)
-    out = build_snapshot(m, 10_000)
-    assert out["schema"] == 1 and out["as_of"].startswith("1970-01-01T00:00:10")
+    out = build_snapshot(m, 6_000)
+    assert out["schema"] == 1 and out["as_of"].startswith("1970-01-01T00:00:06")
     assert out["feed"]["state"] == "live" and out["feed"]["since"] == "2026-11-04T00:00:00Z"
     row = out["symbols"]["BTC/USDT"]
-    assert row["stale_ms"] == 7000
+    assert row["stale_ms"] == 3000
     assert row["price"] == 100.0 and row["bid"] == 99.0 and row["ask"] == 101.0
     assert len(row["book"]["bids"]) == 12 and row["book"]["asks"][0] == [101.0, 1.0]
     for key in ("ts_ms", "spread_bps", "imbalance_10", "taker_buy_ratio_10s", "ret_1s", "ret_10s",

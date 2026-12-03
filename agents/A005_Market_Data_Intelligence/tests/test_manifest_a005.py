@@ -19,7 +19,8 @@ def test_manifest_identity_and_invariants():
 
 def test_produced_types_have_matching_schema_files():
     types = {p["type"]: p["schema_version"] for p in MANIFEST["produces"]}
-    assert set(types) == {"a005.market.volatility_burst", "a005.market.liquidity_thin"}
+    # volatility_burst: old name of volume_burst, kept so event files written before 2026-11-29 relay
+    assert set(types) == {"a005.market.volume_burst", "a005.market.volatility_burst", "a005.market.liquidity_thin"}
     for type_, version in types.items():
         schema = yaml.safe_load((ROOT / f"config/events/{type_}.v{version}.yaml").read_text(encoding="utf-8"))
         assert schema["type"] == type_ and schema["schema_version"] == version

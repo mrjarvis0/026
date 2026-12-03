@@ -117,7 +117,7 @@ agents:
     dir: agents/A005_Market_Data_Intelligence
     manifest: agents/A005_Market_Data_Intelligence/agent.yaml
     name: "Market Data Intelligence"
-    domain: "Crypto spot microstructure — 1 s klines, order-book imbalance, spread, volatility, taker flow (Binance public data)"
+    domain: "Crypto spot + USDT perpetuals (Binance public data): Top-50 price/direction; selected coins in full (1 s klines, book, funding, OI, liquidations)"
     status: partial
     trust: 1
     enabled: true

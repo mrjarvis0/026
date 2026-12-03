@@ -15,11 +15,11 @@ FILE_1 = "20261104T100005000000-000-a005.json"
 FILE_2 = "20261104T100505000000-000-a005.json"
 
 
-def report(kind="VOLATILITY_BURST", n=1, **over):
-    measured = ({"volume_burst_z": 6.2} if kind == "VOLATILITY_BURST"
+def report(kind="VOLUME_BURST", n=1, **over):
+    measured = ({"volume_burst_z": 6.2} if kind.endswith("_BURST")
                 else {"spread_bps": 9.0, "spread_bps_median_15m": 2.0})
     base = {"event_type": kind, "symbol": "BTC/USDT", "observed_at": OBSERVED,
-            "measured": measured, "event_id": f"evt_{n:016x}"}
+            "measured": measured, "event_id": f"evt_{n:016x}", "observed_window_s": 300}
     return {**base, **over}
 
 
@@ -58,12 +58,28 @@ def test_envelope_validates_against_schema_and_manifest(store, kind):
     assert env["type"] == EVENT_TYPES[kind] and env["source"] == "A005"
     assert env["subject"] == "market:binance:BTC/USDT"
     assert env["confidence"] is None and env["untrusted"] is True
-    assert env["detector"]["id"] == {"VOLATILITY_BURST": "DET-MKT-BURST-01", "LIQUIDITY_THIN": "DET-MKT-THIN-01"}[kind]
+    assert env["detector"]["id"] == ("DET-MKT-THIN-01" if kind == "LIQUIDITY_THIN" else "DET-MKT-BURST-01")
     assert env["detector"]["maturity"] == "implemented" and env["detector"]["ceiling"] is None
     assert env["evidence"][0] == {"source": "binance.ws:kline_1s+depth20", "locator": "symbol:BTC/USDT",
                                   "retrieved_at": OBSERVED}
     assert env["coverage"] == {"complete": True, "as_of": OBSERVED, "lag_s": None, "note": "live 1 s feed"}
-    assert env["data"] == {"symbol": "BTC/USDT", "measured": report(kind)["measured"]}   # nothing invented
+    assert env["data"] == {"symbol": "BTC/USDT", "measured": report(kind)["measured"],
+                           "observed_window_s": 300}                           # nothing invented
+
+
+@pytest.mark.parametrize("window, complete", [(300, True), (299, False), (None, False)])
+def test_coverage_is_complete_only_for_a_fully_observed_window(window, complete):
+    # audit G3: every event used to claim coverage complete, even straight after a reconnect
+    env = to_envelope(report(observed_window_s=window), {})
+    assert env["coverage"]["complete"] is complete
+
+
+def test_old_event_files_still_relay_under_their_old_type():
+    old = report("VOLATILITY_BURST")
+    del old["observed_window_s"]
+    env = to_envelope(old, {})
+    assert env["type"] == "a005.market.volatility_burst" and env["coverage"]["complete"] is False
+    assert to_envelope(report(), {})["type"] == "a005.market.volume_burst"
 
 
 def test_detector_maturity_comes_from_the_manifest_map():

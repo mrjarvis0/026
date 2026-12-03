@@ -1,0 +1,6 @@
+type: a005.market.volume_burst
+schema_version: 1
+platform: false
+data:
+  required: {symbol: str, measured: dict}
+  optional: {observed_window_s: int}

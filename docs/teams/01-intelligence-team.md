@@ -32,7 +32,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 | | `A018` Token Unlock/Vesting | README-only (detailed spec) | DefiLlama free-vs-Pro sawal (README me open) |
 | **News / social** | `A002` News | substantial; narratives + learning loop | bus relay (Slice 3, narrative ka natural key pehle) |
 | | `A004` Social Sentiment | README-only | borderline — niche dekho |
-| **Market / exchange** | `A005` Market Data | README-only | **sabse pehle** — niche dekho |
+| **Market / exchange** | `A005` Market Data | built (partial) | spot + USDT perpetuals, `/market` page |
 | | `A015` Listing/Delisting | partial; bus par producer | bybit network se unreachable (STALE); text-feeds |
 | | `A017` Derivatives/Leverage | README-only | borderline — niche dekho |
 | **Macro / public** | `A006` Macro/Econ | manifest-only | pehla real source (LuxAlgo COT/Fed) |
@@ -42,7 +42,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 
 ## 3. Build ki priority (meri salah)
 
-1. **`A005` Market Data pehle.** Audit ka "intended feeds": A005 → A009, A010, A012, A013, A014, T01, T02, T03. Yani **poori R team aur Desk ka ek hissa A005 par ruka hai**, aur A005 me ek bhi `.py` nahi. Ye is poore fleet ka critical path hai.
+1. **`A005` Market Data ban chuka hai (partial)** — live spot + futures feed. Audit ka "intended feeds" A005 → A009, A010, A012, A013, A014, T01, T02, T03 ab bhi sirf T01 tak juda hai; A005 candle history save nahi karta.
 2. **A002 ka bus relay** (Slice 3) — rumor A001/A015 tak pahunchne ke liye.
 3. **A007 live fetch.** Tab tak wo alert nahi karta, sirf mock chalata hai.
 4. **A006** — Forex/macro, phir baaki scaffolds jab zaroorat bane.

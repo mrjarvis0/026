@@ -39,3 +39,17 @@ def test_days_default_to_the_configured_retention(tmp_path, capsys):
     db, _ = seeded(tmp_path, days_old=100)
     prune.main(["--once", "--db", str(db), "--archive-dir", str(tmp_path / "a")])
     assert "retention 90 days" in capsys.readouterr().out
+
+
+def test_old_a005_event_files_are_removed_only_once_relayed(tmp_path):
+    old_relayed = "20260101T000000000000-000-a005.json"
+    old_unrelayed = "20260102T000000000000-000-a005.json"
+    recent = f"{datetime.now(UTC):%Y%m%dT%H%M%S%f}-000-a005.json"
+    for name in (old_relayed, old_unrelayed, recent, "notes.txt"):
+        (tmp_path / name).write_text("[]", encoding="utf-8")
+    cutoff = datetime.now(UTC) - timedelta(days=14)
+    assert prune.prune_event_files(tmp_path, old_relayed, cutoff) == 1
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted([old_unrelayed, recent, "notes.txt"])
+    assert prune.prune_event_files(tmp_path, recent, cutoff) == 1  # relayed now; the recent one stays
+    assert prune.prune_event_files(tmp_path, "", cutoff) == 0
+    assert prune.prune_event_files(tmp_path / "missing", recent, cutoff) == 0

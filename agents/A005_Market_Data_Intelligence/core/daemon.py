@@ -9,13 +9,15 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import websockets
-
+from .depth import fetch_depth, run_depth
 from .events import EVENT_LOG_DIR, EventDetector, append_events, load_config
-from .feed import _pause, run_feed
+from .feed import CONNECT, _pause, run_feed, spot_apply
+from .futures import FuturesState, fetch_perps, fetch_stats, run_futures
+from .meter import fetch_klines, run_meter
 from .snapshot import SNAPSHOT_PATH, STALE_AFTER_MS, build_snapshot, write_snapshot
 from .state import MarketState
-from .symbols import WATCHLIST_PATH, merged, read_watchlist, top_by_volume
+from .symbols import (SELECTED_NAME, WATCHLIST_PATH, merged, pick_full, read_watchlist, spot_streams,
+                      top_by_volume)
 
 log = logging.getLogger("a005.daemon")
 
@@ -32,13 +34,18 @@ def _mtime(path: Path) -> int | None:
 
 
 async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
-                     connect=websockets.connect, snapshot_path: Path = SNAPSHOT_PATH,
+                     connect=CONNECT, snapshot_path: Path = SNAPSHOT_PATH,
                      log_dir: Path = EVENT_LOG_DIR, interval_s: float = 1.0, clock=time.time,
                      refresh=None, config: dict | None = None,
                      watchlist_path: Path = WATCHLIST_PATH, monotonic=time.monotonic,
-                     sleep=asyncio.sleep) -> None:
-    """`symbols` pins a fixed list (no REST, no watchlist). Otherwise the list is
-    `merged(refresh(), watchlist)`; `refresh` defaults to the Top-N by 24 h quote volume.
+                     sleep=asyncio.sleep, selected_path: Path | None = None, perps=None,
+                     stats=fetch_stats, depth=None, candles=None) -> None:
+    """`symbols` pins a fixed list, all full (no REST, no watchlist). Otherwise: light = `refresh()`
+    (Top-N by 24 h quote volume) and full = BTC + the operator's selection + the watchlist, capped at
+    `full_max`. `selected_path` defaults to selected.json beside the watchlist.
+    Futures run when `perps` (lists the perpetual contracts) is given, or on a real Top-N run with
+    `futures: true` in the config. The deep order-book poll runs when `depth` is given, or on a real
+    Top-N run. The turbulence meter (hourly candles) likewise: when `candles` is given, or on a real run.
 
     Ticks run on absolute deadlines `start + n * interval_s` of `monotonic` (work time does not
     accumulate as drift); `as_of` and event times still come from the wall `clock`. A tick that
@@ -47,12 +54,28 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
     refresh_s = cfg["refresh_symbols_min"] * 60
     fetch = None if symbols is not None else (refresh or (lambda: top_by_volume(cfg["top_n"])))
     state = MarketState()
+    real_run = symbols is None and refresh is None  # tests inject a list; they must not reach REST
+    if perps is None and real_run and cfg["futures"]:
+        perps = fetch_perps
+    if depth is None and real_run:
+        depth = fetch_depth
+    if candles is None and real_run:
+        candles = fetch_klines
+    depth_task: asyncio.Task | None = None
+    meter_task: asyncio.Task | None = None
+    fut = FuturesState() if perps is not None else None
+    fut_task: asyncio.Task | None = None
     det = EventDetector(cooldown_s=cfg["cooldown_s"], burst_z=cfg["burst_z"],
-                        thin_multiple=cfg["thin_spread_multiple"], min_samples=cfg["thin_min_samples"])
+                        thin_multiple=cfg["thin_spread_multiple"], min_samples=cfg["thin_min_samples"],
+                        min_spread_bps=cfg["thin_min_spread_bps"])
+    selected_path = selected_path or watchlist_path.with_name(SELECTED_NAME)
     top: list[str] = list(symbols or [])
+    state.set_symbols(top)
+    state.set_light(top)
+    current: list[str] = spot_streams(top, top)  # what the feed sees: in memory, so reading it is free
+    lists_seen: tuple | str = "unset"
+    selected: list[str] = []
     watch: list[str] = []
-    current: list[str] = list(top)  # what the feed sees: an in-memory list, so get_symbols is free
-    wl_seen: int | None | str = "unset"
     next_refresh = 0.0
     refresh_task: asyncio.Task | None = None
     logged: dict[str, float] = {}
@@ -65,7 +88,7 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
             log.warning("%s", msg)
 
     def maintain_symbols(now: float) -> None:
-        nonlocal top, watch, wl_seen, next_refresh, refresh_task
+        nonlocal top, selected, watch, lists_seen, next_refresh, refresh_task
         dirty = False
         if refresh_task is not None and refresh_task.done():
             task, refresh_task = refresh_task, None
@@ -81,15 +104,22 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
         if fetch is not None:
             if refresh_task is None and now >= next_refresh:
                 refresh_task = asyncio.create_task(asyncio.to_thread(fetch))
-            seen = _mtime(watchlist_path)  # one stat per tick: a new bot coin lands within seconds
-            if seen != wl_seen:
-                wl_seen, watch, dirty = seen, read_watchlist(watchlist_path), True
-        if dirty:
-            new = merged(top, watch)
-            if new != current:
-                current[:] = new
-                state.set_symbols(new)
-                log.info("symbols now %d: %s", len(new), ",".join(new))
+            # two stats per tick: a new selection or bot coin lands within seconds
+            seen = (_mtime(selected_path), _mtime(watchlist_path))
+            if seen != lists_seen:
+                lists_seen, dirty = seen, True
+                selected, watch = read_watchlist(selected_path), read_watchlist(watchlist_path)
+        if dirty and fetch is not None:
+            full = pick_full(selected, watch, cfg["full_max"])
+            light = merged(top, full)
+            wanted = spot_streams(full, light)
+            if wanted != current:
+                state.set_symbols(full)
+                state.set_light(light)
+                current[:] = wanted
+                if fut is not None:
+                    fut.set_symbols(full, light)
+                log.info("full: %s | light: %d symbols", ",".join(full), len(light))
 
     def guard(label: str, now: float, fn, *args):
         """Run one step of a tick; a failure is counted, logged once a minute, and never ends the loop."""
@@ -122,9 +152,14 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
 
         def snapshot_step() -> dict:
             snap = build_snapshot(state, int(now * 1000))
+            if fut is not None:
+                fut.tick(int(now * 1000))
+                snap["futures"] = fut.snapshot(int(now * 1000))
             write_snapshot(snap, snapshot_path)
             return snap
 
+        if state.feed_state != "live":
+            state.forget_light_history()
         snap = guard("snapshot", now, snapshot_step)
         if snap is not None:
             detect_all(snap, at, now)
@@ -138,8 +173,22 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
             if feed_task is None or feed_task.done():
                 if feed_task is not None and not feed_task.cancelled() and feed_task.exception():
                     log_once(f"feed task crashed, restarting: {feed_task.exception()!r}", now)
-                feed_task = asyncio.create_task(
-                    run_feed(state, lambda: current, stop, connect=connect, clock=clock))
+                feed_task = asyncio.create_task(run_feed(
+                    state, lambda: current, stop, apply=spot_apply(state), connect=connect, clock=clock))
+            if fut is not None and (fut_task is None or fut_task.done()):
+                if fut_task is not None and not fut_task.cancelled() and fut_task.exception():
+                    log_once(f"futures task crashed, restarting: {fut_task.exception()!r}", now)
+                fut_task = asyncio.create_task(
+                    run_futures(fut, stop, connect=connect, clock=clock, perps=perps, stats=stats))
+            if depth is not None and (depth_task is None or depth_task.done()):
+                if depth_task is not None and not depth_task.cancelled() and depth_task.exception():
+                    log_once(f"depth task crashed, restarting: {depth_task.exception()!r}", now)
+                depth_task = asyncio.create_task(run_depth(state, stop, fetch=depth, clock=clock))
+            if candles is not None and (meter_task is None or meter_task.done()):
+                if meter_task is not None and not meter_task.cancelled() and meter_task.exception():
+                    log_once(f"meter task crashed, restarting: {meter_task.exception()!r}", now)
+                meter_task = asyncio.create_task(run_meter(
+                    state, stop, cfg["meter_move_pct"], fetch=candles, clock=clock))
             guard("symbol maintenance", now, maintain_symbols, now)
             tick(now)
             m = int((monotonic() - start) // interval_s) + 1  # the next deadline still in the future
@@ -148,11 +197,11 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
             await _pause(stop, max(0.0, start + n * interval_s - monotonic()), sleep)
     finally:
         stop.set()
-        for t in (feed_task, refresh_task):
+        for t in (feed_task, refresh_task, fut_task, depth_task, meter_task):
             if t is not None:
                 t.cancel()
-        if feed_task is not None:
-            await asyncio.gather(feed_task, return_exceptions=True)  # feed marks itself 'down' on the way out
+        # the feeds mark themselves 'down' on the way out
+        await asyncio.gather(*(t for t in (feed_task, fut_task) if t is not None), return_exceptions=True)
         tick(clock())  # final, honest snapshot: feed state is 'down'
         bars = sum(len(s.bars) for s in state.symbols.values())
         log.info("daemon stopped: ticks=%d ticks_skipped=%d failed_ticks=%d bars_held=%d bad_messages=%d symbol_errors=%d",

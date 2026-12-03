@@ -6,6 +6,7 @@ export const PAGES = [
   { slug: "agents", href: "/agents" },
   { slug: "onchain", href: "/onchain" },
   { slug: "desk", href: "/desk" },
+  { slug: "market", href: "/market" },
   { slug: "brain", href: "/brain" },
   { slug: "orchestrator", href: "/orchestrator" },
   { slug: "sentinel", href: "/sentinel" },

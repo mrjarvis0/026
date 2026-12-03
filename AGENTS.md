@@ -102,7 +102,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
 | `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, live-polled on real data, hourly via supervisor |
 | `A004` | *(reserved)* Sentiment    | planned   | Social/market sentiment fusion    |
-| `A005` | Market Data Intelligence  | partial   | Binance crypto-spot live feed (1 s snapshot, order book, derived events); equities/FX not built |
+| `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades, insider filings, 13F, lobbying, patents, clinical trials, FDA, hearings |
 | `A015` | Exchange Listing/Delisting Intelligence | partial | CEX listing/delisting/pair-status events — CCXT poll-diff across 17 exchanges, read-only |

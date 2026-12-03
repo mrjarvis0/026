@@ -88,7 +88,7 @@ mapped to more than one access method.)*
 | ID | Source | File | Domain | Tier | Consumed by | Status |
 |----|--------|------|--------|------|-------------|--------|
 | S001 | Binance Public Data | datasets | crypto | FREE | A005 | ⬜ |
-| S002 | Binance Spot API | apis | crypto | FREE | A005 | ⬜ |
+| S002 | Binance Spot API | apis | crypto | FREE | A005 | ✅ in use (A005 streams + 24 h ticker; USDT-perpetual public endpoints too) |
 | S003 | CryptoDataDownload | datasets | crypto | FREE | A005 | ⬜ |
 | S004 | CoinGecko API | apis | crypto | FREE | A005 | ⬜ |
 | S005 | CoinCap API | apis | crypto | PAID-LATER | A005 | 🔜 |

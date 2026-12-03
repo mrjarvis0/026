@@ -4,8 +4,9 @@ import json
 
 from websockets.exceptions import ConnectionClosed
 
-from agents.A005_Market_Data_Intelligence.core.feed import run_feed
+from agents.A005_Market_Data_Intelligence.core.feed import run_feed, spot_apply
 from agents.A005_Market_Data_Intelligence.core.state import MarketState
+from agents.A005_Market_Data_Intelligence.core.symbols import spot_streams
 
 
 def _kline(t=10_000, c="100"):
@@ -21,7 +22,10 @@ def _depth():
 class FakeWS:
     """Plays `script` items: str -> returned, Exception instance -> raised, callable -> called."""
     def __init__(self, script):
-        self.script, self.closed = list(script), False
+        self.script, self.closed, self.sent = list(script), False, []
+
+    async def send(self, text):
+        self.sent.append(json.loads(text))
 
     async def recv(self):
         if not self.script:
@@ -62,10 +66,23 @@ async def _nosleep(_):
     return None
 
 
+def _streams(state, symbols):
+    """What the daemon does: keep the state's symbol set and the wanted streams in step."""
+    def get():
+        names = symbols()
+        state.set_symbols(names)
+        return spot_streams(names, [])
+    return get
+
+
+def _feed(state, stop, symbols=lambda: ["BTC/USDT"], **kw):
+    return run_feed(state, _streams(state, symbols), stop, apply=spot_apply(state), **kw)
+
+
 def _run(state, connect, stop, symbols=lambda: ["BTC/USDT"], **kw):
     async def go():
         kw.setdefault("sleep", _nosleep)
-        await asyncio.wait_for(run_feed(state, symbols, stop, connect=connect, **kw), 5)
+        await asyncio.wait_for(_feed(state, stop, symbols, connect=connect, **kw), 5)
     asyncio.run(go())
 
 
@@ -142,24 +159,30 @@ def test_feed_survives_bad_message_and_connect_errors():
     assert state.bad_messages == 3
 
 
-def test_feed_reconnects_when_symbol_list_changes():
+def test_symbol_change_subscribes_on_the_open_socket():
     state, stop = MarketState(), asyncio.Event()
     syms, now = ["BTC/USDT"], [1_000.0]
 
-    def change():
-        syms[:] = ["BTC/USDT", "ETH/USDT"]
-        now[0] += 1.5  # the symbol check is rate-limited to ~1/s
-        return _kline(11_000)
+    def change(to):
+        def step():
+            syms[:] = to
+            now[0] += 1.5  # the symbol check is rate-limited to ~1/s
+            return _kline(11_000)
+        return step
 
     def fin():
         stop.set()
         return _closed()
 
-    conn = Connector([_kline(), change], [fin])
+    ack = json.dumps({"result": None, "id": 1})
+    conn = Connector([_kline(), change(["BTC/USDT", "ETH/USDT"]), ack, change(["BTC/USDT"]), _kline(12_000), fin])
     _run(state, conn, stop, symbols=lambda: list(syms), clock=lambda: now[0])
-    assert len(conn.urls) == 2
-    assert "ethusdt" not in conn.urls[0] and "ethusdt@kline_1s" in conn.urls[1]
-    assert conn.sockets[0].closed
+    assert len(conn.urls) == 1 and "ethusdt" not in conn.urls[0]  # no reconnect: BTC keeps its history
+    sent = conn.sockets[0].sent
+    assert [m["method"] for m in sent] == ["SUBSCRIBE", "UNSUBSCRIBE"]
+    assert sent[0]["params"] == ["ethusdt@aggTrade", "ethusdt@depth20@1000ms", "ethusdt@kline_1s"]
+    assert sent[1]["params"] == sent[0]["params"] and sent[0]["id"] != sent[1]["id"]
+    assert state.bad_messages == 0  # the acknowledgement is not a bad message
 
 
 def test_feed_drops_silent_socket():
@@ -264,7 +287,7 @@ def test_stop_while_socket_is_idle_closes_it_and_exits(monkeypatch):
     async def go():
         state, stop = MarketState(), asyncio.Event()
         conn = Connector([_kline()])  # then recv blocks forever
-        task = asyncio.ensure_future(run_feed(state, lambda: ["BTC/USDT"], stop, connect=conn))
+        task = asyncio.ensure_future(_feed(state, stop, connect=conn))
         await _until(lambda: state.feed_state == "live")
         stop.set()
         await asyncio.wait_for(task, 1.0)
@@ -280,7 +303,7 @@ def test_stop_during_backoff_wakes_immediately_without_reconnecting():
     async def go():
         state, stop = MarketState(), asyncio.Event()
         conn = Connector([_closed()])
-        task = asyncio.ensure_future(run_feed(state, lambda: ["BTC/USDT"], stop, connect=conn, sleep=slow_sleep))
+        task = asyncio.ensure_future(_feed(state, stop, connect=conn, sleep=slow_sleep))
         await _until(lambda: conn.sockets and conn.sockets[0].closed)
         await asyncio.sleep(0.05)  # now inside the backoff pause
         assert not task.done()
@@ -289,3 +312,44 @@ def test_stop_during_backoff_wakes_immediately_without_reconnecting():
         assert len(conn.urls) == 1 and state.feed_state == "down"
 
     asyncio.run(go())
+
+
+# --- B0: connectivity ---------------------------------------------------------
+
+def test_failed_endpoint_rotates_to_the_next_one():
+    state, stop = MarketState(), asyncio.Event()
+
+    def fin():
+        stop.set()
+        return _closed()
+
+    urls = []
+
+    def connect(url):
+        urls.append(url)
+        if len(urls) == 1:
+            raise TimeoutError("timed out during opening handshake")
+        return FakeWS([_kline(), fin])
+
+    _run(state, connect, stop, endpoints=["wss://a/stream?streams=", "wss://b/stream?streams="])
+    assert [u.split("?")[0] for u in urls] == ["wss://a/stream", "wss://b/stream"]
+
+
+def test_working_endpoint_is_kept_across_reconnects():
+    state, stop = MarketState(), asyncio.Event()
+
+    def fin():
+        stop.set()
+        return _closed()
+
+    conn = Connector([_kline(), _closed()], [fin])
+    _run(state, conn, stop, endpoints=["wss://a/stream?streams=", "wss://b/stream?streams="])
+    assert all(u.startswith("wss://a/") for u in conn.urls) and len(conn.urls) == 2
+
+
+def test_default_endpoints_and_handshake_timeout():
+    from agents.A005_Market_Data_Intelligence.core import feed
+    from agents.A005_Market_Data_Intelligence.core.symbols import SPOT_ENDPOINTS
+    assert SPOT_ENDPOINTS[0].startswith("wss://data-stream.binance.vision/")
+    assert SPOT_ENDPOINTS[1].startswith("wss://stream.binance.com:443/")
+    assert feed.CONNECT.keywords["open_timeout"] >= 20  # measured: 13 s handshake on this network

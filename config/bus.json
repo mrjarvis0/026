@@ -3,5 +3,6 @@
   "a015_every_min": 15,
   "stale_factor": 2,
   "retention_days": 90,
-  "a005_stale_s": 600
+  "a005_stale_s": 600,
+  "a005_event_log_days": 14
 }

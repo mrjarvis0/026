@@ -4717,3 +4717,101 @@ Live-probed DeFiLlama/DexScreener/yields; fixed 8 gaps found (negative balances,
 
 ## 2026-11-29 - A003 live check (MINOR-FIX agents/A003_*)
 doctor FAIL and permanently-stale pools fixed; supervisor was not running, started by hand (no autostart). Details: agents/A003_DeFi_Flow_Intelligence/BUILD_LOG.md.
+
+
+---
+
+## 2026-11-29 - A005 v2: two tiers, spot + USDT perpetuals, /market page (BUILD-NEW / REFACTOR / MINOR-FIX)
+
+Branch `feat/a005-v2` (worktree `.claude/worktrees/a005-v2`). Audit: `docs/superpowers/specs/2026-11-29-a005-hardening-design.md`; approved plan: `docs/superpowers/plans/2026-11-29-a005-v2-two-tier-spot-futures.md`.
+
+**What changed.**
+- A005 `core/` REFACTOR: Top-50 light (price, 1 min / 24 h change) + full data only for BTC, the selected coin and T01's coins (cap 5 besides BTC); live SUBSCRIBE/UNSUBSCRIBE on one socket. BUILD-NEW `core/futures.py` (mark, index, funding; full: book, liquidations, open interest, long/short).
+- MINOR-FIX connectivity: `data-stream.binance.vision` first, `stream.binance.com:443` fallback, 20 s handshake timeout (`:9443` failed and a 13 s handshake was measured from this network, one try each).
+- MINOR-FIX truth: a gap over 5 s no longer becomes flat zero-volume bars (a probe showed that alone gave volume z 6.47, a false burst); klines and book go stale separately; `realized_vol` needs the whole window; relative strength is unknown when BTC is stale.
+- Events: `a005.market.volume_burst` replaces the misnamed `volatility_burst` (old files still relay under the old type); events carry their inputs and `observed_window_s`; relay `coverage.complete` is true only for a fully observed window; thin liquidity needs spread >= 1 bps.
+- `doctor` checks each stream endpoint; `--require-live` fails on a stale snapshot. `bootstrap/prune.py` deletes relayed A005 event files older than 14 days.
+- BUILD-NEW dashboard `/market` (`app/market/`, `components/MarketView.tsx`; reuses `TradeChart`).
+- Docs: A005 README / agent.yaml 0.2.0, registry domain, AGENTS.md A005 row, manual 02 and 06, sources S002, teams docs.
+
+**Measured (one run, 600 s, this laptop).** First live 2.9 s; snapshot interval mean 1.000 s, p99 1.012, max 1.014; age p99 0.99 s; daemon CPU 1.7 % of one core; working set max 42 MB, private 32 MB; spot, futures market and futures public live in 52/52 samples; priced light coins min 47 / mean 49.7 of 50; 44 of 44 perpetuals marked; full data after a selection 1.9-3.9 s (3 switches); no connection or parse warnings. `live.json` 22.6 KB.
+`/market` was checked in the browser (click to select, desktop and 375 px, no overflow); two 500s during a dev-server recompile did not recur in 150 requests.
+Tests: 511 passed (A005, bootstrap, security, architecture, T01, orchestrator, live). Sentinel: A005 PASS trust 1; fleet HOLD for T03 only (unchanged).
+
+**Self-critique.**
+- *Not verified:* network cut and recovery on the real feed (needs the adapter disabled); the desktop app running this code; `next build`; T01 running against the new snapshot (unit tests only); a `volume_burst` from the live daemon (checked end to end with synthetic bars; the 10 minute run produced no events); a non-zero liquidation (all observed windows read 0).
+- *Assumed:* the 60 s light-silence limit rests on one 90 s sample (max gap 43 s); 5 s gap, 1 bps floor and 14 days are chosen, not measured.
+- *Fragile:* the slow disk made the first dev compile 54 s; the `/market` chart connects from the browser to `stream.binance.com:9443` (`lib/binance.ts`, unchanged), which failed once from Python today.
+- *Process:* the futures tests were written together with `futures.py`, so they were never seen failing; the live run is their independent check.
+- *Behaviour changes:* detectors now watch only full-tier coins (far fewer events); T01's coins are cut from the full tier if more than 5 are wanted (it then uses its REST fallback).
+- `runtime_verified` stays **false**.
+
+**Open for the operator.** Autostart without the desktop app (task scheduler = system setting, not done); detector backtest on `data.binance.vision` 1 s klines (needs a download go-ahead); add-ons E1-E8.
+
+
+## 2026-11-29 (cont.) - A005: add-ons E2-E4, remaining verification, replay tool (BUILD-NEW / MINOR-FIX)
+
+**Built.** `flow` (buy minus sell from `aggTrade`, restarts on a missing trade id; $100k+ orders), `core/depth.py` (largest resting orders and USD within 0.2 % / 1 % from a 1000-level book every 20 s; a band the book does not reach is null: BTC's 1000 levels reach about 0.5 %), `overview` (Top-50 breadth and movers), `cli snapshot` shows all tiers, `core/replay.py` + `cli replay` (measures the burst detector: mean/stdev z against median/MAD z, label fixed in the module, threshold chosen on earlier days and judged on later ones). `/market` shows all of it. MINOR-FIX `dashboard/frontend/lib/binance.ts`: market-data host first, `:443` fallback (affects `/desk` too). E1 (timeframes, EMA/RSI/VWAP) was already in the chart `/market` reuses.
+
+**Measured / verified live.**
+- Outage (injected: real sockets closed and refused for 36 s; the network adapter was not touched): within 7 s every value was null; data back 15.4 s after reconnecting was allowed; no event was produced by the outage.
+- 29 min run, 5 full coins: no connection, silence, parse or REST warnings; flow observed 900 s without a missed trade; liquidations seen on all five; 8 `volume_burst` events, all relayed with `coverage.complete` true; CPU 5.0 % of one core, private memory 33 MB.
+- T01 (test instance from the worktree, paper, port 8001, no keys): `price_source` a005; switching its coin to DOGE gave DOGE full data and kept `price_source` a005.
+- `next build --webpack` passes with `/market` and `/market/data`. Turbopack refused the worktree's linked `node_modules`, so the default build is still unrun.
+- `/market` in the browser: desktop and 375 px, no overflow or cut text.
+
+**Self-critique.** `replay.py` and `futures.py` were written together with their tests, so those tests were never seen failing (the rolling z is checked against the live feature, which is independent). Flow, depth and overview tests were seen failing first. The depth poll adds about 64 KB per full coin per 20 s on a slow link. Some live bursts rest on tiny volume (BTC z 5.4 on 1.8 against a 0.11 baseline): the detector is noisy and stays `implemented`.
+
+**Not done, and why.** Replay on real history: needs a download go-ahead (150 files, 261 MB: BTC ETH SOL XRP DOGE, 2026-10-29..11-27, data.binance.vision). Desktop app run and default `next build`: need the merge. Autostart outside the app: a Windows setting. A cut of the actual adapter. A paper exit firing on a live position (no position opened). Add-ons E6-E8 (price alerts, history store, other exchanges) were planned as later / not now.
+Tests: 531 passed (A005, bootstrap, security, architecture, T01, orchestrator, live). Sentinel: A005 PASS, fleet HOLD for T03 only.
+
+
+## 2026-12-02 - Research: boom study on ETH (1 yr), BTC (2020-2026), top-5 coins (5 yr) (BUILD-NEW research/, no agent changed)
+
+Offline research, nothing alerts or trades; A005 untouched by it. Folders: `research/boom` (15-coin study), `research/eth`, `research/btc` (whales, smart money, record-only `watch.py`), `research/master` (top 5, 5 years). Entry point: `research/master/MASTER_REPORT.md`.
+
+**Bugs found and fixed (each with a test written first):** joined events showed a small member's time beside a big member's move (8% of events); booms below their own minimum (3%); prices rounded to 2 decimals (cheap coins); moves across data holes counted; hindsight thresholds in the whale study; a trimmed boom's footprint blocking a neighbouring boom (SOL 2023-06-10); crash when a year had no alerts; empty Coinbase XRP candles read as "0 % move".
+**Corrections to what I told the operator earlier:** "43 % of booms follow within 24 h" lacked its baseline (34 % by chance); "11 Sep move began before CPI" was wrong; the "5 Feb exchange gap" was bug #1; two whale results and the "74 % up" signal were hindsight artefacts; the ETH early-warning figures fell after the fixes (3.4x to 2.7x, calm hours not significant).
+**Holdout use:** top-5 pooled test opened once; BTC-only detector test opened twice (first on buggy labels); ETH early warning once. 2025-26 BTC and 2025-12..2026-11 ETH were seen before, BNB/XRP/SOL are the clean coins.
+**Result:** 33,951 booms and 12,800 joined events checked against raw candles (0 mismatches), 5 coins agree with another exchange. Pooled 4 h warning on 2025-26: 24.2 % vs 4.1 % base, but a plain "widest 24 h range" rule gets 25.7 %; direction 55.9 % pooled (3 of 5 coins pass); smart money and whales do not help. Not verified: money after costs on these runs, US-release effect beyond ETH's one year.
+**Open for the operator:** whether to keep `research/btc/watch.py` running hourly (record-only forward test); nothing is committed or merged.
+
+
+## 2026-12-02 (cont.) - Research: improvement experiments on the early warning (BUILD-NEW research/improve, MINOR-FIX research/btc/watch.py)
+
+107 experiments on 2023-2024 (`research/improve/PLAN.md`, `REPORT.md`): no feature group (including Deribit implied volatility) beat the 24 h-range rule on the 3 %+ warning. Two candidates passed on development years (volatility-adjusted 4 h warning; 4 h direction with futures positioning). 2025-26 was opened once for them (`holdout_log.jsonl`): **both failed the pre-written rule**, the direction one narrowly (CI low 51.3 % vs rule 51.6 %). Neither is adopted. Both run record-only in `research/improve/shadow.py` (not scheduled).
+**MINOR-FIX.** `watch.py` judged an hour 5 h later although a 1 h-timeframe boom needs up to 12 h; outcomes could be written as "no boom" too early. No row had been judged yet.
+Self-critique: 2 winners in 107 tries can be chance; E10 and the E8 rival rule were added after seeing earlier results (recorded in PLAN.md); no money test.
+Tests: research/improve 9 passed, research/btc 10 passed.
+
+## 2026-12-02 (cont.) - Research: five never-seen coins (BUILD-NEW research/improve/{unseen.py,tune.py,test_unseen.py}; MINOR-FIX unseen.py)
+- Operator: "download, test, tune, tell me the state". ADA, LINK, AVAX, LTC, DOT from data.binance.vision: 12,095 files, 0 checksum failures, 740 MB (git-ignored). 38,469 booms, 0 mismatches against raw candles, 0 missed.
+- Tuned on the five old coins, 2023-24 only: W2 (base+HAR trees) AP .168 -> .180; D2 (C=0.003) 55.5 -> 56.05 %. Rules written in PLAN.md before any model ran on the new coins; opened once (holdout_log.jsonl).
+- Fixed before opening: the direction competitor in unseen.py lacked the preregistered "training majority" (test written first). Rehearsal on old coins reproduced all four dev numbers exactly.
+- Result 2025-26: all four FAIL. Warning W 22.1 % / W2 24.4 % right against a plain rule's 20.9 % (gain CI includes 0; any hour 3.7 %). Direction D 50.8 % / D2 50.9 % against 51.6 %. The 2023-24 direction edge (56 %) held on new coins but not in the new period. The earlier "sure 30 %" hint did not replicate.
+- Self-critique: same period and market as the earlier study, only the coins are new; positioning data is thin in 2022 for old and new coins alike; AP was above the rule in all four years, which is a hint and not a pass; fees and money were never tested.
+- Open for the operator: whether to build a plain "chance of turbulence" meter (no direction claim); whether to commit. shadow.py unchanged and not scheduled; no tuned model added.
+- Next session starts at research/improve/REPORT.md.
+
+## 2026-12-03 - A005: turbulence meter (BUILD-NEW core/meter.py, tests/test_meter.py, research/improve/meter_check.py; MINOR-FIX daemon, state, snapshot, cli, config, MarketView.tsx)
+- Operator: list what A005 does and build the meter offered on 2026-12-02. Size of movement only, no direction.
+- Definition and pass rules written in research/improve/PLAN.md before measuring. Test first (8 meter tests, 2 daemon/CLI tests).
+- Checked: levels rise every year 2023-2026 on 10 coins; high+ beat calm in 40/40 coin-years; two coin-years recomputed with pandas, identical. Live run: 5 full coins got a meter; BTC 24 h range matched an independent fetch.
+- Self-critique: the stated frequency drifts between years (very high said 75.7 %, 53.5 % happened in 2023); the history it was checked on was seen before; only 10 large coins were checked, the meter also runs on any selected coin; it fetches about 18 pages of candles each time a coin is newly selected; it is the old simple rule, not a new prediction.
+- Not done: no event or alert, no meter for the light Top-50, nothing committed.
+- Next session starts at agents/A005_Market_Data_Intelligence/README.md.
+
+## 2026-12-03 (cont.) - Research: order book / liquidation recorder (BUILD-NEW research/improve/{record.py,test_record.py})
+- Operator: "yes, build it". Evaluation rules written in research/improve/PLAN.md before any data.
+- Runs A005's own daemon on five fixed coins with separate files, writes one row per coin per minute. A005 itself unchanged; no raw ticks kept.
+- Verified: 4 tests; 3.5 min live, 60 observed seconds per full minute, ranges inside Binance 1 m candles.
+- Self-critique: collects only while running (nothing restarts it); the snapshot lists only 10 large orders per second; spot order-book history cannot be back-filled; nothing may come of this data.
+- Not done: not scheduled, not started for the operator, nothing committed.
+
+## 2026-12-03 (cont.) - A005: onset study, practical investigation, two fixes (BUILD-NEW research/improve/onset.py; MINOR-FIX core/futures.py, cli.py)
+- Operator: finish what is pending, investigate A005 hard, fix, commit and push.
+- Minute-ahead warning (recipe registered 2026-11-30, unchanged, 10 coins, test 2025-26): boom 4-6x more likely after an alert, direction right 62-67 % among booms, but 81-90 % of alerts have no boom and the move toward the alerted side is about zero even before cost. Just-started trigger (1 % / 2 % in 5 min): continued 51-52 %, -0.30 % to -0.39 % after cost. 400 BTC trigger rows recomputed from candles: 0 disagreements.
+- Found live and fixed (test first): 1000x perpetuals showed bid/ask/book/open interest 1000 times off the coin's mark price (PEPE). `doctor` said OK without checking either futures stream.
+- Live cross-check against Binance REST (70+ checks): prices, 1 m volatility, volume baseline, 1 m trade flow, large trades, futures mark/funding/open interest/long-short, meter range all agree. The differences seen were timing, and the 24 h open differing between Binance's own socket and REST. The run ended early on a DNS failure; light tier and marks were re-checked afterwards.
+- Self-critique: investigated on one evening's market; liquidations, THIN and a real adapter cut were not re-tested; the 1000x bug had passed every earlier check because no 1000x coin was ever selected.
+- Open for the operator: burst replay on history (download needed), merge into main for the desktop app, autostart.

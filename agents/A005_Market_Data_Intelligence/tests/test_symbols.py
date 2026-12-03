@@ -1,7 +1,7 @@
 """Behavior tests for symbol selection (no network: `fetch` is injected)."""
 import json
 
-from agents.A005_Market_Data_Intelligence.core.symbols import merged, read_watchlist, stream_url, top_by_volume
+from agents.A005_Market_Data_Intelligence.core.symbols import merged, read_watchlist, spot_streams, stream_url, top_by_volume
 
 
 def _t(sym, vol, band=0.05):
@@ -60,8 +60,8 @@ def test_read_watchlist_missing_and_corrupt_is_empty(tmp_path):
 
 
 def test_stream_url_contains_both_streams_per_symbol():
-    url = stream_url(["BTC/USDT", "ETH/USDT"])
-    assert url.startswith("wss://stream.binance.com:9443/stream?streams=")
+    url = stream_url(spot_streams(["BTC/USDT", "ETH/USDT"], []))
+    assert url.startswith("wss://data-stream.binance.vision/stream?streams=")
     for s in ("btcusdt", "ethusdt"):
         assert f"{s}@kline_1s" in url and f"{s}@depth20@1000ms" in url
 

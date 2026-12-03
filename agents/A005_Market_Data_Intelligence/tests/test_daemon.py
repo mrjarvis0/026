@@ -56,7 +56,7 @@ def test_daemon_writes_snapshot_each_tick_and_events_on_burst(tmp_path):
          log_dir=logs, interval_s=0.02)
     assert len(files()) == 1
     events = json.loads(files()[0].read_text(encoding="utf-8"))
-    assert [e["event_type"] for e in events] == ["VOLATILITY_BURST"] and events[0]["symbol"] == "BTC/USDT"
+    assert [e["event_type"] for e in events] == ["VOLUME_BURST"] and events[0]["symbol"] == "BTC/USDT"
     live = json.loads(snap.read_text(encoding="utf-8"))
     assert live["schema"] == 1 and "BTC/USDT" in live["symbols"]
     assert live["symbols"]["BTC/USDT"]["volume_burst_z"] >= 5
@@ -103,8 +103,9 @@ def test_symbol_refresh_failure_keeps_previous_list(tmp_path):
         live = json.loads((tmp_path / "live.json").read_text(encoding="utf-8"))
         assert live["feed"]["state"] == "live" and list(live["symbols"]) == ["BTC/USDT"]
         phase[0] = "back"
-        await _until(lambda: len(conn.urls) >= 2)  # next successful refresh is applied
-        assert "ethusdt@kline_1s" in conn.urls[1]
+        # next successful refresh is applied on the same socket; ETH is light-only (not selected)
+        await _until(lambda: conn.sockets[0].sent)
+        assert conn.sockets[0].sent[0]["params"] == ["ethusdt@miniTicker"]
 
     _run(driver, refresh=refresh, config=FAST, connect=conn, snapshot_path=tmp_path / "live.json",
          log_dir=tmp_path / "events", interval_s=0.02, watchlist_path=tmp_path / "wl.json")
@@ -154,7 +155,7 @@ def test_failed_append_is_retried_next_tick_without_losing_the_event(tmp_path, m
          snapshot_path=tmp_path / "live.json", log_dir=logs, interval_s=0.02)
     assert len(files()) == 1
     events = json.loads(files()[0].read_text(encoding="utf-8"))
-    assert [e["event_type"] for e in events] == ["VOLATILITY_BURST"]
+    assert [e["event_type"] for e in events] == ["VOLUME_BURST"]
 
 
 def test_one_symbols_detect_failure_does_not_drop_anothers_report(tmp_path, monkeypatch):
@@ -255,8 +256,8 @@ def test_watchlist_change_is_picked_up_without_a_rest_refresh(tmp_path):
     async def driver(stop):
         await _until(lambda: len(conn.urls) >= 1)
         wl.write_text(json.dumps({"symbols": ["SOL/USDT"]}), encoding="utf-8")
-        await _until(lambda: len(conn.urls) >= 2)
-        assert "solusdt@kline_1s" in conn.urls[1] and "btcusdt@kline_1s" in conn.urls[1]
+        await _until(lambda: conn.sockets[0].sent)
+        assert "solusdt@kline_1s" in conn.sockets[0].sent[0]["params"] and len(conn.urls) == 1
 
     refreshes = []
     _run(driver, refresh=lambda: refreshes.append(1) or ["BTC/USDT"], connect=conn,
@@ -295,3 +296,104 @@ def test_cli_snapshot_prints_summary_and_fails_without_a_file(monkeypatch, tmp_p
     assert cli.main(["snapshot"]) == 0
     out = capsys.readouterr().out
     assert "BTC/USDT" in out and "STALE" in out and "symbols_live=1" in out
+
+
+def test_cli_snapshot_prints_the_turbulence_level_with_its_record(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cli, "SNAPSHOT_PATH", tmp_path / "live.json")
+    meter = {"level": "high", "followed_pct": 14.0, "any_hour_pct": 4.0, "move_pct": 3.0, "ahead_h": 4}
+    (tmp_path / "live.json").write_text(json.dumps({
+        "schema": 1, "as_of": "2020-01-01T00:00:00+00:00", "feed": {"state": "live"},
+        "symbols": {"BTC/USDT": {"turbulence": meter}}}), encoding="utf-8")
+    assert cli.main(["snapshot"]) == 0
+    out = capsys.readouterr().out
+    assert "turbulence=high" in out and "3.0% move within 4h after 14.0% of such hours (any hour 4.0%)" in out
+
+
+def test_cli_doctor_reports_each_websocket_endpoint(monkeypatch, tmp_path, capsys):
+    from agents.A005_Market_Data_Intelligence.tests.test_feed import FakeWS, _kline
+
+    def connect(url):
+        if "data-stream" in url:
+            raise TimeoutError("handshake")
+        return FakeWS([_kline()])
+
+    monkeypatch.setattr(cli, "CONNECT", connect)
+    monkeypatch.setattr(cli, "SNAPSHOT_PATH", tmp_path / "live.json")
+    monkeypatch.setattr(cli, "_ping_rest", lambda: "answers")
+    assert cli.main(["doctor"]) == 0  # one working endpoint is enough
+    out = capsys.readouterr().out
+    assert "data-stream.binance.vision" in out and "NO ANSWER" in out and "stream.binance.com:443" in out
+
+    monkeypatch.setattr(cli, "CONNECT", lambda url: (_ for _ in ()).throw(OSError("blocked")))
+    assert cli.main(["doctor"]) == 1  # no endpoint at all: FAIL
+
+
+def test_cli_doctor_fails_when_a_futures_stream_does_not_answer(monkeypatch, tmp_path, capsys):
+    from agents.A005_Market_Data_Intelligence.tests.test_feed import FakeWS, _kline
+
+    def connect(url):
+        if "fstream.binance.com/public" in url:
+            raise TimeoutError("handshake")
+        return FakeWS([_kline()])
+
+    monkeypatch.setattr(cli, "CONNECT", connect)
+    monkeypatch.setattr(cli, "SNAPSHOT_PATH", tmp_path / "live.json")
+    monkeypatch.setattr(cli, "_ping_rest", lambda: "answers")
+    assert cli.main(["doctor"]) == 1
+    out = capsys.readouterr().out
+    assert "futures public" in out and "NO ANSWER" in out and "futures market" in out
+
+    monkeypatch.setattr(cli, "load_config", lambda: {"futures": False})
+    assert cli.main(["doctor"]) == 0  # futures switched off: not checked
+
+
+def test_cli_doctor_require_live_fails_on_a_stale_snapshot(monkeypatch, tmp_path, capsys):
+    from agents.A005_Market_Data_Intelligence.tests.test_feed import FakeWS, _kline
+    monkeypatch.setattr(cli, "CONNECT", lambda url: FakeWS([_kline()]))
+    monkeypatch.setattr(cli, "_ping_rest", lambda: "answers")
+    snap = tmp_path / "live.json"
+    snap.write_text(json.dumps({"schema": 1, "as_of": "2020-01-01T00:00:00+00:00", "symbols": {}}), encoding="utf-8")
+    monkeypatch.setattr(cli, "SNAPSHOT_PATH", snap)
+    assert cli.main(["doctor"]) == 0
+    assert cli.main(["doctor", "--require-live"]) == 1
+
+
+def test_operator_selection_gets_full_data_and_deselection_drops_it(tmp_path):
+    conn, snap = Connector(), tmp_path / "live.json"
+    selected = tmp_path / "selected.json"
+
+    def sent():
+        return [p for m in conn.sockets[0].sent if m["method"] == "SUBSCRIBE" for p in m["params"]]
+
+    async def driver(stop):
+        await _until(lambda: len(conn.urls) >= 1)
+        selected.write_text(json.dumps({"symbols": ["SOL/USDT"]}), encoding="utf-8")
+        await _until(lambda: "solusdt@kline_1s" in sent())
+        await _until(lambda: "SOL/USDT" in json.loads(snap.read_text(encoding="utf-8"))["symbols"])
+        selected.write_text(json.dumps({"symbols": []}), encoding="utf-8")
+        await _until(lambda: any(m["method"] == "UNSUBSCRIBE" for m in conn.sockets[0].sent))
+        await _until(lambda: "SOL/USDT" not in json.loads(snap.read_text(encoding="utf-8"))["symbols"])
+
+    _run(driver, refresh=lambda: ["BTC/USDT", "SOL/USDT"], connect=conn, snapshot_path=snap,
+         log_dir=tmp_path / "events", interval_s=0.02, watchlist_path=tmp_path / "watchlist.json")
+
+
+def test_full_coins_get_a_turbulence_meter_in_the_snapshot(tmp_path):
+    snap, hour = tmp_path / "live.json", 3_600_000
+    first = (int(time.time() * 1000) // hour - 200 * 24) * hour
+
+    def klines(pair, start_ms):
+        start = max(first, start_ms)
+        return [[t, "100", "100.1", "99.9", "100"] for t in range(start, start + 1000 * hour, hour)
+                if t + hour <= time.time() * 1000]
+
+    def ready():
+        row = json.loads(snap.read_text(encoding="utf-8"))["symbols"] if snap.exists() else {}
+        return row.get("BTC/USDT", {}).get("turbulence")
+
+    async def driver(stop):
+        await _until(ready)
+        assert ready()["level"] == "calm" and ready()["followed_pct"] == 0.0
+
+    _run(driver, symbols=["BTC/USDT"], connect=Connector([_depth()]), snapshot_path=snap,
+         log_dir=tmp_path / "events", interval_s=0.02, candles=klines)

@@ -1,9 +1,13 @@
 # A005 Market Data Intelligence - detector and feed thresholds.
 # These are unmeasured placeholders (maturity: implemented); events carry the numbers,
 # they claim nothing. Change a value here, not in code.
-burst_z: 5.0               # VOLATILITY_BURST when volume_burst_z >= this
+burst_z: 5.0               # VOLUME_BURST when volume_burst_z >= this
 thin_spread_multiple: 3.0  # LIQUIDITY_THIN when spread_bps >= this * 15 min median spread
 thin_min_samples: 300      # observations (with a median) a symbol needs before LIQUIDITY_THIN may fire
 cooldown_s: 300            # min seconds between firings for one (symbol, kind)
-top_n: 20                  # symbols tracked by 24 h quote volume
+thin_min_spread_bps: 1.0   # ... and the spread is at least this wide (a few ticks is not a thin market)
+top_n: 50                  # light view: this many USDT pairs by 24 h quote volume
+full_max: 5                # full data (1 s klines + book): the selected + watchlist symbols, plus BTC
 refresh_symbols_min: 60    # minutes between symbol-list refreshes
+futures: true              # USDT perpetuals: light for the Top-N, full for the selected coins
+meter_move_pct: 3.0        # turbulence meter: a "big move" is this far either way within 4 h

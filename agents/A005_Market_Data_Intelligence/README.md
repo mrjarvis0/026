@@ -1,43 +1,93 @@
 # A005 — Market Data Intelligence
 
-> **Status: partial** — live feed, snapshot, derived events, CLI and tests exist
-> (`status: partial` in `agent.yaml`). Read-only, trust level 1, `execution_enabled: false`.
-> Detectors are `implemented` (unmeasured) — they record, nothing acts on them.
+> **Status: partial** — read-only, trust level 1, `execution_enabled: false`.
+> Detectors are `implemented` (error rate never measured): they record, nothing acts on them.
 
-**Layer:** Data / Ingestion · **Markets:** crypto spot (Binance public data)
+**Layer:** Data / Ingestion · **Markets:** crypto spot + USDT perpetual futures (Binance public data)
 
 ## What it does
-Holds one Binance WebSocket for the Top-20 USDT pairs by 24 h quote volume plus
-`data/market/watchlist.json`, using `<pair>@kline_1s` and `<pair>@depth20@1000ms`.
-Once a second it derives per-symbol microstructure features (order-book imbalance,
-spread and its 15 min median, volatility, taker flow, volume z-score), overwrites the
-live snapshot, and records two derived events on state **entry** only:
+Two tiers, once a second into `data/market/live.json`:
 
-- `a005.market.volatility_burst` (`DET-MKT-BURST-01`)
+| Tier | Which coins | What |
+| --- | --- | --- |
+| **Light** (`light`) | Top 50 USDT pairs by 24 h volume | price, 1 min and 24 h change, direction, 24 h high / low / volume |
+| **Full** (`symbols`) | BTC (benchmark) + the coin selected on `/market` + T01's coins, at most 5 besides BTC | 1 s klines and order book: spread, imbalance, volatility, taker flow, volume z-score, strength vs BTC |
+| **Futures** (`futures`) | USDT perpetual of the same coins | light: mark, index, basis, funding; full: also order book, liquidations (5 min), open interest, long/short account ratio |
+
+A coin changes tier on the open connection (subscribe / unsubscribe), without losing the others' history.
+
+Full-tier coins also carry:
+- `flow`: aggressive buys minus sells (1 min, 5 min, running up to 15 min) and orders of $100k or more.
+  Binance trade ids are consecutive, so one missed trade restarts it.
+- `depth_profile`: the largest resting orders and the USD within 0.2 % and 1 % of mid, from a
+  1000-level book polled every 20 s. A band the book does not reach is `null`.
+
+### Turbulence meter (full-tier coins, field `turbulence`)
+Size of movement only, never a direction.
+- **Number:** range (high / low - 1) of the last 24 closed 1 h candles (public REST klines).
+- **Level:** against the coin's own last 730 days: calm (< 50 %), normal (50-80 %), high (80-95 %),
+  very high (>= 95 %).
+- **Record shown with it:** after hours at this level, how often a move of `meter_move_pct` (3 %) either
+  way came within 4 h, and how often it comes after any hour. Under 90 days of history: no meter. A level
+  seen on fewer than 20 separate days: no frequency.
+- **Checked** (`research/improve/meter_check.py`, 10 big coins, 2023-2026, each year measured with the
+  730 days before it): levels rose in order every year and high-and-above beat calm in 40 of 40
+  coin-years. The stated percentage drifts: "very high" had said 75.7 % before 2023 and 53.5 % happened
+  (2024: 57.8 / 54.9, 2025: 43.4 / 45.6, 2026: 49.2 / 43.2). That data had been looked at before, and
+  other coins in the Top-50 were not checked.
+- It is the plain rule no model in `research/` beat. It raises no event and nothing acts on it.
+
+`overview` summarises the Top-50: coins up / down over the last minute, median 24 h change, how many
+do better than BTC, biggest movers.
+
+Two derived events, recorded on state **entry** only, full-tier coins only:
+- `a005.market.volume_burst` (`DET-MKT-BURST-01`)
 - `a005.market.liquidity_thin` (`DET-MKT-THIN-01`)
 
-Events carry the numbers they were built from (`measured`) and make no claim beyond them.
+Each carries the numbers it was built from (`measured`) and `observed_window_s`.
+
+## What "unknown" means here
+A value is `null` rather than old or guessed:
+- a stream silent for 5 s hides its own values (klines and order book separately);
+- a gap longer than 5 s restarts the 1 s window, so volatility needs 60 s and volume z 5 min again;
+- light prices are unknown while the feed is down, or after 60 s of silence (Binance pushes the ticker
+  only on change);
+- liquidations are reported with `observed_s` and `lower_bound` (Binance pushes at most one per second);
+- a coin with no USDT perpetual has no futures row.
 
 ## Run
 ```
-python -m agents.A005_Market_Data_Intelligence.cli run        # daemon (single instance, OS lock)
-python -m agents.A005_Market_Data_Intelligence.cli doctor     # config, Binance REST and live.json freshness
-python -m agents.A005_Market_Data_Intelligence.cli snapshot   # print the current live snapshot
+python -m agents.A005_Market_Data_Intelligence.cli run                    # daemon (single instance, OS lock)
+python -m agents.A005_Market_Data_Intelligence.cli doctor                 # config, REST, each spot and futures stream, live.json
+python -m agents.A005_Market_Data_Intelligence.cli doctor --require-live  # ... and fail if the daemon is not delivering
+python -m agents.A005_Market_Data_Intelligence.cli snapshot               # full coins, Top-50 overview, futures
+python -m agents.A005_Market_Data_Intelligence.cli replay --data <folder> # measure the burst detector on 1 s kline zips
 ```
+Dashboard: `/market` (`dashboard/frontend/app/market/`) — click a coin to give it full data.
 
 ## Files
 | Path | Role |
 | --- | --- |
 | `data/market/live.json` | live snapshot, **overwritten** every second (never appended) |
-| `data/market/watchlist.json` | **read** only — operator-chosen extra symbols |
+| `data/market/selected.json` | read; written by the `/market` page |
+| `data/market/watchlist.json` | read; written by T01 (its symbol and open positions) |
 | `data/market/a005.lock` | single-instance lock (never written to) |
-| `memory/event_log/` | durable derived-event log (events only; raw ticks are never persisted) |
-| `config/a005.yaml` | thresholds, windows, cooldown |
+| `memory/event_log/` | derived events only; `bootstrap/prune.py` deletes relayed files older than 14 days |
+| `config/a005.yaml` | tier sizes, futures on/off, detector thresholds |
 
 ## Honest limits
-- Detector thresholds are unmeasured placeholders; no backtest has put either detector at `validated`.
-- "1 s" means about once a second: the snapshot tick is best-effort, and a stale snapshot
-  (`as_of` older than 5 s) must be treated as no data.
-- Binance public streams only; no private endpoints, keys, orders or wallets exist in this agent
-  (enforced by `tests/test_architecture_a005.py`).
-- `runtime_verified` stays `false` in the registry until a live run is verified.
+- Detector thresholds are unmeasured placeholders; no backtest has put either at `validated`.
+- Events cover only full-tier coins, so far fewer than before the two tiers.
+- A stale snapshot (`as_of` older than 5 s) must be treated as no data, whatever `feed.state` says.
+- Light 24 h change uses the stream's own 24 h open. Binance REST reports a slightly different one
+  (up to about 0.2 points on BTC, 0.7 on a fast coin, seen 2026-12-03).
+- Large orders of $100k+ list only the newest 10.
+- Contracts listed as `1000XXXUSDT` are shown per coin (price, book sizes, open interest); other
+  multipliers are not mapped.
+- Resting orders can be cancelled at any moment: `depth_profile` is not support or resistance.
+- `replay` has not been run on real history yet; BURST stays `implemented`. THIN cannot be replayed
+  (no public spot order-book history was found).
+- Public endpoints only; no keys, orders or wallets exist in this agent
+  (`tests/test_architecture_a005.py`).
+- The daemon is started by the desktop app or by hand; nothing else keeps it alive.
+- `runtime_verified` stays `false` in the registry: see `BUILD_LOG.md` for what is still unverified.

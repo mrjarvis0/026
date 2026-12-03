@@ -8,7 +8,8 @@ export const CHART_TFS = ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"
 export const pair = (symbol: string) => symbol.replace("/", "");
 
 const REST = "https://api.binance.com/api/v3";
-const WS = "wss://stream.binance.com:9443/stream";
+// tried in turn when one gives nothing; :9443 failed to connect from this network on 2026-11-29
+const WS = ["wss://data-stream.binance.vision/stream", "wss://stream.binance.com:443/stream"];
 
 type Kline = (string | number)[];
 const toCandle = (k: Kline): Candle => ({
@@ -43,7 +44,9 @@ export function connectBinance(
   onMsg: (stream: string, data: any) => void,
   onState: (s: LiveState) => void,
 ): () => void {
-  const url = `${WS}?streams=${streams.map((s) => `${pair(symbol).toLowerCase()}@${s}`).join("/")}`;
+  const query = `?streams=${streams.map((s) => `${pair(symbol).toLowerCase()}@${s}`).join("/")}`;
+  let endpoint = 0;
+  let got = false;
   let ws: WebSocket | null = null;
   let stopped = false;
   let tries = 0;
@@ -52,12 +55,14 @@ export function connectBinance(
 
   const open = () => {
     onState("connecting");
-    ws = new WebSocket(url);
+    got = false;
+    ws = new WebSocket(WS[endpoint] + query);
     ws.onopen = () => {
       tries = 0;
       lastMsg = Date.now();
     };
     ws.onmessage = (e) => {
+      got = true;
       lastMsg = Date.now();
       onState("live");
       const m = JSON.parse(e.data);
@@ -67,6 +72,7 @@ export function connectBinance(
     ws.onclose = () => {
       if (stopped) return;
       onState("offline");
+      if (!got) endpoint = (endpoint + 1) % WS.length;
       retry = setTimeout(open, Math.min(15000, 1000 * 2 ** tries++));
     };
     ws.onerror = () => ws?.close();

@@ -135,13 +135,13 @@ def test_librarian_records_a005_event_once(tmp_path, brain):
     from bootstrap.relays.a005 import to_envelope
     from bootstrap.wire import build_store
     live = build_store(tmp_path / "real.db")
-    env = to_envelope({"event_type": "VOLATILITY_BURST", "symbol": "BTC/USDT",
+    env = to_envelope({"event_type": "VOLUME_BURST", "symbol": "BTC/USDT",
                        "observed_at": "2026-11-04T10:00:05+00:00", "measured": {"volume_burst_z": 6.2},
                        "event_id": "evt_00000000000000a5"}, {})
     live.publish(env)
     assert run_once(live, brain).delivered == 1
     key = f"event:{env['event_id']}"
-    assert brain.read("markets", key, by="test")["type"] == "a005.market.volatility_burst"
+    assert brain.read("markets", key, by="test")["type"] == "a005.market.volume_burst"
     sqlite3.connect(tmp_path / "real.db").execute("UPDATE consumers SET cursor = 0").connection.commit()
     assert run_once(live, brain).delivered == 1                   # redelivered ...
     assert len(brain.history("markets", key)) == 1                # ... recorded once

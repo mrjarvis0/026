@@ -38,9 +38,9 @@ Isliye rules alag hain, aur inhe ek hi team me rakhne se collector standard ([01
 
 **Sabhi abhi sirf README hain** — na manifest, na registry, na code, na test. ([G-R-01](06-gap-register.md))
 
-## 4. Critical path: R team A005 par ruki hai
+## 4. Critical path: R team ko A005 se history chahiye
 
-Audit ke "intended feeds" ke hisaab se R01–R05 sabka input A005 (Market Data) hai, aur A005 me ek bhi `.py` nahi. **R ka koi bhi agent A005 se pehle banana bekaar hai** — wo chhoti synthetic data par chalega aur "validated" ban nahi sakta ([AGENTS.md](../../AGENTS.md) §10: backtest labelled window par).
+Audit ke "intended feeds" ke hisaab se R01–R05 sabka input A005 (Market Data) hai. A005 ab live data deta hai, par candle history save nahi karta; R agent ko backtest ke liye labelled history alag se chahiye ([AGENTS.md](../../AGENTS.md) §10). T03 ka `core/lab/data.py` downloader reuse karne par pehle socho.
 
 Salah ka order: A005 → R02/R05 (sirf OHLCV chahiye) → R03 (R02+R05 par tika) → R01/R04.
 

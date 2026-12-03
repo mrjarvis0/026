@@ -17,6 +17,7 @@ import yaml
 EVENT_LOG_DIR = Path(__file__).resolve().parents[1] / "memory" / "event_log"
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "a005.yaml"
 BUCKET_S = 300
+BURST_WINDOW_S = 300  # the history volume_burst_z is computed over
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
@@ -39,16 +40,14 @@ class EventDetector:
     episode, so it does not fire later while the condition keeps holding."""
 
     def __init__(self, cooldown_s: int = 300, burst_z: float = 5.0, thin_multiple: float = 3.0,
-                 min_samples: int = 300):
+                 min_samples: int = 300, min_spread_bps: float = 1.0):
         self.cooldown = timedelta(seconds=cooldown_s)
         self.burst_z = burst_z
         self.thin_multiple = thin_multiple
         self.min_samples = min_samples
+        self.min_spread_bps = min_spread_bps
         self._active: dict[tuple[str, str], bool] = {}
         self._last_fired: dict[tuple[str, str], datetime] = {}
-        # The snapshot row carries the median but not how many spread samples back it, so the
-        # detector counts its own observations (conservative: also a warm-up after restart).
-        self._spread_obs: dict[str, int] = {}
 
     def _edge(self, symbol: str, kind: str, holds: bool, now: datetime) -> bool:
         key = (symbol, kind)
@@ -65,21 +64,29 @@ class EventDetector:
     def detect(self, symbol: str, row: dict, now: datetime) -> list[dict]:
         out: list[dict] = []
 
-        def emit(kind: str, measured: dict) -> None:
-            out.append({"event_type": kind, "symbol": symbol, "observed_at": now.isoformat(),
-                        "measured": measured, "event_id": event_id(symbol, kind, now)})
+        def emit(kind: str, measured: dict, observed_window_s: int | None) -> None:
+            report = {"event_type": kind, "symbol": symbol, "observed_at": now.isoformat(),
+                      "measured": measured, "event_id": event_id(symbol, kind, now)}
+            if observed_window_s is not None:
+                report["observed_window_s"] = observed_window_s
+            out.append(report)
 
         z = row.get("volume_burst_z")
-        if self._edge(symbol, "VOLATILITY_BURST", z is not None and z >= self.burst_z, now):
-            emit("VOLATILITY_BURST", {"volume_burst_z": z})
+        if self._edge(symbol, "VOLUME_BURST", z is not None and z >= self.burst_z, now):
+            inputs = ("volume_recent_mean", "volume_base_mean", "volume_base_sd")
+            bars = row.get("bars_observed")
+            emit("VOLUME_BURST", {"volume_burst_z": z, **{k: row[k] for k in inputs if row.get(k) is not None}},
+                 None if bars is None else min(bars, BURST_WINDOW_S))
 
         spread, median = row.get("spread_bps"), row.get("spread_bps_median_15m")
-        thin = False
-        if spread is not None and median is not None and median > 0:  # median 0 = locked book, not thin
-            self._spread_obs[symbol] = self._spread_obs.get(symbol, 0) + 1
-            thin = self._spread_obs[symbol] >= self.min_samples and spread >= self.thin_multiple * median
+        samples = row.get("spread_samples") or 0
+        thin = (spread is not None and median is not None and median > 0  # median 0 = locked book
+                and samples >= self.min_samples
+                and spread >= self.thin_multiple * median
+                and spread >= self.min_spread_bps)
         if self._edge(symbol, "LIQUIDITY_THIN", thin, now):
-            emit("LIQUIDITY_THIN", {"spread_bps": spread, "spread_bps_median_15m": median})
+            emit("LIQUIDITY_THIN", {"spread_bps": spread, "spread_bps_median_15m": median,
+                                    "spread_samples": samples}, samples)
         return out
 
 

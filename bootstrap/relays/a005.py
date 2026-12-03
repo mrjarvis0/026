@@ -25,8 +25,12 @@ MANIFEST_PATH = _AGENT_DIR / "agent.yaml"
 SOURCE = "A005:feed"
 FUTURE_TOLERANCE_S = 5.0   # same rule as A005's own snapshot staleness
 FRESH_S = 10.0          # a live feed rewrites live.json every second; 10 s old is a stall
-EVENT_TYPES = {"VOLATILITY_BURST": "a005.market.volatility_burst", "LIQUIDITY_THIN": "a005.market.liquidity_thin"}
-DETECTOR_IDS = {"VOLATILITY_BURST": "DET-MKT-BURST-01", "LIQUIDITY_THIN": "DET-MKT-THIN-01"}
+# VOLATILITY_BURST was the old name of VOLUME_BURST: files written before the rename keep their type
+EVENT_TYPES = {"VOLUME_BURST": "a005.market.volume_burst", "VOLATILITY_BURST": "a005.market.volatility_burst",
+               "LIQUIDITY_THIN": "a005.market.liquidity_thin"}
+DETECTOR_IDS = {"VOLUME_BURST": "DET-MKT-BURST-01", "VOLATILITY_BURST": "DET-MKT-BURST-01",
+                "LIQUIDITY_THIN": "DET-MKT-THIN-01"}
+FULL_WINDOW_S = 300     # seconds of unbroken data both detectors need
 
 __all__ = ["EVENT_TYPES", "RelayResult", "to_envelope", "manifest_detector_maturity", "relay_once"]
 
@@ -46,8 +50,10 @@ def to_envelope(report: dict, detector_maturity: dict[str, str]) -> dict:
     measured, observed_at = _need(report, "measured"), _need(report, "observed_at")
     detector_id = DETECTOR_IDS[kind]
     data = {"symbol": symbol, "measured": measured}
-    if report.get("observed_window_s") is not None:      # only if A005 states it
-        data["observed_window_s"] = report["observed_window_s"]
+    window = report.get("observed_window_s")             # only if A005 states it
+    if window is not None:
+        data["observed_window_s"] = window
+    complete = isinstance(window, int) and window >= FULL_WINDOW_S
     return {
         "event_id": event_id,
         "type": EVENT_TYPES[kind],
@@ -63,7 +69,8 @@ def to_envelope(report: dict, detector_maturity: dict[str, str]) -> dict:
         "detector": {"id": detector_id, "maturity": detector_maturity.get(detector_id, "implemented"),
                      "ceiling": None},
         "confidence": None,                                # unmeasured thresholds: cannot be determined
-        "coverage": {"complete": True, "as_of": observed_at, "lag_s": None, "note": "live 1 s feed"},
+        "coverage": {"complete": complete, "as_of": observed_at, "lag_s": None,
+                     "note": "live 1 s feed" if window is not None else "observed window not recorded"},
         "evidence": [{"source": "binance.ws:kline_1s+depth20", "locator": f"symbol:{symbol}",
                       "retrieved_at": observed_at}],
         "untrusted": True,                                 # the symbol string comes from the exchange

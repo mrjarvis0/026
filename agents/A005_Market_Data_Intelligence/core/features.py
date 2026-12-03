@@ -62,7 +62,10 @@ def log_return(bars: Sequence[Bar1s], seconds: int) -> float | None:
 
 
 def realized_vol(bars: Sequence[Bar1s], seconds: int = 60) -> float | None:
-    """Stdev of 1 s log returns over the last `seconds` seconds; None if fewer than 10 returns."""
+    """Stdev of 1 s log returns over the last `seconds` seconds; None unless the whole window
+    was observed (and it holds at least 10 returns)."""
+    if len(bars) <= seconds:
+        return None
     w = bars[-(seconds + 1):]
     if any(b.close <= 0 for b in w):
         return None
@@ -70,15 +73,23 @@ def realized_vol(bars: Sequence[Bar1s], seconds: int = 60) -> float | None:
     return statistics.pstdev(rets) if len(rets) >= 10 else None
 
 
-def volume_burst_z(bars: Sequence[Bar1s], window: int = 300, recent: int = 5) -> float | None:
-    """z of the mean volume of the last `recent` bars vs the preceding history in `window`."""
+def volume_stats(bars: Sequence[Bar1s], window: int = 300,
+                 recent: int = 5) -> tuple[float, float, float, float] | None:
+    """(z, mean volume of the last `recent` bars, mean and stdev of the history before them in
+    `window`); z = (recent mean - history mean) / history stdev."""
     if recent < 1 or len(bars) < window or window - recent < 2:
         return None
     hist = [b.volume for b in bars[-window:-recent]]
     mean, sd = statistics.fmean(hist), statistics.pstdev(hist)
     if sd < 1e-9 * max(mean, 1e-12):  # constant history: the std is float noise, a z would be meaningless
         return None
-    return (statistics.fmean(b.volume for b in bars[-recent:]) - mean) / sd
+    now = statistics.fmean(b.volume for b in bars[-recent:])
+    return (now - mean) / sd, now, mean, sd
+
+
+def volume_burst_z(bars: Sequence[Bar1s], window: int = 300, recent: int = 5) -> float | None:
+    stats = volume_stats(bars, window, recent)
+    return stats[0] if stats else None
 
 
 def relative_strength(symbol_ret: float | None, btc_ret: float | None) -> float | None:
