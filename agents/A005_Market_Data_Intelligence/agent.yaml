@@ -4,7 +4,7 @@
 id: A005
 name: "Market Data Intelligence"
 version: 0.2.0
-status: partial              # two-tier spot + futures feed works; detectors unmeasured
+status: partial              # two-tier spot + futures feed works; no detector validated
 
 role: >
   Streams crypto market data from Binance public endpoints in two tiers: price and
@@ -17,7 +17,7 @@ role: >
 
 model:
   tier: none                 # deterministic features + rule-based detectors, no LLM
-  note: "stdlib urllib + websockets only; thresholds in config/a005.yaml (unmeasured placeholders)"
+  note: "stdlib urllib + websockets only; thresholds in config/a005.yaml"
 
 memory:                      # target brain namespaces; relay wiring in bootstrap/
   reads:  [global, entities, markets, projects.*]
@@ -36,7 +36,7 @@ invariants:
 
 evidence:
   detectors:
-    - { id: DET-MKT-BURST-01, maturity: implemented, note: "1 s volume burst z-score on entry, full-tier coins only; thresholds unmeasured (config/a005.yaml)" }
+    - { id: DET-MKT-BURST-01, maturity: implemented, note: "1 s volume burst z-score on entry, full-tier coins only; replayed 2026-12-04: at z>=5 15 % of events were followed by unusual volatility (base 6 %), see README" }
     - { id: DET-MKT-THIN-01,  maturity: implemented, note: "spread >= multiple of its 15 min median and >= an absolute floor, on entry; needs min_samples; thresholds unmeasured" }
   coverage_required_for_absence: true   # no live snapshot / too few samples -> no claim
 

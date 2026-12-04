@@ -4815,3 +4815,10 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Live cross-check against Binance REST (70+ checks): prices, 1 m volatility, volume baseline, 1 m trade flow, large trades, futures mark/funding/open interest/long-short, meter range all agree. The differences seen were timing, and the 24 h open differing between Binance's own socket and REST. The run ended early on a DNS failure; light tier and marks were re-checked afterwards.
 - Self-critique: investigated on one evening's market; liquidations, THIN and a real adapter cut were not re-tested; the 1000x bug had passed every earlier check because no 1000x coin was ever selected.
 - Open for the operator: burst replay on history (download needed), merge into main for the desktop app, autostart.
+
+## 2026-12-04 - A005: burst detector replayed on real history (data download approved by the operator; MINOR-FIX docs, comments, manifest note)
+- Download: 150 files, 261.3 MB, data.binance.vision spot 1 s klines (BTC ETH SOL XRP DOGE, 2026-10-29..11-27), all checksums matched, every day 86,400 rows. Git-ignored.
+- `cli replay` (label fixed in replay.py beforehand): held-out 9 days, z>=5 (live) 15.0 % hits of 3,693 events; z>=20 (chosen on train) 22.6 % of 469; base 6.2 %. Median/MAD worse. Recounted with separate pandas code for XRP and BTC: identical.
+- Decision not taken here: DET-MKT-BURST-01 stays `implemented` and `burst_z` stays 5. Promoting or retuning it is the operator's call; 77-85 % false and no comparison with a plain volatility rule.
+- Process: the first run was killed by a sleep and a restart; the run script (outside the repo) now saves each coin as it finishes.
+- Next: merge into main.

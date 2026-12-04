@@ -1,5 +1,5 @@
 # A005 Market Data Intelligence - detector and feed thresholds.
-# These are unmeasured placeholders (maturity: implemented); events carry the numbers,
+# Not validated (maturity: implemented; burst_z measured once, see README); events carry the numbers,
 # they claim nothing. Change a value here, not in code.
 burst_z: 5.0               # VOLUME_BURST when volume_burst_z >= this
 thin_spread_multiple: 3.0  # LIQUIDITY_THIN when spread_bps >= this * 15 min median spread

@@ -1,6 +1,6 @@
 """Derived market events: entry-edge detectors with cooldown, plus the durable event log.
 
-Detector maturity is `implemented`: thresholds are unmeasured placeholders (config/a005.yaml),
+Detector maturity is `implemented`, not validated (config/a005.yaml; BURST's record is in the README),
 so an event carries the numbers it was built from and claims nothing beyond them.
 All time is injected; nothing here reads the wall clock for detector logic.
 """

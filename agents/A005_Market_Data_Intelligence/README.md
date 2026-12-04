@@ -76,7 +76,7 @@ Dashboard: `/market` (`dashboard/frontend/app/market/`) — click a coin to give
 | `config/a005.yaml` | tier sizes, futures on/off, detector thresholds |
 
 ## Honest limits
-- Detector thresholds are unmeasured placeholders; no backtest has put either at `validated`.
+- No detector is `validated`. THIN's thresholds are unmeasured; BURST was measured once (below).
 - Events cover only full-tier coins, so far fewer than before the two tiers.
 - A stale snapshot (`as_of` older than 5 s) must be treated as no data, whatever `feed.state` says.
 - Light 24 h change uses the stream's own 24 h open. Binance REST reports a slightly different one
@@ -85,8 +85,16 @@ Dashboard: `/market` (`dashboard/frontend/app/market/`) — click a coin to give
 - Contracts listed as `1000XXXUSDT` are shown per coin (price, book sizes, open interest); other
   multipliers are not mapped.
 - Resting orders can be cancelled at any moment: `depth_profile` is not support or resistance.
-- `replay` has not been run on real history yet; BURST stays `implemented`. THIN cannot be replayed
-  (no public spot order-book history was found).
+- BURST replayed on real history (2026-12-04: 1 s klines, BTC ETH SOL XRP DOGE, 2026-10-29..11-27;
+  threshold chosen on the first 21 days, judged on the last 9). "Hit" = volatility of the next 60 s above
+  the trailing hour's 95th percentile (about 6.2 % of all seconds).
+  - Live setting `burst_z: 5`: 15.0 % of 3,693 events hit (12-20 % per coin), about 82 events per coin
+    per day.
+  - Chosen on train, `z >= 20`: 22.6 % of 469 events hit, about 10 per coin per day. Beats the base rate.
+  - So 77-85 % of events are followed by nothing unusual. It was not compared with a plain
+    recent-volatility rule, so much of the lift may just be volatility clustering. Median / MAD z was
+    worse (8.4 %). It stays `implemented`; the threshold is unchanged.
+- THIN cannot be replayed (no public spot order-book history was found).
 - Public endpoints only; no keys, orders or wallets exist in this agent
   (`tests/test_architecture_a005.py`).
 - The daemon is started by the desktop app or by hand; nothing else keeps it alive.

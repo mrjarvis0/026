@@ -6,6 +6,7 @@
 
 - **Last updated:** 2026-11-29
 - **Repo root:** `F:\026`
+- **A005 burst replay + merge (2026-12-04)** - detector measured on 30 days of 1 s data: 15 % hits at the live threshold (base 6 %), stays `implemented`. A005 v2 merged into `main`; this replaces every 'NOT merged' note about `feat/a005-v2` below. Open: autostart, real network cut, live paper exit (`runtime_verified` false).
 - **A005 check-up (2026-12-03)** - minute-ahead and just-started boom tests done: warnings are real (4-6x) but do not pay, onset is a coin toss (`research/improve/REPORT.md`). Fixed: 1000x futures book units, `doctor` now checks futures. Pushed on `feat/a005-v2`, NOT merged.
 - **Order book / liquidation recorder (2026-12-03, uncommitted)** - `research/improve/record.py` writes one row per coin per minute while it runs; nothing to judge before 90 good days (rules in research/improve/PLAN.md).
 - **A005 turbulence meter (2026-12-03, same branch, uncommitted)** - size of movement only: last 24 h range against the coin's own 730 days, with how often a 3 % move followed within 4 h. Checked on 10 coins 2023-2026 (levels rose every year; the stated % drifts). No event, nothing acts on it. See A005 README.
