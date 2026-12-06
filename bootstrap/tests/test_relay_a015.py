@@ -61,7 +61,8 @@ FILE_2 = "20261028T093002000000-000-okx.json"
 
 # ---- pure mapping ----------------------------------------------------------------------------
 
-@pytest.mark.parametrize("event_type", sorted(EVENT_TYPES))
+# the four market-diff kinds; the early-warning kinds are covered by test_relay_a015_signals.py
+@pytest.mark.parametrize("event_type", ["DELISTING", "NEW_LISTING", "PAIR_CHANGE", "STATUS_CHANGE"])
 def test_golden_envelope_for_each_type(event_type):
     env = to_envelope(report(event_type), {})
     assert env["type"] == EVENT_TYPES[event_type] and env["source"] == "A015"
@@ -188,7 +189,8 @@ def test_main_once_runs_and_flags_unseen_sources(tmp_path, monkeypatch, capsys):
     store = EventStore(db)
     # every polled A015 exchange plus A005:feed (Task 7) is never-seen -> one stale event each
     flagged = {e["data"]["source"] for e in store.read(types=["system.source.stale"])}
-    assert flagged == {f"A015:{e}" for e in cfg["a015_exchanges"]} | {"A005:feed"}
+    watched = {f"A015:{name}" for name, _, _ in relay.a015_watch_plan.sources()}
+    assert flagged == {f"A015:{e}" for e in cfg["a015_exchanges"]} | watched | {"A015:listen.gate", "A005:feed"}
     assert "published" in capsys.readouterr().out
 
 

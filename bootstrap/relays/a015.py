@@ -23,13 +23,34 @@ EVENT_TYPES = {
     "DELISTING": "a015.listing.delisted",
     "STATUS_CHANGE": "a015.market.status_changed",
     "PAIR_CHANGE": "a015.market.pair_changed",
+    "DELISTING_ANNOUNCED": "a015.delisting.announced",
+    "LISTING_ANNOUNCED": "a015.listing.announced",
+    "DELISTING_SCHEDULED": "a015.delisting.scheduled",
+    "RISK_TAG_CHANGED": "a015.market.risk_tag_changed",
+    "WALLET_STATUS_CHANGED": "a015.wallet.status_changed",
+    "DERIVATIVE_LISTING": "a015.derivative.listed",
+    "DERIVATIVE_DELISTING": "a015.derivative.delisted",
+    "LISTING_SCHEDULED": "a015.listing.scheduled",
+    "MAINTENANCE": "a015.exchange.maintenance",
 }
+_ANNOUNCEMENT_FIELDS = ("exchange", "symbol", "base", "scope", "title", "url", "announced_at", "effective_at",
+                        "effective_time_known", "stated_reason", "first_observation",
+                        "own_evidence")
 _DATA_FIELDS = {
     "NEW_LISTING": ("exchange", "symbol", "trading_pairs", "historical_context", "median_day_1_effect_pct"),
     "DELISTING": ("exchange", "symbol", "stated_reason", "historical_context", "median_crash_pct"),
     "STATUS_CHANGE": ("exchange", "symbol", "status_from", "status_to", "historical_context"),
     "PAIR_CHANGE": ("exchange", "symbol", "base_asset", "quote_asset", "pair_added", "pair_removed",
                     "historical_context", "median_effect_pct"),
+    "DELISTING_ANNOUNCED": _ANNOUNCEMENT_FIELDS,
+    "LISTING_ANNOUNCED": _ANNOUNCEMENT_FIELDS,
+    "DELISTING_SCHEDULED": ("exchange", "symbol", "effective_at", "first_observation"),
+    "RISK_TAG_CHANGED": ("exchange", "symbol", "tags_added", "tags_removed"),
+    "WALLET_STATUS_CHANGED": ("exchange", "symbol", "deposit_enabled", "withdraw_enabled", "previous"),
+    "DERIVATIVE_LISTING": ("exchange", "symbol", "base"),
+    "DERIVATIVE_DELISTING": ("exchange", "symbol", "base"),
+    "LISTING_SCHEDULED": ("exchange", "symbol", "effective_at", "first_observation"),
+    "MAINTENANCE": ("exchange", "title", "status", "starts_at", "ends_at", "first_observation"),
 }
 _NEEDS_BASE = ("NEW_LISTING", "DELISTING")
 
@@ -49,6 +70,27 @@ def _need(report: dict, key: str):
     return report[key]
 
 
+def _subject(exchange: str, symbol: str) -> str:
+    """A whole asset (announcement, tag, wallet) is not a market; a pair or contract is."""
+    return f"{'market' if '/' in symbol else 'asset'}:{exchange}:{symbol}"
+
+
+def _provenance(report: dict, exchange: str) -> tuple[str, str, str]:
+    """(evidence source, locator, coverage note) for the way this fact was observed."""
+    via = report.get("detected_via") or "structured-diff"
+    if via == "announcement-text":
+        return (f"announcement:{exchange}", report.get("url") or "unknown",
+                "newest announcement page only; token and date parsed from untrusted text")
+    if via.startswith("exchange-"):
+        name = report.get("source_name") or via
+        return (f"exchange-api:{exchange}", f"{name} after {report.get('old_snapshot_at') or 'first read'}",
+                f"public {via.removeprefix('exchange-')} data, whole list read")
+    market_type = report.get("market_type") or "spot"
+    count = "" if market_type != "spot" else f", {report.get('spot_markets', '?')} markets"
+    return (f"ccxt.fetch_markets:{exchange}", f"snapshot:{report.get('snapshot_digest') or 'unknown'}",
+            f"{market_type} only{count}")
+
+
 def to_envelope(report: dict, detector_maturity: dict[str, str]) -> dict:
     """Pure mapping of one A015 report to an envelope (spec section 6)."""
     kind = report.get("event_type")
@@ -64,26 +106,27 @@ def to_envelope(report: dict, detector_maturity: dict[str, str]) -> dict:
     data = {name: report.get(name) for name in _DATA_FIELDS[kind] if name in report}
     if kind in _NEEDS_BASE:
         data["base"] = base_of(symbol)
+    source, locator, note = _provenance(report, exchange)
+    announced = report.get("announced_at") if kind.endswith("_ANNOUNCED") else None
     return {
         "event_id": event_id,
         "type": EVENT_TYPES[kind],
         "schema_version": 1,
         "source": "A015",
-        "subject": f"market:{exchange}:{symbol}",
-        "event_time": None,                                   # a poll can only bound it
+        "subject": f"exchange:{exchange}" if kind == "MAINTENANCE" else _subject(exchange, symbol),
+        "event_time": announced,                              # known for an announcement; a poll can only bound it
         "event_window": {"from": old_at, "to": observed_at} if old_at else None,
         "observed_at": observed_at,
-        "known_at": None,
+        "known_at": announced,
         "trace_id": "trc_" + event_id[4:],
         "causation_id": None,
-        "detector": {"id": kind, "maturity": detector_maturity.get(kind, "implemented"), "ceiling": None},
+        "detector": {"id": kind, "maturity": detector_maturity.get(f"{kind}@{exchange}")
+                     or detector_maturity.get(kind, "implemented"), "ceiling": None},
         "confidence": None,                                   # A015 reports carry none: cannot be determined
-        "coverage": {"complete": True, "as_of": observed_at, "lag_s": None,
-                     "note": f"spot only, {report.get('spot_markets', '?')} markets"},
-        "evidence": [{"source": f"ccxt.fetch_markets:{exchange}",
-                      "locator": f"snapshot:{report.get('snapshot_digest') or 'unknown'}",
-                      "retrieved_at": observed_at}],
-        "untrusted": True,                                    # exchange-supplied strings (symbol, status, pairs)
+        "coverage": {"complete": not kind.endswith("_ANNOUNCED"), "as_of": observed_at,
+                     "lag_s": None, "note": note},
+        "evidence": [{"source": source, "locator": locator, "retrieved_at": observed_at}],
+        "untrusted": True,                                    # exchange-supplied strings (symbol, title, status)
         "data": data,
     }
 
@@ -91,16 +134,28 @@ def to_envelope(report: dict, detector_maturity: dict[str, str]) -> dict:
 def manifest_detector_maturity() -> dict[str, str]:
     from bootstrap.adapters import a015 as adapter
     detectors = (adapter.load_manifest().get("evidence") or {}).get("detectors") or []
-    return {d["id"]: d["maturity"] for d in detectors}
+    grades: dict[str, str] = {}
+    for detector in detectors:
+        only = detector.get("validated_for")
+        # a measurement made on one exchange never promotes another: "ID@exchange" carries the grade
+        grades[detector["id"]] = "implemented" if only else detector["maturity"]
+        for exchange in only or []:
+            grades[f"{detector['id']}@{exchange}"] = detector["maturity"]
+    return grades
 
 
 def _record_poll_health(store: EventStore, result: RelayResult, poll_status_path) -> None:
-    for exchange_id, st in poll_status.read_poll_status(poll_status_path).items():
+    status = poll_status.read_poll_status(poll_status_path)
+    # the push listener writes its own file beside the poller's
+    listen = Path(poll_status_path or poll_status.POLL_STATUS_FILE).with_name("listen_status.json")
+    status.update(poll_status.read_poll_status(listen))
+    for exchange_id, st in status.items():
         try:
             baseline = bool(st.get("baseline"))
             ok = bool(st["ok"]) and not baseline
             detail = ("baseline poll: a snapshot exists but no diff was checked" if baseline
-                      else (st.get("error") or f"ok, {st.get('spot_markets', '?')} spot markets"))
+                      else (st.get("error") or f"ok, {st.get('spot_markets', '?')} "
+                            f"{'messages' if exchange_id.startswith('listen.') else 'entries' if exchange_id.startswith('watch.') else 'spot markets'}"))
             store.record_health(f"A015:{exchange_id}", ok=ok, detail=detail,
                                 at=datetime.fromisoformat(st["polled_at"]))
             result.health_updated += 1

@@ -1,0 +1,6 @@
+type: a015.listing.announced
+schema_version: 1
+platform: false
+data:
+  required: {exchange: str, symbol: str, base: str, scope: str, title: str}
+  optional: {stated_reason: str, url: str, announced_at: str, effective_at: str, first_observation: bool, effective_time_known: bool, own_evidence: dict}

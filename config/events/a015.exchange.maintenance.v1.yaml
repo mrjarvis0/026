@@ -1,0 +1,6 @@
+type: a015.exchange.maintenance
+schema_version: 1
+platform: false
+data:
+  required: {exchange: str, title: str, status: str}
+  optional: {starts_at: str, ends_at: str, first_observation: bool}

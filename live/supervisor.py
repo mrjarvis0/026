@@ -70,10 +70,13 @@ _BUS_DEFAULTS = {"a015_exchanges": ["binance", "coinbase", "okx"], "a015_every_m
 A015_CLI = "agents.A015_Exchange_Listing_Delisting_Intelligence.cli"
 BUS_EVERY_MIN = 5             # relay + consume are two short subprocesses; A015 only produces every 15 min
 PRUNE_EVERY_MIN = 7 * 24 * 60  # retention: weekly
-JOB_NAMES = ("a001", "a002", "a003", "a015", "bus", "prune")
+OUTCOMES_EVERY_MIN = 60       # A015 price follow-up: only horizons that have matured are fetched
+FAST_EVERY_MIN = 2            # announcement lists only: early warning is worth a request or two a minute
+JOB_NAMES = ("a001", "a002", "a003", "a015", "a015watch", "a015fast", "a015listen", "a015outcomes", "bus", "prune")
 # Two lanes run in parallel threads: a long A001 ingest (up to RUN_TIMEOUT_SEC) must not delay the
 # 15-minute A015 poll past its stale window. Each lane owns disjoint state keys.
-LANES = {"slow": ("a002", "a003", "a001"), "fast": ("a015", "bus", "prune")}
+LANES = {"slow": ("a002", "a003", "a001", "a015outcomes"), "fast": ("a015", "a015watch", "a015listen", "bus", "prune"),
+         "quick": ("a015fast",)}     # its own lane: a 3-minute market poll must not delay a 2-minute check
 
 
 def load_bus_config(path: Path | None = None) -> dict:
@@ -98,20 +101,24 @@ def log(msg: str) -> None:
         pass
 
 
-def run(args: list[str], label: str, timeout: int = RUN_TIMEOUT_SEC, cwd: Path = REPO) -> bool:
-    """Run one agent command; log the outcome, never raise into the loop.
-    True only when it exited 0 — a non-zero exit, timeout or crash is a failure."""
+def _run_code(args: list[str], label: str, timeout: int = RUN_TIMEOUT_SEC, cwd: Path = REPO) -> int | None:
+    """Run one agent command and return its exit code (None: timeout or crash); never raises into the loop."""
     log(f"RUN {label}: {' '.join(args)}")
     try:
         p = subprocess.run([PY, "-m", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout)
         tail = (p.stdout or p.stderr or "").strip().splitlines()
         log(f"  {label} exit={p.returncode}" + (f" | {tail[-1]}" if tail else ""))
-        return p.returncode == 0
+        return p.returncode
     except subprocess.TimeoutExpired:
         log(f"  {label} TIMEOUT after {timeout}s")
     except Exception as exc:  # noqa: BLE001 - the loop must survive anything
         log(f"  {label} ERROR {type(exc).__name__}: {exc}")
-    return False
+    return None
+
+
+def run(args: list[str], label: str, timeout: int = RUN_TIMEOUT_SEC, cwd: Path = REPO) -> bool:
+    """True only when the command exited 0 — a non-zero exit, timeout or crash is a failure."""
+    return _run_code(args, label, timeout, cwd) == 0
 
 
 def a001_ingest() -> bool:
@@ -154,6 +161,43 @@ def a015_poll() -> bool:
     for exchange in load_bus_config()["a015_exchanges"]:
         args += ["--exchange", exchange]
     return run(args, "A015 poll")
+
+
+def a015_watch() -> bool:
+    """Announcements, scheduled delistings, risk tags, wallet status."""
+    return run([A015_CLI, "watch", "--partial-ok", "--skip-announcements"], "A015 watch")
+
+
+def a015_fast() -> bool:
+    """Announcement lists. Exit 10 means new events: carry them to the bus now, not at the next 5-minute cycle."""
+    code = _run_code([A015_CLI, "fast"], "A015 fast")
+    if code == 10:
+        bus_cycle()
+    return code in (0, 10)
+
+
+LISTEN_RECYCLE_S = 3600       # the listener ends itself hourly, so one left behind never lingers long
+_listener: subprocess.Popen | None = None
+
+
+def a015_listen() -> bool:
+    """Keep the long-running announcement listener up (it is not a job that finishes)."""
+    global _listener
+    if _listener is None or _listener.poll() is not None:
+        try:
+            _listener = subprocess.Popen(
+                [PY, "-m", A015_CLI, "listen", "--seconds", str(LISTEN_RECYCLE_S)], cwd=REPO,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            log("A015 listener started")
+        except Exception as exc:  # noqa: BLE001 - never let a lane die
+            log(f"  A015 listener not started: {type(exc).__name__}: {exc}")
+            return False
+    return True
+
+
+def a015_outcomes() -> bool:
+    return run([A015_CLI, "outcomes", "update"], "A015 outcomes")
 
 
 def bus_prune() -> bool:
@@ -338,6 +382,10 @@ def tick(state: dict, now: datetime, clock=lambda: datetime.now(UTC), lane: str 
             ("a003", A003_EVERY_MIN, lambda: a003_cycle()),
             ("a001", A001_EVERY_MIN, lambda: a001_ingest()),
             ("a015", A015_EVERY_MIN, lambda: a015_poll()),
+            ("a015watch", A015_EVERY_MIN, lambda: a015_watch()),
+            ("a015fast", FAST_EVERY_MIN, lambda: a015_fast()),
+            ("a015listen", 1, lambda: a015_listen()),
+            ("a015outcomes", OUTCOMES_EVERY_MIN, lambda: a015_outcomes()),
             ("bus", BUS_EVERY_MIN, lambda: bus_cycle()),
             ("prune", PRUNE_EVERY_MIN, lambda: bus_prune()))
     if lane:
@@ -388,6 +436,7 @@ def main() -> None:
 
     slow = threading.Thread(target=_lane_loop, args=(state, "slow"), daemon=True, name="lane-slow")
     slow.start()
+    threading.Thread(target=_lane_loop, args=(state, "quick"), daemon=True, name="lane-quick").start()
     _lane_loop(state, "fast")   # the main thread runs the fast lane; Ctrl+C lands here
 
 

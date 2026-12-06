@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from datetime import timezone
 
+from agents.A015_Exchange_Listing_Delisting_Intelligence.core import watch_plan as a015_watch_plan
 from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
 from bootstrap.relays import t01 as relay_t01
@@ -78,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
                 setattr(result, field, getattr(result, field) + getattr(extra, field))
             result.rejected = result.rejected + extra.rejected
         sources = [f"A015:{e}" for e in cfg["a015_exchanges"]]
+        sources += [f"A015:{name}" for name, _, _ in a015_watch_plan.sources()]
+        sources += ["A015:listen.gate"]
         max_age = cfg["a015_every_min"] * 60 * cfg["stale_factor"]
         newly_stale = monitor_once(store, sources, max_age)
         newly_stale += monitor_once(store, [relay_a005.SOURCE], cfg["a005_stale_s"])

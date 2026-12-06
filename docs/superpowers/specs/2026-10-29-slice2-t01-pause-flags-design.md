@@ -1,6 +1,9 @@
 # Slice 2 design — T01 entry pause flags (A015 -> bus -> T01)
 
-> **Status:** DRAFT, nothing built. T01 is the real-money agent, so this needs the operator's approval of the
+> **Update 2026-12-05:** S2a was built 2026-10-29; **S2b (the T01 reader) was approved by the operator and built
+> 2026-12-05**, as designed here. The text below is the original design.
+>
+> **Status then:** DRAFT, nothing built. T01 is the real-money agent, so this needs the operator's approval of the
 > whole document before any code (AGENTS.md section 9, funds boundary). **Date:** 2026-10-29.
 > **Builds on:** `2026-10-28-phase1-event-bus-design.md` (section 12, Slice 2), ADR-0005.
 > **Operator decision already taken (2026-10-28):** T01 may act on A015 events at the `implemented` bar,

@@ -104,12 +104,12 @@ agents:
     dir: agents/A015_Exchange_Listing_Delisting_Intelligence
     manifest: agents/A015_Exchange_Listing_Delisting_Intelligence/agent.yaml
     name: "Exchange Listing/Delisting Intelligence"
-    domain: "CEX listing/delisting/pair-status events — CCXT poll-diff across 17 exchanges"
+    domain: "CEX listing/delisting/restriction events — market-list diff, announcements, schedules, tags, wallets; price outcomes"
     status: partial
     trust: 1
     enabled: true
     kernel_wired: true            # SP-4: bus adapter + manifest-scoped brain view + gate, tested (bootstrap/adapters/a015.py)
-    runtime_verified: true        # 2026-10-28 — 37 agent tests pass (fake exchange; no live poll run); cli doctor + demo OK
+    runtime_verified: true        # 2026-12-06 — 161 agent tests; live: 15-16 of 17 exchanges, watch sources, Gate WebSocket, relay -> librarian
     execution_agent: false
     origin: "Built in Hermes; rebuilt + registered + kernel-wired in 026 2026-09-21 (38 MB runtime snapshot excluded)"
 

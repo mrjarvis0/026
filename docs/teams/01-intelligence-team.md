@@ -33,7 +33,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 | **News / social** | `A002` News | substantial; narratives + learning loop | bus relay (Slice 3, narrative ka natural key pehle) |
 | | `A004` Social Sentiment | README-only | borderline — niche dekho |
 | **Market / exchange** | `A005` Market Data | built (partial) | spot + USDT perpetuals, `/market` page |
-| | `A015` Listing/Delisting | partial; bus par producer | bybit network se unreachable (STALE); text-feeds |
+| | `A015` Listing/Delisting | partial; bus par producer (11 event types); outcomes measure karta hai | sirf DELISTING_ANNOUNCED (Binance) validated; Telegram, Bybit announcements, Bitstamp network se unreachable |
 | | `A017` Derivatives/Leverage | README-only | borderline — niche dekho |
 | **Macro / public** | `A006` Macro/Econ | manifest-only | pehla real source (LuxAlgo COT/Fed) |
 | | `A007` Public-Record | partial; MOCK-only | live MCP fetch + CLI |

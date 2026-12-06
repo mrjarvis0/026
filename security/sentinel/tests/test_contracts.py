@@ -68,4 +68,4 @@ def test_real_fleet_a015_contracts_pass():
     report = run_sentinel(ROOT, only="A015")
     [a015] = report.agents
     [contracts] = [c for c in a015.checks if c.check == "contracts"]
-    assert contracts.verdict == Verdict.PASS and "4" in contracts.summary
+    assert contracts.verdict == Verdict.PASS and "13 produced" in contracts.summary
