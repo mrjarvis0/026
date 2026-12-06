@@ -29,6 +29,7 @@ coinbase:
 
 okx:
   ccxt_id: okx
+  market_types: [spot, swap]      # ccxt would also load thousands of option markets (gate: 134 s)
   phase: 2
   poll_interval_s: 60
   has_native_text_feed: false
@@ -45,6 +46,8 @@ kraken:
 
 gate:
   ccxt_id: gate
+  market_types: [spot]            # gate's /futures/usdt/contracts alone takes ~93 s from here (measured 2026-12-06),
+                                  # and spot + perpetual listings are watched on the other exchanges
   phase: 2
   poll_interval_s: 30
   has_native_text_feed: true      # official WebSocket announcement stream (§4.2)

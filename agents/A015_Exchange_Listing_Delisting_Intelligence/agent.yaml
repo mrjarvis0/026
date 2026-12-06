@@ -4,14 +4,14 @@
 
 id: A015
 name: "Exchange Listing/Delisting Intelligence"
-version: 0.1.0
-status: partial              # detectors + tests + CLI work offline; live poll + text-feeds not yet verified/built
+version: 0.2.0
+status: partial              # live-verified; only DELISTING_ANNOUNCED (Binance) is validated
 
 role: >
-  Detects exchange listing / delisting / trading-pair status-change events across
-  17 centralized exchanges via a unified CCXT poll-diff, and reports them as
-  canonical, timestamped facts with evidence-gated historical context — never a
-  buy/sell signal. Same epistemic posture as A001/A002.
+  Detects that a market is arriving, leaving or being restricted on centralized
+  exchanges (market-list diff, announcements, scheduled removals, risk tags,
+  wallet switches), reports each as a sourced, timestamped fact, and measures the
+  price afterwards — never a buy/sell signal. Same epistemic posture as A001/A002.
 
 model:
   tier: none                 # deterministic diff + rule-based detectors, no LLM
@@ -42,6 +42,18 @@ evidence:
     - { id: STATUS_CHANGE, maturity: implemented, note: "HALT/BREAK; only where has_fetch_status (8 exchanges)" }
     - { id: PAIR_CHANGE,   maturity: implemented, note: "snapshot-aware; pair add/remove on an already-listed base" }
     - { id: ANNOUNCED_LISTING, maturity: implemented, note: "earliest-detection: announced but not yet listed (OKX/Binance free announcement feeds); days_since_announcement + stale flag" }
+    # Promoted 2026-12-06 by the operator, for Binance only. Measured with `cli evaluate --pages 8`:
+    # 160 announcements, 583 claims (54 assets, 529 pairs), 583 confirmed, 0 wrong, 0 unverifiable.
+    # That is precision only; missed delistings (recall) are not measured. Other exchanges stay implemented.
+    - { id: DELISTING_ANNOUNCED,   maturity: validated, validated_for: [binance], note: "spot removal announced (Binance/OKX/KuCoin/Bitget/Gate); parsed from untrusted text" }
+    - { id: LISTING_ANNOUNCED,     maturity: implemented, note: "spot listing announced (Binance/OKX)" }
+    - { id: DELISTING_SCHEDULED,   maturity: implemented, note: "future removal time in the exchange's own market record (OKX/Bitget/Gate)" }
+    - { id: RISK_TAG_CHANGED,      maturity: implemented, note: "Binance Monitoring tag, Gate/KuCoin ST flag added or removed" }
+    - { id: WALLET_STATUS_CHANGED, maturity: implemented, note: "deposit or withdrawal switched on/off (Binance/Gate/KuCoin/Bitget/Coinbase)" }
+    - { id: DERIVATIVE_LISTING,    maturity: implemented, note: "perpetual future appears or resumes" }
+    - { id: DERIVATIVE_DELISTING,  maturity: implemented, note: "perpetual future leaves or stops being active" }
+    - { id: LISTING_SCHEDULED,     maturity: implemented, note: "future open time in the exchange's own market record (OKX/Bitget/Gate/KuCoin)" }
+    - { id: MAINTENANCE,           maturity: implemented, note: "maintenance window appears or changes (Coinbase/Kraken/Gemini status pages, OKX, Binance)" }
   coverage_required_for_absence: true   # pair-change needs snapshots; no snapshot -> no claim
 
 # Event types this agent's facts become on the bus (published by bootstrap/relays/a015.py, never by
@@ -51,6 +63,15 @@ produces:
   - {type: a015.listing.delisted,      schema_version: 1}
   - {type: a015.market.status_changed, schema_version: 1}
   - {type: a015.market.pair_changed,   schema_version: 1}
+  - {type: a015.delisting.announced,   schema_version: 1}
+  - {type: a015.listing.announced,     schema_version: 1}
+  - {type: a015.delisting.scheduled,   schema_version: 1}
+  - {type: a015.market.risk_tag_changed, schema_version: 1}
+  - {type: a015.wallet.status_changed, schema_version: 1}
+  - {type: a015.derivative.listed,     schema_version: 1}
+  - {type: a015.derivative.delisted,   schema_version: 1}
+  - {type: a015.listing.scheduled,     schema_version: 1}
+  - {type: a015.exchange.maintenance,  schema_version: 1}
 
 charter: |
   - Facts, not advice. Report the event + historical context; never buy/sell.

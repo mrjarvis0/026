@@ -186,3 +186,24 @@ def test_cli_poll_logs_events_and_flags_failures(snap_dir, monkeypatch, tmp_path
     assert [e["event_type"] for e in events] == ["DELISTING"]
     serve(monkeypatch, exc=RuntimeError("down"))
     assert cli.poll(None, ["binance"]) == 1                      # a failed exchange is not a success
+
+
+# --- fetching only what is used: Gate loaded 3,832 option markets one request at a time (134 s) ------------
+
+def test_exchanges_that_list_thousands_of_options_are_asked_for_spot_and_swap_only(monkeypatch):
+    seen = {}
+
+    class FakeCcxt:
+        def __getattr__(self, name):
+            def make(config):
+                seen[name] = config
+                return object()
+            return make
+
+    monkeypatch.setitem(__import__("sys").modules, "ccxt", FakeCcxt())
+    poller._init_exchange("gate")
+    poller._init_exchange("binance")
+    assert seen["gate"]["options"] == {"fetchMarkets": {"types": ["spot"]}}      # gate's futures list takes ~93 s
+    poller._init_exchange("okx")
+    assert seen["okx"]["options"] == {"fetchMarkets": {"types": ["spot", "swap"]}}
+    assert "options" not in seen["binance"]            # untouched where the default is already cheap

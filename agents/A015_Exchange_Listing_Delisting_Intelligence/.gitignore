@@ -11,3 +11,8 @@ reports/*
 __pycache__/
 *.pyc
 memory/poll_status.json
+memory/state/
+memory/outcomes.json
+memory/listen_status.json
+memory/board_history.jsonl
+memory/history/

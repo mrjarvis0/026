@@ -74,3 +74,22 @@ The agent satisfies the core requirements: it detects exchange listing/delisting
 **Goal Status**: The agent has been built from scratch, verified with live data, and the detector pipeline is complete. Remaining work involves production hardening and extensions as outlined above, but the core intelligent agent is functional.
 
 **Next Action**: You may run `tools/run_full_demo.py` again to see live output, or extend the agent with text-feeds and event logging as desired.
+---
+
+# 2026-12-04 — A015 v2: early warning and measured outcomes (branch `feat/a015-v2`)
+
+The summary above describes the first Hermes build (2026-09) and is kept as history; several of its "next
+steps" (event log, text feeds) are done. Current behaviour: `README.md`. Full entry: root `BUILD_LOG.md`.
+
+Built: announcement feeds rewritten; state watcher (announcements, scheduled removals, risk tags, wallets);
+perpetual futures; price outcome tracker with Binance delisting backfill; `where`, `doctor --live`,
+`watch`, `outcomes`. Fixed: halts invisible outside Binance-style `status`; broken Binance announcement URL
+that looked like "nothing"; `pending` noise; unicode console crash; reused event ids when a list recurred.
+
+2026-12-05: events calendar, maintenance and scheduled listings, Gate push feed, article reading, accuracy
+check and maturity-gated alerts; platform side gives T01 its pause flags. Detail: root `BUILD_LOG.md`.
+
+2026-12-06 (round 3): fast check, own-measured annotation, warning board, delisting follow-up table, listing
+backfill, `events --mine`, parser watchdog with golden articles, file locks. Detail: root `BUILD_LOG.md`.
+
+2026-12-06 (final audit): lanes run concurrently for real, poll 243 s -> 56 s (Gate/OKX market types), two CLI bugs fixed, accuracy re-measured (583/583). Detail: root `BUILD_LOG.md`.

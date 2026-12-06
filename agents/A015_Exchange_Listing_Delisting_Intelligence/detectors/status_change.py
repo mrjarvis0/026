@@ -1,41 +1,44 @@
-"""SUPPORT_CHANGE / MAINTENANCE_HALT — a symbol flips to HALT/BREAK.
+"""SUPPORT_CHANGE / MAINTENANCE_HALT — a market's own state field moves into a halted state.
 
-Only fires for exchanges whose CCXT impl exposes fetchStatus (README §4.2) — read
-from config (`has_fetch_status`), not a hard-coded list. No price-impact annotation:
-this is a fleet-internal risk/ops signal (e.g. tells A013 to skip that pair now).
+The state lives under a different key on every exchange (``status`` on Binance/Coinbase/Bitget, ``state``
+on OKX, ``trade_status`` on Gate, ``enableTrading`` on KuCoin). It is part of the market list, so it needs
+no extra API: the old gate on ``has_fetch_status`` (the exchange *system* status endpoint) hid halts on
+Gate, Coinbase and Bitget and was removed. No price-impact annotation: a risk/ops fact.
 """
 from __future__ import annotations
 
-from ..core import config_loader as cfg
 from ..core.report import base_report
 
-_HALT_BREAK = {"halt", "break"}
+_HALTED = {"halt", "break", "suspend", "delisted", "untradable", "offline"}
+_STATE_KEYS = ("status", "state", "trade_status", "tradingStatus")
 
 
-def _status_of(market: dict) -> str | None:
+def status_of(market: dict) -> str | None:
+    """The exchange's own word for the market's state; None when it does not say."""
     if not isinstance(market, dict):
         return None
-    if market.get("status") is not None:
-        return market["status"]
-    info = market.get("info") or {}
-    return info.get("status") or info.get("tradingStatus")
+    info = market.get("info") if isinstance(market.get("info"), dict) else {}
+    for source, keys in ((market, ("status",)), (info, _STATE_KEYS)):
+        for key in keys:
+            if source.get(key) not in (None, ""):
+                return str(source[key])
+    if isinstance(info.get("enableTrading"), bool):
+        return "TRADING" if info["enableTrading"] else "HALT"
+    return None
 
 
 def detect_status_change(changes: list[dict]) -> list[dict]:
     reports = []
     for change in changes:
-        if change.get("change_type") != "changed":
+        if change.get("change_type") != "changed" or not change.get("exchange"):
             continue
-        exchange_id = change.get("exchange")
-        if not exchange_id or not cfg.has_fetch_status(exchange_id):
+        old_status = status_of(change.get("old_value") or {})
+        new_status = status_of(change.get("new_value") or {})
+        if not new_status or new_status.lower() not in _HALTED:
             continue
-        old_status = _status_of(change.get("old_value") or {})
-        new_status = _status_of(change.get("new_value") or {})
-        if not new_status or str(new_status).lower() not in _HALT_BREAK:
-            continue
-        if old_status is not None and str(old_status).lower() == str(new_status).lower():
+        if old_status is not None and old_status.lower() == new_status.lower():
             continue   # already in that state: another field changed, this is not a status transition
-        report = base_report("STATUS_CHANGE", exchange_id, change.get("symbol"))
+        report = base_report("STATUS_CHANGE", change["exchange"], change.get("symbol"))
         report.update({
             "status_from": old_status,
             "status_to": new_status,

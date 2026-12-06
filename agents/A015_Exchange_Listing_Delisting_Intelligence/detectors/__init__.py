@@ -13,12 +13,14 @@ __all__ = [
 
 
 def run_all(changes: list[dict], old_snapshot: dict | None = None,
-            new_snapshot: dict | None = None) -> dict[str, list[dict]]:
+            new_snapshot: dict | None = None, evidence=None) -> dict[str, list[dict]]:
     """Run every detector over one diff. Passing both snapshots keeps the four
     detectors mutually exclusive (a pair add/remove is not also a listing/delisting)."""
     return {
         "NEW_LISTING": detect_new_listing(changes, old_snapshot),
-        "DELISTING": detect_delisting(changes, new_snapshot=new_snapshot),
+        "DELISTING": detect_delisting(
+            changes, new_snapshot=new_snapshot,
+            own_evidence=(lambda exchange: evidence("DELISTING_ANNOUNCED", exchange)) if evidence else None),
         "STATUS_CHANGE": detect_status_change(changes),
         "PAIR_CHANGE": detect_pair_change(changes, old_snapshot, new_snapshot),
     }

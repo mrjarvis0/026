@@ -28,7 +28,7 @@ delisting:
 
 status_change:
   enabled: true
-  # Only active for exchanges where fetchStatus=True (see exchanges.yaml)
+  # Every polled exchange: the state is a field of the market list, not the system-status API
   # Confidence is always medium for this detector (it's a structural fact, not price impact)
   confidence: medium
 

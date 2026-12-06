@@ -1,0 +1,11 @@
+# State watch sources (`cli watch`): what to read from whom. Every entry is public and keyless and was
+# reachable from the operator's machine on 2026-12-04. Remove an exchange here to stop watching it.
+# (Bybit is unreachable from that network; OKX wallet status needs an API key.)
+announcement_delisting: [binance, okx, kucoin, bitget]
+announcement_listing: [binance, okx, kucoin, bitget]
+schedule: [okx, bitget, gate]
+listing_schedule: [okx, bitget, gate, kucoin]     # market records with a future open time
+risk_tag: [binance, gate, kucoin]
+wallet: [binance, gate, kucoin, bitget, coinbase]
+# status pages / system status (binance only says "under maintenance now")
+maintenance: [coinbase, kraken, gemini, okx, binance]

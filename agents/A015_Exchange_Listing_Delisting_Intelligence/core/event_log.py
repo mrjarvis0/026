@@ -29,8 +29,9 @@ def append_events(exchange_id: str, reports: list[dict], old_digest: str,
         return None
     directory = Path(log_dir) if log_dir else EVENT_LOG_DIR
     directory.mkdir(parents=True, exist_ok=True)
-    stamped = [{**r, "event_id": event_id(old_digest, exchange_id, r.get("event_type", ""),
-                                          r.get("symbol"))} for r in reports]
+    # a report may name its own identity basis (an announcement id), else the diffed snapshot is the basis
+    stamped = [{**r, "event_id": event_id(r.get("id_basis") or old_digest, exchange_id,
+                                          r.get("event_type", ""), r.get("symbol"))} for r in reports]
     ts = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%S%f")
     seq = 0
     path = directory / f"{ts}-{seq:03d}-{exchange_id}.json"

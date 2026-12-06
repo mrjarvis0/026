@@ -1,12 +1,9 @@
-"""Tests for the ANNOUNCED_LISTING (pending) detector + title token extraction.
+"""Tests for the ANNOUNCED_LISTING (pending) detector (title parsing: test_announcements.py).
 Deterministic — no network (announcements are injected)."""
 from datetime import datetime, timezone
 
 from agents.A015_Exchange_Listing_Delisting_Intelligence.detectors.pending_listing import (
     detect_pending_listings,
-)
-from agents.A015_Exchange_Listing_Delisting_Intelligence.tools.text_feeds.announcements import (
-    extract_tokens,
 )
 
 _NOW = datetime(2026, 9, 21, tzinfo=timezone.utc)
@@ -46,15 +43,6 @@ def test_missing_announce_date_gives_none_age_not_stale():
     assert r["days_since_announcement"] is None and r["is_stale"] is False
 
 
-def test_extract_tokens_parenthesised_and_bare():
-    assert "FOO" in extract_tokens("Binance Will List Foobar (FOO)")
-    assert set(extract_tokens("OKX to list PONSUSD, RAYUSD X-Perps")) >= {"PONS", "RAY"}
-    assert extract_tokens("OKX to list perpetual futures for AKE crypto") == ["AKE"]
-    assert "USDC" not in extract_tokens("OKX to list USDC trading pairs for xAAPL")
-
-
-def test_extract_tokens_ignores_non_listing_service_titles():
-    # "Will Add X on Earn / VIP Loan / Margin" is not a trading listing -> no ticker guessed
-    # (this is the fix for the "VIP" false positive seen on live Binance data)
-    assert extract_tokens("Binance Will Add Foo on Earn, Buy Crypto, VIP Loan & Margin") == []
-    assert extract_tokens("Binance Will Add Something on Simple Earn Flexible") == []
+def test_ticker_case_never_makes_a_listed_coin_look_pending():
+    # live 2026-12-04: OKX announced "xANT"; the market list calls it XANT
+    assert detect_pending_listings([_ann("okx", ["xANT"])], {"okx": {"XANT"}}, now=_NOW) == []
