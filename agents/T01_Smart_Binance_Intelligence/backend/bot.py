@@ -8,7 +8,7 @@ from backend import config
 from backend.analysis import indicators, signals
 from backend.data import collector, database as db, market_source
 from backend.strategy import engine, reflection
-from backend.safety import circuit_breaker
+from backend.safety import circuit_breaker, pause_flags
 from backend.trading.paper_engine import PaperEngine
 from backend.trading.real_engine import RealEngine
 
@@ -375,7 +375,10 @@ class TradingBot:
         try:
             # positions are re-read inside the lock: one the exit loop just closed is gone
             async with self._trade_lock:
-                if allowed and signal.action == "buy":
+                paused = pause_flags.reason(self.symbol) if allowed and signal.action == "buy" else None
+                if paused:
+                    self.log("info", f"[{tag}] [PAUSED] BUY {self.symbol} skipped: {paused}")
+                elif allowed and signal.action == "buy":
                     # Tag the entry with its loss-attribution context so reflection can
                     # later say WHY it lost; stop_mult carries any reflection-widened stop.
                     meta = {

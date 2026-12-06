@@ -28,3 +28,10 @@ def _no_t03_import_leak(monkeypatch):
         del sys.modules[k]
     sys.modules.update(core_before)
     sys.path[:] = path_before
+
+
+@pytest.fixture(autouse=True)
+def _isolated_pause_flags(tmp_path, monkeypatch):
+    """The real data/risk/pause_flags.json must never decide a test's outcome."""
+    from backend import config
+    monkeypatch.setattr(config, "PAUSE_FLAGS_PATH", tmp_path / "pause_flags.json")
