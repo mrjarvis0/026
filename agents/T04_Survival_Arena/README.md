@@ -10,7 +10,11 @@ shared blackboard, or returns a bad action is killed and diaried.
 ## Honest limits
 - Survival is not skill. Nothing here is validated edge; the T03 lab must re-test survivors.
 - Fills at the bar close, fee 0.1 % per side, **no slippage**: real results would be worse.
-- The "sandbox" is copies + audit, not a jail: a strategy doing `import os` is not stopped.
+- Equity = cash + what selling the open position now would pay (exit fee included).
+- No buy-and-hold baseline yet, so "in profit" is not compared with simply holding BTC.
+- The "sandbox" is copies + audit, not a jail: a strategy doing `import os`, patching other
+  modules, or looping forever is not stopped. Rewrites of the wallet class, strategy tables and
+  fee math are detected, undone and the bot killed.
   Only authored strategies may run here.
 - Not built yet: evolution, bots reading the shared consensus, A-series signals, live feed,
   1000-bot scale, dashboard, auto-start, fleet registration.

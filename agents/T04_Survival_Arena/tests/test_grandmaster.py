@@ -21,7 +21,7 @@ def test_wallet_tamper_flagged():
     w = Wallet()
     before = w.snapshot()
     w.cash += 100
-    assert audit("hold", "x", "x", before, w.snapshot()) == "tamper:wallet"
+    assert audit("hold", "x", "x", before, w.snapshot()) == "tamper:wallet:cash"
 
 
 def test_negative_cash_flagged():

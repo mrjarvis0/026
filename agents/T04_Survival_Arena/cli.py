@@ -38,18 +38,18 @@ def main(argv: list[str] | None = None) -> int:
     res = Arena(args.csv, store, population=args.bots, seed=args.seed).run(args.bars, args.seed_cheaters)
     print(f"bars {res['ticks']} | alive {res['alive']} | dead {res['dead']} | "
           f"cheaters killed {res['killed']} | closed trades {res['trades']}")
-    print("\nLeaderboard (top 10, started at 1000, PAPER - survival is not proof of skill)")
+    print(f"\nLeaderboard (top 10, started at {res['start']:.0f}, PAPER - survival is not proof of skill)")
     for r in res["leaderboard"][:10]:
         print(f"  {r['bot_id']}  {r['strategy']:<15} equity {r['equity']:>8.2f}  "
-              f"trades {r['trades']:>4}  fees {r['fees']:>7.2f}")
-    up = sum(r["equity"] > 1000 for r in res["leaderboard"])
+              f"trades {r['trades']:>4}  fees {r['fees']:>7.2f}{'  (holding)' if r['open'] else ''}")
+    up = sum(r["equity"] > res["start"] for r in res["leaderboard"])
     print(f"  in profit: {up} of {args.bots + len(args.seed_cheaters)}")
     print("\nWhy trades ended")
     for cause, n in sorted(res["causes"].items(), key=lambda x: -x[1]):
         print(f"  {n:>6}  {cause}")
     for kind in ("cheat", "death"):
         print(f"\nLast {kind} entries")
-        for r in store.diary(kind=kind, limit=3):
+        for r in store.diary(kind=kind, limit=3, source=res["source"]):
             print(f"  {r['ts']}  {r['bot_id']} ({r['strategy']}): {r['detail']}")
     print(f"\nDiary saved in {args.db}")
     return 0

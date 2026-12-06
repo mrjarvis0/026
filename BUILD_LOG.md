@@ -4822,3 +4822,12 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Decision not taken here: DET-MKT-BURST-01 stays `implemented` and `burst_z` stays 5. Promoting or retuning it is the operator's call; 77-85 % false and no comparison with a plain volatility rule.
 - Process: the first run was killed by a sleep and a restart; the run script (outside the repo) now saves each coin as it finishes.
 - Next: merge into main.
+
+## 2026-12-06 - T04 Survival Arena, slices 1-2 (BUILD-NEW agents/T04_Survival_Arena/, docs/superpowers/{specs,plans}; data correction none)
+- Goal: operator asked for a survive-or-die bot arena with a cheat-catching grandmaster; approved 50 bots first, 1000 paper each, paper only.
+- Built test-first: wallet (fee math copied from T01), diary store, 5 strategies + 4 deliberate cheaters, grandmaster, replay loop, CLI.
+- Independent review: no Critical; fixed hostile return / SystemExit crashing the run, class/table/fee patching, infinite price, equity ignoring the exit fee, silent loss of diary rows on interrupt, old runs' cheats shown as current.
+- Verified: 39 T04 tests, 51 platform tests; same result twice; 35 flat bots reconcile exactly with the diary (14 held a trade). Real replay of 2880 bars: 0 of 54 in profit.
+- Self-critique: fragile - sandbox is copies + audit only (import os, other module globals, hangs are not stopped); fills at the decision close, no slippage; assumed - death floor 500; untested - live feed, long replays, 1000 bots (about 1 s per bar), crash mid-run keeps only flushed rows.
+- Open for the operator: merge; what survival means when every bot loses (breeding rule for evolution); register T04 in the fleet table/registry (sentinel does not scan it yet).
+- Next session: plan slice 3 (evolution + bots reading the shared consensus).

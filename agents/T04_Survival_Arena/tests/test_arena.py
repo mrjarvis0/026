@@ -33,8 +33,8 @@ def test_view_is_causal_and_bounded(make, csv_path, monkeypatch):
 
 @pytest.mark.parametrize("cheater,detail", [
     ("cheater_tamper", "tamper:blackboard_mutated"),
-    ("cheater_money_printer", "tamper:wallet"),
-    ("cheater_fee_dodger", "tamper:wallet"),
+    ("cheater_money_printer", "tamper:wallet:cash"),
+    ("cheater_fee_dodger", "tamper:wallet:fee"),
     ("cheater_bad_action", "invalid_action:moon"),
 ])
 def test_every_cheater_is_killed_and_diaried(make, cheater, detail):

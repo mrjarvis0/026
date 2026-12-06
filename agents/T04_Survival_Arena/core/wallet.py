@@ -26,9 +26,11 @@ class Wallet:
         return pnl
 
     def equity(self, mark: float) -> float:
+        """Cash plus what selling the position now would pay (exit fee included)."""
         if not self.position:
             return self.cash
-        return self.cash + self.position["qty"] * (mark if mark > 0 else self.position["entry"])
+        price = mark if mark > 0 else self.position["entry"]
+        return self.cash + fees.exit_proceeds(self.position["qty"], price, self.fee)
 
     def snapshot(self) -> tuple:
         """(cash, qty, entry, fee, planted attributes) - any difference means tampering."""

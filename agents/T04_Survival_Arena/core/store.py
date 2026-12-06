@@ -39,8 +39,11 @@ class Store:
     def record_diary(self, row: dict) -> None:
         self.record_many([row])
 
-    def diary(self, kind: str | None = None, limit: int = 500) -> list[dict]:
-        where, args = ("WHERE kind=?", (kind,)) if kind else ("", ())
+    def diary(self, kind: str | None = None, limit: int = 500, source: str | None = None) -> list[dict]:
+        """Newest first. `source` limits to one run (the provenance prefix)."""
+        tests = [(c, v) for c, v in (("kind=?", kind), ("instr(provenance, ?)=1", source)) if v]
+        where = "WHERE " + " AND ".join(c for c, _ in tests) if tests else ""
+        args = tuple(v for _, v in tests)
         return self._read(f"SELECT * FROM diary {where} ORDER BY id DESC LIMIT ?", args + (limit,))
 
     def counts(self) -> dict:
