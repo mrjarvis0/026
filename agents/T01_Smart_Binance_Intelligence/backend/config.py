@@ -106,6 +106,9 @@ _MARKET_DIR = BASE_DIR.parents[1] / "data" / "market"   # <repo root>/data/marke
 MARKET_SNAPSHOT_PATH = Path(os.getenv("MARKET_SNAPSHOT_PATH") or _MARKET_DIR / "live.json")
 MARKET_WATCHLIST_PATH = Path(os.getenv("MARKET_WATCHLIST_PATH") or _MARKET_DIR / "watchlist.json")
 MARKET_STALE_S = _get_float("MARKET_STALE_S", 5.0)   # snapshot older than this -> REST fallback
+# --- Entry pause flags written by the platform (A015 delisting/halt facts). Blocks new BUYs only. ---
+PAUSE_FLAGS_ENABLED = _get_bool("PAUSE_FLAGS_ENABLED", True)
+PAUSE_FLAGS_PATH = Path(os.getenv("PAUSE_FLAGS_PATH") or BASE_DIR.parents[1] / "data" / "risk" / "pause_flags.json")
 EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check cadence; floor stops a busy-spin
 
 # --- Paths ---

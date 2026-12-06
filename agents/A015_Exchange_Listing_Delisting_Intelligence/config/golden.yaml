@@ -1,0 +1,17 @@
+# Known articles read again every `watch` round. If a site rewords or rebuilds its page, these stop parsing
+# first, and the source is reported failed instead of quietly finding no coins. Expected values were checked
+# by hand against the page on 2026-12-06. An article that disappears is also reported (refresh it here).
+kucoin:
+  url: https://www.kucoin.com/announcement/en-kucoin-will-delist-multiple-tokens-on-2026-12-07?lang=en_US
+  title: KuCoin Will Delist Multiple Tokens on 2026-12-07
+  tokens: [EAT, AIR, AZERO, ALEX, ATWO, CHO, HIGH, RION, IDOS, NEON, MPC, STAY]
+  effective_at: "2026-12-07T08:00:00+00:00"
+bitget:
+  url: https://www.bitget.com/en/support/articles/12560603902295
+  title: Notice of Delisting 3 Spot Trading Pairs on December 11, 2026
+  pairs: [KOR/USDT, NERO/USDT, DMC/USDT]
+  effective_at: "2026-12-11T10:00:00+00:00"
+okx:
+  url: https://www.okx.com/help/okx-to-delist-zkj-navx-sd-and-rvn-spot-trading-pairs
+  title: OKX to delist selected USD spot trading pair
+  effective_at: "2026-12-11T08:00:00+00:00"

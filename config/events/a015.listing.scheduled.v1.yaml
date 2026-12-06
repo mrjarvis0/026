@@ -1,0 +1,6 @@
+type: a015.listing.scheduled
+schema_version: 1
+platform: false
+data:
+  required: {exchange: str, symbol: str, effective_at: str}
+  optional: {first_observation: bool}

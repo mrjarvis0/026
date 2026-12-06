@@ -15,7 +15,8 @@ from orchestrator.event_bus.envelope import make_event_id
 from orchestrator.event_bus.store import ConsumeStats, EventStore
 
 NAME = "risk_flagger"
-TYPES = ["a015.listing.delisted", "a015.listing.new", "a015.market.status_changed"]
+TYPES = ["a015.listing.delisted", "a015.listing.new", "a015.market.status_changed", "a015.delisting.announced"]
+ANNOUNCED = "a015.delisting.announced"
 EXCHANGE = "binance"
 BREAK_TTL = timedelta(hours=24)
 PAUSING_STATUSES = {"BREAK", "HALT"}
@@ -23,20 +24,34 @@ BATCH = 200
 MAX_ATTEMPTS = 20
 
 
+def flag_subject(event: dict) -> str:
+    """The market a flag is keyed on. An announcement can name a whole asset: block its USDT market, the
+    quote T01 trades."""
+    data = event.get("data") or {}
+    if event["type"] != ANNOUNCED:
+        return event["subject"]
+    symbol = data["symbol"] if "/" in data["symbol"] else f"{data['symbol']}/USDT"
+    return f"market:{data['exchange']}:{symbol}"
+
+
 def decide(event: dict, flags: dict, now) -> tuple[str, dict] | None:
     """('set', flag) | ('clear', {'reason'}) | None. Pure: no I/O."""
     data = event.get("data") or {}
     if data.get("exchange") != EXCHANGE:
         return None
-    subject, kind = event["subject"], event["type"]
+    subject, kind = flag_subject(event), event["type"]
     maturity = (event.get("detector") or {}).get("maturity")
     status_to = data.get("status_to")
     if kind == "a015.listing.new" or (kind == "a015.market.status_changed" and status_to == "TRADING"):
         if subject not in flags:
             return None
+        if kind != "a015.listing.new" and flags[subject].get("event_type") == ANNOUNCED:
+            return None                                   # still trading until the announced date
         return "clear", {"reason": "market listed again" if kind == "a015.listing.new" else "market trading again"}
     if kind == "a015.listing.delisted":
         reason, expires = "delisted by the exchange", None
+    elif kind == ANNOUNCED:
+        reason, expires = "delisting announced by the exchange", None
     elif kind == "a015.market.status_changed" and status_to in PAUSING_STATUSES:
         reason, expires = f"market status {status_to}", (now + BREAK_TTL).isoformat()
     else:
@@ -59,7 +74,7 @@ def flagger_handler(store: EventStore, path: Path | None = None):
             return
         action, flag = decision
         trigger = {"event_id": event["event_id"], "trace_id": event["trace_id"]}
-        subject = event["subject"]
+        subject = flag_subject(event)
         if action == "set":
             flags[subject] = flag
             audit = risk_flags.audit_event("flag_set", event_id=make_event_id("flag_set", event["event_id"]),

@@ -44,7 +44,7 @@ def detect_pending_listings(announcements: list[dict],
             continue
         listed = listed_bases_by_exchange.get(exchange) or set()
         days = _days_since(ann.get("announced_at"), now)
-        for token in ann.get("tokens", []):
+        for token in (t.upper() for t in ann.get("tokens", [])):
             if token in listed:        # already trading -> NEW_LISTING territory, not pending
                 continue
             key = (exchange, token)

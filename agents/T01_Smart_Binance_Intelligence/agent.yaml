@@ -91,3 +91,7 @@ origin:
     T01_Smart_Binance_Intelligence.agent.md. Kernel_wired 2026-11-04: reads A005's
     snapshot file (price + book) and publishes t01.decision.* through the read-only
     bootstrap relay; real orders remain behind its own triple gate and the sentinel.
+
+# Restrictions T01 accepts from the platform (2026-12-05, operator-approved, S2b design 2026-10-29):
+# data/risk/pause_flags.json blocks NEW buys on a market (announced delisting, delisted, HALT/BREAK).
+# It never enables, loosens or exits anything. Off: PAUSE_FLAGS_ENABLED=false.

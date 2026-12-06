@@ -1,5 +1,5 @@
 {
-  "a015_exchanges": ["binance", "coinbase", "okx"],
+  "a015_exchanges": ["binance", "coinbase", "okx", "bybit", "gate", "bitget", "kucoin", "mexc", "kraken", "binanceus", "hashkey", "gemini", "lbank", "bitvavo", "bitso", "cryptocom"],
   "a015_every_min": 15,
   "stale_factor": 2,
   "retention_days": 90,

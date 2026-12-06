@@ -105,7 +105,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades, insider filings, 13F, lobbying, patents, clinical trials, FDA, hearings |
-| `A015` | Exchange Listing/Delisting Intelligence | partial | CEX listing/delisting/pair-status events — CCXT poll-diff across 17 exchanges, read-only |
+| `A015` | Exchange Listing/Delisting Intelligence | partial | CEX listing/delisting/restriction/maintenance events — market-list diff, announcements, scheduled times, risk tags, wallet switches, perpetuals; events calendar and measured outcomes; read-only |
 | `T01` | Smart Binance Intelligence | substantial | Crypto spot trading — TA strategy; paper-by-default, real order path triple-gated |
 | `T02` | Swarm Trading Intelligence | partial | Market consensus: an agent-based swarm of 1000 heterogeneous bots simulating how a market reacts to a trade event |
 | `T03` | Strategy Intelligence Hub | partial | Multi-strategy hub: 8-strategy scanner consensus, backtests, MTF + candle predictor, testnet futures scalper; soft-vetoes T01 entries |
@@ -118,8 +118,11 @@ NEW_LISTING / DELISTING / PAIR_CHANGE no longer double-count, a proper CLI
 (`doctor`/`demo`/`poll`) and a 17-case pytest suite. It is read-only
 (`execution_enabled: false`, deviation-only) and kernel-wired via
 `bootstrap/adapters/a015.py`. The 38 MB live market snapshot from the Hermes
-build was excluded as runtime state. Live poll reachability + text-feeds remain
-open (`status: partial`).
+build was excluded as runtime state. **v2 (2026-12-04)** added the early-warning
+sources, perpetuals and a price outcome tracker, and was verified live (16 of 17
+exchanges reachable). On 2026-12-06 the operator promoted `DELISTING_ANNOUNCED` to
+validated for Binance only (583 of 583 claims confirmed; recall unmeasured); every
+other detector is unvalidated (`status: partial`).
 
 `T01` was registered as a fleet member on 2026-09-18 — a working, standalone
 Binance spot-trading agent (FastAPI + SQLite dashboard; paper-trades live, 30 tests

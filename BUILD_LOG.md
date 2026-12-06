@@ -4822,3 +4822,61 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Decision not taken here: DET-MKT-BURST-01 stays `implemented` and `burst_z` stays 5. Promoting or retuning it is the operator's call; 77-85 % false and no comparison with a plain volatility rule.
 - Process: the first run was killed by a sleep and a restart; the run script (outside the repo) now saves each coin as it finishes.
 - Next: merge into main.
+
+## 2026-12-04 - A015 v2: early warning + measured outcomes (branch feat/a015-v2, uncommitted)
+- Operator: build all proposed ideas and the pending work, in chunks, researched, tested, documented. Design and chunk plan in one file: docs/superpowers/specs/2026-12-04-a015-v2-design.md (approach chosen by the builder).
+- BUILD-NEW: core/{watcher,outcomes,coin_map,watch_plan}.py, detectors/{signals,derivatives}.py, tools/{http,prices,watch_sources}.py, tools/sources/exchange_state.py, config/watch.yaml, 7 event schemas, bootstrap/crosscheck.py, tests.
+- REFACTOR: tools/text_feeds/announcements.py, detectors/status_change.py. MINOR-FIX: ccxt_market_poller (perpetuals), cli, event_log, pending_listing, relay + relays/a015, risk_flagger, supervisor (2 jobs). data correction: agent.yaml 0.2.0, registry, AGENTS.md A015 row, docs.
+- Defects found and fixed: halts on OKX/Gate/Coinbase/Bitget never seen (gated on the system-status flag, read only `status`); Binance announcement URL returned 400 and looked like "nothing"; `pending` listed futures/stock notices and words like IPO as coins (23 -> 0); unicode titles crashed a cp1252 console; an event id repeated when the same market list recurred; ticker case (xANT/XANT). Found in own review: a slow watch could name its event file before a newer one and be skipped by the relay for ever; a failing outcome sample could starve the rest.
+- Changed on purpose, tests updated with it: STATUS_CHANGE no longer depends on has_fetch_status; A015 produces 11 event types.
+- Verified live (worktree memory only): doctor --live 16/17 exchanges (Bitstamp failed; Bybit answered this time), watch 17/17, 50 scheduled removals, relay 50 -> librarian 50, sentinel A015 PASS. Backfill: 54 coins / 13 announcements, median 24 h -20.5 % (-21.8 % vs BTC); one sample (QUICK) checked against raw candles.
+- Self-critique. Fragile: title parsing; three undocumented Binance web endpoints (announcements, product tags, coin list) can change without notice. Assumed: a USDT market is the one to flag for an asset-level delisting. Untested: no new announcement, tag or wallet change has yet occurred live (only baselines and synthetic transitions); the supervisor has not run these jobs; wallet events may be noisy (unknown volume); risk flags from a real Binance announcement not seen. Outcomes: delisted markets may lack late candles (survivor bias, shown as "no data"); same-announcement coins are not independent.
+- Not built: T01 reading pause flags (funds boundary), A001 on-chain check (coverage too sparse), Telegram/Gate WebSocket (REST chosen), pushed alerts (maturity gate), dashboard page.
+- Open for the operator: commit and merge? (the running supervisor uses main); may T01 read pause flags?; add bybit back to config/bus.json after it stays reachable?
+- Next session starts at agents/A015_Exchange_Listing_Delisting_Intelligence/README.md.
+
+## 2026-12-05 - A015: events everywhere, live feed, weaknesses, T01 pause flags, gated alerts (branch feat/a015-v2, uncommitted)
+- Operator: build the four items left out, fix the three weaknesses, report ongoing and upcoming events on any exchange. T01 pause flags: operator's yes to the 2026-10-29 S2b design.
+- BUILD-NEW: core/{calendar,evaluate}.py, tools/listener.py, consumers/alerter.py, T01 backend/safety/pause_flags.py, 2 event schemas (listing.scheduled, exchange.maintenance), CLI events/listen/evaluate. MINOR-FIX: article-body reading, Binance second list path + field canaries, stale-snapshot re-baseline (7 days), crosscheck --onchain, relay per-exchange maturity, supervisor (listener keep-alive), T01 bot entry condition, config/bus.json 16 exchanges.
+- Found in own testing and fixed: Binance 429 was followed by a second request and, on a first read, would have marked unread notices as seen for ever; evaluate's first version counted "not trading" as proof even for pairs that never existed, and dropped unreadable or undated claims silently.
+- Verified: platform + A015 466 pass before the last fix (A015 144 + bootstrap pass after), T01 107, sentinel A015 and T01 PASS. Live: events calendar, 8 real wallet changes, Gate WebSocket (4 messages), supervisor keep-alive, drill with real current notices (19 announced delistings, relay 104 -> librarian 104, alerter 0). evaluate: 253 of 253 Binance claims confirmed (partial history, rate limit).
+- Self-critique. Fragile: three undocumented Binance web endpoints; article layouts of KuCoin/Bitget/OKX; listener and poller both write event files (a tiny window where the relay could pass one by). Assumed: a USDT market is the one T01 trades. Untested: a real Binance announcement reaching a flag live (unit-tested only); a new Gate notice arriving while listening; the supervisor running all jobs together; the Windows notification (nothing is promoted). Accuracy says nothing about missed delistings.
+- Not built: Telegram (t.me unreachable here), dashboard page. A001 check built but has no data to work with.
+- Open for the operator: commit and merge? promote DELISTING_ANNOUNCED for Binance? A001 ingest times out every run - separate task.
+- Next session starts at agents/A015_Exchange_Listing_Delisting_Intelligence/README.md.
+
+## 2026-12-05/06 - A015: review of the whole diff, defects fixed (MINOR-FIX)
+- Operator: "fix bugs, catch its mistakes"; ran `events` themself. Inline review (code-review, medium), each finding reproduced, test first.
+- Fixed: delisting time shown as 00:00 although the article states 08:00/10:00; a withdrawal deadline (or margin close) taken as the delisting time; OKX table and single-pair layouts unread; "(UTC)" parsed as a coin; refused Gate subscription reported healthy; first-read article failure never retried; events: ongoing listed as upcoming, rows wrapping, no stale-data warning; torn alert line crash.
+- Verified live: KuCoin, Bitget, OKX current notices give the stated times; 321 platform+A015 tests.
+- Self-critique: time parsing is a set of patterns for today's layouts; the two earlier "events" outputs the operator saw held the wrong hours.
+
+## 2026-12-06 - A015: DELISTING_ANNOUNCED promoted for Binance (data correction: agent.yaml; tests updated with it)
+- Operator said "ok" to promoting it for Binance only, offered on 2026-12-05 with partial evidence. Re-measured on the full run before acting: 160 announcements, 583 claims (54 assets, 529 pairs), 583 confirmed, 0 wrong, 0 unverifiable.
+- Effect: such events carry maturity validated, so consumers/alerter.py delivers them (alerts.jsonl + Windows notification). Other exchanges and detectors unchanged.
+- Verified: 484 platform+A015 tests, sentinel A015/T01 PASS, notification script run once with a TEST text (exit 0, no error; its appearance on screen not observed). Live refresh: 43 sources read, bybit failed; KuCoin hours correct.
+- Self-critique: precision only. Recall, the stated hour, and calibration (no confidence score) are not measured; AGENTS.md section 10 asks for calibration, which does not apply without a score. The labels come from the exchange's present market list.
+
+## 2026-12-06 - A015: seven ideas built one by one, each fact-checked at once (BUILD-NEW, MINOR-FIX)
+- Operator: build all seven ideas in chunks, research each, check each immediately. Design: addendum "Round 3" in docs/superpowers/specs/2026-12-04-a015-v2-design.md.
+- BUILD-NEW: core/{annotation,board,canary,followers,mine,filelock}.py, tools/history.py, config/golden.yaml, CLI fast/board/follow/events --mine/outcomes liquidity, supervisor lane `quick` + job a015fast. MINOR-FIX: watcher/poll_status locking, outcomes (volume, listing anchored at the open), detectors take own evidence, relay carries `own_evidence`.
+- Defects found by checking each result against real data, then fixed with a test first: (1) liquidity volume included the announcement hour, which produced a false "significant, reversed" result; (2) the board counted one delisting's side effects as separate signs, counted removed Binance pairs as trading, and counted a sign that is common (Gate wallets) as information; (3) the parser watchdog never fired on a reworded layout; (4) a coin named FOR cut the coin list of 6 Binance notices; (5) concurrent status writes lost ~90 of 120 entries; (6) three of my own checks were wrong (an `or True` assertion, hand counts, a hand filter) and were redone.
+- Measured (descriptive): see README "What A015 has measured about itself". Headline: Binance spot listings from the first tradable price median -7.2 % at 24 h (34 coins) while the first 5-minute candle is +30.7 %; delisting size is not explained by liquidity (p 0.12); no tight spread of delistings between Binance and OKX (30 shared, 5 within 30 days).
+- Verified: 222 A015 tests, 548 platform+A015, T01 107, sentinel A015/T01 PASS; fast path 15 s to detect + 1.7 s to the brain on real notices; board's two coins re-fetched from the exchanges; follow dates matched raw titles.
+- Self-critique. Fragile: Binance listing/ delisting stats come from one exchange and ~13-32 occasions; the board's "independent kinds" are my grouping; golden articles will rot when an exchange removes them (then the source goes red, by design). Assumed: a 2-minute poll stays under Binance's limit (48 requests at 3/min were fine). Untested: the quick lane running beside the other lanes in the live supervisor; `board --check` (no history yet); listings on exchanges other than Binance; KuCoin history.
+- Not done: nothing is committed or merged; the running supervisor still uses main.
+
+## 2026-12-06 - A015: final audit of everything built (test, tune, investigate) (MINOR-FIX)
+- Operator: "test and tune, fix errors, final checkout, investigate everything".
+- Static: ruff on all changed files (3 unused imports fixed, 1 pre-existing left), compileall, architecture tests, no upward or cross-agent imports, every documented command exists and answers --help.
+- Real concurrent run of the supervisor lanes (fast + quick in two threads, real subprocesses and network, two real notices made new): all 10 jobs ok, fast check relayed 16 reports in 26 s, no lost status entries, locks cleaned, listener started and stopped.
+- Tuning from measurement: the 5-minute `watch` and 243 s `poll` were network time, mostly one Gate endpoint (93 s) and 3,832 option markets; Gate now spot only, OKX spot+swap (poll 243 -> 56 s, all three jobs together 61 s). Per-source seconds are now printed by `watch`.
+- Found by reading cli.py: `doctor --live` called the golden articles "unreachable" (KeyError); `pending` counted Binance's removed (BREAK) pairs as listed. Fixed with tests first.
+- Re-run after the parser changes: DELISTING_ANNOUNCED on Binance still 160 notices, 583 claims, 583 confirmed, 0 wrong; the promotion stands. End to end after promotion on real Binance notices: 17 validated alerts, 133 events correctly held back, 17 pause flags.
+- Verified: 226 A015 tests, platform+A015 run again below, T01 107, sentinel A015/T01 PASS.
+- Self-critique: the supervisor itself (not its lanes) was not run for hours; the Windows notification was exercised only with a TEST text; Gate perpetual listings are now unwatched by choice; the board and `follow` rest on one or two exchanges' history.
+
+## 2026-12-06 - A015 v2 merged into main
+- Operator: "yes, merge". Three commits (T01 pause flags; A015 agent; platform + docs) on feat/a015-v2, merged into main with a merge commit. main had not moved (dccbd42) and its uncommitted dashboard files were not touched. Not pushed (not asked).
+- Open: restart the supervisor (stopped since 2026-12-04) to run the new jobs; first poll re-baselines snapshots older than 7 days; the first `watch` of each source is a baseline.
+

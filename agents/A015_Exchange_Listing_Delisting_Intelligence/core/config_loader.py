@@ -21,6 +21,18 @@ def exchanges() -> dict:
 
 
 @lru_cache(maxsize=1)
+def watch_cfg() -> dict:
+    with open(_CONFIG_DIR / "watch.yaml", encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+@lru_cache(maxsize=1)
+def golden_cfg() -> dict:
+    with open(_CONFIG_DIR / "golden.yaml", encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+@lru_cache(maxsize=1)
 def detectors_cfg() -> dict:
     with open(_CONFIG_DIR / "detectors.yaml", encoding="utf-8") as fh:
         return yaml.safe_load(fh) or {}
@@ -41,7 +53,14 @@ def is_evidence_backed(exchange_id: str) -> bool:
     return bool(_entry(exchange_id).get("evidence_backed", False))
 
 
+def market_types(exchange_id: str) -> list[str] | None:
+    """Market types to ask ccxt for, where the default loads far more than A015 uses (options). None = default."""
+    types = _entry(exchange_id).get("market_types")
+    return list(types) if types else None
+
+
 def has_fetch_status(exchange_id: str) -> bool:
-    """True where the exchange's CCXT impl exposes fetchStatus (README §4.2) —
+    """True where the exchange's CCXT impl exposes fetchStatus, the *system* status API (informational:
+    no detector gates on it) —
     read from config, not a hard-coded set."""
     return bool(_entry(exchange_id).get("has_fetch_status", False))

@@ -1,0 +1,6 @@
+type: a015.wallet.status_changed
+schema_version: 1
+platform: false
+data:
+  required: {exchange: str, symbol: str, deposit_enabled: bool, withdraw_enabled: bool}
+  optional: {previous: dict}

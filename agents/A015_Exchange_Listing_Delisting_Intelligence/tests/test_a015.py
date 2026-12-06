@@ -59,11 +59,11 @@ def test_delisting_reason_gated_annotation():
 
 
 # --- STATUS_CHANGE (config-gated by has_fetch_status) ---
-def test_status_change_fires_only_for_fetch_status_exchanges():
+def test_status_change_does_not_depend_on_the_system_status_api():
     halt = _change("binance", "X/USDT", "changed", old={"status": "TRADING"}, new={"status": "HALT"})
     assert len(detect_status_change([halt])) == 1
     halt_cb = _change("coinbase", "X/USDT", "changed", old={"status": "TRADING"}, new={"status": "HALT"})
-    assert detect_status_change([halt_cb]) == []   # coinbase has no fetchStatus
+    assert len(detect_status_change([halt_cb])) == 1   # market state is in the market list itself
 
 
 # --- PAIR_CHANGE (snapshot-aware; the real upgrade) ---

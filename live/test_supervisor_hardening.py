@@ -22,6 +22,10 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(sup, "refresh_events", lambda state, now: None)  # no agent calls
     monkeypatch.setattr(sup, "bus_prune", lambda: True)                  # never prune the real bus.db from a test
     monkeypatch.setattr(sup, "a003_cycle", lambda: True)                # never live-poll from a test
+    monkeypatch.setattr(sup, "a015_watch", lambda: True)                # network
+    monkeypatch.setattr(sup, "a015_outcomes", lambda: True)             # network
+    monkeypatch.setattr(sup, "a015_listen", lambda: True)               # would start a real process
+    monkeypatch.setattr(sup, "a015_fast", lambda: True)                 # network
 
 
 @pytest.fixture
@@ -166,7 +170,8 @@ def test_a015_command_lists_all_configured_exchanges(monkeypatch):
     [args] = calls
     assert args[0] == "agents.A015_Exchange_Listing_Delisting_Intelligence.cli" and args[1] == "poll"
     exchanges = [args[i + 1] for i, a in enumerate(args) if a == "--exchange"]
-    assert exchanges == sup.load_bus_config()["a015_exchanges"] and len(exchanges) == 3 and "bybit" not in exchanges
+    assert exchanges == sup.load_bus_config()["a015_exchanges"] and len(exchanges) == 16
+    assert "bitstamp" not in exchanges      # unreachable from this network (2026-12-05)
     assert "--partial-ok" in args      # one unreachable exchange must not fail the whole job
 
 
@@ -225,6 +230,7 @@ def test_missing_bus_config_falls_back_to_defaults(tmp_path):
 # ---- lanes (A001's long ingest must not delay the A015 poll) and the weekly prune ---------------------------
 
 REAL_BUS_PRUNE = sup.bus_prune   # captured before the autouse stub replaces it
+REAL_A015_FAST, REAL_A015_WATCH = sup.a015_fast, sup.a015_watch
 
 
 @pytest.fixture
@@ -322,3 +328,27 @@ def test_a001_ingest_asks_for_an_onchain_snapshot_even_when_the_ingest_fails(mon
     monkeypatch.setattr(sup, "run", lambda *a, **k: False)
     monkeypatch.setattr(sup, "refresh_onchain_cache", lambda: asked.append(1))
     assert sup.a001_ingest() is False and asked == [1]
+
+
+# ---- the fast announcement lane --------------------------------------------------------------
+
+def test_a_015_fast_runs_the_bus_only_when_there_is_news(monkeypatch):
+    seen = {"bus": 0}
+    monkeypatch.setattr(sup, "bus_cycle", lambda: seen.__setitem__("bus", seen["bus"] + 1) or True)
+    for code, bus_runs, ok in ((0, 0, True), (10, 1, True), (1, 0, False)):
+        seen["bus"] = 0
+        monkeypatch.setattr(sup, "_run_code", lambda *a, _c=code, **k: _c)
+        assert REAL_A015_FAST() is ok and seen["bus"] == bus_runs
+
+
+def test_fast_check_has_its_own_lane_and_cadence():
+    assert "a015fast" in sup.LANES["quick"] and "a015fast" in sup.JOB_NAMES
+    assert not ({"a015fast"} & (set(sup.LANES["fast"]) | set(sup.LANES["slow"])))
+    assert sup.FAST_EVERY_MIN <= 2
+
+
+def test_the_slow_watch_leaves_announcements_to_the_fast_lane(monkeypatch):
+    calls = []
+    monkeypatch.setattr(sup, "run", lambda args, label, **k: calls.append(args) or True)
+    REAL_A015_WATCH()
+    assert "--skip-announcements" in calls[0]
