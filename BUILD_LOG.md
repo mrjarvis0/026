@@ -4880,3 +4880,10 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Operator: "yes, merge". Three commits (T01 pause flags; A015 agent; platform + docs) on feat/a015-v2, merged into main with a merge commit. main had not moved (dccbd42) and its uncommitted dashboard files were not touched. Not pushed (not asked).
 - Open: restart the supervisor (stopped since 2026-12-04) to run the new jobs; first poll re-baselines snapshots older than 7 days; the first `watch` of each source is a baseline.
 
+## 2026-12-07 - A015: first live round checked, state file corrected (data correction)
+- Operator: check `events` shows good live data, check the push, finish anything left and push.
+- Supervisor (operator restarted it 11:54 UTC): A015 poll, watch 23/23, fast 8/8, relay 58 events, consume, prune, A002 scan all exit 0 / 10; 0 problem lines; Gate listener healthy; 46 sources read, only bybit failing. No alerts (no new Binance delisting notice).
+- No market-list changes on Binance/OKX/Coinbase since 2026-12-06: checked by comparing the two snapshots directly (the diff is not silently broken).
+- Forward check of an announcement: KuCoin's 12 assets announced for 2026-12-07 08:00 UTC all traded on 12-06 and none trades now; no other asset left.
+- origin/main matched local main before this commit. Left alone, not mine: uncommitted dashboard files, survival-arena and A013 documents, scan_before.txt, branch feat/survival-arena.
+
