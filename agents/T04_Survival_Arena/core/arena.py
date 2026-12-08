@@ -50,6 +50,8 @@ class Arena:
 
     def run(self, bars: int, seed_cheaters: list[str] = (), bots: list[dict] | None = None,
             start_bar: int = 0) -> dict:
+        if bars < 1 or start_bar < 0:  # negative indexes would read the END of the file (lookahead)
+            raise ValueError(f"bars must be >= 1 and start_bar >= 0 (got {bars}, {start_bar})")
         feed = self.feed()
         end = min(start_bar + bars, len(feed))
         if bots is None:
@@ -69,7 +71,8 @@ class Arena:
 
         def result(bot, equity):
             return {"bot_id": bot["bot_id"], "strategy": bot["strategy"], "params": bot["params"],
-                    "equity": round(equity, 2), "trades": bot["trades"]}
+                    "equity": round(equity, 2), "trades": bot["trades"],
+                    "open": bot["wallet"].position is not None}
 
         def note(bot, t, kind, detail, gain=0.0, cost=0.0):
             ts = str(feed["date"].iat[t]) if "date" in feed else str(t)

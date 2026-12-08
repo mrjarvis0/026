@@ -2,7 +2,8 @@
 
 A bot that made money survives unchanged. Every other slot is refilled half with mutated
 children of the least-losing bots, half with brand new random bots, so a losing habit
-cannot take over. "Never traded" is not "lost the least": parents need MIN_TRADES.
+cannot take over. "Never traded" is not "lost the least": PARENTS need MIN_TRADES closed trades
+(a bot that made money survives however few trades it made).
 """
 import random
 
@@ -27,12 +28,12 @@ def breed(results: list[dict], population: int, rng: random.Random, start: float
     """results: one row per finished bot (bot_id, strategy, params, equity, trades).
     Returns `population` bot specs, each with an `origin` saying where it came from."""
     control = dict(random_bot("scalper_forced", rng), origin="control")
-    active = sorted((r for r in results if r["strategy"] != "scalper_forced" and r["trades"] >= min_trades),
-                    key=lambda r: -r["equity"])
+    ranked = sorted((r for r in results if r["strategy"] != "scalper_forced"), key=lambda r: -r["equity"])
+    active = [r for r in ranked if r["trades"] >= min_trades]
     kept = [{"bot_id": r["bot_id"], "strategy": r["strategy"], "params": dict(r["params"]),
-             "origin": "survived"} for r in active if r["equity"] > start][:population - 1]
+             "origin": "survived"} for r in ranked if r["equity"] > start][:population - 1]
     slots = population - 1 - len(kept)
-    parents = active[:max(1, population // 5)]
+    parents = active[:max(1, population // 5)]  # losers or winners: the best that traded
     born = []
     for i in range(slots // 2 if parents else 0):
         parent = parents[i % len(parents)]

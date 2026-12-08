@@ -13,22 +13,23 @@ DEFAULT_DB = HERE / "data" / "arena.db"
 
 
 def _line(g: dict) -> str:
-    return (f"avg equity {g['avg_equity']:>8.2f}  in profit {g['in_profit']:>2}/{g['bots']}  "
-            f"avg trades {g['avg_trades']:>6.1f}  idle {g['idle']:>2}  dead {g['dead']:>2}")
+    return (f"avg equity {g['avg_equity']:>8.2f}  in profit {g['in_profit']:g}/{g['bots']:g}  "
+            f"avg trades {g['avg_trades']:>6.1f}  never traded {g['idle']:g}  dead {g['dead']:g}")
 
 
 def _evolve(args, store) -> int:
     print("PAPER evolution. Each generation plays new data; equity starts at 1000 every time.")
     try:
         out = evolve(args.csv, store, args.bots, args.generations, args.bars, args.exam_bars, args.seed,
-                     args.start_bar, log=lambda g: print(
+                     args.start_bar, fresh_runs=args.fresh_runs, log=lambda g: print(
                          f"gen {g['generation']:>2}  {_line(g)}  buy and hold {g['buy_and_hold']:.2f}",
                          flush=True))
     except ValueError as e:
         print(e)
         return 1
     exam = out["exam"]
-    print("\nExam on unseen data (same window for both)")
+    scores = exam["fresh_scores"]
+    print(f"\nExam on unseen data (same window for all; 'fresh' is the mean of {len(scores)} random populations)")
     for name in ("evolved", "fresh"):
         print(f"  {name:<8} {_line(exam[name])}")
     print(f"  do nothing {out['start']:.2f} | buy and hold {exam['buy_and_hold']:.2f}")
@@ -37,6 +38,7 @@ def _evolve(args, store) -> int:
     gain = exam["evolved"]["avg_equity"] - exam["fresh"]["avg_equity"]
     fewer = exam["evolved"]["avg_trades"] < exam["fresh"]["avg_trades"]
     print(f"  evolved minus fresh: {gain:+.2f}" + ("  (it also trades less, so it pays less fee)" if fewer else ""))
+    print(f"  fresh ranged {min(scores):.2f} to {max(scores):.2f}; evolved beat {exam['beaten']} of {len(scores)}")
     print(f"\nDiary saved in {args.db}")
     return 0
 
@@ -61,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--bots", type=int, default=50)
             p.add_argument("--seed", type=int, default=0)
             p.add_argument("--db", default=str(DEFAULT_DB))
+            p.add_argument("--fresh-runs", type=int, default=5, help="random populations in the exam")
     args = parser.parse_args(argv)
 
     if not Path(args.csv).is_file():
@@ -75,7 +78,11 @@ def main(argv: list[str] | None = None) -> int:
     store = Store(args.db)
     if args.cmd == "evolve":
         return _evolve(args, store)
-    res = Arena(args.csv, store, population=args.bots, seed=args.seed).run(args.bars, args.seed_cheaters)
+    try:
+        res = Arena(args.csv, store, population=args.bots, seed=args.seed).run(args.bars, args.seed_cheaters)
+    except ValueError as e:
+        print(e)
+        return 1
     print(f"bars {res['ticks']} | alive {res['alive']} | dead {res['dead']} | "
           f"cheaters killed {res['killed']} | closed trades {res['trades']}")
     print(f"\nLeaderboard (top 10, started at {res['start']:.0f}, PAPER - survival is not proof of skill)")
