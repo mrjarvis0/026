@@ -18,10 +18,10 @@ def _line(g: dict) -> str:
 
 
 def _evolve(args, store) -> int:
-    print("PAPER evolution. Each generation plays new data; equity starts at 1000 every time.")
+    print(f"PAPER evolution on {args.minutes}m candles. Each generation plays new data; equity starts at 1000 every time.")
     try:
         out = evolve(args.csv, store, args.bots, args.generations, args.bars, args.exam_bars, args.seed,
-                     args.start_bar, fresh_runs=args.fresh_runs, log=lambda g: print(
+                     args.start_bar, fresh_runs=args.fresh_runs, minutes=args.minutes, log=lambda g: print(
                          f"gen {g['generation']:>2}  {_line(g)}  buy and hold {g['buy_and_hold']:.2f}",
                          flush=True))
     except ValueError as e:
@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("doctor", "replay", "evolve"):
         p = sub.add_parser(name)
         p.add_argument("--csv", default=str(DEFAULT_CSV))
+        if name != "doctor":
+            p.add_argument("--minutes", type=int, default=1, choices=(1, 5, 15, 60), help="candle length")
         if name == "replay":
             p.add_argument("--bars", type=int, default=1440)
             p.add_argument("--bots", type=int, default=50)
@@ -57,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--seed-cheaters", nargs="*", default=[], choices=list(CHEATERS))
         if name == "evolve":
             p.add_argument("--generations", type=int, default=6)
-            p.add_argument("--bars", type=int, default=1440, help="minutes per generation")
+            p.add_argument("--bars", type=int, default=1440, help="candles per generation")
             p.add_argument("--exam-bars", type=int, default=None, help="default 3 x --bars")
             p.add_argument("--start-bar", type=int, default=0, help="where in the price file to begin")
             p.add_argument("--bots", type=int, default=50)
@@ -79,11 +81,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "evolve":
         return _evolve(args, store)
     try:
-        res = Arena(args.csv, store, population=args.bots, seed=args.seed).run(args.bars, args.seed_cheaters)
+        res = Arena(args.csv, store, population=args.bots, seed=args.seed, minutes=args.minutes).run(args.bars, args.seed_cheaters)
     except ValueError as e:
         print(e)
         return 1
-    print(f"bars {res['ticks']} | alive {res['alive']} | dead {res['dead']} | "
+    print(f"{args.minutes}m candles | bars {res['ticks']} | alive {res['alive']} | dead {res['dead']} | "
           f"cheaters killed {res['killed']} | closed trades {res['trades']}")
     print(f"\nLeaderboard (top 10, started at {res['start']:.0f}, PAPER - survival is not proof of skill)")
     for r in res["leaderboard"][:10]:

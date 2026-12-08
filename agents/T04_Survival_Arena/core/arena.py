@@ -16,11 +16,15 @@ from .wallet import Wallet
 FLUSH_AT = 1000  # diary rows per commit; per-row commits are too slow on a spinning disk
 
 
-def load_feed(csv_path: str) -> pd.DataFrame:
+def load_feed(csv_path: str, minutes: int = 1) -> pd.DataFrame:
     df = pd.read_csv(csv_path)
     df.columns = [str(c).lower() for c in df.columns]
     df["close"] = pd.to_numeric(df["close"], errors="coerce")
-    return df[(df["close"] > 0) & (df["close"] < math.inf)].reset_index(drop=True)
+    df = df[(df["close"] > 0) & (df["close"] < math.inf)].reset_index(drop=True)
+    if minutes > 1:  # one bar per `minutes` rows, stamped and priced at its close; half bars dropped
+        # ponytail: groups by row count, right while the 1m file has no holes; group by timestamp if it does
+        df = df.iloc[minutes - 1::minutes].reset_index(drop=True)
+    return df
 
 
 def _cause(entry: float, exit_: float, pnl: float) -> str:
@@ -33,16 +37,16 @@ def _cause(entry: float, exit_: float, pnl: float) -> str:
 
 class Arena:
     def __init__(self, csv_path: str, store: Store, population: int = 50, window: int = 50,
-                 seed: int = 0, start: float = 1000.0, death: float = 500.0):
+                 seed: int = 0, start: float = 1000.0, death: float = 500.0, minutes: int = 1):
         self.csv_path, self.store = csv_path, store
         self.population, self.window, self.seed = population, window, seed
         self.start, self.death = start, death
-        self._feed = None
+        self._feed, self.minutes = None, minutes
 
     def feed(self) -> pd.DataFrame:
         """Loaded once: the real file has 1.5 million rows and generations reuse it."""
         if self._feed is None:
-            self._feed = load_feed(self.csv_path)
+            self._feed = load_feed(self.csv_path, self.minutes)
         return self._feed
 
     def _bot(self, spec: dict) -> dict:
@@ -62,7 +66,7 @@ class Arena:
             self.store.add_bot(bot["bot_id"], bot["strategy"], bot["params"])
 
         run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%f")
-        source = f"replay:{run_id}:{Path(self.csv_path).name}"
+        source = f"replay:{run_id}:{Path(self.csv_path).name}:{self.minutes}m"
         rows, causes, results = [], Counter(), []
         dead = killed = ticks = 0
         consensus = {a: 0 for a in ACTIONS}
