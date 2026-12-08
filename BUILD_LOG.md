@@ -4908,3 +4908,8 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - A001 -> a001.chain.exchange_flow (record only: unvalidated, and Ethereum not Bitcoin).
 - Checked on copies of real data: 5 current blocks fetched; 8 real stories relayed and filed; no flag. 332 platform tests.
 - Self-critique: backfill takes the chain tip without confirmations (reorg risk); coverage is partial by design; the old August-December gap stays; news pause is unmeasured and only ever blocks.
+
+## 2026-12-08 - Daily trend paper tracker (branch feat/t01-fee-gate, NOT merged; BUILD-NEW T03 scripts/trend_paper.py; MINOR-FIX supervisor)
+- Research first (operator): funding-rate carry on BTC measured from Binance: 30.6 % in 2021, 5.1 % 2025, 3.2 % 2026 before costs - not built. Market making needs order-book simulation we do not have - not built. Daily trend rules passed research/trend (branch feat/survival-arena) - built as a local paper tracker.
+- SMA50, MOM28 and HOLD, 1000 paper each, one decision per closed day, 0.15 % per side, diary of every switch. No orders, no keys. Today both rules are in cash.
+- Assumed / for the operator: these positions last weeks, so the "app closed = trade closed" rule is NOT applied to them.

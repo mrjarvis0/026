@@ -166,7 +166,10 @@ def refresh_onchain_cache() -> None:
 
 
 def a002_scan() -> bool:
-    return run(["agents.A002_News_Intelligence.cli", "scan"], "A002 scan")
+    ok = run(["agents.A002_News_Intelligence.cli", "scan"], "A002 scan")
+    # ponytail: rides the 2-hourly job; it decides once per closed day by itself, no schedule of its own
+    run(["agents.T03_Strategy_Intelligence_Hub.scripts.trend_paper"], "trend paper", timeout=120)
+    return ok
 
 
 def a003_cycle() -> bool:
