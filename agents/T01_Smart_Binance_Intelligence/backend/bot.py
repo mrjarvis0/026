@@ -5,7 +5,7 @@ from collections import deque
 from datetime import datetime, timezone
 
 from backend import config
-from backend.analysis import indicators, signals
+from backend.analysis import indicators, risk, signals
 from backend.data import collector, database as db, market_source
 from backend.strategy import engine, reflection
 from backend.safety import circuit_breaker, pause_flags
@@ -393,7 +393,9 @@ class TradingBot:
                         self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
                                           f"qty {opened['quantity']:.6f}")
                     else:
-                        self.log("info", f"[{tag}] BUY signal — skipped (limit/dup/halt/min-notional)")
+                        why = ("target too small to pay the fee" if mode == "paper"
+                               and not risk.target_worth_it(price, atr_v) else "limit/dup/halt/min-notional")
+                        self.log("info", f"[{tag}] BUY signal — skipped ({why})")
                 elif signal.action == "sell":
                     for pos in await asyncio.to_thread(trader.open_positions):
                         if pos["symbol"] == self.symbol:

@@ -4887,3 +4887,9 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Forward check of an announcement: KuCoin's 12 assets announced for 2026-12-07 08:00 UTC all traded on 12-06 and none trades now; no other asset left.
 - origin/main matched local main before this commit. Left alone, not mine: uncommitted dashboard files, survival-arena and A013 documents, scan_before.txt, branch feat/survival-arena.
 
+## 2026-12-08 - T01 tuning 1: paper fee gate and stop cap (branch feat/t01-fee-gate, NOT merged; MINOR-FIX risk.py, paper_engine.py, bot.py, config.py)
+- A paper entry needs a target >= 3 round-trip fees (0.6 %); a reflection-widened stop is capped at reward/risk 1.5. real_engine.py and its path untouched.
+- Why: 11 of 22 past targets were under the fee; atr_stop_mult had reached 3.0 = the target. On 1 m only 3 % of BTC candles pass the gate, on 15 m 72 %, on 1 h 97 % (2024-2026), so T01 on 1 m will hardly trade.
+- 112 T01 tests pass. The gate would have blocked 20 of the 22 past trades (-19.08 of -29.15); the 2 others predate ATR stops.
+- Self-critique: paper and real entry rules now differ (real is locked); 3x and 1.5 are chosen, not measured.
+- Still open: positions unmanaged while the app is closed; self_tune only ever raises net_threshold; active timeframe is still 1 m (operator's call).
