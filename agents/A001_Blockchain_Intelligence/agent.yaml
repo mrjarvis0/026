@@ -56,6 +56,9 @@ evidence:
     # RUG/BRIDGE) — see detection-catalog.md for each one's build state.
   coverage_required_for_absence: true   # <3600 contiguous blocks → negative degrades to "undetermined"
 
+produces:
+  - {type: a001.chain.exchange_flow, schema_version: 1}
+
 charter: |
   - Never fabricate a source. Cite every claim.
   - "Cannot be determined" outranks a guess.

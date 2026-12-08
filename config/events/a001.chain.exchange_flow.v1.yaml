@@ -1,0 +1,6 @@
+type: a001.chain.exchange_flow
+schema_version: 1
+platform: false
+data:
+  required: {chain: str, entity: str, hour_start: str, inflow_count: int, outflow_count: int, net_native: number}
+  optional: {blocks: int, complete_blocks: int}

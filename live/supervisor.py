@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -122,12 +123,31 @@ def run(args: list[str], label: str, timeout: int = RUN_TIMEOUT_SEC, cwd: Path =
 
 
 def a001_ingest() -> bool:
-    args = ["cli.main", "ingest", "--db", A001_DB, "--blocks", str(A001_BLOCKS)]
+    # --backfill without --start takes the NEWEST blocks. Resuming from the checkpoint fell months behind:
+    # 60 blocks per half hour cannot keep up with a chain that makes 150. Gaps are recorded as coverage.
+    args = ["cli.main", "ingest", "--db", A001_DB, "--blocks", str(A001_BLOCKS), "--backfill"]
     if A001_TOKENS:
         args.append("--tokens")
     ok = run(args, "A001 ingest", cwd=A001_DIR)
+    if ok:
+        a001_flows()
     refresh_onchain_cache()   # even after a failed/timed-out ingest: it may have stored part of a window
     return ok
+
+
+def a001_flows() -> None:
+    """Hourly exchange flows for the last hour of blocks; nothing else ever rolled them up."""
+    try:
+        con = sqlite3.connect(f"{(A001_DIR / A001_DB).resolve().as_uri()}?mode=ro", uri=True, timeout=5)
+        try:
+            head = con.execute("SELECT MAX(number) FROM blocks WHERE chain='ethereum' AND canonical=1").fetchone()[0]
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return
+    if head:
+        run(["cli.main", "flows", "--db", A001_DB, "--from-height", str(head - 299), "--rollup"],
+            "A001 flows", cwd=A001_DIR)
 
 
 def refresh_onchain_cache() -> None:

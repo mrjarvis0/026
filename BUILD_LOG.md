@@ -4900,3 +4900,11 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Independent review found a Critical: a second instance could lose paper money (double payout, stale balance in memory). Fixed: close only if still open, wallet re-read before every change.
 - 129 T01 tests, platform suites pass.
 - Open for the operator (funds boundary): paper now has the fee gate and stop cap, the real path does not, yet paper trades feed the real unlock gate. Apply the same rules to real_engine, or leave it?
+
+## 2026-12-08 - News and chain now reach the bus, the brain and T01 (branch feat/t01-fee-gate, NOT merged; BUILD-NEW relays a001/a002; MINOR-FIX supervisor, risk_flagger, librarian, manifests)
+- Operator: "very important". Neither A001 nor A002 published anything.
+- Found: A001 resumed from its checkpoint at 60 blocks per 30 min, so on 2026-12-07 it was still storing 2026-08-10 blocks; its exchange-flow rollup had never been scheduled. Now: newest window (--backfill) + rollup of the last hour.
+- A002 -> a002.news.narrative (crypto assets only, record). A pause of new entries for 6 h only for hack/fraud/sanctions/bankruptcy/delisting, believed, >= 2 sources, confidence >= 0.7, fresh: 1 story in ~1200 would have qualified.
+- A001 -> a001.chain.exchange_flow (record only: unvalidated, and Ethereum not Bitcoin).
+- Checked on copies of real data: 5 current blocks fetched; 8 real stories relayed and filed; no flag. 332 platform tests.
+- Self-critique: backfill takes the chain tip without confirmations (reorg risk); coverage is partial by design; the old August-December gap stays; news pause is unmeasured and only ever blocks.

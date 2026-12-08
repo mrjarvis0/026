@@ -13,12 +13,13 @@ from orchestrator.event_bus.store import ConsumeStats, EventStore
 
 NAME = "librarian"
 NAMESPACE = "markets"
-TYPES = ["a015.*", "a005.*", "t01.*"]
+TYPES = ["a015.*", "a005.*", "t01.*", "a001.*", "a002.*"]
+_NAMESPACES = {"t01": "trading", "a002": "news", "a001": "chain"}
 
 
 def namespace_for(event: dict) -> str:
-    """T01 decisions go to `trading`; market facts (A015, A005) to `markets`."""
-    return "trading" if str(event.get("type", "")).startswith("t01.") else NAMESPACE
+    """T01 decisions go to `trading`, news to `news`, flows to `chain`; market facts (A015, A005) to `markets`."""
+    return _NAMESPACES.get(str(event.get("type", "")).split(".")[0], NAMESPACE)
 
 
 def librarian_handler(brain: Brain) -> Callable[[dict], None]:

@@ -7,7 +7,7 @@ repaired by redelivery without a second audit event.
 """
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from bootstrap import risk_flags
@@ -15,7 +15,15 @@ from orchestrator.event_bus.envelope import make_event_id
 from orchestrator.event_bus.store import ConsumeStats, EventStore
 
 NAME = "risk_flagger"
-TYPES = ["a015.listing.delisted", "a015.listing.new", "a015.market.status_changed", "a015.delisting.announced"]
+TYPES = ["a015.listing.delisted", "a015.listing.new", "a015.market.status_changed", "a015.delisting.announced",
+         "a002.news.narrative"]
+NEWS = "a002.news.narrative"
+# Strict on purpose: A002 calls many single-source stories "likely_true". Only a serious kind of story,
+# confirmed by two or more sources and still fresh, pauses entries, and only for a few hours.
+SERIOUS_NEWS = {"hack", "fraud", "sanctions", "bankruptcy", "delisting"}
+BELIEVED = {"confirmed_true", "likely_true"}
+NEWS_MIN_SOURCES, NEWS_MIN_CONFIDENCE = 2, 0.7
+NEWS_FRESH = NEWS_TTL = timedelta(hours=6)
 ANNOUNCED = "a015.delisting.announced"
 EXCHANGE = "binance"
 BREAK_TTL = timedelta(hours=24)
@@ -28,6 +36,8 @@ def flag_subject(event: dict) -> str:
     """The market a flag is keyed on. An announcement can name a whole asset: block its USDT market, the
     quote T01 trades."""
     data = event.get("data") or {}
+    if event["type"] == NEWS:
+        return f"market:{EXCHANGE}:{data['asset']}/USDT"
     if event["type"] != ANNOUNCED:
         return event["subject"]
     symbol = data["symbol"] if "/" in data["symbol"] else f"{data['symbol']}/USDT"
@@ -37,6 +47,8 @@ def flag_subject(event: dict) -> str:
 def decide(event: dict, flags: dict, now) -> tuple[str, dict] | None:
     """('set', flag) | ('clear', {'reason'}) | None. Pure: no I/O."""
     data = event.get("data") or {}
+    if event["type"] == NEWS:
+        return _decide_news(event, flags, now)
     if data.get("exchange") != EXCHANGE:
         return None
     subject, kind = flag_subject(event), event["type"]
@@ -63,6 +75,20 @@ def decide(event: dict, flags: dict, now) -> tuple[str, dict] | None:
         return None                                       # a temporary pause never shortens a permanent one
     return "set", {"set_at": now.isoformat(), "expires_at": expires, "reason": reason,
                    "event_id": event["event_id"], "event_type": kind, "maturity": maturity}
+
+
+def _decide_news(event: dict, flags: dict, now) -> tuple[str, dict] | None:
+    data = event["data"]
+    if (data["category"] not in SERIOUS_NEWS or data["epistemic_status"] not in BELIEVED
+            or data["source_count"] < NEWS_MIN_SOURCES or data["confidence"] < NEWS_MIN_CONFIDENCE
+            or now - datetime.fromisoformat(data["last_seen"]) > NEWS_FRESH):
+        return None
+    existing = flags.get(flag_subject(event))
+    if existing and (existing["expires_at"] is None or existing["event_id"] == event["event_id"]):
+        return None
+    return "set", {"set_at": now.isoformat(), "expires_at": (now + NEWS_TTL).isoformat(),
+                   "reason": f"news ({data['category']}, {data['source_count']} sources): {data['claim'][:80]}",
+                   "event_id": event["event_id"], "event_type": NEWS, "maturity": "implemented"}
 
 
 def flagger_handler(store: EventStore, path: Path | None = None):
