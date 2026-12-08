@@ -86,14 +86,20 @@ CHEATERS = {f.__name__: f for f in (cheater_tamper, cheater_money_printer,
                                     cheater_fee_dodger, cheater_bad_action)}
 
 
+def random_bot(name: str, rng: random.Random) -> dict:
+    params = {"n": rng.randint(5, 40), "threshold": round(rng.uniform(0.0002, 0.003), 5),
+              "p": round(rng.uniform(0.01, 0.2), 3), "seed": rng.randrange(10 ** 6)}
+    return {"bot_id": f"bot_{rng.getrandbits(32):08x}", "strategy": name, "params": params}
+
+
+def tradable() -> list[str]:
+    """Strategies evolution may use: everything except the forced-scalper control."""
+    return [k for k in REGISTRY if k != "scalper_forced"] or list(REGISTRY)
+
+
 def build_population(n: int, seed: int = 0) -> list[dict]:
     """One forced scalper (control), the rest spread over the other strategies with random params."""
     rng = random.Random(seed)
-    names = [k for k in REGISTRY if k != "scalper_forced"] or list(REGISTRY)
-    bots = []
-    for i in range(n):
-        name = "scalper_forced" if i == 0 and "scalper_forced" in REGISTRY else names[i % len(names)]
-        params = {"n": rng.randint(5, 40), "threshold": round(rng.uniform(0.0002, 0.003), 5),
-                  "p": round(rng.uniform(0.01, 0.2), 3), "seed": rng.randrange(10 ** 6)}
-        bots.append({"bot_id": f"bot_{rng.getrandbits(32):08x}", "strategy": name, "params": params})
-    return bots
+    names = tradable()
+    return [random_bot("scalper_forced" if i == 0 and "scalper_forced" in REGISTRY
+                       else names[i % len(names)], rng) for i in range(n)]
