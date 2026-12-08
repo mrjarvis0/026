@@ -66,6 +66,10 @@ USE_ATR_STOPS = _get_bool("USE_ATR_STOPS", True)
 ATR_PERIOD = _get_int("ATR_PERIOD", 14)
 ATR_STOP_MULT = _get_float("ATR_STOP_MULT", 1.5)    # stop distance = ATR * this
 ATR_TP_MULT = _get_float("ATR_TP_MULT", 3.0)        # target distance = ATR * this (2:1 RR)
+# Paper entries only: the target must be at least this many round-trip fees away, and a stop that
+# reflection widened is capped so the reward stays this many times the risk.
+MIN_TARGET_FEE_MULT = _get_float("MIN_TARGET_FEE_MULT", 3.0)
+MIN_REWARD_RISK = _get_float("MIN_REWARD_RISK", 1.5)
 # Trailing stop: once a long is in profit, ratchet the stop up to lock gains.
 # Never loosens a stop; only moves it in the profitable direction.
 TRAIL_ENABLED = _get_bool("TRAIL_ENABLED", True)

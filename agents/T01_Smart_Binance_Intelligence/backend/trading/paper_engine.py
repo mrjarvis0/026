@@ -1,6 +1,6 @@
 """Paper trading engine — simulated wallet, real market prices, no real money."""
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from backend import config
 from backend.analysis import risk
@@ -8,6 +8,18 @@ from backend.data import database as db
 from backend.trading import fees
 
 MODE = "paper"
+# A restart faster than this (crash, auto-restart) is not "the app was closed".
+LEFT_OPEN_AFTER_S = 60
+_MARKS = "paper_last_marks"
+_BEAT = "paper_heartbeat"     # written while the service is alive, whether or not the bot trades
+
+
+def _not_before_last_close(stamp: str) -> str:
+    """The bus relay skips a close stamped earlier than one it already sent."""
+    newest = db.get_closed_trades(limit=1)
+    if not newest or not newest[0]["closed_at"] or newest[0]["closed_at"] < stamp:
+        return stamp
+    return (datetime.fromisoformat(newest[0]["closed_at"]) + timedelta(microseconds=1)).isoformat()
 
 
 class PaperEngine:
@@ -34,6 +46,59 @@ class PaperEngine:
         # A fresh wallet also resets the self-tuner's baseline (see engine.self_tune).
         db.set_state("tune_last_trades", "0")
 
+    # ---------- app closed ----------
+    def last_marks(self) -> dict:
+        """{symbol: [price, iso time]} - the last price the bot saw for each held symbol."""
+        try:
+            return json.loads(db.get_state(_MARKS) or "{}")
+        except json.JSONDecodeError:
+            return {}
+
+    def remember_marks(self, mark_prices: dict[str, float], at: str | None = None) -> None:
+        held = {p["symbol"] for p in self.open_positions()}
+        if not held:
+            return
+        at = at or datetime.now(timezone.utc).isoformat()
+        marks = self.last_marks()
+        marks.update({s: [p, at] for s, p in mark_prices.items() if s in held and p > 0})
+        db.set_state(_MARKS, json.dumps(marks))
+
+    def heartbeat(self, at: str | None = None) -> None:
+        db.set_state(_BEAT, at or datetime.now(timezone.utc).isoformat())
+
+    def _reload_balance(self) -> None:
+        """The wallet on disk is the truth: another instance or loop may have changed it."""
+        self.balance = float(db.get_state("paper_balance", str(self.balance)))
+
+    def close_left_open(self) -> list[dict]:
+        """On start: positions the app left behind are booked at the last price and time it saw
+        (the operator's rule: app off = trade closed). The desktop app force-kills the service,
+        so this cannot be done at shutdown."""
+        self._reload_balance()
+        now, closed = datetime.now(timezone.utc), []
+
+        def age(stamp: str) -> float:
+            return (now - datetime.fromisoformat(stamp)).total_seconds()
+
+        try:
+            beat = db.get_state(_BEAT)
+            if beat and age(beat) < LEFT_OPEN_AFTER_S:   # a service was just alive: not "app closed"
+                return []
+        except (TypeError, ValueError):
+            pass
+        marks = self.last_marks()
+        for pos in self.open_positions():
+            try:
+                price, seen_at = marks[pos["symbol"]]
+                age(seen_at)
+                price = float(price)
+            except (KeyError, TypeError, ValueError):
+                continue   # no usable price: leave it open for the cycle, never invent a loss
+            result = self.close_trade(pos, price, "app_closed", closed_at=_not_before_last_close(seen_at))
+            if result:
+                closed.append(result)
+        return closed
+
     def open_positions(self) -> list[dict]:
         return db.get_open_trades(mode=MODE)
 
@@ -59,8 +124,13 @@ class PaperEngine:
         if any(p["symbol"] == symbol for p in self.open_positions()):
             return None
 
+        if not risk.target_worth_it(price, atr):
+            return None
+
+        self._reload_balance()
         meta = meta or {}
         stop_mult = float(meta.get("stop_mult", 0.0) or 0.0)
+        stop_mult = min(stop_mult, config.ATR_TP_MULT / config.MIN_REWARD_RISK)  # 0 stays "default"
         qty = risk.position_size(self.balance, price, mode=MODE,
                                  open_count=len(self.open_positions()),
                                  atr=atr, stop_mult=stop_mult)
@@ -90,21 +160,26 @@ class PaperEngine:
         }
         trade_id = db.insert_trade(trade)
         trade["id"] = trade_id
+        self.remember_marks({symbol: price})
         # equity = free cash + value of every open position (this one included)
         db.record_equity(MODE, self.balance, self.balance + self._open_cost())
         return trade
 
-    def close_trade(self, position: dict, price: float, reason: str = "") -> dict:
+    def close_trade(self, position: dict, price: float, reason: str = "",
+                    closed_at: str | None = None) -> dict | None:
+        """None when the trade was already closed (nothing is paid)."""
         qty = position["quantity"]
         entry = position["entry_price"]
         # Both legs bear the fee: proceeds are net of the exit fee, and the entry
         # cost basis includes the entry fee — so PnL is the true round-trip result.
         pnl, pnl_pct = fees.round_trip_pnl(entry, price, qty, config.PAPER_FEE_PCT)
 
+        # mark it closed first: only the caller that actually closed it gets paid
+        if not db.close_trade(position["id"], price, pnl, pnl_pct, reason, closed_at=closed_at):
+            return None
+        self._reload_balance()
         self.balance += fees.exit_proceeds(qty, price, config.PAPER_FEE_PCT)
         self._save_balance()
-
-        db.close_trade(position["id"], price, pnl, pnl_pct, reason)
         # equity = free cash + value of positions STILL open after this close
         db.record_equity(MODE, self.balance, self.balance + self._open_cost())
         return {
@@ -132,4 +207,4 @@ class PaperEngine:
                 closed.append(self.close_trade(pos, price, "stop_loss"))
             elif pos["take_profit"] and price >= pos["take_profit"]:
                 closed.append(self.close_trade(pos, price, "take_profit"))
-        return closed
+        return [c for c in closed if c]

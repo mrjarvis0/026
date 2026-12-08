@@ -5,7 +5,7 @@ from collections import deque
 from datetime import datetime, timezone
 
 from backend import config
-from backend.analysis import indicators, signals
+from backend.analysis import indicators, risk, signals
 from backend.data import collector, database as db, market_source
 from backend.strategy import engine, reflection
 from backend.safety import circuit_breaker, pause_flags
@@ -243,6 +243,21 @@ class TradingBot:
         await self._after_close("paper", bool(closed))
         return closed
 
+    async def heartbeat_forever(self, every_s: float = 10.0):
+        """Proof the service is alive, with the freshest local price of anything held."""
+        while True:
+            try:
+                marks = {}
+                for pos in await asyncio.to_thread(self.paper.open_positions):
+                    view = await asyncio.to_thread(market_source.snapshot_view, pos["symbol"])
+                    if view is not None:
+                        marks[pos["symbol"]] = view.price
+                await asyncio.to_thread(self.paper.remember_marks, marks)
+                await asyncio.to_thread(self.paper.heartbeat)
+            except Exception as exc:   # never end the loop
+                self.log("warn", f"heartbeat failed: {exc}")
+            await asyncio.sleep(every_s)
+
     async def exit_watch_forever(self):
         logged: dict[str, float] = {}   # message -> monotonic ts of its last log; one log per message per minute
         while True:
@@ -327,6 +342,12 @@ class TradingBot:
         except Exception as exc:
             self.log("warn", f"could not enumerate open positions: {exc}")
 
+        # remembered so a position left by a closed app is booked at what the bot last saw
+        try:
+            await asyncio.to_thread(self.paper.remember_marks, mark)
+        except Exception as exc:
+            self.log("warn", f"paper housekeeping failed: {exc}")
+
         # DB (and, in real mode, network) work runs off the event loop so a slow
         # query/order never stalls the WebSocket broadcasts or the API.
         if mode == "real":
@@ -339,6 +360,14 @@ class TradingBot:
             allowed, msg = await asyncio.to_thread(circuit_breaker.trading_allowed, "real", base)
         else:
             allowed, msg = await asyncio.to_thread(circuit_breaker.trading_allowed, "paper")
+
+        # a halt (loss limit, emergency stop) is why there are no trades then, not strict filters
+        if mode == "paper" and allowed and not pause_flags.reason(self.symbol):
+            try:
+                async with self._learn_lock:
+                    await asyncio.to_thread(engine.relax_if_idle)
+            except Exception as exc:
+                self.log("warn", f"filter relax failed: {exc}")
 
         # Manage existing positions first (stop-loss / take-profit)
         try:
@@ -393,11 +422,17 @@ class TradingBot:
                         self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
                                           f"qty {opened['quantity']:.6f}")
                     else:
-                        self.log("info", f"[{tag}] BUY signal — skipped (limit/dup/halt/min-notional)")
+                        why = "limit/dup/halt/min-notional"
+                        if mode == "paper" and not risk.target_worth_it(price, atr_v):
+                            why = "target too small to pay the fee"
+                            await asyncio.to_thread(db.set_state, "last_fee_block_at", _now_iso())
+                        self.log("info", f"[{tag}] BUY signal — skipped ({why})")
                 elif signal.action == "sell":
                     for pos in await asyncio.to_thread(trader.open_positions):
                         if pos["symbol"] == self.symbol:
                             res = await asyncio.to_thread(trader.close_trade, pos, price, "signal_sell")
+                            if not res:      # someone else closed it first
+                                continue
                             did_close = True
                             self.log("trade", f"[{tag}] EXIT SELL {self.symbol} @ {price:.4f} "
                                               f"PnL {res['pnl']:+.2f}")

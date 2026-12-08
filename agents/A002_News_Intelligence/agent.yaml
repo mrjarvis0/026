@@ -54,6 +54,9 @@ evidence:
     drift_monitor: true
   coverage_required_for_absence: true   # source-level dedup: 10 copies of 1 tweet ≠ 10 confirmations
 
+produces:
+  - {type: a002.news.narrative, schema_version: 1}
+
 charter: |
   - No FAKE/REAL binary. Output = evidence + epistemic status + confidence + impact range + uncertainty.
   - FOMO ≠ Truth ≠ Coordination — separate scores, never merged into one.

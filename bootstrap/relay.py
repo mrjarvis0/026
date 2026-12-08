@@ -1,6 +1,6 @@
 """Relay + health monitor CLI.   python -m bootstrap.relay --once
 
-Publishes A015's, A005's and T01's new facts to the event bus, records source health, and — for every polled source
+Publishes A015's, A005's, T01's, A002's and A001's new facts to the event bus, records source health, and — for every polled source
 that is stale or never seen — publishes one ``system.source.stale`` per outage (platform source
 ``SYS``). Exit 1 if the store is busy or anything was rejected.
 """
@@ -10,6 +10,8 @@ import argparse
 from datetime import timezone
 
 from agents.A015_Exchange_Listing_Delisting_Intelligence.core import watch_plan as a015_watch_plan
+from bootstrap.relays import a001 as relay_a001
+from bootstrap.relays import a002 as relay_a002
 from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
 from bootstrap.relays import t01 as relay_t01
@@ -74,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         store = build_store(args.db)
         result = relay_a015.relay_once(store)
-        for extra in (_extra(relay_a005, store), _extra(relay_t01, store)):
+        for extra in (_extra(m, store) for m in (relay_a005, relay_t01, relay_a002, relay_a001)):
             for field in ("published", "duplicates", "files", "health_updated"):
                 setattr(result, field, getattr(result, field) + getattr(extra, field))
             result.rejected = result.rejected + extra.rejected

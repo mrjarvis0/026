@@ -1,0 +1,6 @@
+type: a002.news.narrative
+schema_version: 1
+platform: false
+data:
+  required: {asset: str, claim: str, category: str, epistemic_status: str, source_count: int, confidence: number, last_seen: str}
+  optional: {coordination_score: number, fomo_score: number, status: str}

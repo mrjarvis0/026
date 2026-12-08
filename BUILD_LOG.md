@@ -4887,3 +4887,29 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Forward check of an announcement: KuCoin's 12 assets announced for 2026-12-07 08:00 UTC all traded on 12-06 and none trades now; no other asset left.
 - origin/main matched local main before this commit. Left alone, not mine: uncommitted dashboard files, survival-arena and A013 documents, scan_before.txt, branch feat/survival-arena.
 
+## 2026-12-08 - T01 tuning 1: paper fee gate and stop cap (branch feat/t01-fee-gate, NOT merged; MINOR-FIX risk.py, paper_engine.py, bot.py, config.py)
+- A paper entry needs a target >= 3 round-trip fees (0.6 %); a reflection-widened stop is capped at reward/risk 1.5. real_engine.py and its path untouched.
+- Why: 11 of 22 past targets were under the fee; atr_stop_mult had reached 3.0 = the target. On 1 m only 3 % of BTC candles pass the gate, on 15 m 72 %, on 1 h 97 % (2024-2026), so T01 on 1 m will hardly trade.
+- 112 T01 tests pass. The gate would have blocked 20 of the 22 past trades (-19.08 of -29.15); the 2 others predate ATR stops.
+- Self-critique: paper and real entry rules now differ (real is locked); 3x and 1.5 are chosen, not measured.
+- Still open: positions unmanaged while the app is closed; self_tune only ever raises net_threshold; active timeframe is still 1 m (operator's call).
+
+## 2026-12-08 - T01 tuning 2: app off closes paper trades, entry bar two-way, review fixes (branch feat/t01-fee-gate, NOT merged; MINOR-FIX)
+- Operator: app closed = trade closed; the entry bar must not only rise. The desktop app force-kills T01, so leftovers are booked on the next start at the last price seen (service heartbeat older than 60 s).
+- self_tune judges the last 20 trades (threshold 1.0..2.5); relax_if_idle lowers it one step per silent day (adx_min and factor weights only after 7), never during a halt, a pause flag or while the fee gate is what blocks.
+- Independent review found a Critical: a second instance could lose paper money (double payout, stale balance in memory). Fixed: close only if still open, wallet re-read before every change.
+- 129 T01 tests, platform suites pass.
+- Open for the operator (funds boundary): paper now has the fee gate and stop cap, the real path does not, yet paper trades feed the real unlock gate. Apply the same rules to real_engine, or leave it?
+
+## 2026-12-08 - News and chain now reach the bus, the brain and T01 (branch feat/t01-fee-gate, NOT merged; BUILD-NEW relays a001/a002; MINOR-FIX supervisor, risk_flagger, librarian, manifests)
+- Operator: "very important". Neither A001 nor A002 published anything.
+- Found: A001 resumed from its checkpoint at 60 blocks per 30 min, so on 2026-12-07 it was still storing 2026-08-10 blocks; its exchange-flow rollup had never been scheduled. Now: newest window (--backfill) + rollup of the last hour.
+- A002 -> a002.news.narrative (crypto assets only, record). A pause of new entries for 6 h only for hack/fraud/sanctions/bankruptcy/delisting, believed, >= 2 sources, confidence >= 0.7, fresh: 1 story in ~1200 would have qualified.
+- A001 -> a001.chain.exchange_flow (record only: unvalidated, and Ethereum not Bitcoin).
+- Checked on copies of real data: 5 current blocks fetched; 8 real stories relayed and filed; no flag. 332 platform tests.
+- Self-critique: backfill takes the chain tip without confirmations (reorg risk); coverage is partial by design; the old August-December gap stays; news pause is unmeasured and only ever blocks.
+
+## 2026-12-08 - Daily trend paper tracker (branch feat/t01-fee-gate, NOT merged; BUILD-NEW T03 scripts/trend_paper.py; MINOR-FIX supervisor)
+- Research first (operator): funding-rate carry on BTC measured from Binance: 30.6 % in 2021, 5.1 % 2025, 3.2 % 2026 before costs - not built. Market making needs order-book simulation we do not have - not built. Daily trend rules passed research/trend (branch feat/survival-arena) - built as a local paper tracker.
+- SMA50, MOM28 and HOLD, 1000 paper each, one decision per closed day, 0.15 % per side, diary of every switch. No orders, no keys. Today both rules are in cash.
+- Assumed / for the operator: these positions last weeks, so the "app closed = trade closed" rule is NOT applied to them.
