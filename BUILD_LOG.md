@@ -4937,3 +4937,10 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Connections checked: T03 veto answers (35 s only on a cold cache, over its 20 s limit once); A005 writes only while the desktop app runs; A001 and A002 publish nothing to the bus, so no news or chain signal reaches T01.
 - T01 tuning lives on branch feat/t01-fee-gate (its own log entry).
 - Next: operator decides the merge of T01 tuning; then a paper trend strategy from research/trend.
+
+## 2026-12-08 (cont.) - Merge into main, app restarted, pushed (operator: apply the fix, commit the rest, push)
+- Committed leftovers: dashboard black theme + cube background (tsc clean), A013 arbitrage design/plan. scan_before.txt left untracked.
+- Merged both branches (BUILD_LOG/PROJECT_STATE conflicts: both sides kept). 461 platform+T01 and 290 T04+T03 tests pass on the merged tree.
+- trades.db backed up (data/trades.backup-2026-12-08.db), app restarted. T01 set to 15 m (on 1 m the fee gate would block almost everything); idle_relax lowered net_threshold 2.2 -> 2.1.
+- Seen live: heartbeat, trend paper run, A001 16 and A002 8 events on the bus (the A001 ones are the old August rollups, labelled with their hour). Not yet seen: A001 head capture (queued behind A003).
+- Not touched: claude/nasdaq-futures-backtester-187947 (10 commits, another session's work).
