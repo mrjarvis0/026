@@ -45,6 +45,8 @@ def _safe_error(exc: Exception, fallback: str) -> str:
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init_db()
+    for c in bot.paper.close_left_open():   # before the bot starts: app off = paper trade closed
+        bot.log("trade", f"EXIT {c['symbol']} {c['exit_reason']} PnL {c['pnl']:+.2f} (left open last time)")
     bot.publish_watchlist()   # both it and write_watchlist swallow errors: start-up never fails on A005
     if config.AUTO_START and not circuit_breaker.is_stopped() and not bot.running:
         bot.start()

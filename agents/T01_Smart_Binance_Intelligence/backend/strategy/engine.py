@@ -1,6 +1,7 @@
 """Decision engine with a lightweight self-learning parameter tuner."""
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 from backend.analysis import indicators, signals
@@ -146,13 +147,17 @@ def predict_scenarios(df) -> dict:
     return out
 
 
-def self_tune() -> dict:
-    """Adjust the net-score threshold from recent paper-trading accuracy.
+# The entry bar stays inside this band: above ~2.5 the common setups never fire again.
+THRESHOLD_MIN, THRESHOLD_MAX = 1.0, 2.5
+TUNE_WINDOW = 20        # judge the recent trades, not the whole history
+IDLE_RELAX_HOURS = 24
 
-    Weak accuracy → demand a stronger net score (fewer, higher-quality
-    trades). Strong accuracy → loosen slightly to trade more often.
-    Threshold is clamped to a sane [1.0, 3.0] band so the engine never
-    goes fully silent or hyperactive.
+
+def self_tune() -> dict:
+    """Adjust the net-score threshold from the RECENT paper trades.
+
+    Losing money lately -> demand a stronger score; making money -> loosen a little.
+    Judging all-time accuracy (as before) could only ever raise the bar.
     """
     metrics = performance.compute_metrics("paper")
     params = load_params()
@@ -165,16 +170,41 @@ def self_tune() -> dict:
         return params
     db.set_state("tune_last_trades", str(total))
 
-    acc = metrics["accuracy"]
+    recent = [t["pnl"] or 0.0 for t in db.get_closed_trades(mode="paper", limit=TUNE_WINDOW)
+              if t.get("exit_reason") != "reset"]
+    if not recent:
+        return params
+    acc = 100.0 * sum(p > 0 for p in recent) / len(recent)
+    average = sum(recent) / len(recent)
     before = params["net_threshold"]
-    if acc < 50:
-        params["net_threshold"] = min(3.0, params["net_threshold"] + 0.1)
-    elif acc < 65:
-        params["net_threshold"] = min(3.0, params["net_threshold"] + 0.05)
-    elif acc > 75:
-        params["net_threshold"] = max(1.0, params["net_threshold"] - 0.05)
+    step = 0.1 if average <= 0 else -0.05
+    params["net_threshold"] = round(min(THRESHOLD_MAX, max(THRESHOLD_MIN, before + step)), 4)
 
     save_params(params, source="self_tune",
-                reason=(f"accuracy {acc:.1f}% over {total} paper trades: "
+                reason=(f"last {len(recent)} paper trades: accuracy {acc:.1f}%, average {average:+.2f}: "
                         f"net_threshold {before:.2f}->{params['net_threshold']:.2f}"))
+    return params
+
+
+def relax_if_idle() -> dict:
+    """No trade for a day means the filters may have closed the door: open them one step
+    (at most once a day). Without this nothing could ever loosen once trading stopped."""
+    params = load_params()
+    if db.get_open_trades(mode="paper"):
+        return params
+    done = [t for t in db.get_closed_trades(mode="paper", limit=5) if t.get("exit_reason") != "reset"]
+    marks = [t["closed_at"] for t in done if t.get("closed_at")]
+    marks.append(db.get_state("last_relax_at") or "")
+    latest = max(marks)
+    now = datetime.now(timezone.utc)
+    if latest and (now - datetime.fromisoformat(latest)).total_seconds() < IDLE_RELAX_HOURS * 3600:
+        return params
+    db.set_state("last_relax_at", now.isoformat())
+
+    params["net_threshold"] = round(max(THRESHOLD_MIN, params["net_threshold"] - 0.1), 4)
+    params["adx_min"] = max(0.0, float(params.get("adx_min") or 0.0) - 5.0)
+    params["factor_weights"] = {k: round(min(1.0, v + 0.1), 2)
+                                for k, v in (params.get("factor_weights") or {}).items()}
+    save_params(params, source="idle_relax",
+                reason=f"no paper trade for {IDLE_RELAX_HOURS} h: filters opened one step")
     return params

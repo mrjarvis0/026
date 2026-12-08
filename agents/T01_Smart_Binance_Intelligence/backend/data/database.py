@@ -129,14 +129,14 @@ def insert_trade(trade: dict[str, Any]) -> int:
 
 
 def close_trade(trade_id: int, exit_price: float, pnl: float,
-                pnl_pct: float, exit_reason: str) -> None:
+                pnl_pct: float, exit_reason: str, closed_at: Optional[str] = None) -> None:
     with get_conn() as conn:
         conn.execute(
             """UPDATE trades
                SET exit_price=?, pnl=?, pnl_pct=?, exit_reason=?,
                    status='closed', closed_at=?
                WHERE id=?""",
-            (exit_price, pnl, pnl_pct, exit_reason, _now(), trade_id),
+            (exit_price, pnl, pnl_pct, exit_reason, closed_at or _now(), trade_id),
         )
 
 

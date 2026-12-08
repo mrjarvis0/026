@@ -8,6 +8,9 @@ from backend.data import database as db
 from backend.trading import fees
 
 MODE = "paper"
+# A restart faster than this (crash, auto-restart) is not "the app was closed".
+LEFT_OPEN_AFTER_S = 60
+_MARKS = "paper_last_marks"
 
 
 class PaperEngine:
@@ -33,6 +36,39 @@ class PaperEngine:
         db.record_equity(MODE, self.balance, self.balance)
         # A fresh wallet also resets the self-tuner's baseline (see engine.self_tune).
         db.set_state("tune_last_trades", "0")
+
+    # ---------- app closed ----------
+    def last_marks(self) -> dict:
+        """{symbol: [price, iso time]} - the last price the bot saw for each held symbol."""
+        try:
+            return json.loads(db.get_state(_MARKS) or "{}")
+        except json.JSONDecodeError:
+            return {}
+
+    def remember_marks(self, mark_prices: dict[str, float], at: str | None = None) -> None:
+        held = {p["symbol"] for p in self.open_positions()}
+        if not held:
+            return
+        at = at or datetime.now(timezone.utc).isoformat()
+        marks = self.last_marks()
+        marks.update({s: [p, at] for s, p in mark_prices.items() if s in held and p > 0})
+        db.set_state(_MARKS, json.dumps(marks))
+
+    def close_left_open(self) -> list[dict]:
+        """On start: positions the app left behind are booked at the last price and time it saw
+        (the operator's rule: app off = trade closed). The desktop app force-kills the service,
+        so this cannot be done at shutdown."""
+        self.balance = float(db.get_state("paper_balance", str(self.balance)))
+        marks, now, closed = self.last_marks(), datetime.now(timezone.utc), []
+        for pos in self.open_positions():
+            seen = marks.get(pos["symbol"])
+            if seen:
+                if (now - datetime.fromisoformat(seen[1])).total_seconds() < LEFT_OPEN_AFTER_S:
+                    continue
+                closed.append(self.close_trade(pos, seen[0], "app_closed", closed_at=seen[1]))
+            else:  # nothing was recorded: book it flat rather than invent a price
+                closed.append(self.close_trade(pos, pos["entry_price"], "app_closed_price_unknown"))
+        return closed
 
     def open_positions(self) -> list[dict]:
         return db.get_open_trades(mode=MODE)
@@ -94,11 +130,13 @@ class PaperEngine:
         }
         trade_id = db.insert_trade(trade)
         trade["id"] = trade_id
+        self.remember_marks({symbol: price})
         # equity = free cash + value of every open position (this one included)
         db.record_equity(MODE, self.balance, self.balance + self._open_cost())
         return trade
 
-    def close_trade(self, position: dict, price: float, reason: str = "") -> dict:
+    def close_trade(self, position: dict, price: float, reason: str = "",
+                    closed_at: str | None = None) -> dict:
         qty = position["quantity"]
         entry = position["entry_price"]
         # Both legs bear the fee: proceeds are net of the exit fee, and the entry
@@ -108,7 +146,7 @@ class PaperEngine:
         self.balance += fees.exit_proceeds(qty, price, config.PAPER_FEE_PCT)
         self._save_balance()
 
-        db.close_trade(position["id"], price, pnl, pnl_pct, reason)
+        db.close_trade(position["id"], price, pnl, pnl_pct, reason, closed_at=closed_at)
         # equity = free cash + value of positions STILL open after this close
         db.record_equity(MODE, self.balance, self.balance + self._open_cost())
         return {

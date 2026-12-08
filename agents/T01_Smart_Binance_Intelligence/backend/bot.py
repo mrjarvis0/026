@@ -327,6 +327,14 @@ class TradingBot:
         except Exception as exc:
             self.log("warn", f"could not enumerate open positions: {exc}")
 
+        # remembered so a position left by a closed app is booked at what the bot last saw
+        try:
+            await asyncio.to_thread(self.paper.remember_marks, mark)
+            if mode == "paper":
+                await asyncio.to_thread(engine.relax_if_idle)
+        except Exception as exc:
+            self.log("warn", f"paper housekeeping failed: {exc}")
+
         # DB (and, in real mode, network) work runs off the event loop so a slow
         # query/order never stalls the WebSocket broadcasts or the API.
         if mode == "real":
