@@ -4839,3 +4839,10 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Self-critique: fragile - sandbox unchanged; assumed - 3-trade parent threshold, mutation sizes; untested - other symbols, longer generations, why crowd-followers dominate (not shown to be causal); killed bots drop out of the averages (no cheaters in evolve runs).
 - Correction: the 2026-12-06 PROJECT_STATE line never got written (a silent non-match, not checked); added now.
 - Open for the operator: merge of feat/survival-arena; longer candles and limit-order fees next (a limit-order model must include non-fills or it flatters).
+
+## 2026-12-08 (cont.) - T04 candle lengths and lessons; daily trend study (BUILD-NEW research/trend/; MINOR-FIX T04)
+- 15 m, 3 periods: evolved 946/932/925, all below doing nothing. 1 h lessons vs blind: 953/958/1022 vs 950/982/1028; lessons not shown to help; evolution beat random bots in 1 of 3 periods. One earlier 1 h run was discarded (code changed while it ran).
+- research/trend: rules and pass condition committed before running. SMA50 and MOM28 passed (BTC 2019-07..2026-08: 49.4 % / 44.3 % per year, worst fall -58 % / -46 %, holding 32.5 % and -77 %). Robustness in check.py. 2022 was -51 % / -39 %; rules are popular ones (hindsight); BTC and ETH only.
+- Connections checked: T03 veto answers (35 s only on a cold cache, over its 20 s limit once); A005 writes only while the desktop app runs; A001 and A002 publish nothing to the bus, so no news or chain signal reaches T01.
+- T01 tuning lives on branch feat/t01-fee-gate (its own log entry).
+- Next: operator decides the merge of T01 tuning; then a paper trend strategy from research/trend.

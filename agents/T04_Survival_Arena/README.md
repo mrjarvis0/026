@@ -14,6 +14,10 @@ First real runs (3 periods, 2024-2026): evolved bots lost less than random ones 
 comparisons, **only because they trade less** - the price move earned per trade was about 0
 against about 1.8 fee. No profitable behaviour was found.
 
+Lessons (a child corrects its parent's main mistake; `--no-lessons` turns it off) did **not** help
+in the first test: 1 h candles, 3 periods, exam equity 953/958/1022 with lessons vs 950/982/1028 without.
+On 1 h candles evolution beat random bots in only 1 of 3 periods. On 15 m all populations lost.
+
 ## Honest limits
 - Survival is not skill. Nothing here is validated edge; the T03 lab must re-test survivors.
 - Fills at the bar close, fee 0.1 % per side, **no slippage**: real results would be worse.
