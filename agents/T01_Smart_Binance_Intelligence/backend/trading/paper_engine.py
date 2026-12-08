@@ -1,6 +1,6 @@
 """Paper trading engine — simulated wallet, real market prices, no real money."""
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from backend import config
 from backend.analysis import risk
@@ -11,6 +11,14 @@ MODE = "paper"
 # A restart faster than this (crash, auto-restart) is not "the app was closed".
 LEFT_OPEN_AFTER_S = 60
 _MARKS = "paper_last_marks"
+
+
+def _not_before_last_close(stamp: str) -> str:
+    """The bus relay skips a close stamped earlier than one it already sent."""
+    newest = db.get_closed_trades(limit=1)
+    if not newest or not newest[0]["closed_at"] or newest[0]["closed_at"] < stamp:
+        return stamp
+    return (datetime.fromisoformat(newest[0]["closed_at"]) + timedelta(microseconds=1)).isoformat()
 
 
 class PaperEngine:
@@ -65,7 +73,7 @@ class PaperEngine:
             if seen:
                 if (now - datetime.fromisoformat(seen[1])).total_seconds() < LEFT_OPEN_AFTER_S:
                     continue
-                closed.append(self.close_trade(pos, seen[0], "app_closed", closed_at=seen[1]))
+                closed.append(self.close_trade(pos, seen[0], "app_closed", closed_at=_not_before_last_close(seen[1])))
             else:  # nothing was recorded: book it flat rather than invent a price
                 closed.append(self.close_trade(pos, pos["entry_price"], "app_closed_price_unknown"))
         return closed

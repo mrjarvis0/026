@@ -78,3 +78,15 @@ def test_service_start_closes_leftovers(engine, monkeypatch):
     monkeypatch.setattr(main.bot, "exit_watch_forever", idle)
     with TestClient(main.app):
         assert engine.open_positions() == []
+
+
+def test_backdated_close_never_sorts_before_an_already_closed_trade(engine):
+    """The bus relay only picks up closes stamped AFTER the last one it sent."""
+    engine.open_trade("BTC/USDT", 100.0)
+    engine.remember_marks({"BTC/USDT": 101.0}, at=ago(3600))
+    other = engine.open_trade("ETH/USDT", 10.0)
+    engine.close_trade(other, 11.0, "take_profit")              # closed after BTC's last mark
+    newest = db.get_closed_trades()[0]["closed_at"]
+    engine.close_left_open()
+    [left] = [t for t in db.get_closed_trades() if t["symbol"] == "BTC/USDT"]
+    assert left["closed_at"] > newest and left["exit_price"] == 101.0
