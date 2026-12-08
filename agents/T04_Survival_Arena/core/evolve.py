@@ -17,6 +17,8 @@ def _mutate(parent: dict, rng: random.Random) -> dict:
     p["threshold"] = round(p.get("threshold", 0.001) * rng.uniform(0.7, 1.4), 5)
     p["p"] = round(min(0.5, p.get("p", 0.05) * rng.uniform(0.7, 1.4)), 3)
     p["seed"] = rng.randrange(10 ** 6)
+    if rng.random() < 0.15:
+        p["herd"] = rng.choice((-1, 0, 1))
     return {"bot_id": f"bot_{rng.getrandbits(32):08x}", "strategy": parent["strategy"], "params": p}
 
 

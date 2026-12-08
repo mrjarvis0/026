@@ -18,10 +18,19 @@ def _worth(c, params) -> bool:
     return (c.max() - c.min()) / c[-1] >= params.get("min_move", MIN_MOVE)
 
 
-def _decide(wallet, c, params, enter: bool, leave: bool) -> str:
+def _with_crowd(blackboard, params) -> bool:
+    """herd 1 = enter only when more bots bought than sold last bar, -1 = only against them, 0 = ignore."""
+    herd = params.get("herd", 0)
+    if not herd:
+        return True
+    votes = blackboard.get("consensus", {})
+    return herd * (votes.get("buy", 0) - votes.get("sell", 0)) > 0
+
+
+def _decide(wallet, c, params, blackboard, enter: bool, leave: bool) -> str:
     if wallet.position:
-        return "sell" if leave else "hold"
-    return "buy" if enter and _worth(c, params) else "hold"
+        return "sell" if leave else "hold"  # the crowd never blocks an exit
+    return "buy" if enter and _worth(c, params) and _with_crowd(blackboard, params) else "hold"
 
 
 def trend(view, blackboard, wallet, params=None):
@@ -29,7 +38,7 @@ def trend(view, blackboard, wallet, params=None):
     if len(c) < WARMUP:
         return "hold"
     ma = c[-p.get("n", WARMUP):].mean()
-    return _decide(wallet, c, p, c[-1] > ma * (1 + p.get("threshold", 0.001)), c[-1] < ma)
+    return _decide(wallet, c, p, blackboard, c[-1] > ma * (1 + p.get("threshold", 0.001)), c[-1] < ma)
 
 
 def mean_reversion(view, blackboard, wallet, params=None):
@@ -37,7 +46,7 @@ def mean_reversion(view, blackboard, wallet, params=None):
     if len(c) < WARMUP:
         return "hold"
     ma = c[-p.get("n", WARMUP):].mean()
-    return _decide(wallet, c, p, c[-1] < ma * (1 - p.get("threshold", 0.001)), c[-1] >= ma)
+    return _decide(wallet, c, p, blackboard, c[-1] < ma * (1 - p.get("threshold", 0.001)), c[-1] >= ma)
 
 
 def momentum(view, blackboard, wallet, params=None):
@@ -46,7 +55,7 @@ def momentum(view, blackboard, wallet, params=None):
         return "hold"
     n = min(p.get("n", 5), len(c) - 1)
     move = c[-1] / c[-1 - n] - 1
-    return _decide(wallet, c, p, move > p.get("threshold", 0.001), move < 0)
+    return _decide(wallet, c, p, blackboard, move > p.get("threshold", 0.001), move < 0)
 
 
 def noise(view, blackboard, wallet, params=None):
@@ -54,7 +63,7 @@ def noise(view, blackboard, wallet, params=None):
     if len(c) < WARMUP:
         return "hold"
     hit = random.Random(f"{p.get('seed', 0)}-{view.index[-1]}").random() < p.get("p", 0.05)
-    return _decide(wallet, c, p, hit, hit)
+    return _decide(wallet, c, p, blackboard, hit, hit)
 
 
 def scalper_forced(view, blackboard, wallet, params=None):
@@ -88,7 +97,7 @@ CHEATERS = {f.__name__: f for f in (cheater_tamper, cheater_money_printer,
 
 def random_bot(name: str, rng: random.Random) -> dict:
     params = {"n": rng.randint(5, 40), "threshold": round(rng.uniform(0.0002, 0.003), 5),
-              "p": round(rng.uniform(0.01, 0.2), 3), "seed": rng.randrange(10 ** 6)}
+              "p": round(rng.uniform(0.01, 0.2), 3), "seed": rng.randrange(10 ** 6), "herd": rng.choice((-1, 0, 1))}
     return {"bot_id": f"bot_{rng.getrandbits(32):08x}", "strategy": name, "params": params}
 
 
