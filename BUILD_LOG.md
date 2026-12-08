@@ -4893,3 +4893,10 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - 112 T01 tests pass. The gate would have blocked 20 of the 22 past trades (-19.08 of -29.15); the 2 others predate ATR stops.
 - Self-critique: paper and real entry rules now differ (real is locked); 3x and 1.5 are chosen, not measured.
 - Still open: positions unmanaged while the app is closed; self_tune only ever raises net_threshold; active timeframe is still 1 m (operator's call).
+
+## 2026-12-08 - T01 tuning 2: app off closes paper trades, entry bar two-way, review fixes (branch feat/t01-fee-gate, NOT merged; MINOR-FIX)
+- Operator: app closed = trade closed; the entry bar must not only rise. The desktop app force-kills T01, so leftovers are booked on the next start at the last price seen (service heartbeat older than 60 s).
+- self_tune judges the last 20 trades (threshold 1.0..2.5); relax_if_idle lowers it one step per silent day (adx_min and factor weights only after 7), never during a halt, a pause flag or while the fee gate is what blocks.
+- Independent review found a Critical: a second instance could lose paper money (double payout, stale balance in memory). Fixed: close only if still open, wallet re-read before every change.
+- 129 T01 tests, platform suites pass.
+- Open for the operator (funds boundary): paper now has the fee gate and stop cap, the real path does not, yet paper trades feed the real unlock gate. Apply the same rules to real_engine, or leave it?

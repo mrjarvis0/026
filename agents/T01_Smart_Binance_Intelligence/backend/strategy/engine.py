@@ -151,6 +151,7 @@ def predict_scenarios(df) -> dict:
 THRESHOLD_MIN, THRESHOLD_MAX = 1.0, 2.5
 TUNE_WINDOW = 20        # judge the recent trades, not the whole history
 IDLE_RELAX_HOURS = 24
+IDLE_DEADLOCK_DAYS = 7
 
 
 def self_tune() -> dict:
@@ -194,17 +195,20 @@ def relax_if_idle() -> dict:
         return params
     done = [t for t in db.get_closed_trades(mode="paper", limit=5) if t.get("exit_reason") != "reset"]
     marks = [t["closed_at"] for t in done if t.get("closed_at")]
-    marks.append(db.get_state("last_relax_at") or "")
-    latest = max(marks)
     now = datetime.now(timezone.utc)
+    last_trade = max(marks, default="")
+    # a fee-gate block means signals do fire: the threshold is not what is keeping us out
+    latest = max(last_trade, db.get_state("last_relax_at") or "", db.get_state("last_fee_block_at") or "")
     if latest and (now - datetime.fromisoformat(latest)).total_seconds() < IDLE_RELAX_HOURS * 3600:
         return params
     db.set_state("last_relax_at", now.isoformat())
 
     params["net_threshold"] = round(max(THRESHOLD_MIN, params["net_threshold"] - 0.1), 4)
-    params["adx_min"] = max(0.0, float(params.get("adx_min") or 0.0) - 5.0)
-    params["factor_weights"] = {k: round(min(1.0, v + 0.1), 2)
-                                for k, v in (params.get("factor_weights") or {}).items()}
+    # what reflection learned from losses is only undone after a whole silent week
+    if last_trade and (now - datetime.fromisoformat(last_trade)).total_seconds() >= IDLE_DEADLOCK_DAYS * 86400:
+        params["adx_min"] = max(0.0, float(params.get("adx_min") or 0.0) - 5.0)
+        params["factor_weights"] = {k: round(min(1.0, v + 0.1), 2)
+                                    for k, v in (params.get("factor_weights") or {}).items()}
     save_params(params, source="idle_relax",
                 reason=f"no paper trade for {IDLE_RELAX_HOURS} h: filters opened one step")
     return params

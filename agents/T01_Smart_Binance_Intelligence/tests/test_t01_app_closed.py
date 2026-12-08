@@ -44,16 +44,16 @@ def test_trade_left_by_a_closed_app_is_booked_at_the_last_seen_price(engine):
 
 def test_a_quick_restart_keeps_the_trade(engine):
     engine.open_trade("BTC/USDT", 100.0)
-    engine.remember_marks({"BTC/USDT": 101.0}, at=ago(5))
+    engine.remember_marks({"BTC/USDT": 101.0}, at=ago(3600))   # old price, but a service was just alive
+    engine.heartbeat(at=ago(5))
     assert engine.close_left_open() == [] and len(engine.open_positions()) == 1
 
 
-def test_no_remembered_price_means_close_at_entry_and_say_so(engine):
+def test_no_remembered_price_leaves_the_trade_open(engine):
+    """Positions from before this rule have no price: never invent a loss for them."""
     engine.open_trade("BTC/USDT", 100.0)
     db.set_state("paper_last_marks", "")
-    [closed] = engine.close_left_open()
-    assert closed["exit_reason"] == "app_closed_price_unknown"
-    assert db.get_closed_trades(mode="paper")[0]["exit_price"] == 100.0
+    assert engine.close_left_open() == [] and len(engine.open_positions()) == 1
 
 
 def test_opening_a_trade_remembers_its_price_at_once(engine):
@@ -90,3 +90,28 @@ def test_backdated_close_never_sorts_before_an_already_closed_trade(engine):
     engine.close_left_open()
     [left] = [t for t in db.get_closed_trades() if t["symbol"] == "BTC/USDT"]
     assert left["closed_at"] > newest and left["exit_price"] == 101.0
+
+
+def test_a_trade_can_be_paid_out_only_once(engine):
+    trade = engine.open_trade("BTC/USDT", 100.0)
+    second = PaperEngine()                         # another instance / the other loop
+    assert engine.close_trade(trade, 110.0, "take_profit") is not None
+    balance = PaperEngine().balance
+    assert second.close_trade(trade, 110.0, "take_profit") is None
+    assert PaperEngine().balance == pytest.approx(balance)
+
+
+def test_a_stale_balance_in_memory_never_overwrites_the_wallet(engine):
+    other = PaperEngine()
+    first = engine.open_trade("BTC/USDT", 100.0)
+    engine.close_trade(first, 120.0, "take_profit")
+    won = PaperEngine().balance
+    second = other.open_trade("ETH/USDT", 10.0)    # `other` still thinks the old balance
+    other.close_trade(second, 10.0, "signal_sell")
+    assert PaperEngine().balance == pytest.approx(won - second["quantity"] * 10.0 * 0.002)
+
+
+def test_a_damaged_saved_price_does_not_stop_the_service(engine, monkeypatch):
+    engine.open_trade("BTC/USDT", 100.0)
+    db.set_state("paper_last_marks", '{"BTC/USDT": []}')
+    assert engine.close_left_open() == []

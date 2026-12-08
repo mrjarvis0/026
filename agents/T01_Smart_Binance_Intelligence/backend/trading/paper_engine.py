@@ -11,6 +11,7 @@ MODE = "paper"
 # A restart faster than this (crash, auto-restart) is not "the app was closed".
 LEFT_OPEN_AFTER_S = 60
 _MARKS = "paper_last_marks"
+_BEAT = "paper_heartbeat"     # written while the service is alive, whether or not the bot trades
 
 
 def _not_before_last_close(stamp: str) -> str:
@@ -62,20 +63,40 @@ class PaperEngine:
         marks.update({s: [p, at] for s, p in mark_prices.items() if s in held and p > 0})
         db.set_state(_MARKS, json.dumps(marks))
 
+    def heartbeat(self, at: str | None = None) -> None:
+        db.set_state(_BEAT, at or datetime.now(timezone.utc).isoformat())
+
+    def _reload_balance(self) -> None:
+        """The wallet on disk is the truth: another instance or loop may have changed it."""
+        self.balance = float(db.get_state("paper_balance", str(self.balance)))
+
     def close_left_open(self) -> list[dict]:
         """On start: positions the app left behind are booked at the last price and time it saw
         (the operator's rule: app off = trade closed). The desktop app force-kills the service,
         so this cannot be done at shutdown."""
-        self.balance = float(db.get_state("paper_balance", str(self.balance)))
-        marks, now, closed = self.last_marks(), datetime.now(timezone.utc), []
+        self._reload_balance()
+        now, closed = datetime.now(timezone.utc), []
+
+        def age(stamp: str) -> float:
+            return (now - datetime.fromisoformat(stamp)).total_seconds()
+
+        try:
+            beat = db.get_state(_BEAT)
+            if beat and age(beat) < LEFT_OPEN_AFTER_S:   # a service was just alive: not "app closed"
+                return []
+        except (TypeError, ValueError):
+            pass
+        marks = self.last_marks()
         for pos in self.open_positions():
-            seen = marks.get(pos["symbol"])
-            if seen:
-                if (now - datetime.fromisoformat(seen[1])).total_seconds() < LEFT_OPEN_AFTER_S:
-                    continue
-                closed.append(self.close_trade(pos, seen[0], "app_closed", closed_at=_not_before_last_close(seen[1])))
-            else:  # nothing was recorded: book it flat rather than invent a price
-                closed.append(self.close_trade(pos, pos["entry_price"], "app_closed_price_unknown"))
+            try:
+                price, seen_at = marks[pos["symbol"]]
+                age(seen_at)
+                price = float(price)
+            except (KeyError, TypeError, ValueError):
+                continue   # no usable price: leave it open for the cycle, never invent a loss
+            result = self.close_trade(pos, price, "app_closed", closed_at=_not_before_last_close(seen_at))
+            if result:
+                closed.append(result)
         return closed
 
     def open_positions(self) -> list[dict]:
@@ -106,6 +127,7 @@ class PaperEngine:
         if not risk.target_worth_it(price, atr):
             return None
 
+        self._reload_balance()
         meta = meta or {}
         stop_mult = float(meta.get("stop_mult", 0.0) or 0.0)
         stop_mult = min(stop_mult, config.ATR_TP_MULT / config.MIN_REWARD_RISK)  # 0 stays "default"
@@ -144,17 +166,20 @@ class PaperEngine:
         return trade
 
     def close_trade(self, position: dict, price: float, reason: str = "",
-                    closed_at: str | None = None) -> dict:
+                    closed_at: str | None = None) -> dict | None:
+        """None when the trade was already closed (nothing is paid)."""
         qty = position["quantity"]
         entry = position["entry_price"]
         # Both legs bear the fee: proceeds are net of the exit fee, and the entry
         # cost basis includes the entry fee — so PnL is the true round-trip result.
         pnl, pnl_pct = fees.round_trip_pnl(entry, price, qty, config.PAPER_FEE_PCT)
 
+        # mark it closed first: only the caller that actually closed it gets paid
+        if not db.close_trade(position["id"], price, pnl, pnl_pct, reason, closed_at=closed_at):
+            return None
+        self._reload_balance()
         self.balance += fees.exit_proceeds(qty, price, config.PAPER_FEE_PCT)
         self._save_balance()
-
-        db.close_trade(position["id"], price, pnl, pnl_pct, reason, closed_at=closed_at)
         # equity = free cash + value of positions STILL open after this close
         db.record_equity(MODE, self.balance, self.balance + self._open_cost())
         return {
@@ -182,4 +207,4 @@ class PaperEngine:
                 closed.append(self.close_trade(pos, price, "stop_loss"))
             elif pos["take_profit"] and price >= pos["take_profit"]:
                 closed.append(self.close_trade(pos, price, "take_profit"))
-        return closed
+        return [c for c in closed if c]

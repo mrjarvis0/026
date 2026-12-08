@@ -76,10 +76,30 @@ def test_relaxing_stops_at_the_floor():
     assert threshold() == pytest.approx(1.0)
 
 
-def test_idle_also_undoes_the_other_one_way_filters():
+def test_a_week_without_trades_also_opens_the_other_filters():
+    closed(-1.0, hours_ago=8 * 24)
     params = engine.load_params()
     params.update(net_threshold=1.0, adx_min=10.0, factor_weights={"rsi": 0.6})
     engine.save_params(params)
     engine.relax_if_idle()
     after = engine.load_params()
     assert after["adx_min"] == 5.0 and after["factor_weights"]["rsi"] == pytest.approx(0.7)
+
+
+def test_one_idle_day_does_not_undo_what_reflection_learned():
+    closed(-1.0, hours_ago=30)
+    params = engine.load_params()
+    params.update(net_threshold=2.0, adx_min=20.0, factor_weights={"trend": 0.5})
+    engine.save_params(params)
+    engine.relax_if_idle()
+    after = engine.load_params()
+    assert after["net_threshold"] == pytest.approx(1.9)
+    assert after["adx_min"] == 20.0 and after["factor_weights"] == {"trend": 0.5}
+
+
+def test_no_relaxing_when_the_fee_gate_is_what_blocks_entries():
+    closed(-1.0, hours_ago=30)
+    threshold(2.2)
+    db.set_state("last_fee_block_at", datetime.now(timezone.utc).isoformat())
+    engine.relax_if_idle()
+    assert threshold() == pytest.approx(2.2)

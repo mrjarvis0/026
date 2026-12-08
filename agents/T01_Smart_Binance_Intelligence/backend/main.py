@@ -45,14 +45,18 @@ def _safe_error(exc: Exception, fallback: str) -> str:
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init_db()
-    for c in bot.paper.close_left_open():   # before the bot starts: app off = paper trade closed
-        bot.log("trade", f"EXIT {c['symbol']} {c['exit_reason']} PnL {c['pnl']:+.2f} (left open last time)")
+    try:   # before the bot starts: app off = paper trade closed
+        for c in bot.paper.close_left_open():
+            bot.log("trade", f"EXIT {c['symbol']} {c['exit_reason']} PnL {c['pnl']:+.2f} (left open last time)")
+    except Exception as exc:   # never stop the service from starting
+        bot.log("warn", f"could not close leftover paper trades: {exc}")
     bot.publish_watchlist()   # both it and write_watchlist swallow errors: start-up never fails on A005
     if config.AUTO_START and not circuit_breaker.is_stopped() and not bot.running:
         bot.start()
         bot.log("ok", "Auto-start on launch")
     tasks = [asyncio.create_task(bot.run_forever()),
-             asyncio.create_task(bot.exit_watch_forever())]   # per-second paper exits
+             asyncio.create_task(bot.exit_watch_forever()),   # per-second paper exits
+             asyncio.create_task(bot.heartbeat_forever())]
     yield
     for task in tasks:
         task.cancel()
