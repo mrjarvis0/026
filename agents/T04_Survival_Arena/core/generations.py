@@ -23,7 +23,7 @@ def _summary(results: list[dict], start: float, death: float) -> dict:
 
 def evolve(csv_path: str, store: Store, population: int = 50, generations: int = 6, bars: int = 1440,
            exam_bars: int | None = None, seed: int = 0, start_bar: int = 0, log=lambda g: None,
-           fresh_runs: int = 5, minutes: int = 1) -> dict:
+           fresh_runs: int = 5, minutes: int = 1, lessons: bool = True) -> dict:
     arena = Arena(csv_path, store, population=population, seed=seed, minutes=minutes)
     exam_bars = 3 * bars if exam_bars is None else exam_bars
     if min(generations, bars, exam_bars, fresh_runs) < 1 or population < 2 or start_bar < 0:
@@ -47,7 +47,7 @@ def evolve(csv_path: str, store: Store, population: int = 50, generations: int =
         history.append(dict(_summary(res["results"], arena.start, arena.death),
                             generation=g + 1, bars=(a, a + bars), buy_and_hold=hold(a, a + bars)))
         log(history[-1])
-        bots = breed(res["results"], population, rng, arena.start)
+        bots = breed(res["results"], population, rng, arena.start, lessons=lessons)
         store.record_many([
             {"ts": f"generation {g + 2}", "bot_id": b["bot_id"],
              "kind": "survived" if b["origin"] == "survived" else "birth", "strategy": b["strategy"],

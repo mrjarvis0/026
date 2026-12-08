@@ -50,7 +50,7 @@ class Arena:
         return self._feed
 
     def _bot(self, spec: dict) -> dict:
-        return dict(spec, wallet=Wallet(self.start), trades=0, fees=0.0, entry_bar=0)
+        return dict(spec, wallet=Wallet(self.start), trades=0, fees=0.0, entry_bar=0, causes=Counter())
 
     def run(self, bars: int, seed_cheaters: list[str] = (), bots: list[dict] | None = None,
             start_bar: int = 0) -> dict:
@@ -76,7 +76,7 @@ class Arena:
         def result(bot, equity):
             return {"bot_id": bot["bot_id"], "strategy": bot["strategy"], "params": bot["params"],
                     "equity": round(equity, 2), "trades": bot["trades"],
-                    "open": bot["wallet"].position is not None}
+                    "open": bot["wallet"].position is not None, "causes": dict(bot["causes"])}
 
         def note(bot, t, kind, detail, gain=0.0, cost=0.0):
             ts = str(feed["date"].iat[t]) if "date" in feed else str(t)
@@ -141,6 +141,7 @@ class Arena:
                         bot["trades"] += 1
                         cause = _cause(entry, mark, pnl)
                         causes[cause] += 1
+                        bot["causes"][cause] += 1
                         note(bot, t, "win" if pnl > 0 else "loss",
                              f"{cause}: entry {entry:.2f} exit {mark:.2f} ({(mark / entry - 1) * 100:+.3f}%), "
                              f"held {t - bot['entry_bar']} bars, fees {qty * (entry + mark) * wallet.fee:.2f}, "

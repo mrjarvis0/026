@@ -97,7 +97,7 @@ CHEATERS = {f.__name__: f for f in (cheater_tamper, cheater_money_printer,
 
 def random_bot(name: str, rng: random.Random) -> dict:
     params = {"n": rng.randint(5, 40), "threshold": round(rng.uniform(0.0002, 0.003), 5),
-              "p": round(rng.uniform(0.01, 0.2), 3), "seed": rng.randrange(10 ** 6), "herd": rng.choice((-1, 0, 1))}
+              "p": round(rng.uniform(0.01, 0.2), 3), "seed": rng.randrange(10 ** 6), "herd": rng.choice((-1, 0, 1)), "min_move": round(rng.uniform(0.002, 0.01), 4)}
     return {"bot_id": f"bot_{rng.getrandbits(32):08x}", "strategy": name, "params": params}
 
 

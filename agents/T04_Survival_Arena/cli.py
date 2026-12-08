@@ -21,7 +21,7 @@ def _evolve(args, store) -> int:
     print(f"PAPER evolution on {args.minutes}m candles. Each generation plays new data; equity starts at 1000 every time.")
     try:
         out = evolve(args.csv, store, args.bots, args.generations, args.bars, args.exam_bars, args.seed,
-                     args.start_bar, fresh_runs=args.fresh_runs, minutes=args.minutes, log=lambda g: print(
+                     args.start_bar, fresh_runs=args.fresh_runs, minutes=args.minutes, lessons=not args.no_lessons, log=lambda g: print(
                          f"gen {g['generation']:>2}  {_line(g)}  buy and hold {g['buy_and_hold']:.2f}",
                          flush=True))
     except ValueError as e:
@@ -66,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--seed", type=int, default=0)
             p.add_argument("--db", default=str(DEFAULT_DB))
             p.add_argument("--fresh-runs", type=int, default=5, help="random populations in the exam")
+            p.add_argument("--no-lessons", action="store_true", help="children ignore their parent's mistakes")
     args = parser.parse_args(argv)
 
     if not Path(args.csv).is_file():
