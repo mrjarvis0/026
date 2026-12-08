@@ -2,8 +2,8 @@
 
 /* Dark-only by design: the operator console is a monitoring surface. */
 @theme inline {
-  --color-bg: #06070a;
-  --color-panel: #0c0e12;
+  --color-bg: #000;
+  --color-panel: #050506;
   --color-ink: #eceef2;
   --color-soft: #a3a9b4;
   --color-mute: #6b7280;
@@ -52,17 +52,15 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 70% -10%, rgb(95 184 234 / 0.12), transparent 70%),
-    radial-gradient(40rem 30rem at -10% 60%, rgb(95 184 234 / 0.05), transparent 70%),
-    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
+    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 48px 48px;
   mask-image: radial-gradient(ellipse at 50% 30%, #000 40%, transparent 85%);
 }
 .backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.06;
+  opacity: 0.025;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
