@@ -1,0 +1,38 @@
+id: T04
+name: "Survival Arena"
+version: 0.0.0
+status: scaffold
+role: >
+  Paper-only tournament of trading bots on a replayed 1-minute feed. Bots die when
+  equity falls below the floor; a grandmaster kills and diaries any bot that cheats.
+
+model:
+  tier: fast
+  fallback: balanced
+  temperature: 0.0
+
+memory:
+  reads:  [global, market]
+  writes: []
+
+tools:
+  - store.read
+
+trust:
+  level: 1
+  requires_approval:
+    - external.post
+    - store.delete
+
+invariants:
+  execution_enabled: false
+  reports_deviation_only: true
+
+evidence:
+  detectors: []
+  coverage_required_for_absence: true
+
+charter: |
+  - Paper only. Never a real order, never a network call.
+  - A survivor is a candidate, not proven edge, until the T03 lab re-validates it on unseen data.
+  - Every kill and every closed trade is written to the diary with its cause.

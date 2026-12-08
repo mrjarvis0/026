@@ -4913,3 +4913,27 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Research first (operator): funding-rate carry on BTC measured from Binance: 30.6 % in 2021, 5.1 % 2025, 3.2 % 2026 before costs - not built. Market making needs order-book simulation we do not have - not built. Daily trend rules passed research/trend (branch feat/survival-arena) - built as a local paper tracker.
 - SMA50, MOM28 and HOLD, 1000 paper each, one decision per closed day, 0.15 % per side, diary of every switch. No orders, no keys. Today both rules are in cash.
 - Assumed / for the operator: these positions last weeks, so the "app closed = trade closed" rule is NOT applied to them.
+
+## 2026-12-06 - T04 Survival Arena, slices 1-2 (BUILD-NEW agents/T04_Survival_Arena/, docs/superpowers/{specs,plans}; data correction none)
+- Goal: operator asked for a survive-or-die bot arena with a cheat-catching grandmaster; approved 50 bots first, 1000 paper each, paper only.
+- Built test-first: wallet (fee math copied from T01), diary store, 5 strategies + 4 deliberate cheaters, grandmaster, replay loop, CLI.
+- Independent review: no Critical; fixed hostile return / SystemExit crashing the run, class/table/fee patching, infinite price, equity ignoring the exit fee, silent loss of diary rows on interrupt, old runs' cheats shown as current.
+- Verified: 39 T04 tests, 51 platform tests; same result twice; 35 flat bots reconcile exactly with the diary (14 held a trade). Real replay of 2880 bars: 0 of 54 in profit.
+- Self-critique: fragile - sandbox is copies + audit only (import os, other module globals, hangs are not stopped); fills at the decision close, no slippage; assumed - death floor 500; untested - live feed, long replays, 1000 bots (about 1 s per bar), crash mid-run keeps only flushed rows.
+- Open for the operator: merge; what survival means when every bot loses (breeding rule for evolution); register T04 in the fleet table/registry (sentinel does not scan it yet).
+- Next session: plan slice 3 (evolution + bots reading the shared consensus).
+
+## 2026-12-08 - T04 slice 3: evolution and crowd-following (BUILD-NEW core/evolve.py, core/generations.py; MINOR-FIX arena, strategies, cli)
+- Operator chose the breeding rule: profit survives, other slots half children of the least-losing, half new.
+- Built test-first; independent review: no Critical; fixed winners with few trades being dropped, a single random comparison in the exam, zero/negative inputs reading the end of the price file (lookahead).
+- Real runs, 8 generations of 1440 bars + 2880-bar exam, 50 bots, 3 periods (2024-01, 2025-05, 2026-06): evolved 926/953/951 vs random mean 857/915/900, beat 5 of 5 each time; do nothing 1000. Diary split per exam trade: price move -0.16..+0.15, fee about 1.8: the gain is fewer trades, not better trades.
+- Self-critique: fragile - sandbox unchanged; assumed - 3-trade parent threshold, mutation sizes; untested - other symbols, longer generations, why crowd-followers dominate (not shown to be causal); killed bots drop out of the averages (no cheaters in evolve runs).
+- Correction: the 2026-12-06 PROJECT_STATE line never got written (a silent non-match, not checked); added now.
+- Open for the operator: merge of feat/survival-arena; longer candles and limit-order fees next (a limit-order model must include non-fills or it flatters).
+
+## 2026-12-08 (cont.) - T04 candle lengths and lessons; daily trend study (BUILD-NEW research/trend/; MINOR-FIX T04)
+- 15 m, 3 periods: evolved 946/932/925, all below doing nothing. 1 h lessons vs blind: 953/958/1022 vs 950/982/1028; lessons not shown to help; evolution beat random bots in 1 of 3 periods. One earlier 1 h run was discarded (code changed while it ran).
+- research/trend: rules and pass condition committed before running. SMA50 and MOM28 passed (BTC 2019-07..2026-08: 49.4 % / 44.3 % per year, worst fall -58 % / -46 %, holding 32.5 % and -77 %). Robustness in check.py. 2022 was -51 % / -39 %; rules are popular ones (hindsight); BTC and ETH only.
+- Connections checked: T03 veto answers (35 s only on a cold cache, over its 20 s limit once); A005 writes only while the desktop app runs; A001 and A002 publish nothing to the bus, so no news or chain signal reaches T01.
+- T01 tuning lives on branch feat/t01-fee-gate (its own log entry).
+- Next: operator decides the merge of T01 tuning; then a paper trend strategy from research/trend.
