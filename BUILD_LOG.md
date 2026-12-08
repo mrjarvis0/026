@@ -4831,3 +4831,11 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Self-critique: fragile - sandbox is copies + audit only (import os, other module globals, hangs are not stopped); fills at the decision close, no slippage; assumed - death floor 500; untested - live feed, long replays, 1000 bots (about 1 s per bar), crash mid-run keeps only flushed rows.
 - Open for the operator: merge; what survival means when every bot loses (breeding rule for evolution); register T04 in the fleet table/registry (sentinel does not scan it yet).
 - Next session: plan slice 3 (evolution + bots reading the shared consensus).
+
+## 2026-12-08 - T04 slice 3: evolution and crowd-following (BUILD-NEW core/evolve.py, core/generations.py; MINOR-FIX arena, strategies, cli)
+- Operator chose the breeding rule: profit survives, other slots half children of the least-losing, half new.
+- Built test-first; independent review: no Critical; fixed winners with few trades being dropped, a single random comparison in the exam, zero/negative inputs reading the end of the price file (lookahead).
+- Real runs, 8 generations of 1440 bars + 2880-bar exam, 50 bots, 3 periods (2024-01, 2025-05, 2026-06): evolved 926/953/951 vs random mean 857/915/900, beat 5 of 5 each time; do nothing 1000. Diary split per exam trade: price move -0.16..+0.15, fee about 1.8: the gain is fewer trades, not better trades.
+- Self-critique: fragile - sandbox unchanged; assumed - 3-trade parent threshold, mutation sizes; untested - other symbols, longer generations, why crowd-followers dominate (not shown to be causal); killed bots drop out of the averages (no cheaters in evolve runs).
+- Correction: the 2026-12-06 PROJECT_STATE line never got written (a silent non-match, not checked); added now.
+- Open for the operator: merge of feat/survival-arena; longer candles and limit-order fees next (a limit-order model must include non-fills or it flatters).
