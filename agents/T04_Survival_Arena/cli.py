@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 
 from .core.arena import Arena, load_feed
+from .core.generations import evolve
 from .core.store import Store
 from .core.strategies import CHEATERS
 
@@ -11,10 +12,39 @@ DEFAULT_CSV = HERE.parent / "T03_Strategy_Intelligence_Hub/data/crypto_BTC-USDT_
 DEFAULT_DB = HERE / "data" / "arena.db"
 
 
+def _line(g: dict) -> str:
+    return (f"avg equity {g['avg_equity']:>8.2f}  in profit {g['in_profit']:>2}/{g['bots']}  "
+            f"avg trades {g['avg_trades']:>6.1f}  idle {g['idle']:>2}  dead {g['dead']:>2}")
+
+
+def _evolve(args, store) -> int:
+    print("PAPER evolution. Each generation plays new data; equity starts at 1000 every time.")
+    try:
+        out = evolve(args.csv, store, args.bots, args.generations, args.bars, args.exam_bars, args.seed,
+                     args.start_bar, log=lambda g: print(
+                         f"gen {g['generation']:>2}  {_line(g)}  buy and hold {g['buy_and_hold']:.2f}",
+                         flush=True))
+    except ValueError as e:
+        print(e)
+        return 1
+    exam = out["exam"]
+    print("\nExam on unseen data (same window for both)")
+    for name in ("evolved", "fresh"):
+        print(f"  {name:<8} {_line(exam[name])}")
+    print(f"  do nothing {out['start']:.2f} | buy and hold {exam['buy_and_hold']:.2f}")
+    h = exam["evolved"]["herd"]
+    print(f"  evolved bots: follow the crowd {h[1]}, go against it {h[-1]}, ignore it {h[0]}")
+    gain = exam["evolved"]["avg_equity"] - exam["fresh"]["avg_equity"]
+    fewer = exam["evolved"]["avg_trades"] < exam["fresh"]["avg_trades"]
+    print(f"  evolved minus fresh: {gain:+.2f}" + ("  (it also trades less, so it pays less fee)" if fewer else ""))
+    print(f"\nDiary saved in {args.db}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="T04 survival arena")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("doctor", "replay"):
+    for name in ("doctor", "replay", "evolve"):
         p = sub.add_parser(name)
         p.add_argument("--csv", default=str(DEFAULT_CSV))
         if name == "replay":
@@ -23,6 +53,14 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--seed", type=int, default=0)
             p.add_argument("--db", default=str(DEFAULT_DB))
             p.add_argument("--seed-cheaters", nargs="*", default=[], choices=list(CHEATERS))
+        if name == "evolve":
+            p.add_argument("--generations", type=int, default=6)
+            p.add_argument("--bars", type=int, default=1440, help="minutes per generation")
+            p.add_argument("--exam-bars", type=int, default=None, help="default 3 x --bars")
+            p.add_argument("--start-bar", type=int, default=0, help="where in the price file to begin")
+            p.add_argument("--bots", type=int, default=50)
+            p.add_argument("--seed", type=int, default=0)
+            p.add_argument("--db", default=str(DEFAULT_DB))
     args = parser.parse_args(argv)
 
     if not Path(args.csv).is_file():
@@ -35,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
 
     Path(args.db).parent.mkdir(parents=True, exist_ok=True)
     store = Store(args.db)
+    if args.cmd == "evolve":
+        return _evolve(args, store)
     res = Arena(args.csv, store, population=args.bots, seed=args.seed).run(args.bars, args.seed_cheaters)
     print(f"bars {res['ticks']} | alive {res['alive']} | dead {res['dead']} | "
           f"cheaters killed {res['killed']} | closed trades {res['trades']}")

@@ -37,25 +37,39 @@ class Arena:
         self.csv_path, self.store = csv_path, store
         self.population, self.window, self.seed = population, window, seed
         self.start, self.death = start, death
+        self._feed = None
+
+    def feed(self) -> pd.DataFrame:
+        """Loaded once: the real file has 1.5 million rows and generations reuse it."""
+        if self._feed is None:
+            self._feed = load_feed(self.csv_path)
+        return self._feed
 
     def _bot(self, spec: dict) -> dict:
         return dict(spec, wallet=Wallet(self.start), trades=0, fees=0.0, entry_bar=0)
 
-    def run(self, bars: int, seed_cheaters: list[str] = ()) -> dict:
-        feed = load_feed(self.csv_path)
-        bars = min(bars, len(feed))
-        alive = [self._bot(b) for b in strategies.build_population(self.population, self.seed)]
+    def run(self, bars: int, seed_cheaters: list[str] = (), bots: list[dict] | None = None,
+            start_bar: int = 0) -> dict:
+        feed = self.feed()
+        end = min(start_bar + bars, len(feed))
+        if bots is None:
+            bots = strategies.build_population(self.population, self.seed)
+        alive = [self._bot(b) for b in bots]
         alive += [self._bot({"bot_id": f"bot_{n}", "strategy": n, "params": {}}) for n in seed_cheaters]
         for bot in alive:
             self.store.add_bot(bot["bot_id"], bot["strategy"], bot["params"])
 
         run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%f")
         source = f"replay:{run_id}:{Path(self.csv_path).name}"
-        rows, causes = [], Counter()
+        rows, causes, results = [], Counter(), []
         dead = killed = ticks = 0
         consensus = {a: 0 for a in ACTIONS}
         mark = 0.0
         pristine = platform_snapshot()
+
+        def result(bot, equity):
+            return {"bot_id": bot["bot_id"], "strategy": bot["strategy"], "params": bot["params"],
+                    "equity": round(equity, 2), "trades": bot["trades"]}
 
         def note(bot, t, kind, detail, gain=0.0, cost=0.0):
             ts = str(feed["date"].iat[t]) if "date" in feed else str(t)
@@ -64,7 +78,7 @@ class Arena:
                          "provenance": f"{source}:bar{t}"})
 
         try:
-            for t in range(bars):
+            for t in range(start_bar, end):
                 if not alive:
                     break
                 ticks += 1
@@ -131,6 +145,7 @@ class Arena:
                              f"equity {equity:.2f} < {self.death:.0f} after {bot['trades']} trades, "
                              f"fees paid {bot['fees']:.2f}", cost=self.start - equity)
                         dead += 1
+                        results.append(result(bot, equity))
                         continue
                     survivors.append(bot)
                 alive, consensus = survivors, counts
@@ -147,4 +162,5 @@ class Arena:
                         for b in alive), key=lambda r: -r["equity"])
         return {"alive": len(alive), "dead": dead, "killed": killed, "ticks": ticks,
                 "trades": sum(causes.values()), "causes": dict(causes), "leaderboard": board,
-                "start": self.start, "source": source}
+                "start": self.start, "source": source,
+                "results": [result(b, b["wallet"].equity(mark)) for b in alive] + results}
