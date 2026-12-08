@@ -6,6 +6,13 @@ shared blackboard, or returns a bad action is killed and diaried.
 
     python -m agents.T04_Survival_Arena.cli doctor
     python -m agents.T04_Survival_Arena.cli replay --bars 2000 --bots 50 --seed-cheaters cheater_money_printer
+    python -m agents.T04_Survival_Arena.cli evolve --generations 8 --exam-bars 2880
+
+Evolution: a bot that made money survives; other slots are half mutated children of the least-losing
+bots (parents need 3 closed trades), half new bots. Bots may follow or fade last bar's crowd.
+First real runs (3 periods, 2024-2026): evolved bots lost less than random ones in 15 of 15
+comparisons, **only because they trade less** - the price move earned per trade was about 0
+against about 1.8 fee. No profitable behaviour was found.
 
 ## Honest limits
 - Survival is not skill. Nothing here is validated edge; the T03 lab must re-test survivors.
@@ -16,5 +23,5 @@ shared blackboard, or returns a bad action is killed and diaried.
   modules, or looping forever is not stopped. Rewrites of the wallet class, strategy tables and
   fee math are detected, undone and the bot killed.
   Only authored strategies may run here.
-- Not built yet: evolution, bots reading the shared consensus, A-series signals, live feed,
+- Not built yet: A-series signals, live feed,
   1000-bot scale, dashboard, auto-start, fleet registration.
