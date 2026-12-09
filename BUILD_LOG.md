@@ -4944,3 +4944,10 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - trades.db backed up (data/trades.backup-2026-12-08.db), app restarted. T01 set to 15 m (on 1 m the fee gate would block almost everything); idle_relax lowered net_threshold 2.2 -> 2.1.
 - Seen live: heartbeat, trend paper run, A001 16 and A002 8 events on the bus (the A001 ones are the old August rollups, labelled with their hour). Not yet seen: A001 head capture (queued behind A003).
 - Not touched: claude/nasdaq-futures-backtester-187947 (10 commits, another session's work).
+
+## 2026-12-09 - Does any T01 entry threshold pay? (branch feat/t01-threshold-study, NOT merged; BUILD-NEW research/t01_study/)
+- Operator asked what to do to raise the score; answered with a test. Rules committed before running; T01's own indicator, signal and risk code replayed on 2024-01..2026-10 BTC, 15 m and 1 h bars, train 60 % / holdout 40 %.
+- Result: no threshold (1.0-3.0) is profitable after fees in either half; before fees about 0; random entries with the same exits lose the same 0.2 % per trade. T01's vote does not predict the next 16 bars. Details: research/t01_study/REPORT.md.
+- Consequence: the threshold is not the problem, the signal is. T01 on 15 m keeps paper-trading at a small loss per trade.
+- Self-critique: BTC only; learned filters not replayed; one long bear-ish holdout; fills at open without slippage in the headline.
+- Open for the operator: keep T01's own entries running for the diary, or gate/replace them (for example by the daily trend rules that passed research/trend).
