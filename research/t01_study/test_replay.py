@@ -81,3 +81,19 @@ def test_the_future_cannot_change_an_earlier_decision():
     o2, h2, l2, c2 = o.copy(), h.copy(), l.copy(), c.copy()
     o2[W + 20:], h2[W + 20:], l2[W + 20:], c2[W + 20:] = 500.0, 501.0, 499.0, 500.0
     assert run(o2, h2, l2, c2, atr, s)["trades"][0] == first
+
+
+def test_entries_are_refused_while_the_gate_is_closed():
+    o, h, l, c, atr, s = path()
+    s[W + 1] = 3
+    allow = np.ones(N, bool); allow[W + 1] = False
+    assert run(o, h, l, c, atr, s, allow=allow)["trades"] == []
+    assert len(run(o, h, l, c, atr, s, allow=np.ones(N, bool))["trades"]) == 1
+
+
+def test_a_forced_exit_closes_at_the_next_open():
+    o, h, l, c, atr, s = path({W + 6: (102, 102.1, 101.9, 102)})
+    s[W + 1] = 3
+    off = np.zeros(N, bool); off[W + 5] = True
+    [t] = run(o, h, l, c, atr, s, force_exit=off)["trades"]
+    assert t["reason"] == "trend_off" and t["exit"] == 102.0

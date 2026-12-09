@@ -4951,3 +4951,6 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Consequence: the threshold is not the problem, the signal is. T01 on 15 m keeps paper-trading at a small loss per trade.
 - Self-critique: BTC only; learned filters not replayed; one long bear-ish holdout; fills at open without slippage in the headline.
 - Open for the operator: keep T01's own entries running for the diary, or gate/replace them (for example by the daily trend rules that passed research/trend).
+
+## 2026-12-09 (cont.) - Trend gate test (research/t01_study/PREREG_GATE.md, gate_study.py)
+- Gating T01's entries by the daily 50-day condition does not help per trade (-0.20 % before and after); the trend rule alone beats every gated variant on the holdout (+72.6 vs -202.3). Recommendation: replace T01's entry logic with the trend rule rather than gate it.

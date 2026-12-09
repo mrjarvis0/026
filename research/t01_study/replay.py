@@ -17,7 +17,7 @@ FEE, SLIP, START = 0.001, 0.0005, 1000.0
 
 
 def simulate(o, h, l, c, atr, score, *, threshold, warmup=250, end=None, fee=FEE, slip=0.0, gate=True,
-             start=START) -> dict:
+             start=START, allow=None, force_exit=None) -> dict:
     """Bar by bar. A decision on bar k's close is filled at bar k+1's open. Returns {"trades", "final"}."""
     end = len(c) if end is None else end
     cash, pos, trades = start, None, []
@@ -41,8 +41,8 @@ def simulate(o, h, l, c, atr, score, *, threshold, warmup=250, end=None, fee=FEE
                 cash -= cost
                 pos = {"entry": price, "qty": qty, "bar": k, "fee": qty * price * fee,
                        "stop": risk.stop_loss_price(price, "buy", a, 0.0), "tp": risk.take_profit_price(price, "buy", a)}
-        elif pending == "sell" and pos is not None:
-            close(k, o[k], "signal_sell")
+        elif pending in ("sell", "trend_off") and pos is not None:
+            close(k, o[k], "signal_sell" if pending == "sell" else "trend_off")
         pending = None
         if pos is not None:                           # a stop is checked first; a gap fills at the open
             if l[k] <= pos["stop"]:
@@ -52,9 +52,12 @@ def simulate(o, h, l, c, atr, score, *, threshold, warmup=250, end=None, fee=FEE
             else:
                 new = risk.maybe_trail_stop(pos["stop"], h[k], pos["entry"])
                 pos["stop"] = new if new is not None else pos["stop"]
-        if pos is not None and score[k] <= -threshold:
+        if pos is not None and force_exit is not None and force_exit[k]:
+            pending = "trend_off"
+        elif pos is not None and score[k] <= -threshold:
             pending = "sell"
-        elif pos is None and score[k] >= threshold and atr[k] > 0 and (not gate or risk.target_worth_it(c[k], atr[k])):
+        elif (pos is None and score[k] >= threshold and atr[k] > 0 and (allow is None or allow[k])
+              and (not gate or risk.target_worth_it(c[k], atr[k]))):
             pending = "buy"
     if pos is not None:
         close(end - 1, c[end - 1], "end_of_data")

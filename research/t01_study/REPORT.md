@@ -18,3 +18,10 @@ Higher thresholds lose less only because they trade less. 1 h bars at 2.0/2.1 ca
 - So the replay has no hidden bias against T01, and the loss is fees on a signal without edge.
 
 **Limits:** BTC only, one 2.8-year history, learned filters (reflection, self-tune) and the T03 veto not replayed, fills at the next open without slippage unless stated, stop wins when one bar touches both.
+
+## Does a daily trend gate rescue it? (rules: PREREG_GATE.md, run 2026-12-09)
+No. Holdout (BTC -28 %): T01 at 2.1 loses 380$; gated by the 50-day condition it loses 202$ with the same
+-0.20 % per trade, i.e. it only trades less (334 trades instead of 634). Exiting when the trend turns off changes nothing.
+The trend rule alone ends the holdout at 1072.6 (+7 %), buy and hold at 717. On the train half (a bull run) it
+ends at 1749 against 2668 for holding: the rule gives up part of a rally.
+Pre-registered conclusion: the T01 vote adds nothing to the trend rule; replace T01's entry, do not gate it.
