@@ -1,0 +1,5 @@
+type: t03.trend.regime
+schema_version: 1
+platform: false
+data:
+  required: {rule: str, day: str, long: bool, price: number}

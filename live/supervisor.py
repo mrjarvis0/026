@@ -48,7 +48,7 @@ A002_EVERY_MIN = 120
 # With a paid RPC key you can raise A001_BLOCKS and set A001_TOKENS = True.
 # ponytail: free-key ceiling — 60 blocks/cycle won't fully keep pace with Ethereum's
 # head (~150 blocks/30min); raise blocks or add RPC quota to close the gap.
-A001_BLOCKS = 60
+A001_BLOCKS = 40   # ~13 s per block on the free RPC tier: 60 overran the 900 s job limit
 A001_TOKENS = False
 EVENT_SCANS = 2                 # scans per detected event
 EVENT_GAP_MIN = 5              # minutes between those scans
@@ -129,8 +129,7 @@ def a001_ingest() -> bool:
     if A001_TOKENS:
         args.append("--tokens")
     ok = run(args, "A001 ingest", cwd=A001_DIR)
-    if ok:
-        a001_flows()
+    a001_flows()   # even after a timeout: whatever was stored is rolled up (the ingest stores block by block)
     refresh_onchain_cache()   # even after a failed/timed-out ingest: it may have stored part of a window
     return ok
 

@@ -40,6 +40,7 @@ def step(state: dict, closes: list[float], price: float, day: str) -> tuple[dict
             continue
         wallet["day"] = day
         want, held = rule(closes), wallet["qty"] > 0
+        wallet["want"], wallet["price"] = want, price      # the day's verdict, for the bus relay
         if want == held:
             continue
         event = {"day": day, "rule": name, "price": price, "why": reason.format(side="above" if want else "below")}

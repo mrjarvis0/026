@@ -13,8 +13,8 @@ from orchestrator.event_bus.store import ConsumeStats, EventStore
 
 NAME = "librarian"
 NAMESPACE = "markets"
-TYPES = ["a015.*", "a005.*", "t01.*", "a001.*", "a002.*"]
-_NAMESPACES = {"t01": "trading", "a002": "news", "a001": "chain"}
+TYPES = ["a015.*", "a005.*", "t01.*", "a001.*", "a002.*", "t03.*"]
+_NAMESPACES = {"t01": "trading", "t03": "trading", "a002": "news", "a001": "chain"}
 
 
 def namespace_for(event: dict) -> str:

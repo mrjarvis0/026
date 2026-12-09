@@ -39,6 +39,9 @@ evidence:
   detectors: []              # no alerting detectors; $009 trades, it does not alert
   coverage_required_for_absence: false
 
+produces:
+  - {type: t03.trend.regime, schema_version: 1}
+
 charter: |
   - Never fabricate a signal. Every trade decision cites its evidence (scanner + MTF + predictor + sentiment).
   - "Cannot be determined" → stand aside. MTF chop → stand aside, no exceptions.

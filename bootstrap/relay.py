@@ -15,6 +15,7 @@ from bootstrap.relays import a002 as relay_a002
 from bootstrap.relays import a005 as relay_a005
 from bootstrap.relays import a015 as relay_a015
 from bootstrap.relays import t01 as relay_t01
+from bootstrap.relays import t03_trend as relay_t03
 from bootstrap.wire import build_store, load_bus_config
 from orchestrator.event_bus.envelope import make_event_id
 from orchestrator.event_bus.store import EventStore, StoreBusy
@@ -76,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         store = build_store(args.db)
         result = relay_a015.relay_once(store)
-        for extra in (_extra(m, store) for m in (relay_a005, relay_t01, relay_a002, relay_a001)):
+        for extra in (_extra(m, store) for m in (relay_a005, relay_t01, relay_a002, relay_a001, relay_t03)):
             for field in ("published", "duplicates", "files", "health_updated"):
                 setattr(result, field, getattr(result, field) + getattr(extra, field))
             result.rejected = result.rejected + extra.rejected

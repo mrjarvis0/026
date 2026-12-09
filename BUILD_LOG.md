@@ -4954,3 +4954,9 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 
 ## 2026-12-09 (cont.) - Trend gate test (research/t01_study/PREREG_GATE.md, gate_study.py)
 - Gating T01's entries by the daily 50-day condition does not help per trade (-0.20 % before and after); the trend rule alone beats every gated variant on the holdout (+72.6 vs -202.3). Recommendation: replace T01's entry logic with the trend rule rather than gate it.
+
+## 2026-12-09 - Agent coordination audit and first fixes (branch feat/t01-threshold-study, NOT merged; MINOR-FIX supervisor; BUILD-NEW relays/t03_trend)
+- Audit, from the bus, source health and code (not from docs): no agent is fused (orchestrator has no fuse); T02 and T04 feed nothing; A006/A007 publish nothing; T03 is not kernel-wired and its veto exceeds its 20 s limit on a cold cache; A002 calls most single-source stories likely_true; A005 only runs while the desktop app is open; A015 cannot reach bybit and its Gate schedule watch fails (the reply has no delisting_time field: removed, or absent while nothing is scheduled - not told apart, guard left as is).
+- Fixed: A001 ingest (60 blocks) overran the 900 s job limit, so the flow rollup I added never ran: batch 40 and the rollup always runs; the daily trend verdicts now reach the bus as t03.trend.regime and the brain (checked on live prices: both rules in cash, HOLD long).
+- Test result carried in: T01's vote has no edge and a trend gate does not rescue it (research/t01_study).
+- Open for the operator: replace T01's entry with the trend rule; merge this branch; A015 Gate watcher; orchestrator fusion (not started).
