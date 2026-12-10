@@ -111,6 +111,13 @@ MARKET_SNAPSHOT_PATH = Path(os.getenv("MARKET_SNAPSHOT_PATH") or _MARKET_DIR / "
 MARKET_WATCHLIST_PATH = Path(os.getenv("MARKET_WATCHLIST_PATH") or _MARKET_DIR / "watchlist.json")
 MARKET_STALE_S = _get_float("MARKET_STALE_S", 5.0)   # snapshot older than this -> REST fallback
 # --- Entry pause flags written by the platform (A015 delisting/halt facts). Blocks new BUYs only. ---
+# --- what opens a paper trade ---
+# "trend": follow the orchestrator (daily trend rule, vetoes). "vote": the old indicator vote, which showed no
+# edge in research/t01_study. Real mode always uses the vote path and stays locked behind its own gate.
+ENTRY_MODE = os.getenv("ENTRY_MODE", "trend").strip().lower()
+ORCHESTRATOR_PATH = Path(os.getenv("ORCHESTRATOR_PATH") or BASE_DIR.parents[1] / "data" / "orchestrator" / "assessment.json")
+ORCHESTRATOR_MAX_AGE_S = _get_float("ORCHESTRATOR_MAX_AGE_S", 1800.0)
+
 PAUSE_FLAGS_ENABLED = _get_bool("PAUSE_FLAGS_ENABLED", True)
 PAUSE_FLAGS_PATH = Path(os.getenv("PAUSE_FLAGS_PATH") or BASE_DIR.parents[1] / "data" / "risk" / "pause_flags.json")
 EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check cadence; floor stops a busy-spin

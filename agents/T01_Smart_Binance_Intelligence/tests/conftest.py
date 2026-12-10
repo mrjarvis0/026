@@ -31,6 +31,14 @@ def _no_t03_import_leak(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _vote_mode_and_isolated_assessment(tmp_path, monkeypatch):
+    """Older tests exercise the vote strategy; trend-mode tests switch it on. Never read the real assessment."""
+    from backend import config
+    monkeypatch.setattr(config, "ENTRY_MODE", "vote", raising=False)
+    monkeypatch.setattr(config, "ORCHESTRATOR_PATH", tmp_path / "assessment.json", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _isolated_pause_flags(tmp_path, monkeypatch):
     """The real data/risk/pause_flags.json must never decide a test's outcome."""
     from backend import config

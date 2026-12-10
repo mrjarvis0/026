@@ -8,6 +8,8 @@ from backend.data import database as db
 from backend.trading import fees
 
 MODE = "paper"
+# A trend position follows the daily rule: no stop, no target, no trailing, kept while the app is closed.
+TREND = "trend_rule"
 # A restart faster than this (crash, auto-restart) is not "the app was closed".
 LEFT_OPEN_AFTER_S = 60
 _MARKS = "paper_last_marks"
@@ -88,6 +90,8 @@ class PaperEngine:
             pass
         marks = self.last_marks()
         for pos in self.open_positions():
+            if pos.get("entry_factor") == TREND:     # held for weeks: reselling on every restart pays fees daily
+                continue
             try:
                 price, seen_at = marks[pos["symbol"]]
                 age(seen_at)
@@ -165,6 +169,27 @@ class PaperEngine:
         db.record_equity(MODE, self.balance, self.balance + self._open_cost())
         return trade
 
+    def open_trend_trade(self, symbol: str, price: float, reason: str, context: dict | None = None) -> dict | None:
+        """The whole free paper wallet, long, until the trend rule turns down."""
+        positions = self.open_positions()
+        if not price > 0 or any(p["symbol"] == symbol for p in positions) or not risk.can_open_position(len(positions)):
+            return None
+        self._reload_balance()
+        qty = self.balance / (price * (1 + config.PAPER_FEE_PCT))
+        if self.balance < 10 or not qty > 0:
+            return None
+        self.balance -= fees.entry_cost(qty, price, config.PAPER_FEE_PCT)
+        self._save_balance()
+        trade = {"mode": MODE, "symbol": symbol, "side": "buy", "entry_price": price, "quantity": qty,
+                 "stop_loss": None, "take_profit": None, "entry_reason": reason, "entry_factor": TREND,
+                 "entry_regime": "trend", "entry_adx": None,
+                 "entry_context": json.dumps(context) if context else None,
+                 "opened_at": datetime.now(timezone.utc).isoformat()}
+        trade["id"] = db.insert_trade(trade)
+        self.remember_marks({symbol: price})
+        db.record_equity(MODE, self.balance, self.balance + self._open_cost())
+        return trade
+
     def close_trade(self, position: dict, price: float, reason: str = "",
                     closed_at: str | None = None) -> dict | None:
         """None when the trade was already closed (nothing is paid)."""
@@ -195,7 +220,7 @@ class PaperEngine:
         closed = []
         for pos in self.open_positions():
             price = mark_prices.get(pos["symbol"])
-            if price is None:
+            if price is None or pos.get("entry_factor") == TREND:
                 continue
             # Ratchet the stop up on a profitable long before testing exits, so a
             # pullback from a new high locks in gain instead of round-tripping.

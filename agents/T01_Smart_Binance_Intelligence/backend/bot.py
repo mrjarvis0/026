@@ -8,8 +8,8 @@ from backend import config
 from backend.analysis import indicators, risk, signals
 from backend.data import collector, database as db, market_source
 from backend.strategy import engine, reflection
-from backend.safety import circuit_breaker, pause_flags
-from backend.trading.paper_engine import PaperEngine
+from backend.safety import circuit_breaker, orchestrator_view, pause_flags
+from backend.trading.paper_engine import TREND, PaperEngine
 from backend.trading.real_engine import RealEngine
 
 # Ensure tables exist before any engine/bot reads persisted state at import time.
@@ -273,6 +273,37 @@ class TradingBot:
                         del logged[next(iter(logged))]
                     self.log("error", msg)
 
+    # ---------- trend mode: do what the orchestrator says ----------
+    async def _trend_step(self, price: float, mark: dict, allowed: bool) -> bool:
+        """Buy BTC when the orchestrator says allow, sell when it says the trend is down. Not knowing keeps
+        whatever is held. Returns True if a position was closed."""
+        view = await asyncio.to_thread(orchestrator_view.read)
+        action, closed = "hold", False
+        async with self._trade_lock:
+            held = [p for p in await asyncio.to_thread(self.paper.open_positions) if p.get("entry_factor") == TREND]
+            if held and view["regime"] == "down":
+                for pos in held:
+                    p = mark.get(pos["symbol"])
+                    res = await asyncio.to_thread(self.paper.close_trade, pos, p, "trend_off") if p else None
+                    if res:
+                        action, closed = "sell", True
+                        self.log("trade", f"[PAPER] TREND SELL {pos['symbol']} @ {p:.2f} PnL {res['pnl']:+.2f}: {view['reason']}")
+            elif (not held and view["allow"] and allowed and self.symbol == "BTC/USDT"
+                  and not pause_flags.reason(self.symbol)):
+                opened = await asyncio.to_thread(self.paper.open_trend_trade, self.symbol, price,
+                                                 f"TREND: {view['reason']}", {"orchestrator": view["reason"]})
+                if opened:
+                    action = "buy"
+                    self.log("trade", f"[PAPER] TREND BUY {self.symbol} @ {price:.2f}: {view['reason']}")
+        why = f"TREND {'holding' if held and action == 'hold' else action.upper()} - {view['reason']}"
+        if self.symbol != "BTC/USDT":
+            why = "TREND mode trades BTC/USDT only"
+        self.last_signal = {"action": action, "confidence": 0.0, "reason": why, "price": price,
+                            "details": (self.last_signal or {}).get("details", {})}
+        if action == "hold":
+            self.log("scan", f"{self.symbol} {price:.2f} · {why}")
+        return closed
+
     # ---------- main loop ----------
     async def run_forever(self):
         while True:
@@ -401,9 +432,17 @@ class TradingBot:
 
         opened = None
         tag = mode.upper()
+        trend_mode = mode == "paper" and config.ENTRY_MODE == "trend"
+        if trend_mode:
+            try:
+                did_close = await self._trend_step(price, mark, allowed) or did_close
+            except Exception as exc:
+                self.log("error", f"trend step failed: {exc}")
         try:
             # positions are re-read inside the lock: one the exit loop just closed is gone
             async with self._trade_lock:
+                if trend_mode:      # the vote is still shown on the dashboard, but it places nothing
+                    signal = signals.Signal("hold", signal.confidence, signal.reason, price, signal.details)
                 paused = pause_flags.reason(self.symbol) if allowed and signal.action == "buy" else None
                 if paused:
                     self.log("info", f"[{tag}] [PAUSED] BUY {self.symbol} skipped: {paused}")
@@ -436,7 +475,7 @@ class TradingBot:
                             did_close = True
                             self.log("trade", f"[{tag}] EXIT SELL {self.symbol} @ {price:.4f} "
                                               f"PnL {res['pnl']:+.2f}")
-                else:
+                elif not trend_mode:
                     self.log("scan", f"{self.symbol} {price:.4f} · {signal.reason}")
         except Exception as exc:
             self.log("error", f"order failed ({mode}): {exc}")
