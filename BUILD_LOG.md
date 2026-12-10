@@ -4960,3 +4960,14 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Fixed: A001 ingest (60 blocks) overran the 900 s job limit, so the flow rollup I added never ran: batch 40 and the rollup always runs; the daily trend verdicts now reach the bus as t03.trend.regime and the brain (checked on live prices: both rules in cash, HOLD long).
 - Test result carried in: T01's vote has no edge and a trend gate does not rescue it (research/t01_study).
 - Open for the operator: replace T01's entry with the trend rule; merge this branch; A015 Gate watcher; orchestrator fusion (not started).
+
+## 2026-12-10 - Orchestrator, T01 follows it, T03/A015 fixes (branch feat/orchestrator, NOT merged; BUILD-NEW orchestrator/core, bootstrap/orchestrate.py, adapters/readers.py, T01 safety/orchestrator_view.py)
+- Operator order: orchestrator first, tested, every built agent connected; T02/T04/A006/A007 left out.
+- Orchestrator (design docs/superpowers/specs/2026-12-10-orchestrator-design.md): fusion of every agent's published facts into one assessment per asset (veto, regime, conflicts, gaps, provenance; confidence never averaged); conductor for agent-to-agent questions through the gated, traced bus; adapters added for A005, T01, T03 (7/7 answered on a copy of live data); runs after every bus cycle.
+- Independent review: 2 Critical (dead sources still "allow"; a broken pause-flag file meant "no vetoes") and 4 Important, all fixed test-first: allow now needs a fresh trend verdict, live A015/A002/T03 and readable flags.
+- T01 (operator approved "if it earns more"): paper entries follow the assessment - buy BTC on allow, sell when the trend is down, whole paper wallet, no stop/target, NOT closed when the app closes (a daily close/reopen would cost ~0.2 % each time). Evidence: research/t01_study (trend rule +75 %/+7 % vs vote -52 %/-38 % on the two halves). ENTRY_MODE=vote restores the old behaviour. Real path unchanged.
+- Researched why the vote loses: fee larger than the typical move, lagging indicators whipsaw in ranges, day traders in large studies lose after costs.
+- T03: warmed at start; a veto that misses its 20 s limit is logged (only matters in vote mode now).
+- A015: Gate sends delisting_time only on pairs that have one (28 of 2116 today, none the day before): guard moved to trade_status. Bybit: api.bybit.com resets the instruments request from this network, api.bytick.com (Bybit's other domain) answers; NOT switched - operator's call.
+- A001 for Bitcoin: decided not to add a BTC chain collector now (no evidence it would help the rule); its data is attributed to ETH only.
+- Self-critique: the sender check trusts in-process callers; fusion reads every retained event each cycle; ETH can never be "allow"; trend mode untested on a live uptrend (both rules say cash today); T01 trend positions have no stop by design.

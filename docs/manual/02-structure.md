@@ -269,3 +269,11 @@ files.*
 ---
 
 [← Overview](01-overview.md) · [Index](README.md) · *Next: Architecture (planned)*
+
+## The orchestrator (2026-12-10)
+
+- `orchestrator/core/fusion.py` - combines every agent's published facts into one assessment per asset.
+- `orchestrator/core/conductor.py` - the only way agents ask each other questions (gated and traced).
+- `bootstrap/orchestrate.py` - one cycle; writes `data/orchestrator/assessment.json`; `status` prints it.
+- `bootstrap/adapters/readers.py` - read-only answers for A005, T01, T03.
+- `agents/T01_.../backend/safety/orchestrator_view.py` - how T01 reads the decision (stale means hold).
