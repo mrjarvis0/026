@@ -48,7 +48,9 @@ def _schedules(exchange: str) -> dict[str, str | None]:
         return {f"{r['baseCoin']}/{r['quoteCoin']}": _iso(r.get("offTime"), 1000) for r in rows}
     if exchange == "gate":
         rows = _rows(get_json("https://api.gateio.ws/api/v4/spot/currency_pairs"), "gate")
-        _need_field(rows, "delisting_time", "gate")
+        # `delisting_time` is optional: Gate sends it only on pairs that have one, so its absence means
+        # "nothing scheduled". `trade_status` is on every pair and proves the reply still has its shape.
+        _need_field(rows, "trade_status", "gate")
         return {f"{r['base']}/{r['quote']}": _iso(r.get("delisting_time"), 1) for r in rows}
     raise KeyError(exchange)
 

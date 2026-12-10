@@ -135,3 +135,14 @@ def test_a_rate_limited_article_fails_the_source_so_nothing_is_marked_seen(tmp_p
                                 lambda *a: signals.announcements(*a, enrich=enrich), guard=False, keep_old=True,
                                 state_dir=tmp_path / "s", log_dir=tmp_path / "log")
     assert result["ok"] is False and "429" in result["error"] and not (tmp_path / "s" / "a.json").exists()
+
+
+def test_gate_with_nothing_scheduled_is_not_a_broken_reply(monkeypatch):
+    """Gate sends `delisting_time` only on pairs that have one (28 of 2116 on 2026-12-10, none the day before);
+    its docs call the field optional. The reply is intact if the fields every pair has are there."""
+    rows = [{"base": "FOO", "quote": "USDT", "trade_status": "tradable"},
+            {"base": "BAR", "quote": "USDT", "trade_status": "sellable"}]
+    monkeypatch.setattr(src, "get_json", lambda url, **_: rows)
+    assert src.schedules("gate") == {"FOO/USDT": None, "BAR/USDT": None}
+    rows[1]["delisting_time"] = 1797994800
+    assert src.schedules("gate")["BAR/USDT"].startswith("2026-12-")
