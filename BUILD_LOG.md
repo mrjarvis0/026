@@ -4977,3 +4977,8 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Live: orchestrator runs after each bus cycle, 7/7 agents answer; T01 reads it; T03 warm-up took 29 s (over the old 20 s limit); no errors in app or supervisor logs.
 - Found live: the trend state written by the old tracker had no `want`, and an already-decided day was skipped, so the orchestrator saw "trend unknown" until the next day. Fixed (MINOR-FIX trend_paper.py): the verdict is filled in without trading.
 - T01 holds: the SMA50 rule says cash. It will buy when BTC closes above its 50-day average.
+
+## 2026-12-10 (cont.) - Operator: run the old method too
+- T01 set to ENTRY_MODE=vote through a local, git-ignored agents/T01_Smart_Binance_Intelligence/.env; the trend rule keeps running in its own paper wallets (T03 trend_paper), so the two do not share money. T01 no longer follows the orchestrator's decision while in vote mode; pause flags still block entries.
+- Known from research/t01_study: the vote loses about 0.2 % per trade on average; kept to watch and learn from the trades. Delete the .env line to return to trend mode.
+- Verified in the app: T01 scoring (1.7, needs 2.0), no warnings; trend tracker and orchestrator cycles ran.
