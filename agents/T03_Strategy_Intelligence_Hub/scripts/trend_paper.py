@@ -37,6 +37,8 @@ def step(state: dict, closes: list[float], price: float, day: str) -> tuple[dict
     for name, (rule, reason) in RULES.items():
         wallet = state.setdefault(name, {"cash": START, "qty": 0.0, "paid": 0.0, "day": ""})
         if wallet["day"] >= day:
+            if "want" not in wallet and wallet["day"] == day:    # decided by older code: record the verdict only
+                wallet["want"], wallet["price"] = rule(closes), price
             continue
         wallet["day"] = day
         want, held = rule(closes), wallet["qty"] > 0

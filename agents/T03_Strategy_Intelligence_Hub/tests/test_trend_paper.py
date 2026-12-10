@@ -48,3 +48,12 @@ def test_run_saves_state_and_diary(tmp_path):
     assert len(diary) == 3 and diary[0]["price"] == 165.0
     tp.run(tmp_path, fetch=lambda: rows)
     assert len((tmp_path / "diary.jsonl").read_text(encoding="utf-8").splitlines()) == 3
+
+
+def test_a_day_decided_by_the_old_code_gets_its_verdict_filled_in_without_trading():
+    """Live 2026-12-10: state written before `want` existed left the orchestrator with "trend unknown"."""
+    old = {name: {"cash": 1000.0, "qty": 0.0, "paid": 0.0, "day": "2026-12-09"} for name in ("SMA50", "MOM28", "HOLD")}
+    state, events = tp.step(old, DOWN, 140.0, "2026-12-09")
+    assert events == [] and [state[n]["cash"] for n in old] == [1000.0] * 3
+    assert (state["SMA50"]["want"], state["MOM28"]["want"], state["HOLD"]["want"]) == (False, False, True)
+    assert state["SMA50"]["price"] == 140.0

@@ -4971,3 +4971,9 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - A015: Gate sends delisting_time only on pairs that have one (28 of 2116 today, none the day before): guard moved to trade_status. Bybit: api.bybit.com resets the instruments request from this network, api.bytick.com (Bybit's other domain) answers; NOT switched - operator's call.
 - A001 for Bitcoin: decided not to add a BTC chain collector now (no evidence it would help the rule); its data is attributed to ETH only.
 - Self-critique: the sender check trusts in-process callers; fusion reads every retained event each cycle; ETH can never be "allow"; trend mode untested on a live uptrend (both rules say cash today); T01 trend positions have no stop by design.
+
+## 2026-12-10 (cont.) - Merged, pushed, app restarted; first live problem fixed (operator: apply, push, start trading, fix what breaks)
+- feat/orchestrator fast-forwarded into main and pushed; 535 tests on the merged tree. trades.db backed up. start-live.vbs had an uncommitted change by someone else: left alone.
+- Live: orchestrator runs after each bus cycle, 7/7 agents answer; T01 reads it; T03 warm-up took 29 s (over the old 20 s limit); no errors in app or supervisor logs.
+- Found live: the trend state written by the old tracker had no `want`, and an already-decided day was skipped, so the orchestrator saw "trend unknown" until the next day. Fixed (MINOR-FIX trend_paper.py): the verdict is filled in without trading.
+- T01 holds: the SMA50 rule says cash. It will buy when BTC closes above its 50-day average.
