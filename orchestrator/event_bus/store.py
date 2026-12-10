@@ -357,7 +357,8 @@ class EventStore:
 
     def prune(self, older_than: datetime, archive_to: Path) -> int:
         """Archive (JSONL) then delete events older than ``older_than`` that every consumer has
-        passed. The only delete path. Returns the number removed."""
+        passed, and drop message traces of the same age. The only delete path. Returns the events removed."""
+        self._write(lambda conn: conn.execute("DELETE FROM trace WHERE at < ?", (older_than.isoformat(),)))
         with self._conn() as conn:
             floor = conn.execute("SELECT MIN(cursor) FROM consumers").fetchone()[0]
             rows = conn.execute("SELECT seq, published_at, envelope FROM events WHERE seq <= ? ORDER BY seq",

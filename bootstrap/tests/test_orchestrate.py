@@ -54,7 +54,7 @@ def fused_events(store):
 
 
 def test_the_cycle_writes_one_assessment_per_asset_and_calls_every_agent(store, tmp_path):
-    t03_trend.relay_once(store, state_path=trend_state(tmp_path, yesterday(store), True))
+    uptrend(store, tmp_path)
     doc = run(store, tmp_path)
     saved = json.loads((tmp_path / "assessment.json").read_text(encoding="utf-8"))
     assert saved == doc and set(doc["assets"]) == {"BTC", "ETH"}
@@ -64,7 +64,7 @@ def test_the_cycle_writes_one_assessment_per_asset_and_calls_every_agent(store, 
 
 
 def test_a_decision_is_published_once_and_again_only_when_it_changes(store, tmp_path):
-    t03_trend.relay_once(store, state_path=trend_state(tmp_path, yesterday(store), True))
+    uptrend(store, tmp_path)
     run(store, tmp_path)
     run(store, tmp_path)
     assert [(d["asset"], d["new_entries"]) for d in fused_events(store)] == [("BTC", "allow"), ("ETH", "hold")]
@@ -122,3 +122,48 @@ def test_missing_data_is_an_honest_error_not_an_invented_answer(tmp_path, monkey
     monkeypatch.setattr(readers, attr, tmp_path / "nope")
     assert "error" in ask(handler, intent)
     assert "error" in ask(handler, "make_me_rich")
+
+
+def uptrend(store, tmp_path):
+    t03_trend.relay_once(store, state_path=trend_state(tmp_path, yesterday(store), True))
+    for source in ("A015:binance", "A002:news"):
+        store.record_health(source, ok=True, detail="test")
+
+
+def test_a_broken_flags_file_holds_every_asset(store, tmp_path):
+    uptrend(store, tmp_path)
+    assert run(store, tmp_path)["assets"]["BTC"]["new_entries"] == "allow"
+    (tmp_path / "flags.json").write_text('{"version": 1, "flags": {"market:binance:BTC/USDT": {},}}', encoding="utf-8")
+    doc = run(store, tmp_path)
+    assert [a["new_entries"] for a in doc["assets"].values()] == ["hold", "hold"]
+    assert "pause flags" in doc["assets"]["BTC"]["reasons"][0]
+
+
+def test_when_the_bus_consumer_failed_the_vetoes_cannot_be_trusted(store, tmp_path):
+    uptrend(store, tmp_path)
+    doc = orchestrate.run_once(store, fake_bus(), out_path=tmp_path / "a.json", flags_path=tmp_path / "flags.json",
+                               vetoes_unverified=True)
+    assert doc["assets"]["BTC"]["new_entries"] == "hold"
+
+
+def test_one_asset_failing_to_fuse_holds_it_and_the_cycle_still_finishes(store, tmp_path, monkeypatch):
+    uptrend(store, tmp_path)
+    real = orchestrate.fuse
+
+    def boom(asset, *a):
+        if asset == "ETH":
+            raise RuntimeError("bad data")
+        return real(asset, *a)
+
+    monkeypatch.setattr(orchestrate, "fuse", boom)
+    doc = run(store, tmp_path)
+    assert doc["assets"]["ETH"]["new_entries"] == "hold" and "bad data" in doc["assets"]["ETH"]["reasons"][0]
+    assert doc["assets"]["BTC"]["new_entries"] == "allow"
+
+
+def test_old_message_traces_are_pruned_with_old_events(store, tmp_path):
+    old = (store.now() - timedelta(days=200)).isoformat()
+    store.record_trace({"at": old, "kind": "send", "id": "m1", "trace_id": "t1", "from": "orchestrator", "to": "A002", "type": "task.query"})
+    store.record_trace({"at": store.now().isoformat(), "kind": "send", "id": "m2", "trace_id": "t2", "from": "orchestrator", "to": "A002", "type": "task.query"})
+    store.prune(store.now() - timedelta(days=90), tmp_path / "archive.jsonl")
+    assert store.trace_for("t1") == [] and len(store.trace_for("t2")) == 1

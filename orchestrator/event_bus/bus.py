@@ -77,6 +77,12 @@ class MessageBus:
     def send(self, message: Message) -> Response:
         self.trace.record("send", message)
 
+        # Only the orchestrator and registered agents may speak. ponytail: in-process callers are trusted not to
+        # claim another agent's name; give each handler its own bound sender if code from outside ever joins.
+        if message.sender != "orchestrator" and message.sender not in self._handlers:
+            self.trace.record("gate_deny", message, {"reason": "unknown sender"})
+            return self._resp(message, False, "denied", reason=f"unknown sender {message.sender!r}")
+
         if message.to not in self._handlers:
             self.trace.record("no_handler", message)
             return self._resp(message, False, "no_handler", reason=f"no agent {message.to!r}")

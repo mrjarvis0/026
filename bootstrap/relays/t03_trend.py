@@ -13,7 +13,7 @@ from orchestrator.event_bus.store import EventStore
 _ROOT = Path(__file__).resolve().parents[2]
 STATE_PATH = _ROOT / "agents" / "T03_Strategy_Intelligence_Hub" / "data" / "trend_paper" / "state.json"
 TYPE = "t03.trend.regime"
-FRESH = timedelta(days=3)    # the tracker decides once per closed day
+FRESH = timedelta(days=2)    # the tracker decides once per closed day
 
 
 def to_envelope(rule: str, wallet: dict, retrieved_at: str) -> dict:

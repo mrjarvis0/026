@@ -357,3 +357,15 @@ def test_the_slow_watch_leaves_announcements_to_the_fast_lane(monkeypatch):
     monkeypatch.setattr(sup, "run", lambda args, label, **k: calls.append(args) or True)
     REAL_A015_WATCH()
     assert "--skip-announcements" in calls[0]
+
+
+def test_orchestrator_is_told_when_the_consumer_failed(monkeypatch):
+    calls = []
+
+    def fake_run(args, label, **k):
+        calls.append(args)
+        return args[0] != "bootstrap.consume"
+
+    monkeypatch.setattr(sup, "run", fake_run)
+    sup.bus_cycle()
+    assert calls[-1] == ["bootstrap.orchestrate", "run", "--vetoes-unverified"]

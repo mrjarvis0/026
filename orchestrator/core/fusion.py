@@ -2,11 +2,12 @@
 
 Rules (AGENTS.md section 4, design 2026-12-10): confidence is never averaged; conflicts are recorded with both
 sides; every statement keeps its own event id; a stale source is a named gap; and the result can only
-RESTRICT (``new_entries: hold``) - unknown is not permission.
+RESTRICT (``new_entries: hold``) - unknown is not permission. "allow" therefore needs proof: a fresh trend
+verdict AND every source that could veto it alive AND pause flags that can be read.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 # which health record proves each agent is alive, and how old its last success may be
 HEALTH = {"A005": "A005:feed", "A002": "A002:news", "A015": "A015:binance", "A003": "A003:store",
@@ -16,12 +17,15 @@ DEFAULT_MAX_AGE = timedelta(hours=1)         # relays run every 5 minutes
 WINDOW = {"a005": timedelta(hours=24), "a002": timedelta(hours=24), "a015": timedelta(days=7),
           "a003": timedelta(hours=48), "a001": timedelta(hours=6)}
 REGIME_RULE, SECOND_RULE = "SMA50", "MOM28"  # SMA50 decides; research/trend passed both
-REGIME_MAX_AGE = timedelta(days=3)
+REGIME_MAX_AGE = timedelta(days=2)            # the rule decides daily on the last closed day
+# without these there is no way to know a veto exists (A015 restrictions, A002 serious news) or what the trend is
+REQUIRED = ("A015", "A002", "T03")
 PER_AGENT = 5
 
 
 def _when(text: str) -> datetime:
-    return datetime.fromisoformat(text)
+    at = datetime.fromisoformat(text)
+    return at if at.tzinfo else at.replace(tzinfo=timezone.utc)
 
 
 def _about(event: dict, asset: str) -> bool:
@@ -54,7 +58,8 @@ def _statement(event: dict, at: datetime, now: datetime, summary: str) -> dict:
             "maturity": (event.get("detector") or {}).get("maturity")}
 
 
-def fuse(asset: str, events: list[dict], flags: dict, health: dict, now: datetime) -> dict:
+def fuse(asset: str, events: list[dict], flags: dict | None, health: dict, now: datetime) -> dict:
+    """``flags`` is None when the pause flags could not be read: that holds, it never means "no flags"."""
     said: dict[str, list[tuple[datetime, dict]]] = {}
     rules: dict[str, dict] = {}              # rule -> its newest verdict event
     gaps: list[str] = []
@@ -64,8 +69,11 @@ def fuse(asset: str, events: list[dict], flags: dict, health: dict, now: datetim
             if prefix == "t03" and asset == "BTC":      # the trend rules are computed on BTC
                 data = event["data"]
                 day, rule = data["day"], data["rule"]
-                _when(day)
-                if rule not in rules or day > rules[rule]["data"]["day"]:
+                _when(day), _when(event["observed_at"])
+                if not isinstance(data["long"], bool):
+                    raise ValueError("long must be true or false")
+                newest = rules.get(rule)    # a later event for the same day is a correction: it wins
+                if newest is None or (day, event.get("seq", 0)) > (newest["data"]["day"], newest.get("seq", 0)):
                     rules[rule] = event
             elif prefix in WINDOW and _about(event, asset):
                 data = event.get("data") or {}
@@ -92,22 +100,35 @@ def fuse(asset: str, events: list[dict], flags: dict, health: dict, now: datetim
                           "detail": f"{REGIME_RULE} says {'long' if main['data']['long'] else 'cash'}, "
                                     f"{SECOND_RULE} says {'long' if other['data']['long'] else 'cash'}"})
 
-    flag = flags.get(f"market:binance:{asset}/USDT")
-    vetoes = [] if flag is None else [{"by": "pause_flag", "reason": flag.get("reason"), "event_id": flag.get("event_id")}]
+    if flags is None:
+        vetoes = [{"by": "pause_flags_unreadable", "reason": "pause flags cannot be read or trusted", "event_id": None}]
+    else:
+        flag = flags.get(f"market:binance:{asset}/USDT")
+        vetoes = [] if flag is None else [{"by": "pause_flag", "reason": flag.get("reason"), "event_id": flag.get("event_id")}]
+
+    dead = []
+    for agent, source in HEALTH.items():
+        row = health.get(source)
+        limit = HEALTH_MAX_AGE.get(agent, DEFAULT_MAX_AGE)
+        try:
+            alive = bool(row and row.get("ok") and now - _when(row["last_ok_at"]) <= limit)
+        except (KeyError, ValueError, TypeError, AttributeError):
+            alive = False
+        if not alive:
+            gaps.append(f"{agent}: no fresh data ({source})")
+            if agent in REQUIRED:
+                dead.append(agent)
 
     reasons = [f"veto: {v['reason']}" for v in vetoes]
     if regime == "unknown":
         reasons.append(f"trend unknown: no fresh {REGIME_RULE} verdict")
     elif regime == "down":
         reasons.append(f"trend rule {REGIME_RULE} says cash")
+    if dead:
+        reasons.append(f"cannot check for vetoes: no fresh data from {', '.join(dead)}")
     decision = "hold" if reasons else "allow"
     reasons = reasons or ["trend up and no veto"]
 
-    for agent, source in HEALTH.items():
-        row = health.get(source)
-        limit = HEALTH_MAX_AGE.get(agent, DEFAULT_MAX_AGE)
-        if not row or not row.get("ok") or not row.get("last_ok_at") or now - _when(row["last_ok_at"]) > limit:
-            gaps.append(f"{agent}: no fresh data ({source})")
     if asset == "BTC":
         gaps.append("A001: no Bitcoin chain data (it reads Ethereum)")
 

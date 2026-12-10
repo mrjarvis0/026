@@ -50,13 +50,35 @@ def _publish_if_changed(store: EventStore, a: dict) -> bool:
     return True
 
 
-def run_once(store: EventStore, bus, *, out_path: Path | None = None, flags_path: Path | None = None) -> dict:
+def _read_flags(path: Path | None, now) -> dict | None:
+    """Active pause flags. {} only when there is no file; None when there is one we cannot read."""
+    path = Path(path or risk_flags.FLAGS_FILE)
+    if not path.exists():
+        return {}
+    try:
+        flags = json.loads(path.read_text(encoding="utf-8"))["flags"]
+        return risk_flags.active_flags(flags, now)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def _fuse_or_hold(asset: str, events: list, flags: dict | None, health: dict, now) -> dict:
+    try:
+        return fuse(asset, events, flags, health, now)
+    except Exception as exc:     # one asset's bad data must not stop the cycle, and must not mean "allow"
+        return {"asset": asset, "as_of": now.isoformat(), "regime": "unknown", "new_entries": "hold",
+                "reasons": [f"fusion failed: {type(exc).__name__}: {exc}"], "vetoes": [], "conflicts": [],
+                "says": {}, "gaps": [], "confidence": None}
+
+
+def run_once(store: EventStore, bus, *, out_path: Path | None = None, flags_path: Path | None = None,
+             vetoes_unverified: bool = False) -> dict:
     now = store.now()
     # ponytail: reads every retained event each cycle (pruned at 90 days); add a time index if it gets slow
     events = store.read(0, limit=10 ** 6, types=FACTS)
-    flags = risk_flags.active_flags(risk_flags.load_flags(flags_path), now)
+    flags = None if vetoes_unverified else _read_flags(flags_path, now)
     health = {source: row for source in HEALTH.values() if (row := store.health(source))}
-    assets = {asset: fuse(asset, events, flags, health, now) for asset in ASSETS}
+    assets = {asset: _fuse_or_hold(asset, events, flags, health, now) for asset in ASSETS}
     doc = {"version": 1, "as_of": now.isoformat(), "assets": assets,
            "roll_call": Conductor(bus).roll_call(ROLL_CALL)}
     path = Path(out_path or OUT)
@@ -86,6 +108,8 @@ def describe(doc: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bootstrap.orchestrate")
     parser.add_argument("command", nargs="?", default="run", choices=("run", "status"))
+    parser.add_argument("--vetoes-unverified", action="store_true",
+                        help="the bus consumer failed, so new pause flags may be missing: hold everything")
     args = parser.parse_args(argv)
     if args.command == "status":
         if not OUT.exists():
@@ -94,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         print(describe(json.loads(OUT.read_text(encoding="utf-8"))).encode("ascii", "replace").decode())
         return 0
     store = build_store()
-    doc = run_once(store, build_bus(store=store))
+    doc = run_once(store, build_bus(store=store), vetoes_unverified=args.vetoes_unverified)
     answered = sum(r["ok"] for r in doc["roll_call"].values())
     print("[orchestrate] " + ", ".join(f"{n} {a['new_entries']} ({a['regime']})" for n, a in doc["assets"].items())
           + f" | {answered}/{len(doc['roll_call'])} agents answered")

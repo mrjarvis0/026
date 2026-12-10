@@ -19,13 +19,8 @@ class Conductor:
         self.bus = bus
 
     def ask(self, sender: str, to: str, intent: str, **payload) -> Response:
-        """`sender` asks agent `to`. Read-only question; only registered agents and the orchestrator may ask."""
-        message = Message(to=to, type="task.query", payload={**payload, "intent": intent}, sender=sender)
-        if sender != NAME and sender not in self.bus.agents():
-            self.bus.trace.record("gate_deny", message, {"reason": "unknown sender"})
-            return Response(ok=False, status="denied", reason=f"unknown sender {sender!r}",
-                            message_id=message.id, trace_id=message.trace_id)
-        return self.bus.send(message)
+        """`sender` asks agent `to`. Read-only question; the bus refuses anyone but agents and the orchestrator."""
+        return self.bus.send(Message(to=to, type="task.query", payload={**payload, "intent": intent}, sender=sender))
 
     def roll_call(self, intents: dict[str, str]) -> dict:
         """Ask every agent in `intents` one question. A failure is part of the answer, never an exception."""

@@ -232,7 +232,9 @@ def bus_cycle() -> bool:
     All three always run; True only if all succeeded."""
     relayed = run(["bootstrap.relay", "--once"], "bus relay")
     consumed = run(["bootstrap.consume", "--once"], "bus consume")
-    fused = run(["bootstrap.orchestrate"], "orchestrator")
+    # if the consumer failed, a new restriction may not have become a pause flag: the orchestrator must hold
+    fused = run(["bootstrap.orchestrate"] if consumed else ["bootstrap.orchestrate", "run", "--vetoes-unverified"],
+                "orchestrator")
     return relayed and consumed and fused
 
 
