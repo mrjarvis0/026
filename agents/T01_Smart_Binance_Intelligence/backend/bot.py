@@ -195,11 +195,24 @@ class TradingBot:
         try:
             out = await asyncio.wait_for(
                 asyncio.to_thread(engine.apply_t03_veto, sig, self.symbol), T03_TIMEOUT_S)
-        except Exception:  # includes the timeout
+        except Exception as exc:  # includes the timeout
+            self.log("warn", f"T03 veto not applied ({type(exc).__name__}): entry judged without it")
             return sig
         if out.details.get("t03_veto"):
             self.log("info", f"{out.reason}")
         return out
+
+    async def warm_t03(self):
+        """T03's first answer downloads bars and can outlast the veto limit: fetch them once at start."""
+        if not config.T03_ENABLED:
+            return
+        started = time.monotonic()
+        try:
+            await asyncio.to_thread(engine._t03_consensus, self.symbol)
+        except Exception as exc:
+            self.log("warn", f"T03 warm-up failed: {exc}")
+            return
+        self.log("info", f"T03 ready in {time.monotonic() - started:.0f} s")
 
     async def _after_close(self, mode: str, did_close: bool):
         """Learn only when a trade actually resolved — not every wall-clock tick, which

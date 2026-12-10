@@ -56,7 +56,8 @@ async def lifespan(app: FastAPI):
         bot.log("ok", "Auto-start on launch")
     tasks = [asyncio.create_task(bot.run_forever()),
              asyncio.create_task(bot.exit_watch_forever()),   # per-second paper exits
-             asyncio.create_task(bot.heartbeat_forever())]
+             asyncio.create_task(bot.heartbeat_forever()),
+             asyncio.create_task(bot.warm_t03())]
     yield
     for task in tasks:
         task.cancel()
