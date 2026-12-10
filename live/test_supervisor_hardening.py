@@ -175,7 +175,7 @@ def test_a015_command_lists_all_configured_exchanges(monkeypatch):
     assert "--partial-ok" in args      # one unreachable exchange must not fail the whole job
 
 
-def test_bus_cycle_runs_relay_then_consume_even_if_relay_fails(monkeypatch):
+def test_bus_cycle_runs_relay_consume_orchestrate_even_if_relay_fails(monkeypatch):
     calls = []
 
     def fake_run(args, label, **k):
@@ -184,7 +184,12 @@ def test_bus_cycle_runs_relay_then_consume_even_if_relay_fails(monkeypatch):
 
     monkeypatch.setattr(sup, "run", fake_run)
     assert sup.bus_cycle() is False
-    assert calls == ["bootstrap.relay", "bootstrap.consume"]
+    assert calls == ["bootstrap.relay", "bootstrap.consume", "bootstrap.orchestrate"]
+
+
+def test_bus_cycle_fails_when_only_the_orchestrator_fails(monkeypatch):
+    monkeypatch.setattr(sup, "run", lambda args, label, **k: args[0] != "bootstrap.orchestrate")
+    assert sup.bus_cycle() is False
 
 
 def test_a015_runs_on_its_own_cadence(monkeypatch):

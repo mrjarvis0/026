@@ -14,7 +14,7 @@ from orchestrator.event_bus.store import DEFAULT_DB, EventStore
 from orchestrator.event_bus.trace import TraceLog
 from security.sentinel.fleet import load_fleet
 from security.sentinel.policy import load_policy
-from bootstrap.adapters import a001_handler, a002, a003, a015
+from bootstrap.adapters import a001_handler, a002, a003, a015, readers
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,4 +61,7 @@ def build_bus(repo_root: Path | None = None, store: EventStore | None = None) ->
     a002.register(bus, manifest=manifests.get("A002"))
     a003.register(bus, manifest=manifests.get("A003"))
     a015.register(bus, manifest=manifests.get("A015"))
+    bus.register("A005", readers.a005_handler, manifests.get("A005"))
+    bus.register("T01", readers.t01_handler, manifests.get("T01"))
+    bus.register("T03", readers.t03_handler, manifests.get("T03"))
     return bus

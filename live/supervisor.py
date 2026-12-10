@@ -228,10 +228,12 @@ def bus_prune() -> bool:
 
 
 def bus_cycle() -> bool:
-    """A015 facts -> bus (relay) -> brain (consume). Both always run; True only if both succeeded."""
+    """Agents' facts -> bus (relay) -> brain and pause flags (consume) -> one fused assessment (orchestrate).
+    All three always run; True only if all succeeded."""
     relayed = run(["bootstrap.relay", "--once"], "bus relay")
     consumed = run(["bootstrap.consume", "--once"], "bus consume")
-    return relayed and consumed
+    fused = run(["bootstrap.orchestrate"], "orchestrator")
+    return relayed and consumed and fused
 
 
 def a002_events() -> list[dict]:

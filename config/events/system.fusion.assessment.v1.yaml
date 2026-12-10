@@ -1,0 +1,6 @@
+type: system.fusion.assessment
+schema_version: 1
+platform: true            # only the platform (source "SYS") may publish this
+data:
+  required: {asset: str, new_entries: str, regime: str, reasons: list}
+  optional: {conflicts: list, gaps: list}

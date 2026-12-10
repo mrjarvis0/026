@@ -44,6 +44,9 @@ class MessageBus:
         if manifest is not None:
             self._manifests[agent_id] = manifest
 
+    def agents(self) -> list[str]:
+        return sorted(self._handlers)
+
     def _resp(self, message: Message, ok: bool, status: str,
               payload: dict | None = None, reason: str = "") -> Response:
         return Response(ok=ok, status=status, payload=payload or {}, reason=reason,
