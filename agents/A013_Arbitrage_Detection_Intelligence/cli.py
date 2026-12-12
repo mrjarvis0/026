@@ -10,10 +10,13 @@ import os
 from agents.A013_Arbitrage_Detection_Intelligence.core import config
 
 
+def _make_market():
+    """The seam tests replace; the only place the real network client is built."""
+    from agents.A013_Arbitrage_Detection_Intelligence.core.market import Market
+    return Market(config.load())
+
+
 def doctor(live: bool = False) -> int:
-    if live:
-        print("[A013] doctor --live: not available yet")
-        return 1
     cfg = config.load()
     exchanges, watch_only = cfg.get("exchanges") or {}, cfg.get("watch_only") or []
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -22,6 +25,12 @@ def doctor(live: bool = False) -> int:
     print(f"[A013] watch-only exchanges : {watch_only}")
     print(f"[A013] data dir writable    : {writable} ({config.DATA_DIR})")
     ok = bool(exchanges) and bool(watch_only) and writable
+    if live:
+        loaded = _make_market().load()
+        verifiable = [e for e in loaded if e in exchanges]
+        print(f"[A013] exchanges reachable  : {len(loaded)}/{len(exchanges) + len(watch_only)} -> {loaded}")
+        print(f"[A013] verifiable reachable: {len(verifiable)}/{len(exchanges)}")
+        ok = ok and len(verifiable) >= 4
     print("[A013] doctor:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 
