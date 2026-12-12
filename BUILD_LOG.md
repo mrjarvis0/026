@@ -5003,3 +5003,32 @@ Tests: research/improve 9 passed, research/btc 10 passed.
   uncommitted for it; `bootstrap/tests/test_wire_fleet.py` carries both its A007 line and my A003 fix.
 - Self-critique: SOL is tradable but its rule is not shown to earn; ETH's 2-year window is one regime; the orchestrator
   reads every retained event each cycle; A003's findings are unreachable over the bus.
+
+
+## 2026-12-12 - Dashboard live check: /market route, orchestrator page text, rebuild (MINOR-FIX .gitignore, app/market/data/route.ts, app/orchestrator/page.tsx)
+- Operator: use the app on real data and fix flaws together. Walked all 10 dashboard pages in the browser pane and compared
+  numbers with their sources (T01 :8000, Binance ticker, `data/market/live.json`, `bootstrap.bus_stats`, supervisor state).
+  Matching: `/desk` price (16 s cycle lag), `/narratives` (A002 last scan), `/market` after the fix (BTC 47,530 vs Binance 47,522).
+- **Defect 1 - `/market` showed "A005 is not delivering live data".** `MarketView` fetches `/market/data`; the route file
+  `dashboard/frontend/app/market/data/route.ts` existed only in the a005-v2 worktree: the blanket `data/` rule in `.gitignore`
+  hid it, so it never reached `main` (third time this trap bit: T01 `backend/data`, T03 `core/data`). Fix: `.gitignore`
+  exceptions for `dashboard/frontend/app/market/data/` and `*.ts`; file copied byte-identical from the worktree (`cmp`).
+- **Defect 2 - the running dashboard was an 8-day-old build** (`.next/BUILD_ID` 2026-12-04 21:29). Rebuilt with
+  `npm run build` in `desktop/` (4.7 min compile on the F: HDD; `/market/data` now in the route list).
+- **Defect 3 - `/orchestrator` said "no fusion module yet" / "trace in memory only" / planner partial.** Fusion exists
+  (`orchestrator/core/fusion.py`, run each bus cycle by `bootstrap.orchestrate`); the production bus persists its trace
+  (`bootstrap/wire.py:57`). The Fuse row is now derived from the file; Trace row corrected; Plan is "Not built" (router/ and
+  workflows/ are empty - the conductor only asks a given question); intro text updated.
+- Restart: only the dashboard process was killed (`taskkill /T`); `desktop/main.js` restarted it (26 s) and reloaded the window.
+  T01 (no open paper position at the time) and the supervisor were not touched.
+- Verified by execution: `tsc --noEmit` clean; all 10 pages 200 one at a time (0.06-7 s); `/market/data` returns the live
+  snapshot (age < 1 s, 50 light coins, BTC+ETH in full); `/orchestrator` shows Fuse = Built, Plan = Not built.
+- Found, NOT fixed: `/onchain` is the 2026-12-04 snapshot with the oldest stored window (a001.db has blocks up to 26,611,426,
+  page shows 25.72M) - a001.db is 660 MB on the HDD and the `flows` step times out; bybit stale since 12-10 (NetworkError);
+  `/trace` says the bus has no history and lists A003/A005/T01 as "no bus handler" while home says kernel-wired (unverified);
+  `/desk` shows "live feed offline" for a few seconds on first paint; pages take 11-23 s when 10 load at once.
+- Self-critique: `next build` ran while the old server was up (no file-lock error this time - assumed safe, not guaranteed);
+  the restart relies on `main.js` owning the dashboard process (checked: parent = the Electron main pid);
+  `/sentinel`'s scan result and `/agents` were not read in detail.
+- Next: operator's call on the `/onchain` / a001.db disk question and the backup push (26 uncommitted files, 1 unpushed commit,
+  several belong to another session working on A007 in this checkout).

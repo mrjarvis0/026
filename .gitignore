@@ -64,6 +64,10 @@ data/
 # not runtime output. T03's runtime CSV cache lives in agents/T03_.../data/ and stays ignored.
 !agents/T03_Strategy_Intelligence_Hub/core/data/
 !agents/T03_Strategy_Intelligence_Hub/core/data/*.py
+# Same trap in the dashboard: app/market/data/route.ts is the Next.js route behind /market/data
+# (the page's feed and coin picker), not runtime output. Without it /market answers 404 on a fresh clone.
+!dashboard/frontend/app/market/data/
+!dashboard/frontend/app/market/data/*.ts
 *.db
 *.db-wal
 *.db-shm

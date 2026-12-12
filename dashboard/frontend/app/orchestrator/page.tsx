@@ -29,6 +29,7 @@ function Built({ state }: { state: "built" | "partial" | "missing" }) {
 export default async function OrchestratorPage() {
   const [{ modules, modelRoutingBytes }, fleet, policy] = await Promise.all([loadAnatomy(), loadFleet(), loadPolicy()]);
   const has = (name: string) => (modules.find((m) => m.name === name)?.bytes ?? 0) > 0;
+  const hasFile = (p: string) => modules.some((m) => m.files.some((f) => f.path === p && f.bytes > 0));
   const registered = fleet.filter((a) => a.registered);
   const tiers = Object.entries(
     registered.reduce<Record<string, string[]>>((acc, a) => {
@@ -42,8 +43,8 @@ export default async function OrchestratorPage() {
   const capabilities: { job: string; state: "built" | "partial" | "missing"; evidence: string }[] = [
     {
       job: "Plan — turn a question into tasks",
-      state: has("core") || has("workflows") ? "partial" : "missing",
-      evidence: "orchestrator/core/, orchestrator/workflows/",
+      state: has("router") || has("workflows") ? "partial" : "missing",
+      evidence: "no planner: orchestrator/router/ and workflows/ are empty (the conductor only asks the question you give it)",
     },
     {
       job: "Route — deliver each task to an agent",
@@ -52,12 +53,16 @@ export default async function OrchestratorPage() {
     },
     {
       job: "Fuse — combine answers (weakest input wins)",
-      state: "missing",
-      evidence: "no fusion module yet (AGENTS.md §4 rules are specified, not coded)",
+      state: hasFile("orchestrator/core/fusion.py") ? "built" : "missing",
+      evidence: "core/fusion.py, run every bus cycle by bootstrap.orchestrate — it can only restrict new entries, never place an order",
     },
     { job: "Gate every action", state: "built", evidence: "bus.py calls security/sentinel/gate.check_action" },
     { job: "Budget every message", state: "built", evidence: "event_bus/message.py Budget — exhausted degrades" },
-    { job: "Trace every message", state: "partial", evidence: "event_bus/trace.py — in memory only, not persisted" },
+    {
+      job: "Trace every message",
+      state: "built",
+      evidence: "event_bus/trace.py — the production bus persists it to bus.db (bootstrap/wire.py); this dashboard's own throwaway bus keeps it in memory",
+    },
     { job: "Schedule recurring work", state: has("scheduler") ? "partial" : "missing", evidence: "orchestrator/scheduler/" },
   ];
 
@@ -71,8 +76,9 @@ export default async function OrchestratorPage() {
             Orchestrator. <span className="font-serif text-[1.1em] italic text-accent-hi">Plan, route, fuse.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-soft">
-            It plans work, routes tasks and fuses agent results. Today only the routing half exists — the bus, its gate,
-            budget and trace. Until the planner is built, the console below is how you route by hand.
+            It plans work, routes tasks and fuses agent results. Today routing and fusion exist — the bus with its gate,
+            budget and trace, and a fusion step that decides per asset whether new entries may open. The planner is not
+            built; until then the console below is how you route by hand.
           </p>
         </Reveal>
 
