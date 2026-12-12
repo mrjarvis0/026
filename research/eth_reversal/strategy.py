@@ -47,3 +47,26 @@ def simulate(df: pd.DataFrame, at, R: float, H: int, fee: float = FEE, slip: flo
         trades.append({"signal": int(i), "entry": entry, "exit": price, "stop": stop, "reason": reason,
                        "bars": k - e + 1, "gross": price / entry - 1, "net": net})
     return trades
+
+
+def hold_trades(df: pd.DataFrame, at, H: int = 96, stop: float | None = None, fee: float = FEE,
+                slip: float = SLIP) -> list[dict]:
+    """Buy at the next open, sell H bars later, optional disaster stop `stop` below entry. One position at a time."""
+    o, l, c = (df[k].to_numpy(dtype=float) for k in ("open", "low", "close"))
+    trades, free_at = [], 0
+    for i in at:
+        e = i + 1
+        if e < free_at or e + H > len(c):
+            continue
+        entry, floor = o[e], o[e] * (1 - stop) if stop else -np.inf
+        for k in range(e, e + H):
+            if l[k] <= floor:
+                price, reason = min(floor, o[k]), "stop"
+                break
+        else:
+            price, reason, k = c[e + H - 1], "time", e + H - 1
+        free_at = k + 1
+        net = price * (1 - slip) * (1 - fee) / (entry * (1 + slip) * (1 + fee)) - 1
+        trades.append({"signal": int(i), "entry": entry, "exit": price, "reason": reason, "bars": k - e + 1,
+                       "gross": price / entry - 1, "net": net})
+    return trades

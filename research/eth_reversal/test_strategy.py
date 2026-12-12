@@ -84,3 +84,17 @@ def test_time_exit_after_h_bars():
         df.loc[i, ["open", "high", "low", "close"]] = [96.8, 96.9, 96.7, 96.8]
     [t] = simulate(df, [204], R=3, H=16)
     assert t["reason"] == "time" and t["bars"] == 16
+
+
+def test_hold_exit_keeps_one_position_at_a_time_and_uses_the_disaster_stop():
+    from strategy import hold_trades
+    df = dump(bars(n=500))
+    for i in range(205, 400):
+        df.loc[i, ["open", "high", "low", "close"]] = [96.8, 96.9, 96.7, 96.8]
+    df.loc[350, "close"] = 98.0
+    [t] = hold_trades(df, [204, 230], H=96, stop=None)        # the second signal arrives while holding
+    assert t["bars"] == 96 and t["reason"] == "time" and t["gross"] == pytest.approx(96.8 / 96.8 - 1)
+    df.loc[220, "low"] = 90.0
+    [t] = hold_trades(df, [204], H=96, stop=0.05)
+    assert t["reason"] == "stop" and t["exit"] == pytest.approx(96.8 * 0.95)
+    assert t["net"] == pytest.approx(t["gross"] - 0.003, abs=3e-4)

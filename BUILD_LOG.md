@@ -5032,3 +5032,10 @@ Tests: research/improve 9 passed, research/btc 10 passed.
   `/sentinel`'s scan result and `/agents` were not read in detail.
 - Next: operator's call on the `/onchain` / a001.db disk question and the backup push (26 uncommitted files, 1 unpushed commit,
   several belong to another session working on A007 in this checkout).
+
+## 2026-12-12 (cont.) - ETH "girke palatna" study (branch research/eth-trend, NOT merged; BUILD-NEW research/eth_reversal/)
+- Operator: study the ETH move that started 11 Dec 20:30 (read as IST = 15:00 UTC), find similar ones, build and tune a strategy.
+- Two pre-registered tests, both FAIL (details in research/eth_reversal/REPORT.md). The shape seen loses on 8 years of data; a tight stop removes most bounces; the average bounce without stops is about the size of costs.
+- Exploratory lead (dump in a daily downtrend) frozen for a forward test only (PREREG_FORWARD.md); scanner scan.py records signals and their 24 h result, never trades. 12 tests.
+- Self-critique: the event time zone is assumed; the 2025-26 holdout was read twice; regime split chosen by looking; gaps in Binance history (33) not filled; fills at the next open with no book depth.
+- Open for the operator: run the scanner in the app (merge + supervisor job).
