@@ -6,8 +6,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import time
 
-from agents.A013_Arbitrage_Detection_Intelligence.core import config
+from agents.A013_Arbitrage_Detection_Intelligence.core import config, cycle
+from agents.A013_Arbitrage_Detection_Intelligence.core.lock import acquire_lock
+from agents.A013_Arbitrage_Detection_Intelligence.core.store import Store
 
 
 def _make_market():
@@ -35,14 +38,55 @@ def doctor(live: bool = False) -> int:
     return 0 if ok else 1
 
 
+_sleep = time.sleep      # the seam tests replace
+
+
+def run(cycles: int | None = None) -> int:
+    """Record gaps until stopped (or for ``cycles`` cycles). One recorder at a time; a failing cycle is
+    reported and the loop goes on."""
+    lock = acquire_lock()
+    if lock is None:
+        print("[A013] already running (lock held) - not starting a second recorder")
+        return 0
+    cfg = config.load()
+    try:
+        market = _make_market()
+        loaded = market.load()
+        print(f"[A013] recorder started: {len(loaded)} exchanges reachable {loaded}")
+        engine = cycle.make_engine(market, Store(config.DB_PATH), cfg)
+        done = 0
+        while cycles is None or done < cycles:
+            started = time.time()
+            try:
+                stats = cycle.run_cycle(engine, started)
+            except Exception as exc:
+                print(f"[A013] cycle failed: {exc!r}")
+            else:
+                if done % 20 == 0:
+                    print(f"[A013] cycle {engine.n}: candidates={stats.candidates} opened={stats.opened} "
+                          f"closed={stats.closed} skipped={stats.skipped} down={stats.failed}")
+            done += 1
+            if cycles is None or done < cycles:
+                _sleep(max(0.0, cfg["poll_interval_s"] - (time.time() - started)))
+    except KeyboardInterrupt:
+        print("[A013] stopped")
+    finally:
+        lock.close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="a013")
     sub = parser.add_subparsers(dest="cmd", required=True)
     doc = sub.add_parser("doctor", help="check config and the data directory")
     doc.add_argument("--live", action="store_true", help="also check that the exchanges answer (network)")
+    runner = sub.add_parser("run", help="record gaps until stopped")
+    runner.add_argument("--cycles", type=int, default=None, help="stop after N cycles (default: run forever)")
     args = parser.parse_args(argv)
     if args.cmd == "doctor":
         return doctor(live=args.live)
+    if args.cmd == "run":
+        return run(cycles=args.cycles)
     return 2
 
 

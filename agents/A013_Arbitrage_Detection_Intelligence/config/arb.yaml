@@ -41,3 +41,6 @@ history_coins: 30
 # Native coins (no contract address): network keys that name the same chain. Not listed = unverified.
 network_aliases:
   CKB: [CKB, ckb, ckb2]
+
+# a confirm taken later than this after the signal is not a confirm of that gap: recorded as unmeasured
+confirm_max_age_s: 120
