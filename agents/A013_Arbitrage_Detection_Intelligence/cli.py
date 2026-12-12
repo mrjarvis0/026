@@ -9,6 +9,7 @@ import os
 import time
 
 from agents.A013_Arbitrage_Detection_Intelligence.core import config, cycle
+from agents.A013_Arbitrage_Detection_Intelligence.core.history import run_history
 from agents.A013_Arbitrage_Detection_Intelligence.core.lock import acquire_lock
 from agents.A013_Arbitrage_Detection_Intelligence.core.report import build_report
 from agents.A013_Arbitrage_Detection_Intelligence.core.store import Store
@@ -41,6 +42,14 @@ def doctor(live: bool = False) -> int:
 
 _sleep = time.sleep      # the seams tests replace
 _now = time.time
+
+
+def history(coins: int | None = None, days: int | None = None) -> int:
+    done = run_history(_make_market(), Store(config.DB_PATH), config.load(), int(_now() * 1000), coins, days)
+    for name, rows in done.items():
+        print(f"[A013] {name}: {rows} rows")
+    print(f"[A013] history: {sum(1 for r in done.values() if r)} of {len(done)} files written to {config.HISTORY_DIR}")
+    return 0
 
 
 def report(hours: float = 24.0) -> int:
@@ -91,9 +100,14 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--cycles", type=int, default=None, help="stop after N cycles (default: run forever)")
     rep = sub.add_parser("report", help="what the recorder saw: episodes, survival, rejections, lanes, coverage")
     rep.add_argument("--hours", type=float, default=24.0)
+    hist = sub.add_parser("history", help="download 1-minute candles for the coins that gap most")
+    hist.add_argument("--coins", type=int, default=None)
+    hist.add_argument("--days", type=int, default=None)
     args = parser.parse_args(argv)
     if args.cmd == "doctor":
         return doctor(live=args.live)
+    if args.cmd == "history":
+        return history(coins=args.coins, days=args.days)
     if args.cmd == "report":
         return report(hours=args.hours)
     if args.cmd == "run":
