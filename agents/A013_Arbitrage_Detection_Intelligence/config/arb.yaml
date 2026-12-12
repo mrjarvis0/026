@@ -1,0 +1,43 @@
+# A013 Arbitrage Detection Intelligence - every number and exchange list lives here, not in code.
+# Spec: docs/superpowers/specs/2026-12-06-cross-exchange-arbitrage-design.md (A013 section).
+
+# Verifiable exchanges: they publish wallet status and contract addresses without a key.
+exchanges:
+  gate:     {ccxt_id: gate}
+  kucoin:   {ccxt_id: kucoin}
+  bitget:   {ccxt_id: bitget}
+  htx:      {ccxt_id: htx}
+  poloniex: {ccxt_id: poloniex}
+  xt:       {ccxt_id: xt, bids_asks: true}   # tickers carry no bid/ask; fetch_bids_asks does
+
+# Watched only: gaps are counted as `unverified`, no order books fetched, never traded.
+watch_only: [binance, okx, bitrue, digifinex]
+
+min_quote_volume: 200000      # 24 h USDT volume needed on BOTH sides
+probe_size_usdt: 50           # order-book walk size for an episode
+min_net_pct: 0.3              # net gap after both taker fees that opens an episode
+confirm_delay_s: 2            # confirm books are taken on the first cycle at least this much later
+rearm_cooldown_s: 60          # a route may open a new episode this long after the last one closed
+recheck_s: 10                 # books that did not qualify are not refetched for this long
+poll_interval_s: 3
+max_books_per_cycle: 20       # candidate routes whose books are fetched per cycle; the rest are counted as skipped
+max_quote_age_s: 30           # ticker timestamps older than this are ignored
+taker_default: 0.002          # used when ccxt has no taker fee for a market
+
+wallet_refresh_min: 10
+wallet_max_age_s: 3600        # a failed refresh keeps old wallet data this long, then the coin is unverified
+
+lane_top_n: 10
+lane_window_h: 24
+lane_min_episodes: 3
+lane_track_days: 7
+lane_track_cap: 30
+lane_book_refresh_s: 15
+max_lane_books_per_cycle: 10
+
+history_days: 60
+history_coins: 30
+
+# Native coins (no contract address): network keys that name the same chain. Not listed = unverified.
+network_aliases:
+  CKB: [CKB, ckb, ckb2]
