@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Any
 
 from agents.A013_Arbitrage_Detection_Intelligence.core.types import Quote
 from agents.A013_Arbitrage_Detection_Intelligence.core.verify import normalize_wallets
 
 _BACKOFF_S = 60.0
+_BACKOFF_MAX_S = 600.0       # a dead exchange is retried every 1, 2, 4 ... up to 10 minutes
 
 
 def _default_factory(ccxt_id: str) -> Any:
@@ -38,6 +39,12 @@ class Market:
             except Exception:                    # unknown ccxt id: this exchange simply never answers
                 self._ex[name] = None
         self._retry_at: dict[str, float] = {}
+        self._fails: dict[str, int] = {}
+
+    def _back_off(self, name: str, now: float) -> None:
+        n = self._fails.get(name, 0)
+        self._retry_at[name] = now + min(_BACKOFF_MAX_S, _BACKOFF_S * 2 ** n)
+        self._fails[name] = n + 1
 
     def _pool(self) -> ThreadPoolExecutor:
         return ThreadPoolExecutor(max_workers=max(1, len(self._names)))
@@ -81,12 +88,23 @@ class Market:
             if ex is None or self._retry_at.get(name, 0.0) > now:
                 return name, None
             try:
-                return name, self._quotes(name, ex, now)
+                quotes = self._quotes(name, ex, now)
             except Exception:
-                self._retry_at[name] = now + _BACKOFF_S
+                self._back_off(name, now)
                 return name, None
-        with self._pool() as pool:
-            results = list(pool.map(one, self._names))
+            self._fails.pop(name, None)
+            return name, quotes
+        pool = self._pool()
+        futures = {name: pool.submit(one, name) for name in self._names}
+        done, _ = wait(futures.values(), timeout=self._cfg.get("price_deadline_s", 8.0))
+        pool.shutdown(wait=False, cancel_futures=True)       # a hung exchange finishes in the background
+        results = []
+        for name, future in futures.items():
+            if future in done:
+                results.append(future.result())              # `one` catches everything, so this cannot raise
+            else:                                            # still sitting on its timeout: treat as down for now
+                self._back_off(name, now)
+                results.append((name, None))
         return ({n: q for n, q in results if q is not None}, [n for n, q in results if q is None])
 
     def wallets(self) -> dict[str, dict]:
@@ -114,7 +132,10 @@ class Market:
         return fee if fee is not None else self._cfg["taker_default"]
 
     def symbols(self, exchange: str) -> set[str]:
-        return set(self._ex[exchange].markets or {})
+        ex = self._ex[exchange]
+        if not ex.markets:                       # not warmed up (e.g. the history command): load, never return empty
+            ex.load_markets()
+        return set(ex.markets or {})
 
     def ohlcv(self, exchange: str, symbol: str, since_ms: int, limit: int = 1000) -> list[list[float]]:
         return self._ex[exchange].fetch_ohlcv(symbol, "1m", since_ms, limit)

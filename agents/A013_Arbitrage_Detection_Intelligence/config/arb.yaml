@@ -44,3 +44,6 @@ network_aliases:
 
 # a confirm taken later than this after the signal is not a confirm of that gap: recorded as unmeasured
 confirm_max_age_s: 120
+
+# one slow or dead exchange must not hold up the whole cycle: prices not back by then count that exchange as down
+price_deadline_s: 8

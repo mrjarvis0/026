@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from agents.A013_Arbitrage_Detection_Intelligence import cli
@@ -7,7 +9,8 @@ from agents.A013_Arbitrage_Detection_Intelligence.core.types import Quote
 NOW = 1_000_000.0                      # seconds; the fake clock
 NOW_MS = int(NOW * 1000)
 CFG = {"exchanges": {"gate": {"ccxt_id": "gate"}, "xt": {"ccxt_id": "xt", "bids_asks": True}},
-       "watch_only": ["binance"], "min_quote_volume": 200_000, "max_quote_age_s": 30, "taker_default": 0.002}
+       "watch_only": ["binance"], "min_quote_volume": 200_000, "max_quote_age_s": 30, "taker_default": 0.002,
+       "price_deadline_s": 0.3}
 
 
 def tick(bid, ask, vol=1_000_000, ts=None):
@@ -21,6 +24,7 @@ class FakeCcxt:
         self.down = False
         self.load_fails = False
         self.ticker_calls = 0
+        self.delay = 0.0
 
     def load_markets(self):
         if self.load_fails:
@@ -29,6 +33,7 @@ class FakeCcxt:
 
     def fetch_tickers(self):
         self.ticker_calls += 1
+        time.sleep(self.delay)
         if self.down:
             raise ConnectionError("down")
         return self.tickers
@@ -93,6 +98,17 @@ def test_failed_exchange_listed_not_raised():
     assert failed == ["xt"] and "gate" in prices
 
 
+def test_slow_exchange_does_not_stall_prices():
+    gate = FakeCcxt(tickers={"BTC/USDT": tick(100, 101)})
+    xt = FakeCcxt()
+    xt.delay = 2.0                                   # a dead exchange sitting on its timeout
+    market = make({"gate": gate, "xt": xt, "binance": FakeCcxt()})
+    started = time.time()
+    prices, failed = market.prices()
+    assert time.time() - started < 1.0
+    assert failed == ["xt"] and "gate" in prices
+
+
 def test_failed_exchange_is_skipped_during_backoff_then_retried():
     xt = FakeCcxt()
     xt.down = True
@@ -107,6 +123,23 @@ def test_failed_exchange_is_skipped_during_backoff_then_retried():
     xt.down = False
     _, failed = market.prices()
     assert failed == [] and xt.ticker_calls == calls + 1             # retried and recovered
+
+
+def test_repeated_failures_back_off_longer():
+    xt = FakeCcxt()
+    xt.down = True
+    clock = {"t": NOW}
+    market = make({"gate": FakeCcxt(), "xt": xt, "binance": FakeCcxt()}, clock=lambda: clock["t"])
+    market.prices()                                   # 1st failure: wait 60 s
+    clock["t"] = NOW + 61
+    market.prices()                                   # 2nd failure: wait 120 s
+    calls = xt.ticker_calls
+    clock["t"] = NOW + 61 + 100
+    market.prices()
+    assert xt.ticker_calls == calls                   # still inside the longer wait
+    clock["t"] = NOW + 61 + 121
+    market.prices()
+    assert xt.ticker_calls == calls + 1
 
 
 def test_wallets_normalised_per_exchange_and_failures_omitted():
@@ -131,6 +164,18 @@ def test_taker_falls_back_to_default():
     assert market.taker("gate", "A/USDT") == 0.001
     assert market.taker("gate", "B/USDT") == 0.002
     assert market.taker("gate", "MISSING/USDT") == 0.002
+
+
+def test_symbols_loads_markets_on_demand():
+    class Lazy(FakeCcxt):
+        def __init__(self):
+            super().__init__()
+            self.markets = None                       # not loaded yet, as in the history command
+
+        def load_markets(self):
+            self.markets = {"A/USDT": {}}
+            return self.markets
+    assert make({"gate": Lazy(), "xt": FakeCcxt(), "binance": FakeCcxt()}).symbols("gate") == {"A/USDT"}
 
 
 def test_symbols_and_ohlcv_delegate():
