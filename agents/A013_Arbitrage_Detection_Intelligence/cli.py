@@ -10,6 +10,7 @@ import time
 
 from agents.A013_Arbitrage_Detection_Intelligence.core import config, cycle
 from agents.A013_Arbitrage_Detection_Intelligence.core.lock import acquire_lock
+from agents.A013_Arbitrage_Detection_Intelligence.core.report import build_report
 from agents.A013_Arbitrage_Detection_Intelligence.core.store import Store
 
 
@@ -38,7 +39,13 @@ def doctor(live: bool = False) -> int:
     return 0 if ok else 1
 
 
-_sleep = time.sleep      # the seam tests replace
+_sleep = time.sleep      # the seams tests replace
+_now = time.time
+
+
+def report(hours: float = 24.0) -> int:
+    print(build_report(Store(config.DB_PATH), config.load(), _now(), hours))
+    return 0
 
 
 def run(cycles: int | None = None) -> int:
@@ -82,9 +89,13 @@ def main(argv: list[str] | None = None) -> int:
     doc.add_argument("--live", action="store_true", help="also check that the exchanges answer (network)")
     runner = sub.add_parser("run", help="record gaps until stopped")
     runner.add_argument("--cycles", type=int, default=None, help="stop after N cycles (default: run forever)")
+    rep = sub.add_parser("report", help="what the recorder saw: episodes, survival, rejections, lanes, coverage")
+    rep.add_argument("--hours", type=float, default=24.0)
     args = parser.parse_args(argv)
     if args.cmd == "doctor":
         return doctor(live=args.live)
+    if args.cmd == "report":
+        return report(hours=args.hours)
     if args.cmd == "run":
         return run(cycles=args.cycles)
     return 2
