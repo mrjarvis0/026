@@ -33,8 +33,9 @@ def say(allow, regime, *, age_min=1, reason="r"):
         "new_entries": "allow" if allow else "hold", "regime": regime, "reasons": [reason]}}}), encoding="utf-8")
 
 
-def step(bot, price=100.0, allowed=True):
-    return asyncio.run(bot._trend_step(price, {"BTC/USDT": price}, allowed))
+def step(bot, price=100.0, allowed=True, marks=None):
+    mark = {bot.symbol: price, **(marks or {})}
+    return asyncio.run(bot._trend_step(price, mark, allowed))
 
 
 def bot_on_btc():
@@ -131,3 +132,63 @@ def test_closing_the_app_does_not_close_a_trend_position():
     old = (datetime.now(timezone.utc) - timedelta(hours=5)).isoformat()
     engine.remember_marks({"BTC/USDT": 90.0}, at=old)
     assert engine.close_left_open() == [] and len(held()) == 1
+
+
+def say_assets(**per_asset):
+    """{"BTC": ("allow","up"), ...} -> the assessment file."""
+    at = datetime.now(timezone.utc).isoformat()
+    assets = {a: {"new_entries": d, "regime": r, "reasons": [f"{a} {r}"]} for a, (d, r) in per_asset.items()}
+    config.ORCHESTRATOR_PATH.write_text(json.dumps({"as_of": at, "assets": assets}), encoding="utf-8")
+
+
+def test_each_coin_follows_its_own_verdict():
+    """Operator 2026-12-12: trade ETH or SOL, not only BTC."""
+    say_assets(BTC=("hold", "down"), ETH=("allow", "up"), SOL=("hold", "down"))
+    assert orchestrator_view.read("ETH")["allow"] is True
+    assert orchestrator_view.read("BTC")["allow"] is False
+    bot = bot_on_btc()
+    bot.symbol = "ETH/USDT"
+    step(bot, 3000.0)
+    [pos] = held()
+    assert pos["symbol"] == "ETH/USDT" and pos["entry_factor"] == "trend_rule"
+
+
+def test_a_coin_the_orchestrator_does_not_cover_is_never_bought():
+    say_assets(BTC=("allow", "up"))
+    view = orchestrator_view.read("DOGE")
+    assert view["allow"] is False and "no assessment for DOGE" in view["reason"]
+    bot = bot_on_btc()
+    bot.symbol = "DOGE/USDT"
+    step(bot, 0.4)
+    assert held() == []
+
+
+def test_a_market_that_is_not_quoted_in_usdt_is_refused():
+    say_assets(BTC=("allow", "up"))
+    bot = bot_on_btc()
+    bot.symbol = "ETH/BTC"
+    step(bot, 0.03)
+    assert held() == [] and "not a USDT market" in bot.last_signal["reason"]
+
+
+def test_a_coin_is_sold_when_its_own_trend_turns_down():
+    say_assets(SOL=("allow", "up"))
+    bot = bot_on_btc()
+    bot.symbol = "SOL/USDT"
+    step(bot, 100.0)
+    say_assets(SOL=("hold", "down"), BTC=("allow", "up"))
+    step(bot, 110.0)
+    assert held() == [] and db.get_closed_trades(mode="paper")[0]["exit_reason"] == "trend_off"
+
+
+def test_a_held_coin_is_judged_by_its_own_trend_not_the_one_on_screen():
+    say_assets(SOL=("allow", "up"), BTC=("allow", "up"))
+    bot = bot_on_btc()
+    bot.symbol = "SOL/USDT"
+    step(bot, 100.0)
+    bot.symbol = "BTC/USDT"                       # the operator switches the screen to BTC
+    say_assets(SOL=("hold", "down"), BTC=("allow", "up"))
+    step(bot, 50000.0, marks={"SOL/USDT": 110.0})
+    assert [t["symbol"] for t in db.get_closed_trades(mode="paper")] == ["SOL/USDT"]
+    assert db.get_closed_trades(mode="paper")[0]["exit_reason"] == "trend_off"
+    assert [p["symbol"] for p in held()] == ["BTC/USDT"]       # and BTC was bought, its own trend is up

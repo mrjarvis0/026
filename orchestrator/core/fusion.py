@@ -16,7 +16,7 @@ HEALTH_MAX_AGE = {"A005": timedelta(minutes=10)}
 DEFAULT_MAX_AGE = timedelta(hours=1)         # relays run every 5 minutes
 WINDOW = {"a005": timedelta(hours=24), "a002": timedelta(hours=24), "a015": timedelta(days=7),
           "a003": timedelta(hours=48), "a001": timedelta(hours=6)}
-REGIME_RULE, SECOND_RULE = "SMA50", "MOM28"  # SMA50 decides; research/trend passed both
+REGIME_RULE, SECOND_RULE = "SMA50", "MOM28"  # SMA50 decides; research/trend passed both (on BTC and ETH)
 REGIME_MAX_AGE = timedelta(days=2)            # the rule decides daily on the last closed day
 # without these there is no way to know a veto exists (A015 restrictions, A002 serious news) or what the trend is
 REQUIRED = ("A015", "A002", "T03")
@@ -66,7 +66,8 @@ def fuse(asset: str, events: list[dict], flags: dict | None, health: dict, now: 
     for event in events:
         try:
             prefix = event["type"].split(".")[0]
-            if prefix == "t03" and asset == "BTC":      # the trend rules are computed on BTC
+            # every coin keeps its own verdict; an event from before the split carries no asset and was BTC
+            if prefix == "t03" and event["data"].get("asset", "BTC") == asset:
                 data = event["data"]
                 day, rule = data["day"], data["rule"]
                 _when(day), _when(event["observed_at"])

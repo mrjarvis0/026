@@ -57,7 +57,7 @@ def test_the_cycle_writes_one_assessment_per_asset_and_calls_every_agent(store, 
     uptrend(store, tmp_path)
     doc = run(store, tmp_path)
     saved = json.loads((tmp_path / "assessment.json").read_text(encoding="utf-8"))
-    assert saved == doc and set(doc["assets"]) == {"BTC", "ETH"}
+    assert saved == doc and set(doc["assets"]) == set(orchestrate.ASSETS) >= {"BTC", "ETH", "SOL"}
     assert (doc["assets"]["BTC"]["regime"], doc["assets"]["BTC"]["new_entries"]) == ("up", "allow")
     assert doc["assets"]["ETH"]["new_entries"] == "hold"                        # no trend rule for ETH
     assert set(doc["roll_call"]) == set(orchestrate.ROLL_CALL) and all(a["ok"] for a in doc["roll_call"].values())
@@ -67,10 +67,11 @@ def test_a_decision_is_published_once_and_again_only_when_it_changes(store, tmp_
     uptrend(store, tmp_path)
     run(store, tmp_path)
     run(store, tmp_path)
-    assert [(d["asset"], d["new_entries"]) for d in fused_events(store)] == [("BTC", "allow"), ("ETH", "hold")]
+    first = [(d["asset"], d["new_entries"]) for d in fused_events(store)]
+    assert first == [("BTC", "allow")] + [(a, "hold") for a in orchestrate.ASSETS if a != "BTC"]
     t03_trend.relay_once(store, state_path=trend_state(tmp_path, store.now().date().isoformat(), False))
     run(store, tmp_path)
-    assert [(d["asset"], d["new_entries"]) for d in fused_events(store)][2:] == [("BTC", "hold")]
+    assert [(d["asset"], d["new_entries"]) for d in fused_events(store)][len(first):] == [("BTC", "hold")]
 
 
 def test_a_pause_flag_reaches_the_assessment(store, tmp_path):
@@ -130,13 +131,11 @@ def uptrend(store, tmp_path):
         store.record_health(source, ok=True, detail="test")
 
 
-def test_a_broken_flags_file_holds_every_asset(store, tmp_path):
+def test_a_broken_flags_file_is_not_read_as_no_vetoes(store, tmp_path):
     uptrend(store, tmp_path)
     assert run(store, tmp_path)["assets"]["BTC"]["new_entries"] == "allow"
     (tmp_path / "flags.json").write_text('{"version": 1, "flags": {"market:binance:BTC/USDT": {},}}', encoding="utf-8")
-    doc = run(store, tmp_path)
-    assert [a["new_entries"] for a in doc["assets"].values()] == ["hold", "hold"]
-    assert "pause flags" in doc["assets"]["BTC"]["reasons"][0]
+    assert "pause flags" in run(store, tmp_path)["assets"]["BTC"]["reasons"][0]
 
 
 def test_when_the_bus_consumer_failed_the_vetoes_cannot_be_trusted(store, tmp_path):
@@ -167,3 +166,21 @@ def test_old_message_traces_are_pruned_with_old_events(store, tmp_path):
     store.record_trace({"at": store.now().isoformat(), "kind": "send", "id": "m2", "trace_id": "t2", "from": "orchestrator", "to": "A002", "type": "task.query"})
     store.prune(store.now() - timedelta(days=90), tmp_path / "archive.jsonl")
     assert store.trace_for("t1") == [] and len(store.trace_for("t2")) == 1
+
+
+def test_the_roll_call_asks_a003_something_cheap(monkeypatch):
+    """Live and in tests A003's `latest_findings` ran every detector and blew the 60 s bus limit."""
+    from bootstrap.adapters import a003
+    from orchestrator.event_bus.message import Message
+
+    monkeypatch.setattr(a003, "_read_latest_findings", lambda payload: pytest.fail("ran the detectors"))
+    out = a003.build_handler()(Message(to="A003", type="task.query",
+                                       payload={"intent": orchestrate.ROLL_CALL["A003"]}))
+    assert out["agent"] == "A003" and "error" not in out and isinstance(out["protocols"], int)
+
+
+def test_every_asset_is_held_when_the_flags_file_is_broken(store, tmp_path):
+    uptrend(store, tmp_path)
+    (tmp_path / "flags.json").write_text('{"version": 1, "flags": {"market:binance:BTC/USDT": {},}}', encoding="utf-8")
+    doc = run(store, tmp_path)
+    assert set(a["new_entries"] for a in doc["assets"].values()) == {"hold"} and len(doc["assets"]) >= 2

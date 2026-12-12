@@ -165,10 +165,7 @@ def refresh_onchain_cache() -> None:
 
 
 def a002_scan() -> bool:
-    ok = run(["agents.A002_News_Intelligence.cli", "scan"], "A002 scan")
-    # ponytail: rides the 2-hourly job; it decides once per closed day by itself, no schedule of its own
-    run(["agents.T03_Strategy_Intelligence_Hub.scripts.trend_paper"], "trend paper", timeout=120)
-    return ok
+    return run(["agents.A002_News_Intelligence.cli", "scan"], "A002 scan")
 
 
 def a003_cycle() -> bool:
@@ -230,6 +227,10 @@ def bus_prune() -> bool:
 def bus_cycle() -> bool:
     """Agents' facts -> bus (relay) -> brain and pause flags (consume) -> one fused assessment (orchestrate).
     All three always run; True only if all succeeded."""
+    # First: the daily trend verdict. It decides once per closed day by itself, so this is a no-op most cycles -
+    # but it must be fresh BEFORE the relay publishes it and the orchestrator reads it (live defect 2026-12-12).
+    # Its failure does not fail the cycle: a stale verdict already makes the orchestrator hold.
+    run(["agents.T03_Strategy_Intelligence_Hub.scripts.trend_paper"], "trend paper", timeout=120)
     relayed = run(["bootstrap.relay", "--once"], "bus relay")
     consumed = run(["bootstrap.consume", "--once"], "bus consume")
     # if the consumer failed, a new restriction may not have become a pause flag: the orchestrator must hold

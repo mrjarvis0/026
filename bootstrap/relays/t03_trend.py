@@ -1,4 +1,4 @@
-"""T03 daily trend tracker -> event bus: one `t03.trend.regime` per rule per day (long or cash), read from the
+"""T03 daily trend tracker -> event bus: one `t03.trend.regime` per coin and rule per day (long or cash), from the
 tracker's state file READ-ONLY. A shared record of what the rules that passed research/trend say; nothing here acts."""
 from __future__ import annotations
 
@@ -16,18 +16,20 @@ TYPE = "t03.trend.regime"
 FRESH = timedelta(days=2)    # the tracker decides once per closed day
 
 
-def to_envelope(rule: str, wallet: dict, retrieved_at: str) -> dict:
-    event_id = make_event_id("t03", "trend", rule, wallet["day"], str(bool(wallet["want"])))
+def to_envelope(key: str, wallet: dict, retrieved_at: str) -> dict:
+    asset, rule = key.split(":", 1) if ":" in key else ("BTC", key)
+    event_id = make_event_id("t03", "trend", asset, rule, wallet["day"], str(bool(wallet["want"])))
     return {
-        "event_id": event_id, "type": TYPE, "schema_version": 1, "source": "T03", "subject": f"rule:{rule}",
+        "event_id": event_id, "type": TYPE, "schema_version": 1, "source": "T03", "subject": f"rule:{asset}:{rule}",
         "event_time": None, "event_window": None, "observed_at": retrieved_at, "known_at": None,
         "trace_id": "trc_" + event_id[4:], "causation_id": None,
         "detector": {"id": f"trend-{rule.lower()}", "maturity": "implemented", "ceiling": None}, "confidence": None,
         "coverage": {"complete": True, "as_of": wallet["day"], "lag_s": None,
                      "note": "daily closes; passed a pre-registered backtest on BTC and ETH, not proof of future profit"},
-        "evidence": [{"source": "T03.trend_paper", "locator": f"state:{rule}:{wallet['day']}", "retrieved_at": retrieved_at}],
+        "evidence": [{"source": "T03.trend_paper", "locator": f"state:{key}:{wallet['day']}", "retrieved_at": retrieved_at}],
         "untrusted": False,
-        "data": {"rule": rule, "day": wallet["day"], "long": bool(wallet["want"]), "price": float(wallet["price"])},
+        "data": {"asset": asset, "rule": rule, "day": wallet["day"], "long": bool(wallet["want"]),
+                 "price": float(wallet["price"])},
     }
 
 
@@ -46,15 +48,15 @@ def relay_once(store: EventStore, *, state_path: Path | None = None) -> RelayRes
                         detail=f"last decision day {newest or 'none'}", at=now)
     result.health_updated += 1
     envelopes = []
-    for rule, wallet in state.items():
+    for key, wallet in state.items():
         if not isinstance(wallet, dict) or "want" not in wallet or "price" not in wallet:
             continue    # written before the regime was recorded
         try:
-            envelope = to_envelope(rule, wallet, now.isoformat())
+            envelope = to_envelope(key, wallet, now.isoformat())
             store.validate(envelope)
             envelopes.append(envelope)
         except (ContractError, EnvelopeError, ValueError, TypeError) as exc:
-            result.rejected.append(f"{rule}: {exc}")
+            result.rejected.append(f"{key}: {exc}")
     for _, duplicate in store.publish_many(envelopes):
         result.duplicates += duplicate
         result.published += not duplicate

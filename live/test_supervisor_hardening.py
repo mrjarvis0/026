@@ -184,7 +184,7 @@ def test_bus_cycle_runs_relay_consume_orchestrate_even_if_relay_fails(monkeypatc
 
     monkeypatch.setattr(sup, "run", fake_run)
     assert sup.bus_cycle() is False
-    assert calls == ["bootstrap.relay", "bootstrap.consume", "bootstrap.orchestrate"]
+    assert calls[1:] == ["bootstrap.relay", "bootstrap.consume", "bootstrap.orchestrate"]
 
 
 def test_bus_cycle_fails_when_only_the_orchestrator_fails(monkeypatch):
@@ -369,3 +369,28 @@ def test_orchestrator_is_told_when_the_consumer_failed(monkeypatch):
     monkeypatch.setattr(sup, "run", fake_run)
     sup.bus_cycle()
     assert calls[-1] == ["bootstrap.orchestrate", "run", "--vetoes-unverified"]
+
+
+def test_the_trend_verdict_is_refreshed_before_the_bus_reads_it(monkeypatch):
+    """Live 2026-12-12: the orchestrator ran before the trend tracker (which rode the 2-hourly A002 scan),
+    so it saw a two-day-old verdict and said "trend unknown"."""
+    calls = []
+    monkeypatch.setattr(sup, "run", lambda args, label, **k: calls.append(args[0]) or True)
+    sup.bus_cycle()
+    assert calls[0].endswith("trend_paper")
+    assert calls[1:] == ["bootstrap.relay", "bootstrap.consume", "bootstrap.orchestrate"]
+
+
+def test_a_failed_trend_tracker_does_not_stop_the_cycle(monkeypatch):
+    """A stale verdict already makes the orchestrator hold; the rest of the cycle must still run."""
+    calls = []
+    monkeypatch.setattr(sup, "run", lambda args, label, **k: calls.append(args[0]) or "trend_paper" not in args[0])
+    assert sup.bus_cycle() is True
+    assert calls[1:] == ["bootstrap.relay", "bootstrap.consume", "bootstrap.orchestrate"]
+
+
+def test_the_a002_scan_no_longer_runs_the_trend_tracker(monkeypatch):
+    calls = []
+    monkeypatch.setattr(sup, "run", lambda args, label, **k: calls.append(args[0]) or True)
+    sup.a002_scan()
+    assert not any("trend_paper" in c for c in calls)

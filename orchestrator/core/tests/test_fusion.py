@@ -18,8 +18,9 @@ def event(n, type_, subject, data, *, observed=None, source=None, maturity="impl
             "detector": {"maturity": maturity} if maturity else None}
 
 
-def regime(n, rule, long, day="2026-12-09"):
-    return event(n, "t03.trend.regime", f"rule:{rule}", {"rule": rule, "day": day, "long": long, "price": 48000.0})
+def regime(n, rule, long, day="2026-12-09", asset="BTC"):
+    return event(n, "t03.trend.regime", f"rule:{asset}:{rule}",
+                 {"asset": asset, "rule": rule, "day": day, "long": long, "price": 48000.0})
 
 
 def healthy(**override):
@@ -98,7 +99,7 @@ def test_ethereum_chain_flows_belong_to_eth_and_btc_says_it_has_no_chain_data():
     assert "A001" in eth["says"] and "-250" in eth["says"]["A001"][0]["summary"]
     btc = fuse("BTC", UP + [flow], {}, healthy(), NOW)
     assert "A001" not in btc["says"] and any("no Bitcoin chain data" in g for g in btc["gaps"])
-    assert eth["regime"] == "unknown"                                   # the trend rules are computed on BTC
+    assert eth["regime"] == "unknown"                                   # no ETH trend verdict in this test
 
 
 def test_a_silent_or_stale_agent_is_a_named_gap_not_silence():
@@ -121,3 +122,18 @@ def test_a_broken_event_is_skipped_and_reported():
     bad = {"event_id": "evt_bad", "type": "t03.trend.regime", "observed_at": "not-a-date", "data": {}}
     a = fuse("BTC", UP + [bad], {}, healthy(), NOW)
     assert a["new_entries"] == "allow" and any("evt_bad" in g for g in a["gaps"])
+
+
+def test_each_asset_uses_its_own_trend_verdict():
+    events = [regime(1, "SMA50", True, asset="BTC"), regime(2, "SMA50", False, asset="ETH"),
+              regime(3, "SMA50", True, asset="SOL")]
+    assert fuse("BTC", events, {}, healthy(), NOW)["new_entries"] == "allow"
+    assert fuse("ETH", events, {}, healthy(), NOW)["regime"] == "down"
+    assert fuse("SOL", events, {}, healthy(), NOW)["new_entries"] == "allow"
+
+
+def test_a_verdict_published_before_assets_were_split_counts_as_bitcoin():
+    old = event(1, "t03.trend.regime", "rule:SMA50", {"rule": "SMA50", "day": "2026-12-09", "long": True,
+                                                      "price": 48000.0})
+    assert fuse("BTC", [old], {}, healthy(), NOW)["regime"] == "up"
+    assert fuse("ETH", [old], {}, healthy(), NOW)["regime"] == "unknown"

@@ -290,27 +290,31 @@ class TradingBot:
     async def _trend_step(self, price: float, mark: dict, allowed: bool) -> bool:
         """Buy BTC when the orchestrator says allow, sell when it says the trend is down. Not knowing keeps
         whatever is held. Returns True if a position was closed."""
-        view = await asyncio.to_thread(orchestrator_view.read)
+        base, _, quote = self.symbol.partition("/")
+        view = (await asyncio.to_thread(orchestrator_view.read, base) if quote == "USDT"
+                else {"allow": False, "regime": "unknown", "reason": f"{self.symbol} is not a USDT market"})
         action, closed = "hold", False
         async with self._trade_lock:
             held = [p for p in await asyncio.to_thread(self.paper.open_positions) if p.get("entry_factor") == TREND]
-            if held and view["regime"] == "down":
-                for pos in held:
-                    p = mark.get(pos["symbol"])
-                    res = await asyncio.to_thread(self.paper.close_trade, pos, p, "trend_off") if p else None
-                    if res:
-                        action, closed = "sell", True
-                        self.log("trade", f"[PAPER] TREND SELL {pos['symbol']} @ {p:.2f} PnL {res['pnl']:+.2f}: {view['reason']}")
-            elif (not held and view["allow"] and allowed and self.symbol == "BTC/USDT"
-                  and not pause_flags.reason(self.symbol)):
+            # each held coin is judged by ITS OWN verdict, not by whichever symbol is on screen
+            for pos in held:
+                own = view if pos["symbol"] == self.symbol else await asyncio.to_thread(
+                    orchestrator_view.read, pos["symbol"].partition("/")[0])
+                p = mark.get(pos["symbol"])
+                if own["regime"] != "down" or not p:
+                    continue
+                res = await asyncio.to_thread(self.paper.close_trade, pos, p, "trend_off")
+                if res:
+                    action, closed = "sell", True
+                    self.log("trade", f"[PAPER] TREND SELL {pos['symbol']} @ {p:.2f} PnL {res['pnl']:+.2f}: {own['reason']}")
+            mine = [p for p in held if p["symbol"] == self.symbol]
+            if not mine and view["allow"] and allowed and not pause_flags.reason(self.symbol):
                 opened = await asyncio.to_thread(self.paper.open_trend_trade, self.symbol, price,
                                                  f"TREND: {view['reason']}", {"orchestrator": view["reason"]})
                 if opened:
                     action = "buy"
                     self.log("trade", f"[PAPER] TREND BUY {self.symbol} @ {price:.2f}: {view['reason']}")
-        why = f"TREND {'holding' if held and action == 'hold' else action.upper()} - {view['reason']}"
-        if self.symbol != "BTC/USDT":
-            why = "TREND mode trades BTC/USDT only"
+        why = f"TREND {'holding' if mine and action == 'hold' else action.upper()} - {view['reason']}"
         self.last_signal = {"action": action, "confidence": 0.0, "reason": why, "price": price,
                             "details": (self.last_signal or {}).get("details", {})}
         if action == "hold":

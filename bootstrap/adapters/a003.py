@@ -48,7 +48,16 @@ def _read_latest_findings(payload: dict) -> dict:
     return out
 
 
-_INTENTS: dict[str, Reader] = {"latest_findings": _read_latest_findings}
+def _read_store_stats(payload: dict) -> dict:
+    """Liveness without cost: row counts only. `latest_findings` runs every detector (60 s+ on the real store)."""
+    db = Path(payload.get("db_path") or DEFAULT_DB)
+    if str(db) != ":memory:" and not db.exists():
+        return {"protocols": 0, "pools": 0, "peg_assets": 0}
+    store = Store(db)
+    return {"protocols": len(store.protocols()), "pools": len(store.pool_ids()), "peg_assets": len(store.peg_assets())}
+
+
+_INTENTS: dict[str, Reader] = {"latest_findings": _read_latest_findings, "store_stats": _read_store_stats}
 
 
 def build_handler(brain_view: AgentBrainView | None = None,

@@ -4982,3 +4982,24 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - T01 set to ENTRY_MODE=vote through a local, git-ignored agents/T01_Smart_Binance_Intelligence/.env; the trend rule keeps running in its own paper wallets (T03 trend_paper), so the two do not share money. T01 no longer follows the orchestrator's decision while in vote mode; pause flags still block entries.
 - Known from research/t01_study: the vote loses about 0.2 % per trade on average; kept to watch and learn from the trades. Delete the .env line to return to trend mode.
 - Verified in the app: T01 scoring (1.7, needs 2.0), no warnings; trend tracker and orchestrator cycles ran.
+
+## 2026-12-12 - ETH and SOL: the trend rule and T01 are no longer Bitcoin-only (MINOR-FIX trend_paper, t03_trend relay, fusion, orchestrate, T01 bot/orchestrator_view, a003 adapter, supervisor)
+- Operator: paper-trade ETH or SOL instead of BTC.
+- Evidence first (research/trend/PREREG_SOL.md written before the run; fresh Binance daily closes): SMA50 passes the
+  pre-registered test on BTC, ETH and SOL. Last 2 years: ETH +42.6 % a year vs holding -36.8 %; **SOL -10.7 % a year**
+  vs holding -48.1 % - on SOL the rule only loses less than holding, it does not earn. So ETH, not SOL.
+- The trend tracker now keeps a wallet per coin and rule (`BTC:SMA50`, `ETH:SMA50`, ...; old bare keys read as BTC);
+  its relay publishes one event per coin (`rule:<ASSET>:<RULE>`, `asset` in the data, absent = BTC); fusion gives each
+  coin its own regime; the orchestrator covers BTC, ETH and SOL.
+- T01 trend mode works on any covered USDT market, and a held coin is judged by ITS OWN verdict, not by whichever
+  symbol is on screen (bug found by a test). A coin the orchestrator does not cover is never bought.
+- Live problems found and fixed: (1) the orchestrator ran before the trend tracker (which rode the 2-hourly A002 job),
+  so it saw a two-day-old verdict - the tracker now runs first in every bus cycle; (2) the roll call asked A003
+  `latest_findings`, which runs every detector and **took 182 s** against the real store (bus limit 60 s) - a cheap
+  `store_stats` intent was added and is used for liveness. `latest_findings` over the bus still cannot work.
+- T01 (still ENTRY_MODE=vote by the operator's local .env) now trades ETH/USDT on 15 m; A005 feeds ETH.
+- Collision: another session was working on A007 in this same checkout and its `git stash` swept up my uncommitted
+  bootstrap changes; it later popped the stash, restoring both. Its A007 work and `bootstrap/wire.py` are left
+  uncommitted for it; `bootstrap/tests/test_wire_fleet.py` carries both its A007 line and my A003 fix.
+- Self-critique: SOL is tradable but its rule is not shown to earn; ETH's 2-year window is one regime; the orchestrator
+  reads every retained event each cycle; A003's findings are unreachable over the bus.
