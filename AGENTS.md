@@ -106,6 +106,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades, insider filings, 13F, lobbying, patents, clinical trials, FDA, hearings |
 | `A015` | Exchange Listing/Delisting Intelligence | partial | CEX listing/delisting/restriction/maintenance events — market-list diff, announcements, scheduled times, risk tags, wallet switches, perpetuals; events calendar and measured outcomes; read-only |
+| `A013` | Arbitrage Detection Intelligence | partial | Cross-exchange spot gaps: same-coin and open-wallet routes recorded with signal and confirm order books; 6 exchanges; read-only |
 | `T01` | Smart Binance Intelligence | substantial | Crypto spot trading — TA strategy; paper-by-default, real order path triple-gated |
 | `T02` | Swarm Trading Intelligence | partial | Market consensus: an agent-based swarm of 1000 heterogeneous bots simulating how a market reacts to a trade event |
 | `T03` | Strategy Intelligence Hub | partial | Multi-strategy hub: 8-strategy scanner consensus, backtests, MTF + candle predictor, testnet futures scalper; soft-vetoes T01 entries |
