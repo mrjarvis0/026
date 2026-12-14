@@ -12,3 +12,8 @@ of 7 years) and +0.41 % at 5 %; in an uptrend the same signal lost 0.66-1.00 % p
 above 0. Until then: no claim. About 30-40 a year are expected, so this takes about a year.
 **Also logged, for information:** every smaller "girke palatna" (2 % fall or more), in either daily trend.
 The scanner records; it never places a trade.
+
+## Amendment, 2026-12-14 (before any qualifying result existed)
+Two points the text above left open, fixed now so they cannot be chosen later: evidence starts at
+2026-12-13 00:00 UTC (the first scan also listed one earlier signal as TEST; it does not count), and trades are
+counted **one position at a time**, as in the 2018-2024 exploration this rule came from.
