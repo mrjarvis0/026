@@ -5032,3 +5032,8 @@ Tests: research/improve 9 passed, research/btc 10 passed.
   `/sentinel`'s scan result and `/agents` were not read in detail.
 - Next: operator's call on the `/onchain` / a001.db disk question and the backup push (26 uncommitted files, 1 unpushed commit,
   several belong to another session working on A007 in this checkout).
+
+## 2026-12-14 - ETH scanner merged and running in the app (operator: merge, run, push)
+- research/eth-trend merged into main; `research.eth_reversal.scan` runs last in every supervisor bus cycle (records only, never trades; its failure does not fail the cycle). Six flaws in the scanner fixed before the merge; forward test starts at 0/30 (evidence from 2026-12-13).
+- Verified in the app: eth scan exit=0, orchestrator 7/7 agents; 529 tests (live, eth_reversal, bootstrap, orchestrator, T01) on the merged tree.
+- Another session's uncommitted A007 work was in the checkout and was left exactly as found (fingerprint checked before and after the merge); this entry was committed without it.

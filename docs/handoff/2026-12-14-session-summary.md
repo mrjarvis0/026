@@ -6,13 +6,13 @@ Naye session ko bolo: **"`docs/handoff/2026-12-14-session-summary.md` padho aur 
 
 | Cheez | Haalat |
 |---|---|
-| App | **band** (12 Dec raat se) |
+| App | chalu (14 Dec ko dobara jaancha) |
 | T01 | paper, **purana vote tareeka** (`agents/T01_Smart_Binance_Intelligence/.env` → `ENTRY_MODE=vote`), ETH/USDT, 15 min |
 | Trend rule | alag paper wallets: BTC, ETH, SOL × SMA50, MOM28 — sab cash mein |
 | Paper trades (shuru se) | 23 band trade, 4 jeet, **−31.97 USDT** |
 | 4 Dec ke baad | 1 trade: ETH, 12 Dec, **−2.82** (stop loss) |
 | Real paisa | band (locked) |
-| GitHub | `main` push hai; `research/eth-trend` branch sirf is computer par |
+| GitHub | sab `main` mein merge aur push hai |
 
 **Aakhri haar kyun:** 1472.73 par kharida (vote: MACD, trend, volume, VWAP), stop sirf 0.64% neeche tha, 1.5 ghante mein
 wahan pahunch gaya. Bhaav −0.65% + fee. Yeh ek trade hai, isse koi niyam mat banao.
@@ -30,7 +30,7 @@ wahan pahunch gaya. Bhaav −0.65% + fee. Yeh ek trade hai, isse koi niyam mat b
 | 5 | Daily trend rule + paper tracker (BTC, ETH, SOL) | T03 `scripts/trend_paper.py` | app mein |
 | 6 | T01 orchestrator ki sun sakta hai (`ENTRY_MODE=trend`) | T01 | bana hai, abhi `vote` par |
 | 7 | T03 pehle se tayyar hota hai; A015 ka Gate jhootha alarm theek | — | app mein |
-| 8 | ETH "girke palatna" study + record-only scanner | `research/eth_reversal` | **sirf branch `research/eth-trend`** |
+| 8 | ETH "girke palatna" study + record-only scanner | `research/eth_reversal` | app mein, khud record karta hai |
 
 Orchestrator dekhne ke liye: `python -m bootstrap.orchestrate status`
 
@@ -50,7 +50,6 @@ Orchestrator dekhne ke liye: `python -m bootstrap.orchestrate status`
 
 | Cheez | Kyun / kya chahiye |
 |---|---|
-| ETH scanner khud chale | merge + supervisor mein ek job (tumhari haan chahiye) |
 | Naye fee/stop niyam real trading code par | paise ki seema hai, tumhara faisla |
 | Bybit: `api.bytick.com` se jodna | tumhara faisla; main pata is network se kat-ta hai |
 | 1000 bots, arena ka live data / dashboard / auto-start | 4 GB RAM; 50 par ruke. Bot aapas mein sirf bheed dekhte hain |
@@ -74,7 +73,7 @@ Orchestrator dekhne ke liye: `python -m bootstrap.orchestrate status`
 ## 6. Agla sabse kaam ka kadam
 
 1. App chalu rakho, 2–3 hafte paper trades jamne do, phir har jeet-haar ek saath padho.
-2. ETH scanner app mein lagao, taaki saboot khud jamta rahe.
+2. ETH scanner chal raha hai; 30 signals hone tak uspar koi faisla mat lo.
 3. Naye indicator jodne ya purane data par aur tuning mat karo — woh data kharch ho chuka hai.
 
 Poora itihaas: `BUILD_LOG.md` (4 Dec se), abhi ka haal: `PROJECT_STATE.md`.
