@@ -80,6 +80,13 @@ def _top_pools(payload: object, n: int) -> list[str]:
     return [r["pool"] for r in sorted(rows, key=lambda r: -r["tvlUsd"])[:n]]
 
 
+FAILURES: list[str] = []      # last poll's failed sources, so the one-line supervisor log can name them
+
+
+def _fail(what: str, e: Exception) -> None:
+    FAILURES.append(f"{what} {type(e).__name__}: {str(e)[:80]}")
+
+
 def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now: int | None = None) -> int:
     """Live read-only poll. Each source is isolated; a failure is reported and never stored as complete."""
     from agents.A003_DeFi_Flow_Intelligence.ingestion.raw import prune, save_raw
@@ -87,6 +94,7 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
     from agents.A003_DeFi_Flow_Intelligence.sensors import defillama, dexscreener
 
     store, now, failures = Store(), fixed_now or int(time.time()), 0
+    FAILURES.clear()
     for slug in protocols:
         try:
             body, payload, prov = defillama.protocol(slug)
@@ -97,6 +105,7 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
             print(f"[A003] {slug}: {len(snaps)} snapshots, {dropped} rows dropped, {sum(1 for s in snaps if s.flags)} flagged")
         except Exception as e:  # isolate per source
             failures += 1
+            _fail(slug, e)
             print(f"[A003] {slug}: FAILED ({type(e).__name__}: {e}) - no claim possible for this protocol")
     try:
         body, payload, prov = defillama.stablecoins()
@@ -105,6 +114,7 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
         store.mark_observed("D003", "all", now)
     except Exception as e:
         failures += 1
+        _fail("D003", e)
         print(f"[A003] D003: FAILED ({type(e).__name__}: {e})")
     canon = cfg.canonical_stables()
     addrs = sorted({a for chains in canon["tokens"].values() for a in chains.values()})
@@ -118,6 +128,7 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
             dex_ok += 1
         except Exception as e:
             failures += 1
+            _fail(f"D022 {addr[:8]}", e)
             print(f"[A003] D022 {addr[:8]}: FAILED ({type(e).__name__}: {e})")
     if dex_ok:
         store.mark_observed("D022", "all", now)
@@ -126,11 +137,12 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
             body, payload, prov = defillama.yield_pools()
             save_raw(body, prov)
             # keep following pools already tracked: a drained pool drops out of the top-N exactly when it matters
-            # ponytail: tracked set only grows (a few per week); add an age-out if polls get slow
-            ids = list(dict.fromkeys(_top_pools(payload, pools) + store.tracked_pools()))
+            # tracked set is aged out (tiny pools dropped) and capped at 120 in Store.tracked_pools
+            ids = list(dict.fromkeys(_top_pools(payload, pools) + store.tracked_pools(cfg.detector("DET-DEFI-DRAIN-02")["min_pool_liquidity_usd"])))
             store.mark_observed("D002", "pools", now)
         except Exception as e:
             failures += 1
+            _fail("D002 pools", e)
             ids = []
             print(f"[A003] D002 pools: FAILED ({type(e).__name__}: {e})")
         for pid in ids:
@@ -142,6 +154,7 @@ def poll(protocols: list[str], pools: int = 0, verbose: bool = False, fixed_now:
                 store.mark_observed("D002", f"yl:{pid}", now)
             except Exception as e:
                 failures += 1
+                _fail(f"pool {pid[:8]}", e)
                 print(f"[A003] pool {pid[:8]}: FAILED ({type(e).__name__}: {e})")
         print(f"[A003] pools: {len(ids)} requested")
     stale = stale_sources(store, now)
@@ -178,7 +191,8 @@ def watch(protocols: list[str], pools: int = 0, every: int = 3600, max_cycles: i
                 rc = 1
             bad += rc != 0
             wait = every if rc == 0 else min(wait * 2, MAX_BACKOFF_S)
-            print(f"[A003] watch cycle {cycles} done rc={rc}; next in {wait}s")
+            why = f"; failed: {'; '.join(FAILURES[:4])}" + (f" (+{len(FAILURES) - 4} more)" if len(FAILURES) > 4 else "") if FAILURES else ""
+            print(f"[A003] watch cycle {cycles} done rc={rc}; next in {wait}s{why}")
             if max_cycles is None or cycles < max_cycles:
                 sleep(wait)
     except KeyboardInterrupt:

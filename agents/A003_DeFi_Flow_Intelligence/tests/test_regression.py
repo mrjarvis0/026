@@ -172,3 +172,18 @@ def test_tracked_pools_survive_dropping_out_of_the_top_list():
     s.mark_observed("D002", "pools", 1)
     s.mark_observed("D001", "lido", 1)
     assert s.tracked_pools() == ["abc"]
+
+
+def test_tracked_pools_age_out_tiny_pools_and_cap_the_set():
+    """Defect guarded: the tracked-pool set only grew, slowing every poll for pools the detector ignores."""
+    from agents.A003_DeFi_Flow_Intelligence.core import demo_data
+    from agents.A003_DeFi_Flow_Intelligence.store.db import Store
+    s = Store(":memory:")
+    for pid, liq in (("big", 5e6), ("mid", 2e5), ("tiny", 1e3)):
+        s.mark_observed("D002", f"yl:{pid}", 1)
+        snaps = demo_data.pool_series(f"yl:{pid}", days=3)
+        for x in snaps:
+            object.__setattr__(x, "liquidity_usd", liq)
+        s.add_pools(snaps)
+    assert s.tracked_pools(1e5) == ["big", "mid"]
+    assert s.tracked_pools(1e5, cap=1) == ["big"]

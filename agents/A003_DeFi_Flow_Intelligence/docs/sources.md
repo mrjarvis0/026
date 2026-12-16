@@ -61,7 +61,7 @@ S075 (DeFiLlama), S102 (DexScreener), S103 (GeckoTerminal), S104 (Jupiter) stay 
 | USDC addresses (ethereum, base, arbitrum, solana) | match Circle's developers.circle.com/stablecoins/usdc-contract-addresses |
 | USDT ethereum | matches tether.to/en/supported-protocols |
 | USDT arbitrum | NOT found on Tether's page -> **removed** from `config/protocols.yaml` (canonical filter only gets stricter) |
-| USDT solana | not re-checked on Tether's page (listed but unverified) |
+| USDT solana | matches tether.to/en/supported-protocols (re-checked 2026-12-16, also CoinGecko); restored in config |
 | DAI ethereum | matches Sky's chainlog (chainlog.sky.money) |
 | DeFiLlama free rate limit | **no official number published**; secondary sources conflict (none / ~500 per 5 min). Pro tier is 1,000/min. A003 stays at 1 req/s, >= 15 min between polls |
 | DeFiLlama Terms of Use (defillama.com/terms, eff. 2025-06-24) | forbid republishing the data in any form without permission and scraping/exploiting it for **commercial** purposes without written consent; only the official public API may be used programmatically; access may be cut at any time. A003 is internal research, redistributes nothing, and uses only official endpoints. **If 026 is ever productised or findings are shown to third parties, get written consent or use the Pro API.** |

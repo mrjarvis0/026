@@ -74,3 +74,10 @@
 - Fixed: `doctor` FAILED once MIGRATE/UTIL were marked `planned`. Pools leaving the top-30 were never re-polled (stale forever, bus health bad, a drained pool lost): poll now follows every tracked pool. Live re-poll: 39 pools, 0 stale, 0 deviations, rc=0.
 - Found: supervisor was not running after the 2026-11-28 reboot (no autostart). Started by hand. Open (operator): install a Startup shortcut to start-live.vbs.
 - Fragile: tracked pool set only grows. Shadow ledger still 0 rows, so precision is unmeasured and detectors stay muted.
+
+## 2026-12-16 - remaining-items sweep (MINOR-FIX cli.py, store/db.py, config, tests)
+- Poll failures: supervisor logs only a command's last line, so ~half of the hourly polls showed `exit=1` with no cause (12 of the last 20 on 12-14..16). `poll` now records each failed source (`FAILURES`) and the `watch` line names them (`failed: <source> <ExcType>: <msg>`). Cause still UNKNOWN: a manual live poll right after was clean (15 protocols, 47 pools, 0 FAILED), so failures look intermittent (network/API); the next failing supervisor run will say which source.
+- Tracked pools aged out (latest liquidity below the detector floor dropped, capped at 120 largest) so the set cannot grow without bound; test added.
+- USDT-solana re-verified on tether.to/en/supported-protocols (+ CoinGecko) and restored in canonical stables.
+- The one shadow deviation (DRAIN-02, 2026-12-07, morpho-blue Base GROVE-STEAKUSDC, $295M -> $168M, still ~$147M on 12-16): gradual vault withdrawal over ~10 days, no sign of an exploit in the data. Not labelled: labels are the operator's (`cli shadow --label`).
+- Not done (needs paid data / operator): MIGRATE-03, UTIL-04, `ex_looped`, more label sources, widening beyond 15 protocols, DeFiLlama consent for any external use.

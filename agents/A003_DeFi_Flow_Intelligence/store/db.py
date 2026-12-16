@@ -122,9 +122,14 @@ class Store:
         self.db.execute("INSERT OR REPLACE INTO observed VALUES(?,?,?)", (source, subject, ts))
         self.db.commit()
 
-    def tracked_pools(self) -> list[str]:
-        """Yield-pool ids ever polled (stored as 'yl:<id>')."""
-        return [r[0][3:] for r in self.db.execute("SELECT subject FROM observed WHERE source='D002' AND subject LIKE 'yl:%'")]
+    def tracked_pools(self, min_liquidity: float = 0.0, cap: int = 120) -> list[str]:
+        """Yield-pool ids ever polled (stored as 'yl:<id>'). Aged out: pools whose latest stored liquidity is below
+        `min_liquidity` (the detector ignores them anyway), then the set is capped to the `cap` largest."""
+        rows = self.db.execute(
+            "SELECT o.subject, COALESCE((SELECT liquidity FROM pool p WHERE p.pool_id=o.subject ORDER BY ts DESC LIMIT 1), 0) "
+            "FROM observed o WHERE o.source='D002' AND o.subject LIKE 'yl:%'").fetchall()
+        keep = sorted((r for r in rows if r[1] >= min_liquidity), key=lambda r: -r[1])[:cap]
+        return [r[0][3:] for r in keep]
 
     def last_observed(self, source: str, subject: str) -> int | None:
         r = self.db.execute("SELECT ts FROM observed WHERE source=? AND subject=?", (source, subject)).fetchone()
