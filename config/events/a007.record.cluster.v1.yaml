@@ -1,0 +1,12 @@
+# A007 DET-PUBREC-CLUSTER-01: >=2 DISTINCT members of Congress trading one symbol in one
+# direction inside a rolling window. Muted until a backtest measures the detector, so
+# `alert_allowed` is always false and `confidence` is always the string "withheld".
+# `known_at` is REQUIRED and may be null: a congressional trade is public only at its filing
+# date, so a consumer acting before known_at would be acting on hindsight.
+type: a007.record.cluster
+schema_version: 1
+platform: false
+data:
+  required: {ticker: str, side: str, politicians: list, member_count: int, known_at: str,
+             evidence_ids: list, evidence_urls: list, alert_allowed: bool, confidence: str}
+  optional: {trade_count: int, window_start: str, window_end: str}

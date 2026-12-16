@@ -1,0 +1,12 @@
+# A007 DET-PUBREC-CORRELATION-01: a congressional trade window and corporate insiders'
+# OPEN-MARKET trades (SEC codes P/S only) on the same symbol and side, within a window.
+# One event per congressional window, never per insider: `insider_count` is the breadth, and
+# at a large issuer that breadth is closer to a base rate than to a signal.
+type: a007.record.correlation
+schema_version: 1
+platform: false
+data:
+  required: {ticker: str, side: str, congress_politicians: list, insider_count: int,
+             insiders: list, known_at: str, evidence_ids: list, evidence_urls: list,
+             alert_allowed: bool, confidence: str}
+  optional: {congress_trade_dates: list, window_start: str, window_end: str}

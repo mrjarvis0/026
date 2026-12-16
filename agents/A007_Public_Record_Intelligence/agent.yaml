@@ -1,7 +1,11 @@
+# 026 Fleet Manifest - A007 Public-Record Intelligence. Spec: AGENTS.md §2. A-series, read-only.
+# Built 2026-12-12: live dump ingestion, canonical sides, coverage, CLI, kernel adapter.
+# Must match config/agents/registry.yaml and the AGENTS.md fleet row.
+
 id: A007
 name: "Public-Record Intelligence"
-version: 0.0.0
-status: partial             # scaffold | partial | substantial | complete
+version: 0.1.0
+status: partial             # live-fetched on real data; both detectors unmeasured, so muted
 role: >
   Tracks government and institutional public records — congressional trades,
   insider filings (Forms 3/4/5), 13F institutional holdings, lobbying,
@@ -18,8 +22,10 @@ memory:                      # brain namespaces this agent may touch
   reads:  [global, entities, public_record, projects.*]
   writes: [public_record, projects.*]
 
-tools:                       # from the typed registry in tools/
-  - mcp.call
+tools:                       # typed registry is still empty; names follow A002/A003/A015
+  - http.get                 # S119 publishes every dataset as CC0 JSON dumps over HTTPS --
+                             # the same data its MCP server reads, keyless and without an MCP
+                             # client. Single-host allowlist in ingestion/dumps.py.
   - brain.query
   - brain.write
   - store.read
@@ -37,15 +43,34 @@ invariants:
 evidence:
   detectors:
     - id: DET-PUBREC-CLUSTER-01
-      maturity: implemented  # implemented → may NOT alert until validated
+      maturity: implemented  # implemented -> may NOT alert until validated
       ceiling: 0.60
+      note: ">=2 DISTINCT members of Congress, one symbol, one canonical side, rolling window"
     - id: DET-PUBREC-CORRELATION-01
       maturity: implemented
       ceiling: 0.65
-  coverage_required_for_absence: true
+      note: "congress trade <-> insider OPEN-MARKET trade (SEC code P/S only), same side"
+  # ceiling is a policy cap. Confidence is WITHHELD until a labelled backtest measures error rate.
+  coverage_required_for_absence: true   # no observed window -> "cannot be determined"
+
+produces:                    # bus contract (docs/architecture/orchestration-network-audit-2026-10-28.md)
+  - {type: a007.record.cluster,     schema_version: 1}
+  - {type: a007.record.correlation, schema_version: 1}
 
 charter: |
-  - Never fabricate a source. Cite every claim (server, tool, call_id).
+  - Never fabricate a source. Cite every claim (dataset, endpoint, fetched_at, response hash,
+    and the row's own primary-source URL: the SEC filing or Senate disclosure itself).
   - "Cannot be determined" outranks a guess.
   - Reports filings/activity only — never judgement, never advice, never a trade.
+  - A grant, option exercise, tax withholding or gift is NOT a decision to buy or sell.
+    Only SEC codes P and S carry a side; everything else is side-less and never matched.
+  - A row the publisher flagged `needsReview` is not evidence.
+  - `known_at` on every finding: a congressional trade is public only at its filing date,
+    up to ~45 days after the trade. Acting earlier would be acting on hindsight.
   - Stop and ask before any action outside the declared tools.
+
+origin:
+  scaffolded: 2026-09-15     # LuxAlgo MCP source research (sources/mcp.md S119)
+  pipeline_merged: 2026-09-18  # Jules branch feat/build-a007-agent (mock ingestion)
+  hardened: 2026-10-28       # natural-key ids, known_at, failed fetch raises
+  live_fetch: 2026-12-12     # real dump shape, canonical sides, coverage, CLI, kernel adapter

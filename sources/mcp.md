@@ -31,6 +31,16 @@ restart + the usual "trust this project's MCP server?" prompt). **This is not**
 `026`'s own Phase-2 connector (`integrations/mcp_servers/`, writing to
 `data/raw/` with provenance) — that hasn't started, per `ROADMAP.md`'s Phase 1
 gate. Status stays `⬜` until rate limits etc. are actually verified.
+**`S119` first real consumer, 2026-12-12** — `A007` reads the `trackers_*` datasets
+**without going through MCP**: the same data is published as CC0 JSON dumps
+(`raw.githubusercontent.com/LuxAlgo/market-trackers-data`, `latest.json` per dataset plus
+gzipped `snapshot-<YYYY>.json.gz` year shards), keyless, with `provenance.sourceUrl` on every
+row. `agents/A007_Public_Record_Intelligence/ingestion/dumps.py` fetches them over hardened
+HTTPS (single-host allowlist, size cap, throttle, retry) and records endpoint + `fetched_at` +
+sha256 per fetch in its own `fetch_coverage` table. Rate limits still `TBV`, so the status
+below stays `⬜`. **Observed caveat:** the dumps' last publish is `2026-09-07`, so a poll today
+returns that day's rows; A007's `coverage` command shows the real observation date.
+
 `S120` (Whale Options) and `S121` (Broker SDK) are **not** connected — both are
 described as local-only/self-hosted in the operator's research, and neither an
 install command nor a repo URL was given, so nothing was guessed. Operator: if
