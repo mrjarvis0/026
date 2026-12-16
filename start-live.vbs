@@ -7,3 +7,5 @@ Set sh = CreateObject("WScript.Shell")
 sh.CurrentDirectory = folder
 ' 0 = hidden window, False = don't wait
 sh.Run "cmd /c python live\supervisor.py", 0, False
+' A005 live feed: a second instance prints "already running" and exits 0, so this is safe next to the desktop app.
+sh.Run "cmd /c python -m agents.A005_Market_Data_Intelligence.cli run", 0, False
