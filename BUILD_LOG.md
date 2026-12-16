@@ -5033,7 +5033,60 @@ Tests: research/improve 9 passed, research/btc 10 passed.
 - Next: operator's call on the `/onchain` / a001.db disk question and the backup push (26 uncommitted files, 1 unpushed commit,
   several belong to another session working on A007 in this checkout).
 
+## 2026-12-12 - A007 from mock to live (operator: finish the incomplete work first; BUILD-NEW ingestion/dumps.py, cli.py, bootstrap/adapters/a007.py; REFACTOR cleaner/cluster/store)
+- Goal: close A007's three-month-old gap (`G-A-03`, `docs/teams/06-gap-register.md`) - ingestion was MOCK-only, no CLI, not kernel-wired. Test-first throughout; 11 A007 tests -> 78.
+- **Ingestion is HTTPS, not MCP.** S119 publishes every dataset as CC0 JSON dumps on GitHub raw - the same data its MCP server reads, keyless and with no MCP client. `latest.json` (today's publish) and gzipped `snapshot-<YYYY>.json.gz` (one event year). Manifest `tools:` changed `mcp.call` -> `http.get`, the precedent A003 set; hardened after `A003/sensors/http.py` (single-host allowlist a redirect may not leave, dataset names from a fixed table because the name reaches a URL path, size cap, throttle, bounded retry, injectable fetcher so the suite runs offline).
+- **The normalizer was written against the mock, not the feed.** Live congress rows carry `member.name` / `transactedAt` / `side`; insider rows carry `insider.name` / `code` / `acquiredDisposed`. Every live row normalized to None. Fixed, and the offline fixtures now emit the feed's exact shape - a fixture in a hand-invented shape is what let the drift live for three months.
+- **The correlation detector could never have fired on live data**: it compared congress `"Purchase"` to insider `"Purchase"` by string equality, while the feed says `"buy"` on one side and `"P"` on the other. Both now map to one canonical side.
+- **Only SEC codes P and S carry a side.** A grant (A), option exercise (M), tax withholding (F), gift (G), disposition to issuer (D), conversion (C), other (J) are not a decision to buy or sell. 69 % of live insider rows (12,098 of 17,459 in the 2026 shard) have no side and never reach a direction-matching detector. 93 % of congressional rows name no ticker and never cluster.
+- **One finding per congressional window, not per insider** (found by running it): one congressional PG sale beside ten routine P&G executive sales produced ten findings, each naming one executive - ten apparent corroborations of one trade. Now one finding with `insider_count`; a large issuer always has executives selling, so breadth there is nearer a base rate than a signal. 23 findings -> 8 over the same data.
+- **Coverage table** (`fetch_coverage`): endpoint, fetched_at, sha256, rows, and the counts a detector had to discard. A failed fetch records NO coverage row; the adapter answers `coverage: "cannot_be_determined"` for an unobserved dataset and writes nothing to the brain when it found nothing (a stored "no findings" would read to another agent as an observed quiet window).
+- Kernel-wired: `bootstrap/adapters/a007.py` (intents `latest_findings`, `coverage`; brain scoped to `public_record`) registered in `bootstrap/wire.py`. Manifest `produces:` declared per the 2026-10-28 audit's contract, plus the two event schemas in `config/events/` the sentinel's `contracts` check requires - declaring `produces` without them took the fleet verdict to FAIL until the schemas landed.
+- Verified by execution on real data: `doctor` OK; poll 58 + 1,413 rows; 2026 backfill 152 + 17,459 rows (dedup: 94 and 16,048 new); 8 muted findings citing House Clerk / Senate eFD / SEC EDGAR URLs. Suites: A007 78, platform (bootstrap + tests + security + orchestrator + brain) 453, 0 fail. Sentinel: A007 PASS.
+- Removed: `ingestion/mcp_client.py` and `tests/test_hardening.py` (both encode the mock shape, which no longer exists anywhere). Each defect they guarded is re-covered by name, mapped in the header of `tests/test_pipeline.py`. Deliberately NOT built: a per-row copy of the raw feed JSON - each record keeps its primary-source URL and each fetch its endpoint + sha256, so any row is reproducible from its dump. No schema migration either: `data/processed/` held no a007.db.
+- **Self-critique.** *Fragile:* the dump path layout (`<dataset>/<sub>/latest.json`) is inferred from the manifest, so an upstream reorganisation breaks the fetch - it will raise, not go quiet, but nothing watches it. The subset-maximality filter in `_windows` is O(n^2) over candidate windows per (ticker, side); fine at 152 rows/year, untested at 10k. *Assumed:* that `provenance.confidence` and `needsReview` mean what their names say - not documented by the publisher, and a 0.9 congressional parser confidence is carried through without affecting any finding. That the 7-day window is sensible; it is inherited, never measured. *Untested:* multi-year backfill beyond 2026; behaviour when a year shard exceeds the size cap; no `evaluation/` at all, so both detectors' error rates remain unmeasured and they stay muted.
+- **Open for the operator.** (1) No supervisor job: `live/supervisor.py` was being edited by another session in this same checkout while this work ran, so it was left alone - A007 polls by hand until someone adds an `a007` lane. (2) The upstream feed's last publish is 2026-09-07, three months stale; worth asking LuxAlgo or switching to the primary sources directly. (3) `committee-assignments` (3,895 rows, already in the source) is the join between who trades and what their committee oversees - the most valuable unbuilt dataset here; build it? (4) Also in scope and unbuilt: 13F, lobbying, FEC, patents, clinical trials, FDA, hearings, plus federal contracts/grants and FINRA short volume, which the scope list does not yet mention.
+- **Noted, not mine:** another session holds uncommitted work in this checkout (T01 `bot.py`, T03 `trend_paper.py`, `orchestrator/core/fusion.py`, `bootstrap/orchestrate.py` + its tests, `live/supervisor.py`, dashboard, `.gitignore`, `start-live.vbs`) - it adds SOL as an orchestrator asset and makes A003's roll-call probe cheap after `latest_findings` took 182 s live. Nothing of theirs was changed. Next session: add the supervisor lane and an `evaluation/` for the two detectors.
+
 ## 2026-12-14 - ETH scanner merged and running in the app (operator: merge, run, push)
 - research/eth-trend merged into main; `research.eth_reversal.scan` runs last in every supervisor bus cycle (records only, never trades; its failure does not fail the cycle). Six flaws in the scanner fixed before the merge; forward test starts at 0/30 (evidence from 2026-12-13).
 - Verified in the app: eth scan exit=0, orchestrator 7/7 agents; 529 tests (live, eth_reversal, bootstrap, orchestrator, T01) on the merged tree.
 - Another session's uncommitted A007 work was in the checkout and was left exactly as found (fingerprint checked before and after the merge); this entry was committed without it.
+
+
+## 2026-12-16 - Futures desk (paper long+short, many coins), fleet study scoreboard, T02 on the bus, T04 registered
+
+Operator asked: run 026, unlock the real engine, trade many coins not one, trade futures (both directions), connect
+T02/A006/T04 and say what blocks them, and make the agents learn on their own. Session goal: do the paper-side of all of it, honestly.
+
+**Real engine: NOT unlocked, on purpose.** Gate = accuracy >= 70 % over >= 50 paper trades + keys + operator switch. Paper history: 23 closed,
+4 won (17 %), -31.97 USDT; 12 of 23 ended on a stop (-31.71 total), 7 take-profits made +3.43 (avg win 0.96 < avg loss 1.88). Not touched; no key checked.
+
+**BUILD-NEW** `agents/T01_.../backend/trading/futures_desk.py`, `frontend/futures.html`, `tests/test_t01_futures_desk.py` (20 cases, mutation-checked),
+`bootstrap/study.py` + `bootstrap/tests/test_study.py` (7), `bootstrap/tests/test_t02_reader.py` (4). **MINOR-FIX** `config.py` (FUT_* knobs),
+`.env.example`, `main.py` (loops, `/api/futures`, `/futures`), `bot.py` (A005 watchlist ignores perps), `live/supervisor.py` (`bootstrap.study` each bus cycle, before the eth scan),
+`bootstrap/adapters/readers.py` + `wire.py` + `orchestrate.py` (T02 reader, roll call 8/8), `config/agents/registry.yaml` (T02 kernel_wired, T04 added),
+`AGENTS.md` fleet row T04, `agents/T04_.../agent.yaml` status partial, `bootstrap/tests/test_orchestrate.py` (seven -> eight agents).
+
+**Futures desk.** Top-60 USDT perpetuals by 24 h volume (>= 20 M), public Binance futures data only (no key, no order path), 15 m closed bars, T01's vote mirrored
+(net >= +2.0 long, <= -2.0 short; fixed, the spot self-tuner never touches it), up to 5 positions, 1x, risk 1 % per trade, ATR stops/targets, trailing stop, fee 0.05 % + slip 0.02 % per side,
+own wallet (`fut_balance`) and own mode `paper_futures` - the real-mode accuracy gate counts mode `paper` only (test: 60 perfect futures trades leave it locked).
+Entries follow the operator's Start/Stop and the emergency stop; exits always run. It learns one thing by itself: a (side, regime) or (side, factor) bucket with n >= 30, mean < 0, t <= -2
+is blocked 7 days, then re-tested from scratch; each block is written to `data/study/futures_diary.jsonl`. Verified live: 60 coins scanned in 39 s, 0 errors; 5 positions (longs and shorts) open
+across a T01 restart; first close (short, trailed stop) +1.20. **One trade proves nothing.**
+
+**Study scoreboard** `python -m bootstrap.study`: read-only over `trades.db` (`mode=ro`); per book and bucket: n, win %, mean %, t, verdict ("too few" under 30). `data/study/scoreboard.json` + one diary line a day.
+It lists what it does NOT grade: A002 predictions (5 made, 3 resolved, nothing schedules `resolve`), A003/A005/A007 detectors (no labels), T03 trend wallets, T04.
+
+**T02** answers the roll call as `kind: simulation, evidence: none` (1000 bots reacting to A005's BTC price and 24 h move, fresh temp db per call); not in `FACTS`, so it never enters a decision.
+**T04** registered (registry + fleet row; sentinel PASS) but `kernel_wired: false`: it replays history by hand and keeps no standing result; its 76 tests take ~2.5 min. **A006** is manifest + README only: nothing to wire until it is built.
+
+Tests: T01 172, platform (bootstrap + security + architecture + orchestrator) 379 incl. the one updated count, supervisor 40. Sentinel fleet verdict stays HOLD because of T03 (trust 2 without detectors), as before.
+
+**Self-critique - fragile:** the signal is the same vote that showed no edge (research/t01_study); this desk only gathers evidence faster. Small coins (INIT, EDEN, RIVER) have thin books: 0.02 % slippage is optimistic for them.
+Funding is not charged. `stop_loss` also labels a trailed stop that locks profit. **Assumed:** perps trade at the spot-like prices the klines show; Binance does not rate-limit 60 klines per 5 min from this IP.
+**Untested:** hours of continuous running, a Binance outage mid-position (exits then wait, stops are not on any exchange), 30+ trades per bucket (the block logic has only run on synthetic trades).
+**Not done:** supervisor must be restarted to pick up the `study` job (not mine to kill); dashboard (Next.js) panel for the desk (`/futures` on :8000 is the view for now); self-grading for the A-agents' detectors; T04 live feed; A006.
+
+**Open questions for the operator:** (1) futures positions survive an app restart (spot closes them: "app off = trade closed") - keep or close? (2) leverage default 1x (`FUT_LEVERAGE`, paper cap 5) - raise? (3) real futures would be a new order path at the funds boundary: needs its own ADR and gate, not built.
+**Next session starts at:** let the desk run, read `python -m bootstrap.study` after ~30 closed futures trades, then judge buckets; schedule A002 `resolve` and build label sources for A003/A005/A007 detectors.

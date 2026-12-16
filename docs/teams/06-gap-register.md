@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|
 | G-A-01 | H | ✅ | 18 A-slots me sirf 4 me code | `.py` count: A001 802, A002 49, A007 13, A015 26; A006 0 (manifest-only); A003, A004, A005, A008–A014, A016–A018 = 0 (README-only) *(update 2026-11-28: A003 ab built hai)* | [01 §3](01-intelligence-team.md) priority |
 | G-A-02 | M | ✅📄 | A005 ban gaya (spot + futures live); R team ke liye candle history abhi nahi | `agents/A005_Market_Data_Intelligence/` (partial); koi R agent isse padhta nahi | R02/R05 design ke saath history ka faisla |
-| G-A-03 | M | ✅ | A007 ingestion mock-only | `registry.yaml:62` "MOCK data only"; PROJECT_STATE | live MCP fetch + CLI |
+| G-A-03 | M | ✅ **closed 2026-12-12** | ~~A007 ingestion mock-only~~ | live HTTPS fetch of S119's CC0 dumps + CLI + `bootstrap/adapters/a007.py`; 78 tests; BUILD_LOG 2026-12-12 | remaining: supervisor lane, `evaluation/` for the 2 muted detectors |
 | G-A-04 | M | ✅ | Bus par ek hi producer aur ek hi consumer | `bootstrap/relays/` = `a015.py`; `bootstrap/consumers/` = `librarian.py`; A002 relay (Slice 3) bana nahi | A002 relay; X02 |
 | G-A-05 | M | ✅ | Namespace drift: A015 `markets`, T02 `market` | A015 `agent.yaml` `reads/writes: [..markets..]`; T02 `agent.yaml` `[..market..]` | ek naam tay karo (X02 schema registry) |
 | G-A-06 | L | 📄 | bybit is network se unreachable → STALE | PROJECT_STATE (2026-10-28) | operator: hatao ya network theek karo |

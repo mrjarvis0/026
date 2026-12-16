@@ -68,12 +68,14 @@ agents:
     manifest: agents/A007_Public_Record_Intelligence/agent.yaml
     name: "Public-Record Intelligence"
     domain: "Government/insider records: Congress trades, insider filings, 13F, lobbying, campaign finance, patents, clinical trials, FDA, hearings"
-    status: partial               # pipeline + 2 detectors built & tested; ingestion still MOCK-only (no live fetch/CLI yet)
+    status: partial               # live-fetched on real data; both detectors unmeasured, so muted
     trust: 1
     enabled: true
-    kernel_wired: false
-    runtime_verified: true        # MOCK data only (no live fetch) — 11 tests pass on py3.14 (2026-10-28)
-    origin: "Proposed 2026-09-15 (LuxAlgo MCP S119); pipeline merged 2026-09-18 from Jules branch feat/build-a007-agent"
+    kernel_wired: true            # bootstrap/adapters/a007.py, registered in bootstrap/wire.py (2026-12-12)
+    runtime_verified: true        # 2026-12-12: live poll + 2026 backfill (152 congress + 17,459 insider rows),
+                                  # 8 findings with primary-source URLs; 78 A007 tests pass on py3.14
+    scheduled: false              # no supervisor job yet — poll is run by hand (see BUILD_LOG 2026-12-12)
+    origin: "Proposed 2026-09-15 (LuxAlgo MCP S119); pipeline merged 2026-09-18 from Jules branch feat/build-a007-agent; live fetch 2026-12-12"
 
   T02:
     dir: agents/T02_Swarm_Trading_Intelligence
@@ -83,9 +85,22 @@ agents:
     status: partial
     trust: 1
     enabled: true
-    kernel_wired: false
+    kernel_wired: true            # 2026-12-16: read-only roll-call reader (bootstrap/adapters/readers.py) - a labelled simulation, not evidence
     runtime_verified: true        # 2026-09-18 — 4 swarm tests pass + CLI runs on py3.14
     origin: "Merged 2026-09-18 from Jules branch feat/t02-swarm-intelligence"
+
+  T04:
+    dir: agents/T04_Survival_Arena
+    manifest: agents/T04_Survival_Arena/agent.yaml
+    name: "Survival Arena"
+    domain: "Paper-only tournament of trading bots on a replayed 1-minute feed; a grandmaster kills and diaries cheaters; evolution"
+    status: partial
+    trust: 1
+    enabled: true
+    kernel_wired: false           # 2026-12-16: registered; NOT on the bus - it replays history by hand, keeps no standing result to answer from
+    runtime_verified: true        # 2026-12-16 - 76 tests pass (~2.5 min)
+    execution_agent: false
+    origin: "Built in 026 2026-12-06/08 (branch feat/survival-arena, merged 2026-12-08); registered 2026-12-16"
 
   T01:
     dir: agents/T01_Smart_Binance_Intelligence

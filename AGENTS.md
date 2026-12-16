@@ -104,11 +104,12 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A004` | *(reserved)* Sentiment    | planned   | Social/market sentiment fusion    |
 | `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
-| `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades, insider filings, 13F, lobbying, patents, clinical trials, FDA, hearings |
+| `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades + insider Forms 3/4/5 live-fetched from the CC0 dumps and kernel-wired; 2 muted detectors; 13F, lobbying, patents, clinical trials, FDA, hearings in scope but not built |
 | `A015` | Exchange Listing/Delisting Intelligence | partial | CEX listing/delisting/restriction/maintenance events — market-list diff, announcements, scheduled times, risk tags, wallet switches, perpetuals; events calendar and measured outcomes; read-only |
 | `T01` | Smart Binance Intelligence | substantial | Crypto spot trading — TA strategy; paper-by-default, real order path triple-gated |
 | `T02` | Swarm Trading Intelligence | partial | Market consensus: an agent-based swarm of 1000 heterogeneous bots simulating how a market reacts to a trade event |
 | `T03` | Strategy Intelligence Hub | partial | Multi-strategy hub: 8-strategy scanner consensus, backtests, MTF + candle predictor, testnet futures scalper; soft-vetoes T01 entries |
+| `T04` | Survival Arena | partial | Paper-only bot tournament on replayed 1-minute data: grandmaster kills and diaries cheaters, evolution; nothing profitable found yet; not on the bus (replays by hand) |
 
 `A015` (Exchange Listing/Delisting Intelligence) was built in a separate Hermes
 workspace, then copied into 026 and **rebuilt to fleet conventions** on 2026-09-21:

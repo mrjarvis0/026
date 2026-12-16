@@ -9,7 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]  # F:\026
 
 
 @pytest.mark.parametrize("agent,intent", [
-    ("A001", "detectors"), ("A002", "settings"), ("A015", "latest_events"), ("A003", "latest_findings"),
+    # A003 is asked its cheap intent: `latest_findings` runs every detector and took 182 s on the real
+    # store (measured 2026-12-12), far over the bus's 60 s limit.
+    ("A001", "detectors"), ("A002", "settings"), ("A015", "latest_events"), ("A003", "store_stats"),
+    ("A007", "latest_findings"),
 ])
 def test_wire_registers_every_kernel_wired_agent(agent, intent):
     # regression: A015 was claimed kernel_wired but only the dashboard registered it by hand
