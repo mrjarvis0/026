@@ -1,7 +1,7 @@
 id: T04
 name: "Survival Arena"
 version: 0.0.0
-status: scaffold
+status: partial
 role: >
   Paper-only tournament of trading bots on a replayed 1-minute feed. Bots die when
   equity falls below the floor; a grandmaster kills and diaries any bot that cheats.

@@ -236,6 +236,9 @@ def bus_cycle() -> bool:
     # if the consumer failed, a new restriction may not have become a pause flag: the orchestrator must hold
     fused = run(["bootstrap.orchestrate"] if consumed else ["bootstrap.orchestrate", "run", "--vetoes-unverified"],
                 "orchestrator")
+    # After the decision, so it never delays one: a read-only scoreboard of the trading books (data/study).
+    # Records only, changes no setting; its failure does not fail the cycle.
+    run(["bootstrap.study"], "study", timeout=60)
     # Last, so it never delays a decision: record "girke palatna" moments on ETH for the frozen forward test
     # (research/eth_reversal/PREREG_FORWARD.md). Records only, never trades; its failure does not fail the cycle.
     run(["research.eth_reversal.scan"], "eth scan", timeout=120)

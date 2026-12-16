@@ -82,9 +82,10 @@ def test_a_pause_flag_reaches_the_assessment(store, tmp_path):
     assert run(store, tmp_path)["assets"]["BTC"]["new_entries"] == "hold"
 
 
-def test_the_real_bus_has_all_seven_built_agents():
+def test_the_real_bus_has_all_eight_built_agents():
+    # T02 joined 2026-12-16 as a labelled simulation (see test_t02_reader): asked, but never a decision input
     assert set(orchestrate.ROLL_CALL) <= set(build_bus().agents())
-    assert set(orchestrate.ROLL_CALL) == {"A001", "A002", "A003", "A005", "A015", "T01", "T03"}
+    assert set(orchestrate.ROLL_CALL) == {"A001", "A002", "A003", "A005", "A015", "T01", "T02", "T03"}
 
 
 def test_a005_answers_from_its_live_snapshot(tmp_path, monkeypatch):

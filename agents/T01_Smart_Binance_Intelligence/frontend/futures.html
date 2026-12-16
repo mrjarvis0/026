@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T01 · Futures desk (paper)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;background:#0b0e13;color:#d6dbe3;font:14px/1.45 ui-monospace,Consolas,monospace;padding:18px}
+  h1{font-size:16px;margin:0 0 4px} .sub{color:#7d8794;margin-bottom:14px}
+  .cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .card{background:#131820;border:1px solid #1f2733;border-radius:6px;padding:8px 12px;min-width:120px}
+  .card b{display:block;font-size:18px} .card span{color:#7d8794;font-size:12px}
+  table{border-collapse:collapse;width:100%;margin-bottom:16px} th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #1a212c}
+  th{color:#7d8794;font-weight:normal} .long{color:#3ddc97} .short{color:#ff6b6b} .pos{color:#3ddc97} .neg{color:#ff6b6b}
+  pre{background:#131820;border:1px solid #1f2733;border-radius:6px;padding:8px 12px;overflow:auto;max-height:220px;margin:0 0 16px}
+  .note{color:#c9a227;margin:8px 0 16px} a{color:#6aa9ff}
+</style></head><body>
+<h1>T01 · Futures desk <span style="color:#c9a227">PAPER ONLY</span></h1>
+<div class="sub" id="sub">loading…</div>
+<div class="cards" id="cards"></div>
+<div class="note">Paper money, public data, no order path. Every fill pays fee + slippage. A few trades prove nothing: the study scoreboard calls a bucket a winner or loser only after 30 trades.</div>
+<h1>Open positions</h1><table id="open"></table>
+<h1>Last closed</h1><table id="closed"></table>
+<h1>Learned (blocked buckets)</h1><pre id="blocked"></pre>
+<h1>Top signals in the last scan</h1><pre id="scan"></pre>
+<h1>Activity</h1><pre id="act"></pre>
+<p><a href="/terminal">spot terminal</a> · <a href="/api/futures">raw json</a></p>
+<script>
+const $=id=>document.getElementById(id), n=(x,d=2)=>x==null?'–':Number(x).toFixed(d);
+const cls=x=>x==null?'':x>=0?'pos':'neg';
+function row(cells){const tr=document.createElement('tr');cells.forEach(([t,c])=>{const td=document.createElement('td');td.textContent=t;if(c)td.className=c;tr.appendChild(td)});return tr}
+function fill(tbl,head,rows){tbl.replaceChildren();const h=document.createElement('tr');head.forEach(t=>{const th=document.createElement('th');th.textContent=t;h.appendChild(th)});tbl.appendChild(h);rows.forEach(r=>tbl.appendChild(r))}
+async function tick(){
+  try{
+    const [d,t]=await Promise.all([fetch('/api/futures').then(r=>r.json()),fetch('/api/trades?mode=paper_futures&limit=15').then(r=>r.json())]);
+    const m=d.metrics||{};
+    $('sub').textContent='updated '+new Date().toLocaleTimeString()+' · leverage '+d.settings.leverage+'x · '+d.settings.timeframe+' · top '+d.settings.universe+' perpetuals · fee '+d.settings.fee_pct*100+'% + slip '+d.settings.slip_pct*100+'%';
+    $('cards').replaceChildren(...[['Wallet (free)',n(d.balance)],['Equity',n(d.equity)],['Open',d.open.length+' / '+d.settings.max_positions],['Closed',m.total_trades??0],['Win %',n(m.accuracy,1)],['Total PnL',n(m.total_pnl)]].map(([k,v])=>{const c=document.createElement('div');c.className='card';c.innerHTML='<span></span><b></b>';c.firstChild.textContent=k;c.lastChild.textContent=v;return c}));
+    fill($('open'),['Side','Coin','Entry','Mark','Unrealized','Stop','Target'],d.open.map(p=>row([[p.side==='buy'?'LONG':'SHORT',p.side==='buy'?'long':'short'],[p.symbol],[n(p.entry_price,6)],[n(p.mark,6)],[n(p.unrealized,2),cls(p.unrealized)],[n(p.stop_loss,6)],[n(p.take_profit,6)]])));
+    const closed=(t.trades||[]).filter(x=>x.status==='closed');
+    fill($('closed'),['Closed','Side','Coin','Why','PnL'],closed.map(x=>row([[(x.closed_at||'').slice(5,16).replace('T',' ')],[x.side==='buy'?'LONG':'SHORT',x.side==='buy'?'long':'short'],[x.symbol],[x.exit_reason],[n(x.pnl,2),cls(x.pnl)]])));
+    $('blocked').textContent=Object.keys(d.blocked).length?JSON.stringify(d.blocked,null,1):'nothing blocked yet (a bucket needs 30 trades and a clear loss)';
+    $('scan').textContent=(d.last_scan.top||[]).map(s=>s.symbol.padEnd(14)+s.action.padEnd(6)+' net '+s.net).join('\n')||'no scan yet';
+    $('act').textContent=(d.activity||[]).join('\n');
+  }catch(e){$('sub').textContent='cannot reach T01: '+e}
+}
+tick();setInterval(tick,5000);
+</script></body></html>

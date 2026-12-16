@@ -50,6 +50,27 @@ def _trend() -> dict:
     return {"rules": {name: {"long": w["want"], "day": w["day"]} for name, w in state.items() if "want" in w}}
 
 
+def _swarm() -> dict:
+    """T02: what 1000 rule-following bots would do at A005's BTC price and 24 h move.
+
+    A SIMULATION: the swarm applies its own rules to this one input and observes nothing, so the answer
+    carries ``evidence: none`` and the orchestrator's fusion does not read it (FACTS has no t02). A fresh
+    temp database per call: a persistent one would grow by 1000 reaction rows every roll call."""
+    import tempfile
+
+    from agents.T02_Swarm_Trading_Intelligence.skills.simulate import init_and_simulate
+
+    snap = json.loads(Path(A005_SNAPSHOT).read_text(encoding="utf-8"))
+    price = float(snap["symbols"]["BTC/USDT"]["price"])
+    change = float(snap["light"]["BTC/USDT"]["change_24h_pct"]) / 100
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        out = init_and_simulate(str(Path(tmp) / "swarm.db"), price, change)
+    return {"kind": "simulation", "evidence": "none: the swarm applies its own rules, it observes nothing",
+            "scenario": {"symbol": "BTC/USDT", "price": price, "change_24h": round(change, 4), "as_of": snap["as_of"]},
+            "swarm": out["summary"]}
+
+
 a005_handler = _handler("A005", "snapshot", _snapshot)
+t02_handler = _handler("T02", "swarm", _swarm)
 t01_handler = _handler("T01", "status", _status)
 t03_handler = _handler("T03", "trend", _trend)

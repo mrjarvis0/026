@@ -102,7 +102,7 @@ class TradingBot:
         """Tell A005 which symbols to cover: the active one plus every open position
         (paper AND real), so a held symbol keeps a live feed after a switch."""
         try:
-            held = [t["symbol"] for t in db.get_open_trades()]
+            held = [t["symbol"] for t in db.get_open_trades() if t["mode"] != "paper_futures"]   # perps are not A005's spot feed
         except Exception as exc:   # a DB hiccup must not stop the symbol switch
             # keep A005's last good list: an active-symbol-only list would drop held positions' feeds
             self.log("warn", f"watchlist: could not read open positions, keeping the last list: {exc}")

@@ -12,11 +12,15 @@ from backend.bot import bot
 from backend.data import collector, database as db
 from backend.strategy import engine as strategy_engine
 from backend.trading import performance
+from backend.trading.futures_desk import FuturesDesk
 from backend.trading.paper_engine import PaperEngine
 from backend.trading.real_engine import RealEngine, RealTradingLocked
 from backend.safety import circuit_breaker
 
 log = logging.getLogger("trading.api")
+
+# Paper futures desk (long + short, many coins). Entries follow the operator's Start/Stop switch; exits always run.
+futures = FuturesDesk(running=lambda: bot.running)
 
 # Upper bounds for user-supplied result limits (DoS protection).
 MAX_LIMIT = 1000
@@ -58,6 +62,8 @@ async def lifespan(app: FastAPI):
              asyncio.create_task(bot.exit_watch_forever()),   # per-second paper exits
              asyncio.create_task(bot.heartbeat_forever()),
              asyncio.create_task(bot.warm_t03())]
+    if config.FUT_ENABLED:
+        tasks += [asyncio.create_task(futures.scan_forever()), asyncio.create_task(futures.exit_forever())]
     yield
     for task in tasks:
         task.cancel()
@@ -159,6 +165,12 @@ def start_bot():
 def stop_bot():
     bot.stop()
     return {"ok": True, "running": False}
+
+
+@app.get("/api/futures")
+def futures_status():
+    """The paper futures desk: wallet, open longs/shorts, metrics, what it learned (blocked buckets), last scan."""
+    return futures.status()
 
 
 @app.get("/api/metrics")
@@ -303,6 +315,12 @@ app.mount("/landing", StaticFiles(directory=str(LANDING_DIR)), name="landing")
 def index():
     """Product landing page (front door)."""
     return FileResponse(str(LANDING_DIR / "index.html"))
+
+
+@app.get("/futures")
+def futures_page():
+    """The paper futures desk: open longs and shorts, what it learned, last scan."""
+    return FileResponse(str(config.FRONTEND_DIR / "futures.html"))
 
 
 @app.get("/terminal")

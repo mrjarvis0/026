@@ -122,6 +122,23 @@ PAUSE_FLAGS_ENABLED = _get_bool("PAUSE_FLAGS_ENABLED", True)
 PAUSE_FLAGS_PATH = Path(os.getenv("PAUSE_FLAGS_PATH") or BASE_DIR.parents[1] / "data" / "risk" / "pause_flags.json")
 EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check cadence; floor stops a busy-spin
 
+# --- Futures desk (PAPER only, 2026-12-16): long AND short on the most liquid USDT perpetuals ---
+# Public Binance futures data only: no key, no order path. Its trades carry mode "paper_futures", so the
+# real-mode accuracy gate (which counts mode "paper" only) never sees them.
+FUT_ENABLED = _get_bool("FUT_ENABLED", True)
+FUT_START_BALANCE = _get_float("FUT_START_BALANCE", 1000.0)
+FUT_FEE_PCT = _get_float("FUT_FEE_PCT", 0.0005)          # USDT-M taker fee per side
+FUT_SLIP_PCT = _get_float("FUT_SLIP_PCT", 0.0002)        # every fill is a little worse than the mark
+FUT_LEVERAGE = min(5, max(1, _get_int("FUT_LEVERAGE", 1)))   # 1 = no leverage; paper cap 5
+FUT_MAX_POSITIONS = _get_int("FUT_MAX_POSITIONS", 5)
+FUT_RISK_PCT = _get_float("FUT_RISK_PCT", 0.01)          # a full stop-out costs at most this much of the wallet
+FUT_NET_THRESHOLD = _get_float("FUT_NET_THRESHOLD", 2.0)  # fixed, pre-set: not touched by the spot self-tuner
+FUT_TIMEFRAME = os.getenv("FUT_TIMEFRAME", "15m")
+FUT_SCAN_S = _get_float("FUT_SCAN_S", 300.0)
+FUT_EXIT_S = max(2.0, _get_float("FUT_EXIT_S", 10.0))
+FUT_UNIVERSE = _get_int("FUT_UNIVERSE", 60)               # top-N perpetuals by 24 h USDT volume
+FUT_MIN_QUOTE_VOL = _get_float("FUT_MIN_QUOTE_VOL", 20_000_000.0)   # thin coins are skipped: wide spread, easy to push
+
 # --- Paths ---
 DATA_DIR = BASE_DIR / "data"
 LOGS_DIR = BASE_DIR / "logs"
