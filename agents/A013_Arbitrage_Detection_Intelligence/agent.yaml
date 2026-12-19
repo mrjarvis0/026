@@ -1,0 +1,50 @@
+# 026 Fleet Manifest — A013 Arbitrage Detection Intelligence.
+# Spec: AGENTS.md §2. A-series, read-only. Design: docs/superpowers/specs/2026-12-06-cross-exchange-arbitrage-design.md.
+
+id: A013
+name: "Arbitrage Detection Intelligence"
+version: 0.1.0
+status: partial              # recorder, verification, report and history built and tested; not yet measured over a day
+
+role: >
+  Watches the same coin on six centralized exchanges and records a cross-exchange price gap only when the coin
+  is proven the same (contract address) and the wallets are open. Each gap is stored as an episode with the
+  order books at the signal and again a moment later. Reports deviation only — never a trade, never advice.
+
+model:
+  tier: none                 # deterministic screen + verification, no LLM
+  note: "ccxt public market data; every number lives in config/arb.yaml"
+
+memory:                      # not wired to the brain yet; T05 will read data/arb/ directly (like T01 reads A005)
+  reads:  []
+  writes: []
+
+tools:                       # read-only public market data + own store
+  - http.get
+  - store.read
+
+trust:
+  level: 1
+
+invariants:
+  execution_enabled: false   # PROOF: only ccxt public fetches; tests/test_architecture.py bans every order, key and transfer primitive.
+  reports_deviation_only: true
+
+evidence:
+  detectors:
+    - id: DET-ARB-XEX-01
+      maturity: implemented  # muted: the first measured number is the share of episodes still profitable on the confirm book
+      ceiling: 0.60
+      note: "verified same-coin, open-wallet gap >= 0.3 % net after both taker fees on a $50 order-book walk"
+  coverage_required_for_absence: true   # each cycle records which exchanges answered; "no gaps" is claimed only for observed windows
+
+produces: []
+
+charter: |
+  - Facts, not advice. Record the gap and its books; never buy/sell, never a trade signal.
+  - A gap is real only if the coin is proven the same and the wallets are open. Anything unproven is counted as a rejection with its reason, never traded.
+  - Binance, OKX, Bitrue and Digifinex are watched only: they publish no usable wallet data without a key.
+  - "Cannot be determined" outranks a guess: a thin or vanished confirm book is recorded as unmeasured.
+  - Read-only: public ccxt data only; no key, order, transfer or withdraw path exists.
+
+origin: "Built 2026-12-12 from docs/superpowers/plans/2026-12-06-a013-arbitrage-recorder.md (replaces the empty A013 scaffold)"

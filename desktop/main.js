@@ -20,6 +20,7 @@ const SERVICES = [
   ["supervisor", null, "python", ["live/supervisor.py"], ROOT],
   ["T01", 8000, "python", ["-m", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", "8000"],
     path.join(ROOT, "agents", "T01_Smart_Binance_Intelligence")],
+  ["A013", null, "python", ["-m", "agents.A013_Arbitrage_Detection_Intelligence.cli", "run"], ROOT], // refuses a 2nd instance ("already running", exit 0)
   ["A005", null, "python", ["-m", "agents.A005_Market_Data_Intelligence.cli", "run"], ROOT], // refuses a 2nd instance ("already running", exit 0)
   ["dashboard", 3000, "node", [path.join(FRONT, "node_modules", "next", "dist", "bin", "next"), "start", "-H", "127.0.0.1", "-p", "3000"], FRONT],
 ];
@@ -91,7 +92,7 @@ function createTray() {
   tray.setToolTip("026");
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open 026", click: () => { win.show(); win.focus(); } },
-    { label: "Quit (stops supervisor, T01, A005, dashboard)", click: () => { quitting = true; app.quit(); } },
+    { label: "Quit (stops supervisor, T01, A005, A013, dashboard)", click: () => { quitting = true; app.quit(); } },
   ]));
   tray.on("click", () => { win.show(); win.focus(); });
 }
@@ -113,7 +114,7 @@ app.whenReady().then(async () => {
   }
   // T01 first: it auto-starts its bot, so signals flow before the dashboard is even up; A005 right after it (T01 falls back to REST until the live feed is fresh). The dashboard follows at once;
   // only the heavy supervisor jobs wait for the window so the (slow, 5400 rpm) disk is not fought over.
-  await startServices(["T01", "A005", "dashboard"]);
+  await startServices(["T01", "A005", "A013", "dashboard"]);
   const up = await waitForDashboard();
   if (!up) win.loadURL(page("Dashboard did not start in 90 s.<br>See F:\\026\\desktop\\desktop.log"));
   else await win.loadURL(URL);
