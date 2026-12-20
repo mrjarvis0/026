@@ -1,0 +1,75 @@
+SOURCE: https://order-block.com/about
+
+About us · OrderBlock
+Skip to content
+    OrderBlock
+      Features
+      Pricing
+      Blog
+      Updates
+      Testimonials
+        Sign in
+          Features
+          Pricing
+          Blog
+          Updates
+          Testimonials
+          About us
+Watch Order-Block in action
+- 
+      [image: Perfect Entry] 
+- 
+      [image: Consistency] 
+- 
+      [image: Liquidity Level] 
+- 
+      [image: Order Block Power] 
+- 
+      [image: Daily Profit] 
+          Sign in
+    Company
+About OrderBlock
+We build a focused market terminal for Indian intraday traders: one screen that shows which F&O stocks are actually moving, and in which direction.
+      On this page
+      Why we built itWhat we buildHow we think about itWho it's forOur regulatory positionTalk to us
+OrderBlock is a product of Options Oracle. Options Oracle builds and runs the terminal, the trading journal, the learning videos and the community.
+Why we built it
+Most intraday opportunities show themselves in the first hour of the session. Yet most traders spend that hour flipping through dozens of charts, chasing whatever a group chat is talking about, and entering late.
+We are traders and engineers who wanted the opposite: a board that does the scanning for us, measures every stock with the same yardstick, and leaves our attention free for the part that matters: planning the trade and managing risk.
+What we build
+- The Order Block terminal: Bullish and Bearish boards that rank every F&O stock by one-directional intraday strength, refreshed every minute, with sector flow and market breadth for context.
+- Trading journal: log trades in seconds and see your results as a P&L calendar, so patterns in your own behaviour become obvious.
+- Learning videos: short, practical lessons on reading strength, order blocks, position sizing and trade management.
+- Community: a moderated space to share setups and lessons with other members.
+How we think about it
+Data, not calls
+We never tell anyone what to buy or sell. The board is produced by one published formula applied equally to every stock. What you do with it is your decision.
+A method you can inspect
+The strength score is simple on purpose: how far a stock has travelled from today's open in one direction, divided by its normal daily move. We explain it openly on our disclosures page.
+Risk first
+Most of our blog and learning content is about sizing, stop placement and when not to trade, because that is what keeps traders in the game.
+Calm software
+No flashing banners, no streaks, no leaderboards of profits. A clean terminal that works on a phone at 9:15 and a large monitor at 15:15.
+Respect for your data
+We collect only what we need to run the service, and we never sell personal data. See our privacy policy.
+Who it's for
+OrderBlock is built for intraday and short-term traders in Indian equity derivatives and cash stocks: full-time traders who want a faster scan, and part-time traders who only have the first hour and want to use it well.
+It is not for anyone looking for guaranteed returns or ready-made tips. Trading derivatives is risky, and no tool changes that.
+Our regulatory position
+OrderBlock is a market analytics software provider. We are not registered with SEBI as an investment adviser, research analyst, portfolio manager or stock broker, and we do not manage money, take access to trading accounts or execute trades. Details are on our disclaimer and disclosures pages.
+Talk to us
+Questions, ideas and feedback reach the people who build the product. Write to orderblock.helpdesk@outlook.com. We reply within one working day, usually much sooner on market days.
+More from OrderBlock
+    DisclaimerLegalRefund policyLegalDisclosuresLegalTerms & ConditionsLegalPrivacy policyLegal
+      OrderBlock
+Power of Liquidity & OrderBlock now for Indian traders.
+      orderblock.helpdesk@outlook.com
+      Options OracleGujarat, India
+ProductFeaturesPricingUpdatesSign in
+CompanyAbout usBlogTestimonialsContact
+LegalTerms & ConditionsPrivacy policyRefund policyDisclaimerDisclosures
+Risk disclosure. OrderBlock is a market analytics tool. Nothing on this website or in the app is investment advice or a recommendation to buy or sell any security. Trading in equity derivatives carries a high risk of loss. Read the disclaimer.
+© 2026 OrderBlock by Options Oracle
+This video didn't load.Try again
+OrderBlock
+      More

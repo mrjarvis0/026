@@ -1,0 +1,103 @@
+SOURCE: https://order-block.com/blog/consistency-sizing-rr-journal
+
+Position sizing, R:R and a trading journal for F&O traders
+Skip to content
+    OrderBlock
+      Features
+      Pricing
+      Blog
+      Updates
+      Testimonials
+        Sign in
+          Features
+          Pricing
+          Blog
+          Updates
+          Testimonials
+          About us
+Watch Order-Block in action
+- 
+      [image: Perfect Entry] 
+- 
+      [image: Consistency] 
+- 
+      [image: Liquidity Level] 
+- 
+      [image: Order Block Power] 
+- 
+      [image: Daily Profit] 
+          Sign in
+    Blog
+Risk managementDiscipline
+Consistency is a number: position sizing, R:R and the journal loop
+Consistent results start with consistent losses. How to size every setup from its zone, what R:R does to the win rate you need, and a weekly journal loop that shows what works.
+      OT
+      OrderBlock Team24 Sep 2026 · 4 min read
+[image: Consistency is a number: position sizing, R:R and the journal loop] 
+Ask a room of traders what consistency means and most will describe an outcome: green weeks, a rising curve. The part you actually control is smaller and more boring: every loss about the same size, every trade chosen the same way, every result written down.
+The popup gives you the numbers to do this on every setup. Here is how to use them.
+Size from the zone, not from a feeling
+Your risk on a trade is the distance from Z to the level where the setup is wrong (S1 on bullish popups, R1 on bearish ones), multiplied by your quantity. Choose a fixed slice of your capital as the most any single trade may cost. 1% is a common ceiling.[image: A worked sizing example: 1% of ₹5,00,000 is ₹5,000; Z 842.10 minus S1 839.70 is ₹2.40; ₹5,000 divided by ₹2.40 is 2,083 shares; that rounds down to 2 lots of 700] 
+Four lines, worked out before you act. Example numbers.
+- Capital: ₹5,00,000. At 1%, the most one trade may cost is ₹5,000.
+- Risk per share: Z ₹842.10 minus S1 ₹839.70 is ₹2.40.
+- Largest quantity: ₹5,000 ÷ ₹2.40 = 2,083 shares.
+- Whole lots: with a lot size of 700, that rounds down to 2 lots (1,400 shares), risking ₹3,360.
+If the quantity rounds down to zero lots, the setup is too wide for your account: trade a smaller quantity in the cash market, or skip it. Never drag S1 closer just to make the size fit. S1 marks where the setup is wrong, not where the loss starts to feel uncomfortable.
+What R:R does to the win rate you need
+The R:R row decides how often you must be right just to break even, before costs. The arithmetic is simple: risk ÷ (risk + room).[image: Two charts: the break-even win rate falls from 67% at an R:R of 1 to 0.5 to 25% at 1 to 3, and a 10% drawdown needs 11% to recover while a 50% drawdown needs 100%] 
+Arithmetic, not a forecast. 
+R:RRight this often to break even  
+1 : 0.567% 
+1 : 150% 
+1 : 1.540% 
+1 : 233% 
+1 : 325%  
+Nobody knows their win rate in advance, so R:R is the one lever you can pull before acting. A floor like 1 : 1.5 quietly removes the setups that need you to be right most of the time.
+Losses compound faster than gains
+A 10% drawdown needs an 11% gain to recover. A 30% drawdown needs 43%. A 50% drawdown needs 100%. This asymmetry is why a small, fixed risk matters more than any single setup.
+Two limits keep a bad day from turning into a bad month:
+- A daily loss limit: stop for the day at, say, 2% of capital or after two losses in a row, whichever comes first.
+- No size-ups after a loss: the next trade is sized exactly like the last one. "Winning it back" is how 1% becomes 5%.
+The journal loop[image: The consistency loop: plan, size, act, log and review, around the words same process, every session] 
+The loop that turns trades into lessons.
+The Trading journal in your member area turns the process into data. Log each trade in a few taps, give it a setup and a habit tag, and see your results on the P&L calendar and in P&L by setup. The loop:
+- Plan: one line before acting, with the stock, the side, Z, S1 or R1, R2 and the quantity.
+- Size: keep the risk inside your fixed slice.
+- Act: only at the zone.
+- Log: the result, the setup ("Pick #1, first retest") and any habit tag ("Chased", "Two-way day").
+- Review weekly: sort by setup and by tag. Keep doing what works, and stop doing what doesn't.
+After a month the tags usually tell a clear story. It is common to find that one habit, often chasing, explains a large share of the losses.You can't control the next trade's result. You can control its size, its reason and whether you wrote it down.
+Read next
+- The OrderBlock daily playbook: from 200+ stocks to one clear zone
+- Let the zone come to you: patience, timing and the first retest
+OrderBlock is a market data and analytics tool. This post is for education only. It is not investment advice or a recommendation to buy or sell any security, and its examples use sample numbers. Trading in F&O involves substantial risk.
+      Share this article
+See today's strongest movers on the board
+Every F&O stock ranked by clean intraday strength, refreshed every minute.
+      See plans
+Keep reading
+    Order blocksDiscipline
+Let the zone come to you: patience, timing and the first retest
+    Chasing a strong stock can turn a 1 : 2.7 setup into 1 : 0.4. Why the zone is where you act, how a zone ages, and how to judge it on 5-minute closes.
+    18 Sep 20264 min read
+    Option buyingOrder blocksLiquidity
+Option Buying With Order-Block
+    Option buying with small capital, made simple: why most option buyers arrive late, how time decay eats the premium, and how order blocks show the zone early.
+    12 Oct 20269 min read
+    Order blocksLiquidityIndian traders
+Order Block For Indian Traders
+    Order blocks for Indian traders, in simple pictures: why your stop gets taken, where big money waits, and how to see the zone early, not after the move.
+    12 Oct 20268 min read
+      OrderBlock
+Power of Liquidity & OrderBlock now for Indian traders.
+      orderblock.helpdesk@outlook.com
+      Options OracleGujarat, India
+ProductFeaturesPricingUpdatesSign in
+CompanyAbout usBlogTestimonialsContact
+LegalTerms & ConditionsPrivacy policyRefund policyDisclaimerDisclosures
+Risk disclosure. OrderBlock is a market analytics tool. Nothing on this website or in the app is investment advice or a recommendation to buy or sell any security. Trading in equity derivatives carries a high risk of loss. Read the disclaimer.
+© 2026 OrderBlock by Options Oracle
+This video didn't load.Try again
+OrderBlock
+      More

@@ -1,0 +1,172 @@
+SOURCE: https://order-block.com/blog/what-is-an-order-block
+
+What is an order block? · OrderBlock
+Skip to content
+    OrderBlock
+      Features
+      Pricing
+      Blog
+      Updates
+      Testimonials
+        Sign in
+          Features
+          Pricing
+          Blog
+          Updates
+          Testimonials
+          About us
+Watch Order-Block in action
+- 
+      [image: Perfect Entry] 
+- 
+      [image: Consistency] 
+- 
+      [image: Liquidity Level] 
+- 
+      [image: Order Block Power] 
+- 
+      [image: Daily Profit] 
+          Sign in
+    Blog
+Order blocksLiquidityBeginner guide
+What is an order block?
+An order block is where big players likely left orders before a sharp move. Learn bullish and bearish order blocks on Indian F&O stocks, in pictures.
+      OT
+      OrderBlock Team7 Oct 2026 · 12 min read
+[image: What is an order block?] 
+Most of a chart is noise. But a few places on it are different. These are the places where big players, funds that trade lakhs of shares at a time, likely left their orders. Traders call them order blocks. Once you can see them, a chart stops looking random.
+This guide explains them in plain words and pictures. No maths, and every new word is explained.
+What is an order block in trading?
+An order block is the last red candle before a strong rise, or the last green candle before a strong fall, when that move closes beyond a recent high or low. It marks the zone where big players likely placed large orders. Price often comes back to that zone before it moves on.
+In a bullish order block, the candle is red and the strong move after it is up. In a bearish order block, the candle is green and the strong move after it is down. The name comes from the move, not from the candle's colour.
+An order block in one picture
+[image: What is an order block: the last red candle before a strong rise, the rise breaking the last high, and price coming back to the order block zone] 
+Three parts: the candle, the break and the zone.
+Read it from left to right:
+- The order block. Price falls for a while. The last red candle before the turn is the order block.
+- The proof. Price then rises so hard that a candle closes above the last high. Without that break, it is just another red candle.
+- The zone. The order block becomes a zone, drawn forward to the right of the chart. When price comes back down to it, it often turns up again.
+Why do order blocks form?
+Imagine a fund that wants 10 lakh shares of a stock near ₹500. At that price, perhaps only 2 lakh shares are on offer. The fund takes what it can, and price jumps, because there is nothing left at ₹500.
+The fund still needs 8 lakh more. It doesn't want to pay a higher price, so it leaves those orders waiting near ₹500. When price drifts back down, the waiting orders absorb the drop and price turns up again.
+[image: Why order blocks form: a fund wants 10 lakh shares near ₹500, only 2 lakh are on offer, price jumps, and the 8 lakh still wanted wait as orders near ₹500 for price to come back] 
+Big orders can't be filled in one go. What is left behind becomes the zone.
+On the chart, the fund's first orders show up as the last red candle before the jump: price was still falling while the fund quietly took every share on offer. That candle marks the waiting area: the order block. It is a footprint, the place where a big player started and may still have orders left to fill.
+Bullish vs bearish order blocks
+[image: Bullish vs bearish order block: the last red candle before a strong rise acts as support, the last green candle before a strong fall acts as resistance] 
+The same idea, flipped.
+- Bullish order block: the last red candle before a strong rise. The zone sits below price and acts as support. The idea is wrong if a 5-minute candle closes below the zone.
+- Bearish order block: the last green candle before a strong fall. The zone sits above price and acts as resistance. The idea is wrong if a 5-minute candle closes above the zone.
+If you can read one, you can read the other.
+How to find an order block in 3 steps
+[image: How to find an order block in 3 steps: the strong move, the turn and the zone, and what one chart doesn't tell you: volume at price, strength against the last 50 sessions, how 200+ F&O stocks are moving, and liquidity] 
+Spotting the shape is easy. Confirming the money behind it is not.
+On a chart, every order block has the same three-part shape:
+- The strong move. Big candles close above the last swing high (bullish) or below the last swing low (bearish). A swing high is a peak with lower highs on both sides. Only a close counts, not a wick (the thin line above or below a candle's body). Traders call this a break of structure.
+- The turn. The move began from the last red candle before the rise, or the last green candle before the fall. That candle is the order block.
+- The zone. The order block becomes a zone that price may come back to.
+That is the easy part. The catch: a chart shows the shape of a move, not the money behind it. Any chart has dozens of red candles before a rise, and most of them are noise.
+How to identify a valid order block
+A valid order block has real weight behind it, not just the right shape. To tell it apart from a lookalike, one chart is not enough. You need data on the whole market, and strict rules:
+- Volume. Where the shares really changed hands today, so you can see if the zone sits where trading was heavy.
+- Strength. How far the stock is moving today compared with its own last 50 sessions. Unusual moves are where big players tend to be busy.
+- The market's side. How many of the 200+ F&O stocks are moving the same way. A bullish zone on a day when most stocks fall swims against the tide.
+- Liquidity. The highs and lows no candle has closed beyond yet. Stop orders pile up there, and price is often drawn to them.
+- Strict rules. The break must be a close, the move away must be fast, and no 5-minute candle may have closed through the zone since.
+A normal chart app shows one stock at a time, so none of this sits on one screen. And all of it changes every five minutes, on every stock at once.
+Liquidity: the other half of the picture
+Order blocks show where big players placed orders. Liquidity shows where they find enough orders on the other side to fill theirs.
+Most traders put their stop orders in the same obvious places: just below equal lows (two or more lows at the same price) or just above equal highs. Those piles of resting orders are liquidity, and a big player often has to go and get them.
+[image: Liquidity sweep into an order block: stop orders rest below equal lows, price dips to take them, then turns up from the bullish order block] 
+Here the obvious level breaks first, then price turns up from the zone.
+That is why the obvious level so often breaks first. Price dips under the equal lows and sets off the resting orders. That gives the big player the other side it needs. Then price turns up from the order block. To the trader whose stop was hit, it feels like a trap. To someone who had marked the order block and the liquidity, it was a path they had planned for.
+Order blocks show where big money may be waiting. Liquidity shows where price may reach first.
+What is the best timeframe for order blocks?
+[image: Best timeframe for order blocks: daily for the bigger trend, 15 minute for context, 5 minute for intraday zones, 1 minute is too noisy] 
+Use the bigger charts for direction and the 5-minute chart for zones.
+There is no perfect timeframe, but there is a sensible split:
+- Daily: the bigger trend.
+- 15-minute: where the day's important zones sit.
+- 5-minute: the sweet spot for intraday F&O, clear enough to read and fast enough to use the same day.
+- 1-minute: too noisy for most people. Zones form and break all day.
+OrderBlock reads finished 5-minute candles for exactly this reason. It waits for each candle to close, so an order block is never drawn from a candle that is still moving. The levels around it are then updated every minute against the live price.
+5 mistakes that trap new traders
+- Chasing price far from the zone. By the time a move looks obvious, the zone, and the level where you are wrong, are far behind. Let the zone come to you.
+- Marking every red candle. No close beyond a high or low, no order block.
+- Ignoring the market. A bullish zone on a day when most stocks fall swims against the tide. Read the market first.
+- Ignoring the liquidity ahead. If a recent high that no candle has closed above sits just above the zone, the move may stall there, leaving too little room for the risk you take.
+- Not deciding where you are wrong. Every zone has a far edge. A 5-minute close beyond it ends the idea.
+Why finding order blocks by hand is so hard
+Even on one chart, the shape is only half the answer. Now try it in a live market.
+[image: Finding order blocks by hand means reading 15,000+ five-minute candles a day across 200+ F&O stocks; OrderBlock checks every F&O stock every minute and shows the strongest, with the order block and liquidity drawn, on one screen] 
+200+ F&O stocks × 75 five-minute candles a day.
+There are more than 200 F&O stocks, and each one makes 75 five-minute candles a day. That is over 15,000 candles to read, and every likely order block still needs its volume, its strength and the liquidity around it checked. Meanwhile the picture changes every five minutes: highs break, new order blocks form, old zones fail. By the time you have checked 30 charts and drawn your boxes, the cleanest setup of the morning has already left its zone.
+Most beginners don't struggle because order blocks are hard to understand. They struggle because they find them too late, on the wrong stock, on the wrong day. And by hand, the boxes change with your mood: drawn one way on a calm morning, another way after a loss. Consistency starts with the same rules, applied the same way, on every chart.
+OrderBlock: a live order block screener for Indian F&O stocks
+OrderBlock does the searching for you, every minute, across every F&O stock. It ranks each one by how strongly it is moving against its own last 50 sessions, reads which side the market is on, and shows where the volume traded. On the 20 strongest on each side, it draws the order block with the strict rules above, then marks the level where the setup is wrong and the next levels ahead, placed at liquidity whenever there is some in range. Here are the same rules, replayed on a real past session:
+[image: Order block example, Bajaj Finance 5-minute chart, 24 March 2026: the bullish order block zone and the liquidity above are marked at 10:15, price comes back to the zone and holds, then reaches R1 and R2 and closes at ₹853] 
+Bajaj Finance, 24 March 2026, replayed with OrderBlock's rules.
+Not every zone holds like this one. When one fails, S1 tells you early, while the move against you is still small.
+You still make every decision. OrderBlock removes the searching, so your attention goes to a few clean charts instead of two hundred messy ones. Here is how to read a popup in 10 seconds.
+What members say
+Order blocks used to be something I understood only in theory. Here they become much easier to apply in an actual live-market workflow.
+Naveen Saran, price action learner, Hisar
+The combination of liquidity zones and order blocks saves me a lot of manual chart marking. My prep is much faster and cleaner now.
+Abhishek Tiwari, price action trader, Lucknow
+Let OrderBlock do the searching. See plans and open the live terminal, or read more member reviews first.
+Order block vs fair value gap (FVG)
+[image: Order block vs fair value gap on one chart: the gap fills and price runs on while the order block holds; the order block wins all five rows: what it marks, how many, proof needed, where you are wrong and what happens when price comes back] 
+Same move. The order block wins every row.
+A fair value gap (FVG) is a gap inside a fast move, three candles long. In a fast rise, the middle candle moves so far that the first candle's high and the third candle's low don't overlap. The empty space between them is the gap (in a fast fall, it is the mirror). An order block is the single candle where that move started.
+Both come from the same move, but only one shows where the big orders likely sat. That makes the order block the far stronger level:
+Order blockFair value gap
+What it marksWhere the move began, where big orders were likely placedWhere price rushed, a side effect of the move
+How manyOne for each break of structureMany a day: a fast candle often leaves one
+Proof neededA close beyond a recent high or lowNone: any fast candle can leave one
+Where you are wrongClear: a close beyond the zoneUnclear: price can run straight through the gap
+When price comes backBig orders may still be waitingThe gap often fills and price runs on
+That is why OrderBlock treats a gap as proof, not as the level. A move away from an order block only counts if it leaves a gap, or closes beyond the block by at least the size of an average candle. The gap shows the move was real. The order block is where to watch.
+Order block vs supply and demand zone
+[image: Order block vs supply and demand zone: the demand zone covers the whole base, ₹498.60 to ₹502.00, the order block is one candle inside it, ₹498.60 to ₹500.00, and wins on width, proof, drawing and room until the setup is wrong] 
+Same idea. A much sharper zone.
+Supply and demand zones are the older, wider version of the same idea. A demand zone usually covers a whole base: several small candles where price paused before a rally. An order block narrows that down to the one candle where the move actually began. That makes it the far sharper tool:
+- Tighter. One candle instead of a whole base, so the level where you are wrong sits much closer. If the zone fails, the loss on each share is smaller.
+- Proven. An order block needs a close beyond a recent high or low. A demand zone only needs price to move away from it.
+- The same every time. Two traders using the same rules draw the same order block. Ask two traders to draw a demand zone and you will often get two different boxes.
+A tight zone can also fail faster. Even then it helps: you find out early, after a small move against you.
+See order blocks on the strongest stocks, live
+Learning what an order block looks like takes an afternoon. Finding the ones that matter, across 200+ F&O stocks, as every 5-minute candle changes the picture, takes data and speed no one has by hand. OrderBlock does that searching for you every minute: it ranks the whole market, then draws the order block and the levels ahead on the 20 strongest stocks on each side, so your attention goes into your own decision.
+See plans and open the terminal
+Read next
+- How to read an Order Block popup in 10 seconds
+- Let the zone come to you: patience, timing and the first retest
+- The OrderBlock daily playbook: from 200+ stocks to one clear zone
+      Share this article
+See today's strongest movers on the board
+Every F&O stock ranked by clean intraday strength, refreshed every minute.
+      See plans
+Keep reading
+    Option buyingOrder blocksLiquidity
+Option Buying With Order-Block
+    Option buying with small capital, made simple: why most option buyers arrive late, how time decay eats the premium, and how order blocks show the zone early.
+    12 Oct 20269 min read
+    Order blocksLiquidityIndian traders
+Order Block For Indian Traders
+    Order blocks for Indian traders, in simple pictures: why your stop gets taken, where big money waits, and how to see the zone early, not after the move.
+    12 Oct 20268 min read
+    PlaybookOrder blocks
+The OrderBlock daily playbook: from 200+ stocks to one clear zone
+    Consistent traders repeat one process. The five-step routine the terminal is built around: read the market, choose a side, shortlist from the board, wait for the zone, then size and log every trade.
+    2 Sep 20265 min read
+      OrderBlock
+Power of Liquidity & OrderBlock now for Indian traders.
+      orderblock.helpdesk@outlook.com
+      Options OracleGujarat, India
+ProductFeaturesPricingUpdatesSign in
+CompanyAbout usBlogTestimonialsContact
+LegalTerms & ConditionsPrivacy policyRefund policyDisclaimerDisclosures
+Risk disclosure. OrderBlock is a market analytics tool. Nothing on this website or in the app is investment advice or a recommendation to buy or sell any security. Trading in equity derivatives carries a high risk of loss. Read the disclaimer.
+© 2026 OrderBlock by Options Oracle
+This video didn't load.Try again
+OrderBlock
+      More

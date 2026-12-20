@@ -1,0 +1,76 @@
+SOURCE: https://order-block.com/disclosures
+
+Disclosures · OrderBlock
+Skip to content
+    OrderBlock
+      Features
+      Pricing
+      Blog
+      Updates
+      Testimonials
+        Sign in
+          Features
+          Pricing
+          Blog
+          Updates
+          Testimonials
+          About us
+Watch Order-Block in action
+- 
+      [image: Perfect Entry] 
+- 
+      [image: Consistency] 
+- 
+      [image: Liquidity Level] 
+- 
+      [image: Order Block Power] 
+- 
+      [image: Daily Profit] 
+          Sign in
+    Legal
+Disclosures
+What OrderBlock is, how the rankings are produced, where the data comes from and where our interests lie, stated plainly.
+Last updated 28 September 2026
+      On this page
+      Nature of the serviceRegulatory statusHow the rankings are producedData sources and trademarksConflicts of interestTestimonials and examplesRisk disclosure on derivativesContact
+Nature of the service
+OrderBlock is subscription software. The fee you pay is for access to the terminal, journal, learning content and community. Every subscriber sees the same rankings at the same time. We do not provide personalised recommendations, portfolio management, trade execution or custody of funds or securities, and we never ask for access to your trading account.
+Regulatory status
+OrderBlock is not registered with SEBI as an investment adviser, research analyst, portfolio manager, stock broker or authorised person of a stock broker, and does not act as one. If this ever changes, we will update this page before offering any regulated service.
+How the rankings are produced
+Each stock's strength score is calculated as:
+strength = today's one-directional move from the open ÷ the stock's average daily move
+- The average daily move is based on completed sessions over roughly the last 50 calendar days and is fixed for the day shortly after the open.
+- A move counts only when it is clearly one-sided: the distance travelled on one side of the open must be more than twice the distance on the other side. Otherwise the score is zero.
+- Scores are recalculated every minute from one-minute prices during market hours. Stocks rising cleanly rank on the Bullish board; stocks falling cleanly rank on the Bearish board.
+The same formula applies to every stock for every user. No stock is added, promoted or hidden for commercial reasons. Our team may correct data for corporate actions, bad ticks or feed errors; such corrections apply to all users equally.
+Data sources and trademarks
+Prices are exchange market data received through licensed data vendors and broker interfaces. OrderBlock is not affiliated with, endorsed or sponsored by any stock exchange or by SEBI. NIFTY, NIFTY BANK, NIFTY FINANCIAL SERVICES, INDIA VIX and all other index and company names are trademarks of their respective owners.
+Conflicts of interest
+- Members of our team may trade in their personal capacity, including in stocks that appear on the board. Because rankings are generated mechanically, no team member can place a stock on the board.
+- We do not receive any payment or benefit from listed companies, their promoters or associates for any stock's appearance on the board or in our content.
+- We do not currently receive referral fees from brokers. If we enter such an arrangement, we will disclose it here.
+Testimonials and examples
+Testimonials describe individual members' experience of using the software. They may be shortened for length but are not rewritten, and we do not publish testimonials that claim specific trading profits. Worked examples in our content are illustrative and often hypothetical.
+Risk disclosure on derivatives
+As published by SEBI from its study dated 25 January 2023 on the profit and loss of individual traders in the equity F&O segment:
+- 9 out of 10 individual traders in the equity futures and options segment incurred net losses.
+- On average, loss makers registered a net trading loss close to ₹50,000.
+- Over and above the net trading losses incurred, loss makers spent an additional 28% of net trading losses as transaction costs.
+- Those making net trading profits incurred between 15% and 50% of such profits as transaction costs.
+Contact
+Questions about these disclosures: orderblock.helpdesk@outlook.com.
+More from OrderBlock
+    About usCompanyDisclaimerLegalRefund policyLegalTerms & ConditionsLegalPrivacy policyLegal
+      OrderBlock
+Power of Liquidity & OrderBlock now for Indian traders.
+      orderblock.helpdesk@outlook.com
+      Options OracleGujarat, India
+ProductFeaturesPricingUpdatesSign in
+CompanyAbout usBlogTestimonialsContact
+LegalTerms & ConditionsPrivacy policyRefund policyDisclaimerDisclosures
+Risk disclosure. OrderBlock is a market analytics tool. Nothing on this website or in the app is investment advice or a recommendation to buy or sell any security. Trading in equity derivatives carries a high risk of loss. Read the disclaimer.
+© 2026 OrderBlock by Options Oracle
+This video didn't load.Try again
+OrderBlock
+      More

@@ -1,0 +1,97 @@
+SOURCE: https://order-block.com/blog/wait-for-the-zone-first-retest
+
+Order Block first retest: patience, timing and the zone
+Skip to content
+    OrderBlock
+      Features
+      Pricing
+      Blog
+      Updates
+      Testimonials
+        Sign in
+          Features
+          Pricing
+          Blog
+          Updates
+          Testimonials
+          About us
+Watch Order-Block in action
+- 
+      [image: Perfect Entry] 
+- 
+      [image: Consistency] 
+- 
+      [image: Liquidity Level] 
+- 
+      [image: Order Block Power] 
+- 
+      [image: Daily Profit] 
+          Sign in
+    Blog
+Order blocksDiscipline
+Let the zone come to you: patience, timing and the first retest
+Chasing a strong stock can turn a 1 : 2.7 setup into 1 : 0.4. Why the zone is where you act, how a zone ages, and how to judge it on 5-minute closes.
+      OT
+      OrderBlock Team18 Sep 2026 · 4 min read
+[image: Let the zone come to you: patience, timing and the first retest] 
+You open the board at 10:40. The top bullish stock is up 3% and still climbing. Every instinct says act now, before it runs away without you. It is one of the most expensive habits in intraday trading, and the popup's own levels show exactly why.[image: The same sample chart twice: acting at 846.00 during the move gives an R:R of 1 to 0.4, acting at the zone level 842.10 gives 1 to 2.7] 
+Same stock, same levels. Only the price you act at changes.
+Same setup, two very different trades
+Take a sample bullish setup: zone level Z at ₹842.10, the level where the setup is wrong (S1) at ₹839.70, and the second resistance R2 at ₹848.60.
+- Chasing at ₹846.00: you risk ₹6.30 per share for ₹2.60 of room before R2. That's 1 : 0.4. To break even, you would need to be right about 71% of the time.
+- Waiting for ₹842.10: the same levels now give ₹2.40 of risk for ₹6.50 of room. That's 1 : 2.7, and the break-even point drops to about 27%.
+The stock, the day and the levels are identical. Only the price you acted at changed. Chasing doesn't just feel worse. It makes the maths worse.Strength tells you where to look. The zone tells you when.
+How a zone ages[image: A sample chart showing the five stages of a zone: impulse, marked, first retest, later retests and broken] 
+Zones don't last forever. Each visit uses some of them up.
+- Impulse. Price leaves a base with force and breaks structure: it closes beyond an earlier swing or beyond the range of the first 15 minutes. A slow drift doesn't count. The move has to leave a gap or travel further than a normal candle.
+- Marked. The last opposite candle before that impulse becomes the order block, and the zone is drawn from it.
+- First retest. Price comes back to the zone for the first time. Traders who work with order blocks generally see this as the cleanest visit, because the orders that started the move may still be waiting there.
+- Later retests. Each visit uses up some of those orders, so the third touch is weaker than the first. Be more selective every time.
+- Broken. A finished 5-minute candle closes beyond the far edge of the block, and the setup is over. The terminal moves on to the next intact block and leaves the old one on the chart, unlabelled, where it happened.
+Judge the zone on 5-minute closes
+The terminal builds its order blocks from finished 5-minute candles, so levels change at most once every five minutes. A wick through the zone in the middle of a candle is not a break. Price often probes a zone before turning, and what counts is where the candle closes.
+- Judge the zone on candle closes, not on a single tick.
+- If price is far from Z, note the zone and move on to the next popup. You don't need to watch it climb.
+- If the zone breaks before price ever comes back to it, let it go. There will be another setup.
+The rhythm of a session
+Zones form and get tested all day, but not evenly:
+- 09:15–09:20: opening noise. The board restarts its strength reading once it passes.
+- 09:20–11:30: usually the busiest stretch, with fresh impulses, fresh blocks and first retests.
+- 11:30–13:30: often slower. Ranges tighten and retests can drift. A good time to look at the market picture again.
+- 13:30–15:00: participation often returns, and new blocks can form as the afternoon trend develops.
+- After 15:00: intraday positions get squared off across the market, which can move prices regardless of structure. Many traders stop opening new positions here.
+Patience is a position
+Waiting isn't doing nothing. Every minute you don't chase, the terminal is re-ranking every stock and redrawing zones. When price does come back to a strong stock's zone, you will be ready, with the risk already measured.
+Read next
+- How to read an Order Block popup in 10 seconds
+- Consistency is a number: position sizing, R:R and the journal loop
+OrderBlock is a market data and analytics tool. This post is for education only. It is not investment advice or a recommendation to buy or sell any security, and its examples use sample numbers. Trading in F&O involves substantial risk.
+      Share this article
+See today's strongest movers on the board
+Every F&O stock ranked by clean intraday strength, refreshed every minute.
+      See plans
+Keep reading
+    Option buyingOrder blocksLiquidity
+Option Buying With Order-Block
+    Option buying with small capital, made simple: why most option buyers arrive late, how time decay eats the premium, and how order blocks show the zone early.
+    12 Oct 20269 min read
+    Order blocksLiquidityIndian traders
+Order Block For Indian Traders
+    Order blocks for Indian traders, in simple pictures: why your stop gets taken, where big money waits, and how to see the zone early, not after the move.
+    12 Oct 20268 min read
+    Order blocksLiquidityBeginner guide
+What is an order block?
+    An order block is where big players likely left orders before a sharp move. Learn bullish and bearish order blocks on Indian F&O stocks, in pictures.
+    7 Oct 202612 min read
+      OrderBlock
+Power of Liquidity & OrderBlock now for Indian traders.
+      orderblock.helpdesk@outlook.com
+      Options OracleGujarat, India
+ProductFeaturesPricingUpdatesSign in
+CompanyAbout usBlogTestimonialsContact
+LegalTerms & ConditionsPrivacy policyRefund policyDisclaimerDisclosures
+Risk disclosure. OrderBlock is a market analytics tool. Nothing on this website or in the app is investment advice or a recommendation to buy or sell any security. Trading in equity derivatives carries a high risk of loss. Read the disclaimer.
+© 2026 OrderBlock by Options Oracle
+This video didn't load.Try again
+OrderBlock
+      More

@@ -1,0 +1,133 @@
+SOURCE: https://order-block.com/updates
+
+Updates: what's new in OrderBlock
+Skip to content
+    OrderBlock
+      Features
+      Pricing
+      Blog
+      Updates
+      Testimonials
+        Sign in
+          Features
+          Pricing
+          Blog
+          Updates
+          Testimonials
+          About us
+Watch Order-Block in action
+- 
+      [image: Perfect Entry] 
+- 
+      [image: Consistency] 
+- 
+      [image: Liquidity Level] 
+- 
+      [image: Order Block Power] 
+- 
+      [image: Daily Profit] 
+          Sign in
+      Changelog
+What's new in OrderBlock.
+Every feature, improvement and fix shipped to the terminal, newest first. Latest: v2.9 on 7 Oct 2026.
+Last updated 4 Dec 2026, 5:28 pm
+      All
+      New
+      Improved
+      Fixed
+      Announcements
+October 2026
+v2.9New7 Oct 2026
+Institutional Order-Block & Liquidity in popup charts
+Popup charts now mark up to three more levels behind the setup. You see where price could pause if it comes back.
+- On a phone, click on top pick on Home to open the same chart without leaving the page.
+- On a computer, hover over a top pick on Home to open the same chart without leaving the page.
+September 2026
+v2.8Improved30 Sep 2026
+Every zone on the chart, where it formed
+Charts now show every setup of the day at the time it formed, so one chart tells the whole session.
+- Each zone keeps its box and Liquidity lines over its own part of the day.
+- Only the current setup carries labels, so the chart stays clean.
+- Popup charts are taller, with the stats packed two to a line.
+v2.7New28 Sep 2026
+The whole market in one picture
+The top of the terminal now shows every F&O stock as a dot at its move for the day, so you read the whole market in one glance.
+- Bullish stocks sit above the line and Bearish ones below, with a count for each side.
+- The leading and lagging sectors are named with their move.
+v2.6Improved26 Sep 2026
+Bearish board and journal improvements
+The Bearish side of the terminal now lists its strongest picks first, the same way as the Bullish side.
+- Trading journal: each trade takes a From and a To date, so trades held over several days log correctly.
+v2.5New25 Sep 2026
+The full terminal on your phone
+The Order Block terminal now runs on phones with everything the desktop has, laid out top to bottom.
+- Tap any F&O stock to open its chart, zones and stats in one sheet.
+- Step to the next stock with one tap, or search any name.
+- The board refreshes every minute without moving you from where you were reading.
+v2.5Announcement25 Sep 2026
+Preview OrderBlock with Guest Login
+Not ready to join yet? Sign in with your WhatsApp number and a 4-digit code to preview OrderBlock first.
+- No Google account needed: pick Guest Login on the sign-in page.
+- New on the blog: What is an order block? Our guide to zones and liquidity, with a real session replayed step by step.
+v2.4New18 Sep 2026
+Market breadth bar
+A new breadth bar shows how many F&O stocks are up and how many are down for the day.
+- Breadth refreshes every minute together with the rankings.
+- Colours follow the day's direction, so a glance tells you whether the market is broad-based or carried by a few names.
+August 2026
+v2.3Fixed27 Aug 2026
+Holidays and special sessions handled correctly
+The board now follows the trading calendar exactly.
+- On exchange holidays the terminal shows the last session's closing board with a clear “Market holiday” label instead of stale live data.
+- Special sessions such as Muhurat trading are recognised with their own timings.
+- Fixed a case where the first session after a holiday could use the wrong previous close.
+v2.2New6 Aug 2026
+Learning videos and community
+Two new sections for members:
+- Learning videos: short lessons on strength, order blocks, position sizing and trade management, with your progress saved as you watch.
+- Community: share setups and lessons with other members. Posts are moderated to keep out spam and tip-selling.
+July 2026
+v2.1Improved16 Jul 2026
+Rank change markers
+Each row now shows how many places a stock has moved since the previous minute, so fresh strength stands out at a glance. Stocks entering the top ten get a brief highlight.
+June 2026
+v2.0Announcement24 Jun 2026
+OrderBlock 2.0: the redesigned terminal
+A ground-up redesign of the terminal and the member app.
+- New light and dark themes with a sun/moon switch on every page.
+- A faster engine: rankings for every F&O stock are recalculated within seconds of each minute's close.
+- A proper mobile layout: the Bullish and Bearish boards stack cleanly on phones.
+- A new home screen with the day's top picks and market status.
+v1.4New3 Jun 2026
+Trading journal
+Log trades in a few taps (symbol, side, quantity, entry, exit and a note) and see your results on a P&L calendar heatmap. Tag trades by setup to find out which ones actually pay.
+May 2026
+v1.3Fixed14 May 2026
+Accurate scores after corporate actions
+Stocks that had a split, bonus or large special dividend could show an inflated strength score for a few weeks, because their normal daily range still included the adjustment day. Historical prices are now adjusted before the range is calculated.
+April 2026
+v1.2New29 Apr 2026
+Sector flow panel
+A new panel next to the boards ranks sectors by the average strength of their F&O stocks, so you can see where money is flowing before you pick a stock.
+v1.1Improved14 Apr 2026
+Faster board at the open
+The board now fills within seconds of 9:15. If you open the terminal later in the day, the session so far is backfilled immediately instead of building up minute by minute.
+March 2026
+v1.0Announcement30 Mar 2026
+OrderBlock is live
+The first version of the Order Block terminal is open to members: Bullish and Bearish boards ranking F&O stocks by one-directional intraday strength, refreshed every minute, with sign-in through Google.
+Thank you to the traders who tested early builds and sent feedback every single day.
+Nothing in this category yet
+Try another filter or show all updates.
+      OrderBlock
+Power of Liquidity & OrderBlock now for Indian traders.
+      orderblock.helpdesk@outlook.com
+      Options OracleGujarat, India
+ProductFeaturesPricingUpdatesSign in
+CompanyAbout usBlogTestimonialsContact
+LegalTerms & ConditionsPrivacy policyRefund policyDisclaimerDisclosures
+Risk disclosure. OrderBlock is a market analytics tool. Nothing on this website or in the app is investment advice or a recommendation to buy or sell any security. Trading in equity derivatives carries a high risk of loss. Read the disclaimer.
+© 2026 OrderBlock by Options Oracle
+This video didn't load.Try again
+OrderBlock
+      More
