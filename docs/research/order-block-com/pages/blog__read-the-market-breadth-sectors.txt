@@ -1,0 +1,97 @@
+SOURCE: https://order-block.com/blog/read-the-market-breadth-sectors
+
+Market breadth and sectors: read the market before a stock
+Skip to content
+    OrderBlock
+      Features
+      Pricing
+      Blog
+      Updates
+      Testimonials
+        Sign in
+          Features
+          Pricing
+          Blog
+          Updates
+          Testimonials
+          About us
+Watch Order-Block in action
+- 
+      [image: Perfect Entry] 
+- 
+      [image: Consistency] 
+- 
+      [image: Liquidity Level] 
+- 
+      [image: Order Block Power] 
+- 
+      [image: Daily Profit] 
+          Sign in
+    Blog
+Market breadthSector flow
+Read the market before the stock: breadth, sectors and the market picture
+A strong setup on the wrong kind of day is a coin toss. How to read the bullish and bearish counts, the sectors and the market picture in under a minute.
+      OT
+      OrderBlock Team11 Sep 2026 · 4 min read
+[image: Read the market before the stock: breadth, sectors and the market picture] 
+Picture two identical bullish order blocks on two different days. On the first, 170 F&O stocks are up and the stock's whole sector is green. On the second, 160 stocks are down and its sector is the day's weakest. The chart looks the same. The odds are not.
+That's why the terminal puts the market picture at the very top, above every chart. It answers one question: which way is money leaning today?
+What the market picture shows
+Every F&O stock is a dot, placed at its % move for the day on one scale. Bullish stocks stack above the line, bearish stocks below it, and big movers sit far from zero. The 40 contenders glow, the six picks are ringed and event-risk stocks are amber. Beside it are two numbers, how many stocks are bullish and how many are bearish, and two callouts that name the leading and the lagging sector with their average move.[image: Three sample market pictures: a one-sided bullish day, a two-way day and a one-sided bearish day, each with its bullish and bearish counts] 
+Three shapes worth recognising. Sample days, not real sessions.
+Three shapes to recognise
+One-sided bullish
+The counts are lopsided (say 168 bullish against 42 bearish), the dots lean right and several picks sit far from zero. Bullish setups have the market behind them. Spend your attention on the Bullish board and treat bearish setups with extra suspicion.
+Two-way
+The counts are close, the dots crowd around zero and neither sector callout shows much of a move. Moves fade more easily and zones break more often. Fewer trades, smaller size, and only the cleanest setups.
+One-sided bearish
+The mirror of the first: most dots below the line and the counts leaning bearish. The Bearish board deserves your attention.The counts don't tell you what one stock will do. They tell you which side of the board deserves your time.
+Sectors: the wind behind the stock
+Large participants rarely trade one stock alone. When they add to banks or cut back on IT, they move baskets, so most stocks in a sector lean the same way. The sector list shows each sector's average move and a small cell for every stock in it: green if it is up, red if it is down.
+- Strong stock, strong sector: the best combination. A pullback into the zone has the rest of the basket behind it.
+- Strong stock, weak sector: often one piece of news or one large order. Once that flow is done, nothing is left to carry the move. Be careful.
+- Participation matters: a sector up 0.5% with 11 of 12 cells green is a sector move. The same 0.5% with 3 of 12 green is a few stocks dragging the average.
+The picks already respect sectors in one way: no more than two can come from the same sector, so a single sector's news can't fill the whole shortlist.
+The four-point alignment check[image: The alignment check: stock, sector, breadth and VWAP. Four out of four means full attention, three means a smaller size, two or fewer means pass] 
+Count what agrees before you act.
+Before acting on any setup, count how many of these agree with it:
+- Stock: it is in the top 20 on its side of the board.
+- Sector: its sector leans the same way.
+- Breadth: the bullish and bearish counts lean the same way.
+- VWAP: price is above VWAP for a bullish setup, below it for a bearish one.
+Four out of four deserves your full attention. Three is workable at a smaller size. Two or fewer is usually a pass. You will miss some moves that way, and that's fine: consistency comes as much from the trades you skip as from the ones you take.
+Look again at midday
+Leadership rotates. A sector that led the morning can fade by lunch while another takes over. Check the market picture again around 11:30 and 13:30 rather than trading the afternoon on the morning's read. The board and the picture refresh every minute, so the answer is always current.
+Read next
+- The OrderBlock daily playbook: from 200+ stocks to one clear zone
+- Let the zone come to you: patience, timing and the first retest
+OrderBlock is a market data and analytics tool. This post is for education only. It is not investment advice or a recommendation to buy or sell any security, and its examples use sample numbers. Trading in F&O involves substantial risk.
+      Share this article
+See today's strongest movers on the board
+Every F&O stock ranked by clean intraday strength, refreshed every minute.
+      See plans
+Keep reading
+    Option buyingOrder blocksLiquidity
+Option Buying With Order-Block
+    Option buying with small capital, made simple: why most option buyers arrive late, how time decay eats the premium, and how order blocks show the zone early.
+    12 Oct 20269 min read
+    Order blocksLiquidityIndian traders
+Order Block For Indian Traders
+    Order blocks for Indian traders, in simple pictures: why your stop gets taken, where big money waits, and how to see the zone early, not after the move.
+    12 Oct 20268 min read
+    Order blocksLiquidityBeginner guide
+What is an order block?
+    An order block is where big players likely left orders before a sharp move. Learn bullish and bearish order blocks on Indian F&O stocks, in pictures.
+    7 Oct 202612 min read
+      OrderBlock
+Power of Liquidity & OrderBlock now for Indian traders.
+      orderblock.helpdesk@outlook.com
+      Options OracleGujarat, India
+ProductFeaturesPricingUpdatesSign in
+CompanyAbout usBlogTestimonialsContact
+LegalTerms & ConditionsPrivacy policyRefund policyDisclaimerDisclosures
+Risk disclosure. OrderBlock is a market analytics tool. Nothing on this website or in the app is investment advice or a recommendation to buy or sell any security. Trading in equity derivatives carries a high risk of loss. Read the disclaimer.
+© 2026 OrderBlock by Options Oracle
+This video didn't load.Try again
+OrderBlock
+      More
