@@ -40,6 +40,7 @@ class Market:
                 self._ex[name] = None
         self._retry_at: dict[str, float] = {}
         self._fails: dict[str, int] = {}
+        self._loading: set[str] = set()          # exchanges whose load_markets is still running in the background
 
     def _back_off(self, name: str, now: float) -> None:
         n = self._fails.get(name, 0)
@@ -50,15 +51,23 @@ class Market:
         return ThreadPoolExecutor(max_workers=max(1, len(self._names)))
 
     def load(self) -> list[str]:
-        """Warm up markets for every exchange in a thread pool; ids that loaded, in config order."""
+        """Warm up markets for every exchange in a thread pool; ids that loaded within ``load_deadline_s``, in
+        config order. A slow one (Gate took 250 s) keeps loading in the background and is left alone by
+        ``prices`` until it is done, so it cannot hold the recorder's start."""
         def one(name: str) -> str | None:
+            self._loading.add(name)
             try:
                 self._ex[name].load_markets()
                 return name
             except Exception:
                 return None
-        with self._pool() as pool:
-            return [name for name in pool.map(one, self._names) if name]
+            finally:
+                self._loading.discard(name)
+        pool = self._pool()
+        futures = {name: pool.submit(one, name) for name in self._names}
+        done, _ = wait(futures.values(), timeout=self._cfg.get("load_deadline_s", 30.0))
+        pool.shutdown(wait=False, cancel_futures=True)
+        return [name for name, future in futures.items() if future in done and future.result()]
 
     def _quotes(self, name: str, ex: Any, now: float) -> dict[str, Quote]:
         tickers = ex.fetch_tickers()
@@ -85,8 +94,8 @@ class Market:
 
         def one(name: str) -> tuple[str, dict[str, Quote] | None]:
             ex = self._ex.get(name)
-            if ex is None or self._retry_at.get(name, 0.0) > now:
-                return name, None
+            if ex is None or self._retry_at.get(name, 0.0) > now or name in self._loading:
+                return name, None                # down, backing off, or still warming up (not a failure)
             try:
                 quotes = self._quotes(name, ex, now)
             except Exception:

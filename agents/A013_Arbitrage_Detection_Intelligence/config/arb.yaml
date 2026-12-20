@@ -47,3 +47,6 @@ confirm_max_age_s: 120
 
 # one slow or dead exchange must not hold up the whole cycle: prices not back by then count that exchange as down
 price_deadline_s: 8
+
+# start-up: an exchange whose markets are not loaded by then keeps loading in the background and joins later
+load_deadline_s: 30

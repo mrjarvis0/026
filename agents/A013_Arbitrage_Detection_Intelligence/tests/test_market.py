@@ -10,7 +10,7 @@ NOW = 1_000_000.0                      # seconds; the fake clock
 NOW_MS = int(NOW * 1000)
 CFG = {"exchanges": {"gate": {"ccxt_id": "gate"}, "xt": {"ccxt_id": "xt", "bids_asks": True}},
        "watch_only": ["binance"], "min_quote_volume": 200_000, "max_quote_age_s": 30, "taker_default": 0.002,
-       "price_deadline_s": 0.3}
+       "price_deadline_s": 0.3, "load_deadline_s": 0.3}
 
 
 def tick(bid, ask, vol=1_000_000, ts=None):
@@ -25,8 +25,10 @@ class FakeCcxt:
         self.load_fails = False
         self.ticker_calls = 0
         self.delay = 0.0
+        self.load_delay = 0.0
 
     def load_markets(self):
+        time.sleep(self.load_delay)
         if self.load_fails:
             raise ConnectionError("down")
         return self.markets
@@ -64,6 +66,27 @@ def test_load_returns_ids_that_loaded():
     fakes = {"gate": FakeCcxt(), "xt": FakeCcxt(), "binance": FakeCcxt()}
     fakes["xt"].load_fails = True
     assert make(fakes).load() == ["gate", "binance"]
+
+
+def test_slow_load_does_not_hold_startup():
+    fakes = {"gate": FakeCcxt(), "xt": FakeCcxt(), "binance": FakeCcxt()}
+    fakes["xt"].load_delay = 1.0                     # gate took 250 s on 2026-12-19
+    started = time.time()
+    loaded = make(fakes).load()
+    assert time.time() - started < 0.8
+    assert loaded == ["gate", "binance"]
+
+
+def test_prices_leaves_a_still_loading_exchange_alone_then_uses_it():
+    fakes = {"gate": FakeCcxt(), "xt": FakeCcxt(), "binance": FakeCcxt()}
+    fakes["xt"].load_delay = 1.0
+    market = make(fakes)
+    market.load()
+    _, failed = market.prices()
+    assert failed == ["xt"] and fakes["xt"].ticker_calls == 0       # no second load, no back-off
+    time.sleep(1.2)                                                  # its background load has finished
+    _, failed = market.prices()
+    assert failed == [] and fakes["xt"].ticker_calls == 1
 
 
 def test_prices_filters_volume_and_quote_currency():

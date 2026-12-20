@@ -1,7 +1,7 @@
 # A013 — Arbitrage Detection Intelligence
 
 > **Status: partial.** Recorder, verification, report and candle download are built and tested offline
-> (84 tests) and `doctor --live` reached 6 of 6 verifiable exchanges. It has **not yet recorded a full day**,
+> (86 tests) and `doctor --live` reached 6 of 6 verifiable exchanges. It has **not yet recorded a full day**,
 > so no survival rate exists and the detector `DET-ARB-XEX-01` stays muted (`implemented`).
 > A-series: read-only. It never trades; paper trading on its records is a separate agent (T05, not built).
 
