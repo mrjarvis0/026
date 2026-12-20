@@ -5147,3 +5147,12 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Self-critique. FRAGILE: the status page is plain text, there is no window content until the new app is built. ASSUMED: Windows picks the ICO's 16 px frame for the tray (documented Electron behaviour on Windows, not eyeballed on this PC). UNTESTED: `SMOKE=1` path (it still exits 1 without a dashboard, as before).
 - Open questions for the operator: T01's futures positions persist across restarts (still unconfirmed since 2026-12-16); build the new app so the window has content.
 - Next session starts: `docs/superpowers/specs/2026-12-20-026-app-design.md` section 10.
+
+
+## 2026-12-20 (night) - 026 boot screen (BUILD-NEW desktop/boot.html, MINOR-FIX desktop/main.js)
+- Goal: the operator disliked the plain "026 is running..." text and wanted a high-tech, trading-firm feel when the app starts.
+- Built: `desktop/boot.html` (orange dot-matrix 026 assembles from dots, typed boot log with a clock, four service rows with LEDs, live BTC/ETH ticker and feed age, footer "Real orders locked. 026 reads and reports. It never trades."). `desktop/main.js` loads it at window creation and pushes status every 2 s: T01 = port 8000 answers, A005 = `live.json` `as_of` under 30 s, A013 = pid alive or `data/arb/live.json` under 10 min, supervisor = pid alive. Log lines `[boot] ...` in `desktop/desktop.log` prove the page loaded and the first push reached it.
+- Honesty: the typed log lines are fixed text, not checks; the LEDs and the ticker are real. The footer line "Fleet online. The trading console is not built yet" appears only when all four are online.
+- Self-critique. FRAGILE: A013 "online" can be true from a 10 minute old file; the status is polled, not event-driven; boot.html cannot show a failed or restarting service yet (the shell already logs "restarting in 5 s"). ASSUMED: Bahnschrift exists on the PC. UNTESTED: the window was not looked at on screen by me, only the finished state in headless Edge and the log lines.
+- Open questions for the operator: what to add to a v2 (see the concept picture `docs/superpowers/mockups/boot-v2-concept.png` once made).
+- Next session starts: spec section 10 build order.

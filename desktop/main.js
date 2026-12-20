@@ -27,6 +27,7 @@ const SERVICES = [
 
 const started = []; // pids we own; anything already running (e.g. via start-026.vbs) is left alone
 const crashes = {}; // consecutive quick deaths per service, for the restart back-off
+const pidByName = {}; // service name -> pid, for the boot screen
 let win, tray, quitting = false;
 
 const listening = (port) => new Promise((ok) => {
@@ -35,12 +36,31 @@ const listening = (port) => new Promise((ok) => {
   s.once("error", () => ok(false));
 });
 
+let bootReady = false;
+const bootRun = (js) => { if (bootReady && win && !win.isDestroyed()) win.webContents.executeJavaScript(js).then((r) => { if (!bootRun.logged) { bootRun.logged = true; fs.writeSync(LOG, "[boot] first push to the page: " + r + "\n"); } }).catch((e) => fs.writeSync(LOG, "[boot] push failed: " + e.message + "\n")); };
+// Real status for the boot screen: each LED turns green only when the thing is really up (port answering, feed fresh, process alive).
+async function bootStatus() {
+  const ageOf = (f) => { try { return Date.now() - fs.statSync(f).mtimeMs; } catch { return Infinity; } };
+  let feed = null, ageMs = null;
+  try { feed = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "market", "live.json"), "utf8")); ageMs = Date.now() - Date.parse(feed.as_of); } catch {}
+  const alive = (n) => !!pidByName[n] && started.includes(pidByName[n]);
+  const services = {
+    T01: (await listening(8000)) ? "online" : "starting",
+    A005: ageMs !== null && ageMs < 30000 ? "online" : "starting",
+    A013: alive("A013") || ageOf(path.join(ROOT, "data", "arb", "live.json")) < 600000 ? "online" : "starting",
+    supervisor: alive("supervisor") ? "online" : "starting",
+  };
+  if (!bootStatus.logged) { bootStatus.logged = true; fs.writeSync(LOG, "[boot] first status " + JSON.stringify(services) + " feed age ms " + ageMs + "\n"); }
+  const quote = (s) => (feed && feed.light && feed.light[s]) ? { price: feed.light[s].price, chg: feed.light[s].change_24h_pct } : null;
+  bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, ticker: { btc: quote("BTC/USDT"), eth: quote("ETH/USDT"), ageMs } }) + "), 'ok') : 'page has no boot api')");
+}
+
 async function startServices(names) {
   for (const [name, port, cmd, args, cwd] of SERVICES) {
     if (!names.includes(name) || (port && await listening(port))) continue;
     const p = spawn(cmd, args, { cwd, windowsHide: true, stdio: ["ignore", LOG, LOG] });
     p.on("error", (e) => fs.writeSync(LOG, `[${name}] spawn failed: ${e.message}\n`));
-    if (p.pid) started.push(p.pid);
+    if (p.pid) { started.push(p.pid); pidByName[name] = p.pid; }
     const at = Date.now();
     p.on("exit", (code) => {
       const i = started.indexOf(p.pid);
@@ -84,7 +104,9 @@ function createWindow() {
     autoHideMenuBar: true, show: !SMOKE,
   });
   win.on("close", (e) => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  win.loadURL(page("026 &mdash; starting fleet&hellip;"));
+  win.webContents.on("did-finish-load", () => { bootReady = true; fs.writeSync(LOG, "[boot] page loaded\n"); });
+  win.webContents.on("did-fail-load", (e, code, desc) => fs.writeSync(LOG, `[boot] page failed to load: ${desc}\n`));
+  win.loadFile(path.join(__dirname, "boot.html"));
 }
 
 function createTray() {
@@ -110,7 +132,7 @@ app.whenReady().then(async () => {
   if (!fs.existsSync(path.join(FRONT, ".next", "BUILD_ID"))) {
     // The old dashboard was removed (2026-12-16) and the new app is not built yet. The fleet must still run: start the data services and show a status page.
     if (SMOKE) { win.loadURL(page("Dashboard not built.")); app.exit(1); return; }
-    win.loadURL(page("026 is running: T01, A005, A013 and the supervisor.<br>The new app is not built yet, so there is nothing to open here.<br>Data is written to F:\\026\\data."));
+    bootStatus(); setInterval(bootStatus, 2000); // the window already shows boot.html
     await startServices(["T01", "A005", "A013"]);
     await startServices(["supervisor"]);
     return;
