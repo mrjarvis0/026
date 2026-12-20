@@ -5138,3 +5138,12 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Self-critique. FRAGILE: pictures drawn on one canvas at 1600x1000, laptop screen size not checked; Home numbers are sample; Events and Market rows are real but 1-2 days old. ASSUMED: Bahnschrift exists on the target PC (it ships with Windows 10); dot-matrix reads well at 2x only. UNTESTED: nothing runs, there is no code.
 - Open questions for the operator: build the three Home feeds or ship Home with dashed slots; settle the A001 validated conflict; renumber T02; restart the live supervisor; A013 24 h review then T05.
 - Next session starts: spec section 10 build order (shell and age strip, Agents, Events, Market, Journal, Home, states and motion).
+
+
+## 2026-12-20 (later) - 026 app icon and desktop shell (MINOR-FIX desktop/main.js, BUILD-NEW desktop/icon.svg, data correction desktop/icon.ico + icon.png)
+- Goal: the operator chose the "tight" version of his orange dot-matrix 026 logo (`F:\026-logo.svg`, 17x7 dots) as the app and desktop icon, then asked for the whole work to be pushed and the app restarted.
+- Built: `desktop/icon.ico` now holds seven hand-rendered frames (256, 128, 64, 48, 32, 24, 16; it had only 256 before), `desktop/icon.png` 256 px, `desktop/icon.svg` clean source (his SVGs carry a hidden C2PA metadata block; the new file does not). His original SVGs are untouched.
+- `desktop/main.js` (two changes): (1) the tray now uses `icon.ico` so Windows picks the 16 px frame instead of a soft resize of the PNG; (2) **fix:** the shell used to stop at "Dashboard not built" and start nothing, and the old dashboard was deleted on 2026-12-16, so a restart of the app could not bring T01, A005, A013 or the supervisor back (most agents stopped writing about 2026-12-18 16:00 UTC). It now starts those four services anyway and shows a status page. The dashboard service stays in the list for the day a frontend exists.
+- Self-critique. FRAGILE: the status page is plain text, there is no window content until the new app is built. ASSUMED: Windows picks the ICO's 16 px frame for the tray (documented Electron behaviour on Windows, not eyeballed on this PC). UNTESTED: `SMOKE=1` path (it still exits 1 without a dashboard, as before).
+- Open questions for the operator: T01's futures positions persist across restarts (still unconfirmed since 2026-12-16); build the new app so the window has content.
+- Next session starts: `docs/superpowers/specs/2026-12-20-026-app-design.md` section 10.

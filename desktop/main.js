@@ -88,7 +88,7 @@ function createWindow() {
 }
 
 function createTray() {
-  tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+  tray = new Tray(path.join(__dirname, "icon.ico")); // the ICO has a hand-rendered 16 px frame; resizing the 256 px PNG looked soft
   tray.setToolTip("026");
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open 026", click: () => { win.show(); win.focus(); } },
@@ -108,8 +108,11 @@ app.whenReady().then(async () => {
   createWindow();
   createTray();
   if (!fs.existsSync(path.join(FRONT, ".next", "BUILD_ID"))) {
-    win.loadURL(page("Dashboard not built.<br>Run <b>npm run build</b> in F:\\026\\desktop, then reopen."));
-    if (SMOKE) app.exit(1);
+    // The old dashboard was removed (2026-12-16) and the new app is not built yet. The fleet must still run: start the data services and show a status page.
+    if (SMOKE) { win.loadURL(page("Dashboard not built.")); app.exit(1); return; }
+    win.loadURL(page("026 is running: T01, A005, A013 and the supervisor.<br>The new app is not built yet, so there is nothing to open here.<br>Data is written to F:\\026\\data."));
+    await startServices(["T01", "A005", "A013"]);
+    await startServices(["supervisor"]);
     return;
   }
   // T01 first: it auto-starts its bot, so signals flow before the dashboard is even up; A005 right after it (T01 falls back to REST until the live feed is fresh). The dashboard follows at once;
