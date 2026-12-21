@@ -42,3 +42,41 @@ test("prefs round-trip and survive a corrupt file", () => {
   assert.equal(ipc.makePrefs(file).get("route"), undefined);
   fs.rmSync(dir, { recursive: true });
 });
+
+const fakeExec = (answers) => { const calls = []; const f = (cmd, args, opts, cb) => { calls.push(args[2]); const a = answers.shift(); setImmediate(() => cb(a.err || null, a.out || "")); }; f.calls = calls; return f; };
+
+test("snapshot: good answer is parsed and cached for the ttl (no second process)", async () => {
+  let t = 1000;
+  const exec = fakeExec([{ out: '{"n":1}' }]);
+  const run = ipc.makeSnapshotRunner({ cwd: ".", exec, now: () => t });
+  assert.deepEqual((await run("agents")).data, { n: 1 });
+  t += 5000;
+  assert.equal((await run("agents")).data.n, 1);
+  assert.equal(exec.calls.length, 1);
+});
+
+test("snapshot: python error or timeout -> ok=false with the last good copy and a plain message", async () => {
+  let t = 0;
+  const exec = fakeExec([{ out: '{"n":1}' }, { err: Object.assign(new Error("boom"), { killed: true }) }]);
+  const run = ipc.makeSnapshotRunner({ cwd: ".", exec, now: () => t, ttlMs: 10 });
+  await run("agents");
+  t = 100;
+  const r = await run("agents");
+  assert.equal(r.ok, false);
+  assert.match(r.error, /agents: took longer than 45 s/);
+  assert.equal(r.data.n, 1);
+});
+
+test("snapshot: {error} from the reader and invalid JSON both become ok=false, not a throw", async () => {
+  const run = ipc.makeSnapshotRunner({ cwd: ".", exec: fakeExec([{ out: '{"error":"KeyError: x"}' }, { out: "not json" }]), ttlMs: 0 });
+  assert.match((await run("agents")).error, /KeyError: x/);
+  assert.equal((await run("agents")).ok, false);
+});
+
+test("snapshot: two calls at once share one process", async () => {
+  const exec = fakeExec([{ out: '{"n":2}' }]);
+  const run = ipc.makeSnapshotRunner({ cwd: ".", exec });
+  const [a, b] = await Promise.all([run("agents"), run("agents")]);
+  assert.equal(a, b);
+  assert.equal(exec.calls.length, 1);
+});

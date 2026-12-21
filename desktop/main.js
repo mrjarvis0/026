@@ -123,8 +123,11 @@ function appLoaded() {
   fs.writeSync(LOG, "[app] page loaded\n");
   setTimeout(async () => {
     try {
+      const sel = process.env.SMOKE_SELECTOR; // SMOKE_SELECTOR=".apanel": also wait (up to 60 s) for a data-driven element, e.g. a Python snapshot answering through the bridge
+      let found = !sel;
+      for (let i = 0; sel && !found && i < 60; i++) { found = await win.webContents.executeJavaScript(`!!document.querySelector(${JSON.stringify(sel)})`); if (!found) await new Promise((r) => setTimeout(r, 1000)); }
       const strip = await win.webContents.executeJavaScript("document.querySelectorAll('nav a').length === 5 ? document.querySelector('.strip span').textContent : null");
-      const ok = strip !== null && !/^(checking|feed unreadable)/.test(strip); // the bar rendered AND the feed came through the bridge
+      const ok = found && strip !== null && !/^(checking|feed unreadable)/.test(strip); // the bar rendered AND the feed came through the bridge
       if (SMOKE) { console.log(ok ? "SMOKE OK: " + strip : "SMOKE FAIL: " + strip); app.exit(ok ? 0 : 1); return; }
       if (process.env.APP_SHOT) { // the compositor may not have a frame yet ("UnknownVizError"): try again a few times
         for (let i = 0; i < 6; i++) {

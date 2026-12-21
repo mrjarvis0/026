@@ -3,6 +3,7 @@ import { DotIcon, Mark026, Wave } from "./lib/dots.js";
 import { feedState } from "./lib/age.js";
 import { getPref, setPref } from "./lib/prefs.js";
 import { placeholder } from "./screens/placeholder.js";
+import { AgentsScreen } from "./screens/agents.js";
 
 export const ROUTES = [["home", "Home"], ["market", "Market"], ["events", "Events"], ["journal", "Journal"], ["agents", "Agents"]];
 // Replace an entry when its screen is built (build order: agents, events, market, journal, home).
@@ -11,7 +12,7 @@ const SCREENS = {
   market: placeholder("Market", "this screen is not built yet."),
   events: placeholder("Events", "this screen is not built yet."),
   journal: placeholder("Journal", "this screen is not built yet."),
-  agents: placeholder("Agents", "this screen is not built yet."),
+  agents: AgentsScreen,
 };
 
 function useRoute() {

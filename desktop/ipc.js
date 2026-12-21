@@ -22,6 +22,31 @@ function makeFeedReader(file, { read = fs.readFileSync, wait = sleep, validate =
   };
 }
 
+// Runs `python -m snapshot <name>` (desktop/snapshot) and caches the answer. One run per name at a time; a failed or slow
+// run answers {ok:false, error} together with the last good copy, so one broken panel never blanks the screen.
+function makeSnapshotRunner({ python = "python", cwd, timeoutMs = 45000, ttlMs = 15000, exec = require("child_process").execFile, now = Date.now }) {
+  const cache = {}, running = {};
+  return function run(name) {
+    const c = cache[name];
+    if (c && c.ok && now() - c.fetchedAt < ttlMs) return Promise.resolve(c);
+    if (running[name]) return running[name];
+    return (running[name] = new Promise((resolve) => {
+      exec(python, ["-m", "snapshot", name], { cwd, timeout: timeoutMs, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (err, stdout) => {
+        delete running[name];
+        let res;
+        try {
+          if (err) throw new Error(err.killed ? `took longer than ${timeoutMs / 1000} s` : err.message.split("\n")[0]);
+          const j = JSON.parse(stdout);
+          if (j && j.error) throw new Error(j.error);
+          res = { ok: true, data: j, fetchedAt: now() };
+        } catch (e) { res = { ok: false, data: c ? c.data : null, error: `${name}: ${e.message}`, fetchedAt: now() }; }
+        cache[name] = res.ok ? res : { ...res, fetchedAt: c ? c.fetchedAt : 0 }; // a failure is never cached as fresh
+        resolve(res);
+      });
+    }));
+  };
+}
+
 function makePrefs(file) {
   const load = () => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; } };
   return {
@@ -35,14 +60,17 @@ function makePrefs(file) {
   };
 }
 
-function register(ipcMain, { ROOT, prefsFile, feedReader = makeFeedReader(path.join(ROOT, "data", "market", "live.json")) }) {
+const SNAPSHOTS = ["agents"]; // grows with each screen
+
+function register(ipcMain, { ROOT, prefsFile, feedReader = makeFeedReader(path.join(ROOT, "data", "market", "live.json")), snapshots = makeSnapshotRunner({ cwd: __dirname }) }) {
   const prefs = makePrefs(prefsFile);
   ipcMain.handle("data:get", async (_e, name) => {
     if (name === "feed") return feedReader();
+    if (SNAPSHOTS.includes(name)) return snapshots(name);
     return { ok: false, error: `no data source named "${name}"`, fetchedAt: Date.now() };
   });
   ipcMain.handle("prefs:get", (_e, key) => prefs.get(String(key)));
   ipcMain.handle("prefs:set", (_e, key, value) => { prefs.set(String(key), value); return true; });
 }
 
-module.exports = { makeFeedReader, makePrefs, register };
+module.exports = { makeFeedReader, makeSnapshotRunner, makePrefs, register };
