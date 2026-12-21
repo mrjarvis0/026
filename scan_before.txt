@@ -1,0 +1,16 @@
+Sentinel 0.1.0 — fleet verdict: HOLD
+
+  A001  PASS  trust=2  agents\A001_Blockchain_Intelligence
+  A002  PASS  trust=2  agents\A002_News_Intelligence
+  A006  PASS  trust=1  agents\A006_Macro_Econ_Intelligence
+  A007  PASS  trust=1  agents\A007_Public_Record_Intelligence
+  T02   PASS  trust=1  agents\T02_Swarm_Trading_Intelligence
+  T01   PASS  trust=2  agents\T01_Smart_Binance_Intelligence
+  A015  PASS  trust=1  agents\A015_Exchange_Listing_Delisting_Intelligence
+  T03   HOLD  trust=1  agents\T03_Strategy_Intelligence_Hub
+      - [HOLD] trust: level 2 not earned (no evidence.detectors) -> capped to 1
+          no evidence.detectors
+
+real	0m28.304s
+user	0m0.000s
+sys	0m0.047s
