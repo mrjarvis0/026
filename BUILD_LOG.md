@@ -5190,3 +5190,13 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Open questions for the operator: B, C, D of the clean-up list; push `feat/app-v1`; quit the old app from the tray and reopen the `026` shortcut so it runs the new code.
 - Next session starts: plan chunk 4 (Market) - klines source `desktop/market-data.js`, coin switch `data/market/selected.json`.
 
+
+## 2026-12-21 (night) - Market screen, chunk 4 (BUILD-NEW desktop/market-data.js, desktop/app/lib/candles.js, lib/market.js, screens/market.js; REFACTOR desktop/ipc.js, preload.js)
+- Goal: the operator said to build the whole design one screen after another without waiting for him; Market is next in the plan. Deletions B/C/D and any push still wait for his yes.
+- Built: candle source with disk copy and stale label (7 tests: fake fetch, second host, saved copy, no copy, garbage answer not cached, bad coin refused before any path or request, `selectCoin` atomic), chart maths (6 tests), one-coin view maths from `live.json` (7 tests), the screen, `klines:get` and `coin:select` bridges. Resting orders are drawn dashed with the "not support or resistance" caption.
+- Verified: 41 node tests pass; headless Edge pictures at 1600 and 1366 px with the real feed, real events and real Binance candles fetched through the real module; two real Electron smoke runs: the Market route rendered and the chart SVG appeared, i.e. preload -> ipc -> `fetch` worked in the real window.
+- Found: the feed now lists about 40 futures coins, not the 14 the spec assumed, so only the first 14 are chips and the rest sit in "More coins". Light coins (all but the full tier) have no book, flow, turbulence or resting orders: shown as dashed slots, not faked.
+- Self-critique. FRAGILE: candles are fetched from the app's own network call every 30 s per coin and timeframe (no rate-limit handling beyond the 8 s timeout); the coin-name match for agent findings is a small hand list; the chart width comes from a ResizeObserver. ASSUMED: Binance's public klines endpoint stays keyless; `selected.json` is picked up by A005's daemon by mtime (its code says so, not tested against the running service here). UNTESTED: picking a light coin against the real A005 (the daemon then streams it in full), windows narrower than 1366 px.
+- Open questions for the operator: none new.
+- Next session starts: plan chunk 5 (Journal).
+

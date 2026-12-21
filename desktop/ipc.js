@@ -1,6 +1,7 @@
 // Main-process side of window.api (see preload.js). Read-only except prefs.
 const fs = require("fs");
 const path = require("path");
+const marketData = require("./market-data.js");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -81,6 +82,8 @@ function register(ipcMain, { ROOT, prefsFile, shell, feedReader = makeFeedReader
     return { ok: false, error: `no data source named "${name}"`, fetchedAt: Date.now() };
   });
   ipcMain.handle("open:reveal", (_e, rel) => { const p = insideRoot(ROOT, rel); if (!p || !shell) return false; shell.showItemInFolder(p); return true; });
+  ipcMain.handle("klines:get", async (_e, symbol, tf) => { try { return { ok: true, data: await marketData.getKlines(ROOT, String(symbol), String(tf)) }; } catch (e) { return { ok: false, error: e.message }; } });
+  ipcMain.handle("coin:select", (_e, symbol) => { try { return marketData.selectCoin(ROOT, String(symbol)); } catch (e) { return { ok: false, note: e.message }; } });
   ipcMain.handle("prefs:get", (_e, key) => prefs.get(String(key)));
   ipcMain.handle("prefs:set", (_e, key, value) => { prefs.set(String(key), value); return true; });
 }
