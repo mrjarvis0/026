@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, "..");
 const FRONT = path.join(ROOT, "dashboard", "frontend");
 const URL = "http://127.0.0.1:3000";
 const ICON = path.join(__dirname, "icon.png");
+try { const lp = path.join(__dirname, "desktop.log"); if (fs.statSync(lp).size > 2 * 1024 * 1024) fs.renameSync(lp, lp + ".old"); } catch {} // keep one old copy, start a fresh log
 const LOG = fs.openSync(path.join(__dirname, "desktop.log"), "a");
 const SMOKE = !!process.env.SMOKE;
 
@@ -28,6 +29,7 @@ const SERVICES = [
 const started = []; // pids we own; anything already running (e.g. via start-026.vbs) is left alone
 const crashes = {}; // consecutive quick deaths per service, for the restart back-off
 const pidByName = {}; // service name -> pid, for the boot screen
+const svcState = {}; // name -> "up" | "down" (a service we started died and is waiting to restart)
 let win, tray, quitting = false;
 
 const listening = (port) => new Promise((ok) => {
@@ -39,20 +41,27 @@ const listening = (port) => new Promise((ok) => {
 let bootReady = false;
 const bootRun = (js) => { if (bootReady && win && !win.isDestroyed()) win.webContents.executeJavaScript(js).then((r) => { if (!bootRun.logged) { bootRun.logged = true; fs.writeSync(LOG, "[boot] first push to the page: " + r + "\n"); } }).catch((e) => fs.writeSync(LOG, "[boot] push failed: " + e.message + "\n")); };
 // Real status for the boot screen: each LED turns green only when the thing is really up (port answering, feed fresh, process alive).
+const bootErrs = new Set(); const bootErr = (kind, msg) => { if (!bootErrs.has(kind)) { bootErrs.add(kind); fs.writeSync(LOG, "[boot] " + kind + ": " + msg + "\n"); } };
+let lastFeed = null;
+async function readFeed() { // A005 replaces live.json while we read: retry once, then keep the last good copy
+  const f = path.join(ROOT, "data", "market", "live.json");
+  for (let i = 0; i < 2; i++) { try { const j = JSON.parse(fs.readFileSync(f, "utf8")); if (j && j.light) { lastFeed = j; return { feed: j }; } throw new Error("no light section"); } catch (e) { if (i === 0) await new Promise((r) => setTimeout(r, 150)); else { bootErr("live.json unreadable", e.message); return { feed: lastFeed, err: e.message }; } } }
+}
 async function bootStatus() {
   const ageOf = (f) => { try { return Date.now() - fs.statSync(f).mtimeMs; } catch { return Infinity; } };
-  let feed = null, ageMs = null;
-  try { feed = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "market", "live.json"), "utf8")); ageMs = Date.now() - Date.parse(feed.as_of); } catch {}
+  const { feed, err } = await readFeed(); let ageMs = null;
+  if (feed) { ageMs = Date.now() - Date.parse(feed.as_of); if (!isFinite(ageMs)) ageMs = null; }
   const alive = (n) => !!pidByName[n] && started.includes(pidByName[n]);
+  const st = (n, ok) => (svcState[n] === "down" ? "restarting" : ok ? "online" : "starting");
   const services = {
-    T01: (await listening(8000)) ? "online" : "starting",
-    A005: ageMs !== null && ageMs < 30000 ? "online" : "starting",
-    A013: alive("A013") || ageOf(path.join(ROOT, "data", "arb", "live.json")) < 600000 ? "online" : "starting",
-    supervisor: alive("supervisor") ? "online" : "starting",
+    T01: st("T01", await listening(8000)),
+    A005: st("A005", ageMs !== null && ageMs < 30000),
+    A013: st("A013", alive("A013") || ageOf(path.join(ROOT, "data", "arb", "live.json")) < 600000),
+    supervisor: st("supervisor", alive("supervisor")),
   };
   if (!bootStatus.logged) { bootStatus.logged = true; fs.writeSync(LOG, "[boot] first status " + JSON.stringify(services) + " feed age ms " + ageMs + "\n"); }
-  const quote = (s) => (feed && feed.light && feed.light[s]) ? { price: feed.light[s].price, chg: feed.light[s].change_24h_pct } : null;
-  bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, ticker: { btc: quote("BTC/USDT"), eth: quote("ETH/USDT"), ageMs } }) + "), 'ok') : 'page has no boot api')");
+  const coins = feed && feed.light ? Object.entries(feed.light).filter(([, v]) => v && isFinite(v.change_24h_pct) && v.quote_volume_24h > 0).map(([s, v]) => ({ s: s.split("/")[0], p: v.price, g: v.change_24h_pct, g1: v.change_1m_pct, v: v.quote_volume_24h, hi: v.high_24h, lo: v.low_24h })) : [];
+  bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, feed: { ageMs, err: err || null }, coins, overview: feed && feed.overview ? { up_1m: feed.overview.up_1m, down_1m: feed.overview.down_1m } : null }) + "), 'ok') : 'page has no boot api')");
 }
 
 async function startServices(names) {
@@ -60,9 +69,10 @@ async function startServices(names) {
     if (!names.includes(name) || (port && await listening(port))) continue;
     const p = spawn(cmd, args, { cwd, windowsHide: true, stdio: ["ignore", LOG, LOG] });
     p.on("error", (e) => fs.writeSync(LOG, `[${name}] spawn failed: ${e.message}\n`));
-    if (p.pid) { started.push(p.pid); pidByName[name] = p.pid; }
+    if (p.pid) { started.push(p.pid); pidByName[name] = p.pid; svcState[name] = "up"; }
     const at = Date.now();
     p.on("exit", (code) => {
+      svcState[name] = "down";
       const i = started.indexOf(p.pid);
       if (i >= 0) started.splice(i, 1); // a dead pid may be reused: never taskkill it on quit
       // A service we started died (crash, or killed on this low-RAM box): bring it back, backing off if it keeps dying at once.
@@ -104,7 +114,9 @@ function createWindow() {
     autoHideMenuBar: true, show: !SMOKE,
   });
   win.on("close", (e) => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  win.webContents.on("did-finish-load", () => { bootReady = true; fs.writeSync(LOG, "[boot] page loaded\n"); });
+  win.webContents.on("did-finish-load", () => { bootReady = true; fs.writeSync(LOG, "[boot] page loaded\n");
+    if (process.env.BOOT_SHOT && !createWindow.shot) { createWindow.shot = true; setTimeout(() => win.webContents.capturePage().then((img) => { fs.writeFileSync(process.env.BOOT_SHOT, img.toPNG()); fs.writeSync(LOG, "[boot] screenshot saved\n"); }).catch((e) => fs.writeSync(LOG, "[boot] screenshot failed: " + e.message + "\n")), 35000); } });
+  win.webContents.on("console-message", (...a) => { const e = a[0] && a[0].message !== undefined ? a[0] : { level: a[1], message: a[2] }; if (e.level === "error" || e.level === "warning" || e.level >= 2) fs.writeSync(LOG, "[boot] page " + e.level + ": " + e.message + "\n"); });
   win.webContents.on("did-fail-load", (e, code, desc) => fs.writeSync(LOG, `[boot] page failed to load: ${desc}\n`));
   win.loadFile(path.join(__dirname, "boot.html"));
 }

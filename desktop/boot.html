@@ -1,79 +1,103 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>026</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <style>
   :root { --ink:#f4f4f2; --mist:#8a8d93; --dim:#5f6268; --line:#1c1e24; --or:#FF6A2B; --grn:#3ddc97; --amb:#ffb020; --red:#ff5c5c; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:#000; color:var(--ink); font:15px/1.5 Bahnschrift, "Segoe UI", sans-serif; overflow:hidden; }
-  main { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; }
-  .col { width:min(760px, 100%); }
-  canvas { display:block; margin:0 auto; }
-  .sweep { position:relative; height:1px; background:var(--line); margin:26px 0 10px; overflow:hidden; }
-  .sweep i { position:absolute; top:-2px; left:-6px; width:5px; height:5px; border-radius:50%; background:var(--or); animation:sw 2.6s linear infinite; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#000; color:var(--ink); font:14px/1.4 Bahnschrift, "Segoe UI", sans-serif; overflow:hidden; }
+  #stage { position:absolute; left:50%; top:50%; width:1500px; height:950px; transform-origin:center center; }
+  #logo { position:absolute; left:529px; top:38px; }
+  .sweep { position:absolute; left:370px; top:250px; width:760px; height:1px; background:var(--line); } .sweep i { position:absolute; top:-2px; left:-6px; width:5px; height:5px; border-radius:50%; background:var(--or); animation:sw 2.6s linear infinite; }
   @keyframes sw { to { left:100%; } }
-  .tag { margin:0 0 26px; text-align:center; color:var(--mist); letter-spacing:.04em; }
-  #log { min-height:104px; color:var(--mist); font-size:14px; }
-  #log div { white-space:pre; }
-  #log .t { color:var(--dim); margin-right:14px; }
-  #log .ok { color:var(--amb); }
-  #svc { margin-top:14px; border-top:1px solid var(--line); opacity:0; transition:opacity .6s; }
-  #svc.show { opacity:1; }
-  .row { display:grid; grid-template-columns:24px 120px 1fr auto; align-items:center; padding:11px 0; border-bottom:1px solid var(--line); }
-  .led { width:9px; height:9px; border-radius:50%; background:#2A2D35; }
-  .led.starting { background:var(--amb); animation:pulse 1.1s ease-in-out infinite; }
-  .led.online { background:var(--grn); box-shadow:0 0 8px rgba(61,220,151,.55); }
-  .led.failed { background:var(--red); }
+  .tag { position:absolute; left:0; right:0; top:268px; text-align:center; color:var(--mist); font-size:15px; letter-spacing:1px; }
+  .t1 { position:absolute; left:120px; top:322px; font-size:18px; font-weight:600; } .t2 { position:absolute; left:120px; top:353px; color:var(--mist); font-size:13px; }
+  #feed { position:absolute; right:120px; top:326px; font-size:13px; color:var(--mist); display:flex; gap:9px; align-items:center; }
+  .led { width:8px; height:8px; border-radius:50%; background:#2A2D35; display:inline-block; } .led.online { background:var(--grn); box-shadow:0 0 7px rgba(61,220,151,.6); } .led.starting { background:var(--amb); animation:pulse 1.1s ease-in-out infinite; } .led.restarting { background:var(--red); animation:pulse .8s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity:.25; } }
-  .nm { font-weight:600; }
-  .ds { color:var(--mist); }
-  .st { color:var(--mist); font-size:13px; }
-  .st.online { color:var(--grn); } .st.starting { color:var(--amb); }
-  #tick { margin-top:20px; display:flex; gap:34px; justify-content:center; flex-wrap:wrap; font-size:17px; min-height:28px; }
-  #tick b { font-weight:600; letter-spacing:.01em; } #tick .up { color:var(--grn); } #tick .dn { color:var(--red); } #tick .m { color:var(--mist); font-size:14px; align-self:center; }
-  #foot { margin:26px 0 0; text-align:center; color:var(--mist); font-size:13px; }
-  #foot2 { margin:6px 0 0; text-align:center; color:var(--amb); font-size:13px; min-height:20px; }
-  @media (prefers-reduced-motion: reduce) { .sweep i, .led.starting { animation:none; } }
+  #left { position:absolute; left:120px; top:392px; width:270px; }
+  .box { border:1px solid rgba(255,255,255,.3); border-radius:12px; padding:14px 18px; background:rgba(255,255,255,.03); } .box .k { color:var(--mist); font-size:14px; } .box .big { font-size:36px; font-weight:300; line-height:1.2; margin:6px 0 2px; font-stretch:semi-condensed; } .box .s { color:var(--mist); font-size:13px; }
+  #dir { margin-top:22px; color:var(--mist); font-size:13px; } .bar { height:16px; border-radius:8px; background:rgba(255,92,92,.75); margin-top:8px; overflow:hidden; } .bar i { display:block; height:100%; min-width:10px; background:var(--grn); border-radius:8px; transition:width .8s; }
+  .two { display:flex; justify-content:space-between; margin-top:14px; } .two b { display:block; font-size:14px; } .two .n { font-size:26px; font-weight:300; margin-top:4px; } .two small { color:var(--mist); font-size:12.5px; display:block; }
+  .g { color:var(--grn); } .r { color:var(--red); } .lines { margin-top:20px; font-size:13px; line-height:1.9; }
+  #tm { position:absolute; left:440px; top:392px; width:940px; height:372px; transition:opacity .6s; }
+  .tile { position:absolute; border-radius:6px; overflow:hidden; padding:6px 8px; transition:left .8s, top .8s, width .8s, height .8s, background-color .7s; box-shadow:inset 0 0 0 0 rgba(255,255,255,0); color:#fff; }
+  .tile .sy { font-weight:600; font-stretch:semi-condensed; line-height:1.05; } .tile .ch { font-weight:600; opacity:.9; } .tile .vo { opacity:.7; font-size:13px; }
+  .tile .rg { position:absolute; left:8px; right:8px; bottom:5px; height:3px; border-radius:2px; background:rgba(255,255,255,.18); } .tile .rg i { position:absolute; top:-1.5px; width:2px; height:6px; background:rgba(255,255,255,.85); }
+  .tile .dt { position:absolute; right:6px; top:6px; width:5px; height:5px; border-radius:50%; background:#fff; opacity:0; } .tile.up .dt { background:var(--grn); animation:blink .9s; } .tile.dn .dt { background:var(--red); animation:blink .9s; }
+  @keyframes blink { 0% { opacity:1; } 100% { opacity:0; } }
+  #tm.stale { opacity:.45; }
+  #wait { position:absolute; left:440px; top:392px; width:940px; height:372px; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--mist); font-size:15px; }
+  #wait .sw { width:240px; height:1px; background:var(--line); margin:14px auto 0; position:relative; } #wait .sw i { position:absolute; top:-2px; left:0; width:5px; height:5px; border-radius:50%; background:var(--or); animation:sw2 1.6s linear infinite; } @keyframes sw2 { to { left:235px; } }
+  #leg { position:absolute; left:440px; top:782px; width:940px; font-size:11.5px; color:var(--mist); } #leg .gr { width:300px; height:8px; border-radius:2px; background:linear-gradient(90deg,#ff5c5c,#22262d 50%,#3ddc97); margin-bottom:6px; } #leg .lb { width:300px; display:flex; justify-content:space-between; } #leg .nt { position:absolute; right:0; top:0; color:var(--amb); font-size:12.5px; text-align:right; }
+  #tick { position:absolute; left:0; right:0; top:826px; text-align:center; font-size:17px; } #tick span { margin:0 22px; } #tick b { font-weight:600; } #tick .m { color:var(--mist); font-size:14px; } #tick .up { color:var(--grn); font-weight:600; } #tick .dn { color:var(--red); font-weight:600; }
+  #svc { position:absolute; left:0; right:0; top:864px; text-align:center; font-size:12px; color:var(--mist); } #svc span { margin:0 12px; } #svc .led { margin-right:6px; }
+  #foot { position:absolute; left:0; right:0; top:890px; text-align:center; color:var(--mist); font-size:13px; }
+  @media (prefers-reduced-motion: reduce) { .sweep i, .led.starting, .led.restarting, #wait .sw i, .tile .dt { animation:none !important; } .tile { transition:none; } }
 </style></head>
-<body><main><div class="col">
-  <canvas id="logo"></canvas>
-  <div class="sweep"><i></i></div>
-  <p class="tag">Intelligence Engine OS</p>
-  <div id="log"></div>
-  <div id="svc"></div>
-  <div id="tick"></div>
-  <p id="foot">Real orders locked. 026 reads and reports. It never trades.</p>
-  <p id="foot2"></p>
-</div></main>
+<body><div id="stage">
+  <canvas id="logo"></canvas><div class="sweep"><i></i></div><div class="tag">Intelligence Engine OS</div>
+  <div class="t1">Market map</div><div class="t2" id="sub">Every tile is one coin. Size is its 24 h volume (compressed so small coins stay visible), colour is its 24 h price change.</div>
+  <div id="feed"><span class="led starting" id="fled"></span><span id="ftxt">Waiting for the market feed</span></div>
+  <div id="left"></div><div id="tm"></div><div id="wait"><div>Waiting for the first market data<div class="sw"><i></i></div></div></div>
+  <div id="leg"><div class="gr"></div><div class="lb"><span>-20%</span><span>0</span><span>+20% and more</span></div><div class="nt">Thin line at the bottom of a tile: where the price sits in its 24 h range.<br>Colour is price direction. It shows where volume sits, not who bought.</div></div>
+  <div id="tick"></div><div id="svc"></div><div id="foot">Real orders locked. 026 reads and reports. It never trades.</div>
+</div>
 <script>
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, Q = location.search;
-// ---- dot-matrix 026 mark (5x7 glyphs), dots assemble once, then breathe
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---- fit the 1500x950 stage into any window
+const stage = document.getElementById('stage'); const fit = () => { const s = Math.min(innerWidth / 1500, innerHeight / 950); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }; addEventListener('resize', fit); fit();
+// ---- dot-matrix 026 mark (v1): dots assemble once, then breathe
 const GL = { '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'], '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'] };
 const rows = []; for (let r = 0; r < 7; r++) rows.push(['0', '2', '6'].map(ch => GL[ch][r]).join('.'));
 const P = 26, CW = P * 17, CH = P * 7, cv = document.getElementById('logo'), ctx = cv.getContext('2d'), dpr = devicePixelRatio || 1;
 cv.width = CW * dpr; cv.height = CH * dpr; cv.style.width = CW + 'px'; cv.style.height = CH + 'px'; ctx.scale(dpr, dpr);
-const dots = []; rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') dots.push({ x: i * P + P / 2, y: j * P + P / 2, d: Math.random() * 1200, ph: Math.random() * 6.28 }); }));
+const dots = []; rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') dots.push({ x: i * P + P / 2, y: j * P + P / 2, d: Math.random() * 1100, ph: Math.random() * 6.28 }); }));
 const t0 = performance.now();
-function frame(now) {
-  const t = RM || Q.includes('demo=done') ? 99999 : now - t0; ctx.clearRect(0, 0, CW, CH);
-  dots.forEach(p => { const a = Math.min(1, Math.max(0, (t - p.d) / 520)); if (a <= 0) return;
-    const breathe = t > 2600 && !RM ? 0.88 + 0.12 * Math.sin(now / 800 + p.ph) : 1;
-    ctx.globalAlpha = a * breathe; ctx.fillStyle = '#FF6A2B'; ctx.beginPath(); ctx.arc(p.x, p.y, 10.6 * (0.4 + 0.6 * a), 0, 7); ctx.fill(); });
-  ctx.globalAlpha = 1; if (!RM) requestAnimationFrame(frame);
+(function frame(now) { const t = RM ? 99999 : now - t0; ctx.clearRect(0, 0, CW, CH);
+  dots.forEach(p => { const a = Math.min(1, Math.max(0, (t - p.d) / 500)); if (a <= 0) return; const br = t > 2600 && !RM ? 0.9 + 0.1 * Math.sin(now / 800 + p.ph) : 1; ctx.globalAlpha = a * br; ctx.fillStyle = '#FF6A2B'; ctx.beginPath(); ctx.arc(p.x, p.y, 10.6 * (0.4 + 0.6 * a), 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1; if (!RM) requestAnimationFrame(frame); })(t0);
+// ---- market map
+const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const heat = g => { const t = clamp(Math.abs(g) / 20, 0, 1), m = mix([34, 38, 45], g >= 0 ? [61, 220, 151] : [255, 92, 92], 0.25 + 0.75 * t); return 'rgb(' + m.join(',') + ')'; };
+const f2 = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), B = v => '$' + (v / 1e9).toFixed(2) + 'B', M = v => '$' + (v / 1e6).toFixed(1) + 'M', sg = g => (g > 0 ? '+' : '') + g.toFixed(1) + '%';
+function squarify(items, x, y, w, h) { const out = []; let rest = items.slice(), rx = x, ry = y, rw = w, rh = h;
+  const worst = (r, s) => { const sm = r.reduce((a, b) => a + b.a, 0), mx = Math.max(...r.map(v => v.a)), mn = Math.min(...r.map(v => v.a)); return Math.max(s * s * mx / (sm * sm), sm * sm / (s * s * mn)); };
+  while (rest.length) { const s = Math.min(rw, rh); let row = [rest[0]], i = 1; while (i < rest.length && worst(row.concat(rest[i]), s) <= worst(row, s)) { row.push(rest[i]); i++; } const sm = row.reduce((a, b) => a + b.a, 0);
+    if (rw >= rh) { const cw = sm / rh; let cy = ry; row.forEach(r => { const ch = r.a / cw; out.push(Object.assign({}, r, { x: rx, y: cy, w: cw, h: ch })); cy += ch; }); rx += cw; rw -= cw; }
+    else { const hh = sm / rw; let cx = rx; row.forEach(r => { const cw2 = r.a / hh; out.push(Object.assign({}, r, { x: cx, y: ry, w: cw2, h: hh })); cx += cw2; }); ry += hh; rh -= hh; } rest = rest.slice(row.length); } return out; }
+const tiles = {}, prev = {}; let lastCoins = null;
+function render(coins, overview) {
+  const C = coins.filter(c => c && c.v > 0 && isFinite(c.g)); if (!C.length) return; lastCoins = C; $('sub').textContent = C.length < 20 ? 'Loading the rest of the top 50. A005 fetches the full list a few seconds after it starts.' : 'Every tile is one coin. Size is its 24 h volume (compressed so small coins stay visible), colour is its 24 h price change.';
+  $('wait').style.display = 'none'; const W = 940, H = 372, tot = C.reduce((s, c) => s + Math.sqrt(c.v), 0);
+  const items = C.slice().sort((a, b) => b.v - a.v).map(c => Object.assign({}, c, { a: Math.sqrt(c.v) / tot * W * H }));
+  const seen = new Set();
+  squarify(items, 0, 0, W, H).forEach(t => { seen.add(t.s); let el = tiles[t.s]; if (!el) { el = tiles[t.s] = document.createElement('div'); el.className = 'tile'; el.innerHTML = '<div class="sy"></div><div class="ch"></div><div class="vo"></div><div class="rg"><i></i></div><div class="dt"></div>'; $('tm').appendChild(el); }
+    const w = t.w - 3, h = t.h - 3, big = Math.min(w, h); Object.assign(el.style, { left: t.x + 1.5 + 'px', top: t.y + 1.5 + 'px', width: w + 'px', height: h + 'px', backgroundColor: heat(t.g) });
+    const sy = el.children[0], ch = el.children[1], vo = el.children[2], rg = el.children[3], dt = el.children[4]; const show = w > 46 && h > 30; sy.style.display = ch.style.display = show ? '' : 'none';
+    sy.textContent = t.s; ch.textContent = sg(t.g); sy.style.fontSize = (big > 140 ? 28 : big > 90 ? 20 : 14) + 'px'; ch.style.fontSize = (big > 140 ? 18 : big > 90 ? 14 : 11.5) + 'px'; ch.style.marginTop = (big > 140 ? 4 : 2) + 'px';
+    vo.style.display = big > 140 ? '' : 'none'; vo.textContent = M(t.v); rg.style.display = h > 44 && isFinite(t.hi) && t.hi > t.lo ? '' : 'none'; if (rg.style.display === '') rg.firstChild.style.left = clamp((t.p - t.lo) / (t.hi - t.lo), 0, 1) * 100 + '%';
+    const pp = prev[t.s]; if (pp !== undefined && t.p !== pp) { el.classList.remove('up', 'dn'); void el.offsetWidth; el.classList.add(t.p > pp ? 'up' : 'dn'); } prev[t.s] = t.p; });
+  Object.keys(tiles).forEach(k => { if (!seen.has(k)) { tiles[k].remove(); delete tiles[k]; } });
+  // left summary
+  const TOT = C.reduce((s, c) => s + c.v, 0), R = C.filter(c => c.g > 0), F = C.filter(c => c.g <= 0), rv = R.reduce((s, c) => s + c.v, 0), fv = TOT - rv;
+  const vw = C.reduce((s, c) => s + c.g * c.v, 0) / TOT, med = C.map(c => c.g).sort((a, b) => a - b)[Math.floor(C.length / 2)], top = C.slice().sort((a, b) => b.g - a.g)[0], bot = C.slice().sort((a, b) => a.g - b.g)[0];
+  const o = overview && overview.up_1m != null && overview.up_1m + overview.down_1m > 0 ? '<div>Last minute: <b class="g">' + overview.up_1m + ' up</b>, <b class="r">' + overview.down_1m + ' down</b></div>' : '';
+  $('left').innerHTML = '<div class="box"><div class="k">Binance top 50 by volume</div><div class="big">' + B(TOT) + '</div><div class="s">traded in 24 h, ' + C.length + ' coins with data</div></div>'
+    + '<div id="dir">By price direction<div class="bar"><i style="width:' + (rv / TOT * 100).toFixed(1) + '%"></i></div></div>'
+    + '<div class="two"><div><b class="g">Rising</b><small>' + R.length + ' coins</small><div class="n">' + B(rv) + '</div><small>' + (rv / TOT * 100).toFixed(0) + '% of volume</small></div><div style="text-align:right"><b class="r">Falling</b><small>' + F.length + ' coins</small><div class="n">' + B(fv) + '</div><small>' + (fv / TOT * 100).toFixed(0) + '% of volume</small></div></div>'
+    + '<div class="lines"><div>Volume-weighted change <b>' + sg(vw) + '</b></div><div>Median coin <b>' + sg(med) + '</b></div>' + o + '<div class="g">Biggest riser ' + top.s + ' ' + sg(top.g) + '</div><div class="r">Biggest faller ' + bot.s + ' ' + sg(bot.g) + '</div></div>';
+  // bottom ticker: BTC and ETH from the same data
+  const q = s => C.find(c => c.s === s), tk = (s) => { const c = q(s); return c ? '<span><b>' + s + '/USDT</b>  ' + f2(c.p) + '  <span class="' + (c.g >= 0 ? 'up' : 'dn') + '">' + (c.g >= 0 ? '+' : '') + c.g.toFixed(2) + '%</span></span>' : ''; };
+  $('tick').dataset.html = tk('BTC') + tk('ETH'); paintTick();
 }
-requestAnimationFrame(frame);
-// ---- boot log (typed once)
-const LOG = ['Starting the fleet', 'Opening the Binance public market feeds', 'Loading the agents and their detectors', 'Order gate: locked'];
-const logEl = document.getElementById('log'), svcEl = document.getElementById('svc');
-const clock = () => new Date().toLocaleTimeString('en-GB');
-function addLine(text, cls, fast) { return new Promise(res => { const d = document.createElement('div'); d.innerHTML = '<span class="t">' + clock() + '</span><span class="' + (cls || '') + '"></span>'; logEl.appendChild(d); const s = d.lastChild;
-  if (RM || fast) { s.textContent = text; return res(); } let i = 0; (function k() { s.textContent = text.slice(0, ++i); i < text.length ? setTimeout(k, 16) : setTimeout(res, 260); })(); }); }
-const SV = [['T01', 'Paper trading engine'], ['A005', 'Market data feed'], ['A013', 'Arbitrage recorder'], ['supervisor', 'Listings, news, DeFi and on-chain jobs']];
-const state = {}; SV.forEach(s => state[s[0]] = 'starting');
-function drawSvc() { svcEl.innerHTML = SV.map(s => '<div class="row"><span class="led ' + state[s[0]] + '"></span><span class="nm">' + (s[0] === 'supervisor' ? 'Supervisor' : s[0]) + '</span><span class="ds">' + s[1] + '</span><span class="st ' + state[s[0]] + '">' + (state[s[0]] === 'online' ? 'online' : 'starting') + '</span></div>').join(''); }
-drawSvc();
-const f2 = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-function ticker(t) { if (!t) return; const bit = (name, o) => o ? '<span><b>' + name + '</b>  ' + f2(o.price) + '  <span class="' + (o.chg >= 0 ? 'up' : 'dn') + '">' + (o.chg >= 0 ? '+' : '') + Number(o.chg).toFixed(2) + '%</span></span>' : '';
-  const fresh = t.ageMs != null && t.ageMs < 30000; document.getElementById('tick').innerHTML = bit('BTC/USDT', t.btc) + bit('ETH/USDT', t.eth) + (t.ageMs != null ? '<span class="m">' + (fresh ? 'feed ' + (t.ageMs / 1000).toFixed(1) + ' s' : 'feed is ' + (t.ageMs > 3600e3 ? (t.ageMs / 86400e3).toFixed(1) + ' d' : Math.round(t.ageMs / 1000) + ' s') + ' old') + '</span>' : ''); }
-window.boot = { update(o) { if (o.services) { Object.assign(state, o.services); drawSvc(); const all = SV.every(s => state[s[0]] === 'online'); document.getElementById('foot2').textContent = all ? 'Fleet online. The trading console is not built yet. Data is flowing to F:\\026\\data.' : ''; } if (o.ticker) ticker(o.ticker); } };
-(async () => { const fast = Q.includes('demo=done'); for (const l of LOG) await addLine(l, l.startsWith('Order') ? 'ok' : '', fast); svcEl.classList.add('show');
-  if (fast) { window.boot.update({ services: { T01: 'online', A005: 'online', A013: 'online', supervisor: 'online' }, ticker: { btc: { price: 46305.45, chg: 0.74 }, eth: { price: 1489.88, chg: 1.44 }, ageMs: 200 } }); } })();
+let feedAge = null; function paintTick() { const h = $('tick').dataset.html || ''; const fresh = feedAge != null && feedAge < 30000; $('tick').innerHTML = h + (feedAge != null ? '<span class="m" style="' + (fresh ? '' : 'color:var(--amb)') + '">' + (fresh ? 'feed ' + (feedAge / 1000).toFixed(1) + ' s' : 'feed is ' + (feedAge > 3600e3 ? (feedAge / 86400e3).toFixed(1) + ' d' : Math.round(feedAge / 1000) + ' s') + ' old') + '</span>' : ''); }
+const SV = [['T01', 'T01'], ['A005', 'A005'], ['A013', 'A013'], ['supervisor', 'Supervisor']]; const sstate = {};
+function paintSvc() { $('svc').innerHTML = SV.map(s => '<span><i class="led ' + (sstate[s[0]] || 'starting') + '"></i>' + s[1] + (sstate[s[0]] === 'restarting' ? ' restarting' : '') + '</span>').join(''); } paintSvc();
+window.boot = { update(o) {
+  if (o.services) { Object.assign(sstate, o.services); paintSvc(); }
+  if (o.feed) { feedAge = o.feed.ageMs; const fresh = feedAge != null && feedAge < 30000; $('fled').className = 'led ' + (fresh ? 'online' : 'restarting'); 
+    $('ftxt').textContent = o.feed.err ? 'Market feed unreadable: ' + o.feed.err : fresh ? 'Binance feed live, ' + (feedAge / 1000).toFixed(1) + ' s old' : 'Feed stopped ' + (feedAge > 3600e3 ? (feedAge / 86400e3).toFixed(1) + ' days' : Math.round(feedAge / 1000) + ' s') + ' ago, showing the last snapshot'; $('ftxt').style.color = fresh ? '' : 'var(--amb)'; paintTick(); }
+  if (o.coins && o.coins.length) render(o.coins, o.overview); $('tm').classList.toggle('stale', feedAge != null && feedAge >= 30000 && Object.keys(tiles).length > 0); return 'ok'; } };
+addEventListener('message', e => { if (e.data && e.data.boot) window.boot.update(e.data.boot); });
+addEventListener('error', e => console.error('boot.html error: ' + e.message));
 </script></body></html>
