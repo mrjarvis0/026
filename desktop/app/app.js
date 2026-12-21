@@ -5,6 +5,7 @@ import { getPref, setPref } from "./lib/prefs.js";
 import { placeholder } from "./screens/placeholder.js";
 import { EventsScreen } from "./screens/events.js";
 import { MarketScreen } from "./screens/market.js";
+import { JournalScreen } from "./screens/journal.js";
 import { AgentsScreen } from "./screens/agents.js";
 
 export const ROUTES = [["home", "Home"], ["market", "Market"], ["events", "Events"], ["journal", "Journal"], ["agents", "Agents"]];
@@ -13,7 +14,7 @@ const SCREENS = {
   home: placeholder("Home", "needs the top-200 flow, stablecoin and top-trader feeds, which do not exist yet."),
   market: MarketScreen,
   events: EventsScreen,
-  journal: placeholder("Journal", "this screen is not built yet."),
+  journal: JournalScreen,
   agents: AgentsScreen,
 };
 

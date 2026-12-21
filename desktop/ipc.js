@@ -27,7 +27,7 @@ function makeFeedReader(file, { read = fs.readFileSync, wait = sleep, validate =
 // run answers {ok:false, error} together with the last good copy, so one broken panel never blanks the screen.
 function makeSnapshotRunner({ python = "python", cwd, timeoutMs = 45000, ttlMs = 15000, exec = require("child_process").execFile, now = Date.now }) {
   const cache = {}, running = {};
-  return function run(name, args) {
+  const run = function run(name, args) {
     const key = args ? name + JSON.stringify(args) : name;
     const c = cache[key];
     if (c && c.ok && now() - c.fetchedAt < ttlMs) return Promise.resolve(c);
@@ -47,6 +47,26 @@ function makeSnapshotRunner({ python = "python", cwd, timeoutMs = 45000, ttlMs =
       });
     }));
   };
+  run.clear = (name) => { for (const k of Object.keys(cache)) if (k === name || k.startsWith(name + "{")) delete cache[k]; }; // after a write, the next read is fresh
+  return run;
+}
+
+// The only thing the page may send to the journal. Python validates again; this keeps stray keys and objects out of the command line.
+const TRADE_KEYS = ["coin", "market", "style", "side", "entry", "size", "stop", "target", "signal", "why"];
+const cleanTrade = (t) => { const o = {}; if (t && typeof t === "object") for (const k of TRADE_KEYS) { const v = t[k]; if (typeof v === "string" || typeof v === "number" || v === null) o[k] = v; } return o; };
+
+// Saves one trade through Python (no shell: the JSON is a single argument). Resolves {ok, id} or {ok:false, error} with the reason in plain words.
+function makeJournalWriter({ python = "python", cwd, timeoutMs = 15000, exec = require("child_process").execFile }) {
+  return (trade) => new Promise((resolve) => {
+    exec(python, ["-m", "snapshot", "journal-add", JSON.stringify(cleanTrade(trade))], { cwd, timeout: timeoutMs, windowsHide: true }, (err, stdout) => {
+      try {
+        if (err) throw new Error(err.killed ? "saving took too long" : err.message.split("\n")[0]);
+        const j = JSON.parse(stdout);
+        if (j.error) throw new Error(j.error.replace(/^ValueError: /, ""));
+        resolve({ ok: true, id: j.id });
+      } catch (e) { resolve({ ok: false, error: e.message }); }
+    });
+  });
 }
 
 // A path the page asks to reveal must resolve inside the repository; anything else (.., absolute paths, other drives) is refused.
@@ -70,11 +90,11 @@ function makePrefs(file) {
   };
 }
 
-const SNAPSHOTS = ["agents", "events"]; // grows with each screen
+const SNAPSHOTS = ["agents", "events", "journal"]; // grows with each screen
 // The page may only ask for these arguments; anything else is dropped before it reaches Python.
 const cleanArgs = (name, a) => (name === "events" && a ? { windowH: [24, 168, 720].includes(a.windowH) ? a.windowH : 24, includeUs: a.includeUs === true } : undefined);
 
-function register(ipcMain, { ROOT, prefsFile, shell, feedReader = makeFeedReader(path.join(ROOT, "data", "market", "live.json")), snapshots = makeSnapshotRunner({ cwd: __dirname }) }) {
+function register(ipcMain, { ROOT, prefsFile, shell, feedReader = makeFeedReader(path.join(ROOT, "data", "market", "live.json")), snapshots = makeSnapshotRunner({ cwd: __dirname }), journalWriter = makeJournalWriter({ cwd: __dirname }) }) {
   const prefs = makePrefs(prefsFile);
   ipcMain.handle("data:get", async (_e, name, args) => {
     if (name === "feed") return feedReader();
@@ -84,8 +104,9 @@ function register(ipcMain, { ROOT, prefsFile, shell, feedReader = makeFeedReader
   ipcMain.handle("open:reveal", (_e, rel) => { const p = insideRoot(ROOT, rel); if (!p || !shell) return false; shell.showItemInFolder(p); return true; });
   ipcMain.handle("klines:get", async (_e, symbol, tf) => { try { return { ok: true, data: await marketData.getKlines(ROOT, String(symbol), String(tf)) }; } catch (e) { return { ok: false, error: e.message }; } });
   ipcMain.handle("coin:select", (_e, symbol) => { try { return marketData.selectCoin(ROOT, String(symbol)); } catch (e) { return { ok: false, note: e.message }; } });
+  ipcMain.handle("journal:add", async (_e, trade) => { const r = await journalWriter(trade); if (r.ok && snapshots.clear) snapshots.clear("journal"); return r; });
   ipcMain.handle("prefs:get", (_e, key) => prefs.get(String(key)));
   ipcMain.handle("prefs:set", (_e, key, value) => { prefs.set(String(key), value); return true; });
 }
 
-module.exports = { makeFeedReader, makeSnapshotRunner, makePrefs, cleanArgs, insideRoot, register };
+module.exports = { makeFeedReader, makeSnapshotRunner, makePrefs, makeJournalWriter, cleanTrade, cleanArgs, insideRoot, register };

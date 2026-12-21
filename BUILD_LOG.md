@@ -5200,3 +5200,13 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Open questions for the operator: none new.
 - Next session starts: plan chunk 5 (Journal).
 
+
+## 2026-12-21 (night) - Journal screen, chunk 5 (BUILD-NEW desktop/snapshot/journal.py, bench.py, desktop/app/screens/journal.js; REFACTOR desktop/ipc.js, preload.js, snapshot/__main__.py)
+- Goal: continue the whole design in order (operator: build it all, one by one, carefully, without waiting for him).
+- Built: journal store with validation (10 pytest cases incl. a regression for a blank "what made you look"), benchmark reader (7 pytest cases), `journal:add` bridge with a field whitelist, the screen (top strip, empty state or list, add-trade form, T01/T03 benchmarks, 30-dot slot).
+- Verified: 45 node tests and 66 snapshot pytest pass; real `python -m snapshot journal` on the real stores (T01 spot -$31.97 on 27 closed, futures -$34.55 on 39 closed, always-hold BTC -3.0% since 7 Dec); headless Edge pictures empty at 1600 px and with two harness-only sample trades at 1366 px; real Electron smoke rendered the Journal route through preload -> ipc -> Python; save and read round trip through the CLI in a throwaway copy of the repo. I did NOT save a test trade into the real journal.
+- Found: the mockup's numbers were from an earlier moment (futures 18 closed); the screen shows today's. A real warning appears today: stop-loss ended 6 of the latest 9 futures trades. The scoreboard says spot n=23 while `trades.db` has 27 closed spot trades (the scoreboard counts differently); both are shown with their own source.
+- Self-critique. FRAGILE: `journal-add` shells out to Python per save (about 1 s on this laptop); verdict text is copied from the scoreboard, not recomputed. ASSUMED: T01 side `buy` = long and `sell` = short in `paper_futures`; $1,000 stake per T03 coin. UNTESTED: a real click on Save in a real window (the write path is covered by the ipc test with a fake runner, the Python tests and the CLI round trip), narrow windows.
+- Open questions for the operator: should trades be editable or deletable after saving (today they are append-only, which also keeps the later comparison honest)?
+- Next session starts: plan chunk 6 (Home with dashed slots).
+

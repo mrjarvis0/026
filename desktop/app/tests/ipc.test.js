@@ -107,3 +107,34 @@ test("reveal: only paths inside the repository are allowed (no .., no absolute p
   assert.equal(ipc.insideRoot(root, ""), null);
   assert.equal(ipc.insideRoot(root, 5), null);
 });
+
+test("journal: only the form's own fields, as strings or numbers, reach the command line", () => {
+  const t = ipc.cleanTrade({ coin: "ETH/USDT", entry: 5, why: "x", evil: "y", stop: { a: 1 }, size: undefined, target: null });
+  assert.deepEqual(t, { coin: "ETH/USDT", entry: 5, why: "x", target: null });
+  assert.deepEqual(ipc.cleanTrade(null), {});
+});
+
+test("journal writer: passes one JSON argument, returns the id, and shows Python's reason without the class name", async () => {
+  const calls = [];
+  const exec = (cmd, args, opts, cb) => { calls.push(args); setImmediate(() => cb(null, calls.length === 1 ? '{"id": 7}' : '{"error": "ValueError: signal (what made you look) is required"}')); };
+  const w = ipc.makeJournalWriter({ cwd: ".", exec });
+  assert.deepEqual(await w({ coin: "ETH/USDT", junk: 1 }), { ok: true, id: 7 });
+  assert.deepEqual(calls[0], ["-m", "snapshot", "journal-add", '{"coin":"ETH/USDT"}']);
+  assert.deepEqual(await w({}), { ok: false, error: "signal (what made you look) is required" });
+});
+
+test("journal writer: a killed process says it took too long", async () => {
+  const exec = (cmd, args, opts, cb) => setImmediate(() => cb(Object.assign(new Error("x"), { killed: true }), ""));
+  assert.deepEqual(await ipc.makeJournalWriter({ cwd: ".", exec })({}), { ok: false, error: "saving took too long" });
+});
+
+test("snapshot runner: clear() makes the next read run Python again", async () => {
+  let n = 0;
+  const exec = (cmd, args, opts, cb) => { n++; setImmediate(() => cb(null, "{}")); };
+  const run = ipc.makeSnapshotRunner({ cwd: ".", exec });
+  await run("journal"); await run("journal");
+  assert.equal(n, 1);
+  run.clear("journal");
+  await run("journal");
+  assert.equal(n, 2);
+});

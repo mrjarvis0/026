@@ -5,5 +5,6 @@ contextBridge.exposeInMainWorld("api", {
   reveal: (relPath) => ipcRenderer.invoke("open:reveal", relPath), // shows a file inside the repo in Explorer
   klines: (symbol, tf) => ipcRenderer.invoke("klines:get", symbol, tf), // public Binance candles, main process fetches
   selectCoin: (symbol) => ipcRenderer.invoke("coin:select", symbol), // asks A005 to stream this coin in full (not an order)
+  journalAdd: (trade) => ipcRenderer.invoke("journal:add", trade), // records a trade the operator did himself; never an order
   prefs: { get: (key) => ipcRenderer.invoke("prefs:get", key), set: (key, value) => ipcRenderer.invoke("prefs:set", key, value) },
 });

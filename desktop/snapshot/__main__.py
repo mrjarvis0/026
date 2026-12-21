@@ -17,6 +17,14 @@ def main(argv: list[str]) -> int:
             from . import events
             args = json.loads(argv[2]) if len(argv) > 2 else {}
             out = events.snapshot(ROOT, time.time(), window_h=int(args.get("windowH", 24)), include_us=bool(args.get("includeUs")))
+        elif name == "journal":
+            from . import bench, journal
+            now = time.time()
+            mine = journal.rows(ROOT)
+            out = {"asOf": now, "mine": mine, "bench": bench.snapshot(ROOT, now)}
+        elif name == "journal-add":
+            from . import journal
+            out = {"id": journal.add(ROOT, json.loads(argv[2]))}  # ValueError text goes to the form as is
         else:
             out = {"error": f"unknown snapshot {name!r}"}
     except Exception as exc:  # noqa: BLE001 - the caller needs a message, never a traceback
