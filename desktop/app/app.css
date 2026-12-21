@@ -1,0 +1,37 @@
+:root { --ink:#f4f4f2; --mist:#8a8d93; --line:rgba(255,255,255,.10); --buy:#3ddc97; --sell:#ff5c5c; --amb:#ffb020; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--ink); font: 400 15px/1.4 Bahnschrift, "Segoe UI", sans-serif; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.mist { color: var(--mist); } .amber { color: var(--amb); } .buy { color: var(--buy); } .sell { color: var(--sell); }
+
+.bar { display: flex; align-items: center; gap: 38px; padding: 20px 40px 14px; border-bottom: 1px solid var(--line); }
+.logo { display: block; color: var(--ink); line-height: 0; }
+nav { display: flex; gap: 38px; }
+nav a { display: flex; align-items: center; gap: 10px; color: var(--mist); padding-bottom: 6px; border-bottom: 2px dotted transparent; font-size: 15px; }
+nav a.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+nav a:hover { color: var(--ink); }
+.strip { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--mist); font-size: 14px; }
+.strip.live { color: var(--buy); } .strip.live span { color: var(--mist); }
+.strip.stale { color: var(--amb); } .strip.none { color: var(--mist); }
+.strip.stale span { color: var(--amb); }
+.locked { display: flex; align-items: center; gap: 10px; color: var(--amb); font-size: 14px; }
+
+.screen { padding: 26px 40px; }
+.screen h1 { margin: 0 0 14px; font-size: 22px; font-weight: 600; }
+
+/* the five states */
+.slot { border: 1px dashed var(--mist); border-radius: 8px; padding: 18px 20px; color: var(--mist); max-width: 640px; }
+.slot.err { border-style: solid; border-color: var(--amb); color: var(--ink); }
+.stale > .amber { display: inline-block; margin-right: 8px; }
+.loading { display: flex; gap: 7px; padding: 10px 0; }
+.loading i { width: 6px; height: 6px; border-radius: 50%; background: var(--mist); opacity: .35; animation: sweep 1s steps(8) infinite; animation-delay: calc(var(--n) * .12s); }
+.loading i:nth-child(1) { --n: 0 } .loading i:nth-child(2) { --n: 1 } .loading i:nth-child(3) { --n: 2 }
+.loading i:nth-child(4) { --n: 3 } .loading i:nth-child(5) { --n: 4 } .loading i:nth-child(6) { --n: 5 }
+
+@keyframes sweep { 0%, 60%, 100% { opacity: .35 } 30% { opacity: 1; background: var(--ink) } }
+@keyframes beat { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+.wave.live circle { animation: beat 1.2s steps(6) infinite; animation-delay: calc(var(--i) * .12s); }
+body.paused *, body.paused *::before, body.paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@media (max-width: 1500px) { .bar { gap: 26px; padding: 16px 28px 12px; } nav { gap: 26px; } .screen { padding: 22px 28px; } }

@@ -2,11 +2,11 @@
   "name": "026-desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "Desktop shell for 026: starts supervisor + T01 + dashboard, shows the dashboard in a window.",
+  "description": "Desktop shell for 026: starts the fleet services, shows the boot screen, then the app.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "npm --prefix ../dashboard/frontend run build",
+    "test": "node --test app/tests/*.test.js",
     "smoke": "set SMOKE=1&& electron ."
   },
   "devDependencies": {

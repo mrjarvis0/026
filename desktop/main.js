@@ -1,20 +1,20 @@
-// 026 desktop shell: start supervisor + T01 + dashboard (hidden), show the dashboard in a window.
+// 026 desktop shell: start supervisor + T01 + A005 + A013, show the boot screen, then the app (desktop/app/index.html).
 // Close = hide to tray (fleet keeps running). Tray > Quit stops everything we started.
-const { app, BrowserWindow, Tray, Menu, nativeImage } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain } = require("electron");
 const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
-const http = require("http");
 const net = require("net");
 const path = require("path");
 const { restartDelayMs } = require("./restart-policy");
+const ipc = require("./ipc");
 
 const ROOT = path.resolve(__dirname, "..");
-const FRONT = path.join(ROOT, "dashboard", "frontend");
-const URL = "http://127.0.0.1:3000";
 const ICON = path.join(__dirname, "icon.png");
 try { const lp = path.join(__dirname, "desktop.log"); if (fs.statSync(lp).size > 2 * 1024 * 1024) fs.renameSync(lp, lp + ".old"); } catch {} // keep one old copy, start a fresh log
 const LOG = fs.openSync(path.join(__dirname, "desktop.log"), "a");
 const SMOKE = !!process.env.SMOKE;
+const AUTO_APP = !process.env.BOOT_SHOT; // BOOT_SHOT photographs the boot page, so it must not hand over
+if (process.env.USER_DATA_DIR) app.setPath("userData", process.env.USER_DATA_DIR); // tests: a private profile, so a running 026 does not block them
 
 // [name, port to probe (null = supervisor guards itself with a lock), cmd, args, cwd]
 const SERVICES = [
@@ -23,14 +23,14 @@ const SERVICES = [
     path.join(ROOT, "agents", "T01_Smart_Binance_Intelligence")],
   ["A013", null, "python", ["-m", "agents.A013_Arbitrage_Detection_Intelligence.cli", "run"], ROOT], // refuses a 2nd instance ("already running", exit 0)
   ["A005", null, "python", ["-m", "agents.A005_Market_Data_Intelligence.cli", "run"], ROOT], // refuses a 2nd instance ("already running", exit 0)
-  ["dashboard", 3000, "node", [path.join(FRONT, "node_modules", "next", "dist", "bin", "next"), "start", "-H", "127.0.0.1", "-p", "3000"], FRONT],
 ];
 
 const started = []; // pids we own; anything already running (e.g. via start-026.vbs) is left alone
 const crashes = {}; // consecutive quick deaths per service, for the restart back-off
 const pidByName = {}; // service name -> pid, for the boot screen
 const svcState = {}; // name -> "up" | "down" (a service we started died and is waiting to restart)
-let win, tray, quitting = false;
+let win, tray, quitting = false, inApp = false;
+const bootAt = Date.now();
 
 const listening = (port) => new Promise((ok) => {
   const s = net.connect(port, "127.0.0.1");
@@ -39,17 +39,14 @@ const listening = (port) => new Promise((ok) => {
 });
 
 let bootReady = false;
-const bootRun = (js) => { if (bootReady && win && !win.isDestroyed()) win.webContents.executeJavaScript(js).then((r) => { if (!bootRun.logged) { bootRun.logged = true; fs.writeSync(LOG, "[boot] first push to the page: " + r + "\n"); } }).catch((e) => fs.writeSync(LOG, "[boot] push failed: " + e.message + "\n")); };
+const bootRun = (js) => { if (!inApp && bootReady && win && !win.isDestroyed()) win.webContents.executeJavaScript(js).then((r) => { if (!bootRun.logged) { bootRun.logged = true; fs.writeSync(LOG, "[boot] first push to the page: " + r + "\n"); } }).catch((e) => fs.writeSync(LOG, "[boot] push failed: " + e.message + "\n")); };
 // Real status for the boot screen: each LED turns green only when the thing is really up (port answering, feed fresh, process alive).
 const bootErrs = new Set(); const bootErr = (kind, msg) => { if (!bootErrs.has(kind)) { bootErrs.add(kind); fs.writeSync(LOG, "[boot] " + kind + ": " + msg + "\n"); } };
-let lastFeed = null;
-async function readFeed() { // A005 replaces live.json while we read: retry once, then keep the last good copy
-  const f = path.join(ROOT, "data", "market", "live.json");
-  for (let i = 0; i < 2; i++) { try { const j = JSON.parse(fs.readFileSync(f, "utf8")); if (j && j.light) { lastFeed = j; return { feed: j }; } throw new Error("no light section"); } catch (e) { if (i === 0) await new Promise((r) => setTimeout(r, 150)); else { bootErr("live.json unreadable", e.message); return { feed: lastFeed, err: e.message }; } } }
-}
+const readFeed = ipc.makeFeedReader(path.join(ROOT, "data", "market", "live.json"), { validate: (j) => !!j.light });
 async function bootStatus() {
   const ageOf = (f) => { try { return Date.now() - fs.statSync(f).mtimeMs; } catch { return Infinity; } };
-  const { feed, err } = await readFeed(); let ageMs = null;
+  const r = await readFeed(); const feed = r.data, err = r.ok ? null : r.error; let ageMs = null;
+  if (err) bootErr("live.json unreadable", err);
   if (feed) { ageMs = Date.now() - Date.parse(feed.as_of); if (!isFinite(ageMs)) ageMs = null; }
   const alive = (n) => !!pidByName[n] && started.includes(pidByName[n]);
   const st = (n, ok) => (svcState[n] === "down" ? "restarting" : ok ? "online" : "starting");
@@ -61,6 +58,7 @@ async function bootStatus() {
   };
   if (!bootStatus.logged) { bootStatus.logged = true; fs.writeSync(LOG, "[boot] first status " + JSON.stringify(services) + " feed age ms " + ageMs + "\n"); }
   const coins = feed && feed.light ? Object.entries(feed.light).filter(([, v]) => v && isFinite(v.change_24h_pct) && v.quote_volume_24h > 0).map(([s, v]) => ({ s: s.split("/")[0], p: v.price, g: v.change_24h_pct, g1: v.change_1m_pct, v: v.quote_volume_24h, hi: v.high_24h, lo: v.low_24h })) : [];
+  if (AUTO_APP && !inApp && Object.values(services).every((v) => v === "online") && Date.now() - bootAt > 4000) showApp(); // everything is up: show the app
   bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, feed: { ageMs, err: err || null }, coins, overview: feed && feed.overview ? { up_1m: feed.overview.up_1m, down_1m: feed.overview.down_1m } : null }) + "), 'ok') : 'page has no boot api')");
 }
 
@@ -84,7 +82,6 @@ async function startServices(names) {
       setTimeout(async () => {
         if (quitting) return;
         await startServices([name]);
-        if (name === "dashboard" && (await waitForDashboard())) win.loadURL(URL); // the window was left on an error page
       }, wait);
     });
   }
@@ -94,31 +91,49 @@ const stopServices = () => started.splice(0).forEach((pid) => {
   try { execFileSync("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore" }); } catch {}
 });
 
-const dashboardUp = () => new Promise((ok) =>
-  http.get(URL, (r) => { r.resume(); ok(r.statusCode < 500); }).on("error", () => ok(false)));
+const winSize = () => { const m = /^(\d+)x(\d+)$/.exec(process.env.APP_SIZE || ""); return m ? { width: +m[1], height: +m[2], useContentSize: true } : { width: 1500, height: 950 }; }; // APP_SIZE=1366x768 for layout checks
 
-async function waitForDashboard(ms = 90000) {
-  for (let t = 0; t < ms; t += 500) {
-    if (await dashboardUp()) return true;
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  return false;
+// Boot page -> app. Called when every service LED is green (after 4 s), after 25 s, or on any key press.
+function showApp() {
+  if (inApp || !win || win.isDestroyed()) return;
+  inApp = true; bootReady = false;
+  fs.writeSync(LOG, "[app] showing the app\n");
+  win.loadFile(path.join(__dirname, "app", "index.html"), process.env.APP_ROUTE ? { hash: "/" + process.env.APP_ROUTE } : undefined);
 }
-
-const page = (msg) => "data:text/html;charset=utf-8," + encodeURIComponent(
-  `<body style="background:#06070a;color:#a6e1ff;font:16px Consolas,monospace;display:grid;place-items:center;height:100vh;margin:0"><div>${msg}</div></body>`);
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1500, height: 950, title: "026", icon: ICON, backgroundColor: "#06070a",
+    ...winSize(), title: "026", icon: ICON, backgroundColor: "#000000",
     autoHideMenuBar: true, show: !SMOKE,
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   win.on("close", (e) => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  win.webContents.on("did-finish-load", () => { bootReady = true; fs.writeSync(LOG, "[boot] page loaded\n");
+  win.webContents.on("before-input-event", (_e, input) => { if (AUTO_APP && input.type === "keyDown") showApp(); });
+  win.webContents.on("did-finish-load", () => {
+    if (inApp) return appLoaded();
+    bootReady = true; fs.writeSync(LOG, "[boot] page loaded\n");
     if (process.env.BOOT_SHOT && !createWindow.shot) { createWindow.shot = true; setTimeout(() => win.webContents.capturePage().then((img) => { fs.writeFileSync(process.env.BOOT_SHOT, img.toPNG()); fs.writeSync(LOG, "[boot] screenshot saved\n"); }).catch((e) => fs.writeSync(LOG, "[boot] screenshot failed: " + e.message + "\n")), 35000); } });
   win.webContents.on("console-message", (...a) => { const e = a[0] && a[0].message !== undefined ? a[0] : { level: a[1], message: a[2] }; if (e.level === "error" || e.level === "warning" || e.level >= 2) fs.writeSync(LOG, "[boot] page " + e.level + ": " + e.message + "\n"); });
   win.webContents.on("did-fail-load", (e, code, desc) => fs.writeSync(LOG, `[boot] page failed to load: ${desc}\n`));
   win.loadFile(path.join(__dirname, "boot.html"));
+}
+
+// The app page finished loading: SMOKE checks the bar rendered; APP_SHOT=<png> photographs the real window.
+function appLoaded() {
+  fs.writeSync(LOG, "[app] page loaded\n");
+  setTimeout(async () => {
+    try {
+      const strip = await win.webContents.executeJavaScript("document.querySelectorAll('nav a').length === 5 ? document.querySelector('.strip span').textContent : null");
+      const ok = strip !== null && !/^(checking|feed unreadable)/.test(strip); // the bar rendered AND the feed came through the bridge
+      if (SMOKE) { console.log(ok ? "SMOKE OK: " + strip : "SMOKE FAIL: " + strip); app.exit(ok ? 0 : 1); return; }
+      if (process.env.APP_SHOT) { // the compositor may not have a frame yet ("UnknownVizError"): try again a few times
+        for (let i = 0; i < 6; i++) {
+          try { fs.writeFileSync(process.env.APP_SHOT, (await win.webContents.capturePage()).toPNG()); fs.writeSync(LOG, "[app] screenshot saved\n"); break; }
+          catch (e) { if (i === 5) throw e; await new Promise((r) => setTimeout(r, 2000)); }
+        }
+      }
+    } catch (e) { fs.writeSync(LOG, "[app] check failed: " + e.message + "\n"); if (SMOKE) app.exit(1); }
+  }, 3500);
 }
 
 function createTray() {
@@ -126,7 +141,7 @@ function createTray() {
   tray.setToolTip("026");
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open 026", click: () => { win.show(); win.focus(); } },
-    { label: "Quit (stops supervisor, T01, A005, A013, dashboard)", click: () => { quitting = true; app.quit(); } },
+    { label: "Quit (stops supervisor, T01, A005, A013)", click: () => { quitting = true; app.quit(); } },
   ]));
   tray.on("click", () => { win.show(); win.focus(); });
 }
@@ -139,27 +154,14 @@ app.on("window-all-closed", () => {}); // stay alive in the tray
 
 app.whenReady().then(async () => {
   if (!gotLock) return;
+  ipc.register(ipcMain, { ROOT, prefsFile: path.join(app.getPath("userData"), "prefs.json") });
   createWindow();
   createTray();
-  if (!fs.existsSync(path.join(FRONT, ".next", "BUILD_ID"))) {
-    // The old dashboard was removed (2026-12-16) and the new app is not built yet. The fleet must still run: start the data services and show a status page.
-    if (SMOKE) { win.loadURL(page("Dashboard not built.")); app.exit(1); return; }
-    bootStatus(); setInterval(bootStatus, 2000); // the window already shows boot.html
-    await startServices(["T01", "A005", "A013"]);
-    await startServices(["supervisor"]);
-    return;
-  }
-  // T01 first: it auto-starts its bot, so signals flow before the dashboard is even up; A005 right after it (T01 falls back to REST until the live feed is fresh). The dashboard follows at once;
-  // only the heavy supervisor jobs wait for the window so the (slow, 5400 rpm) disk is not fought over.
-  await startServices(["T01", "A005", "A013", "dashboard"]);
-  const up = await waitForDashboard();
-  if (!up) win.loadURL(page("Dashboard did not start in 90 s.<br>See F:\\026\\desktop\\desktop.log"));
-  else await win.loadURL(URL);
+  if (SMOKE || process.env.APP_SHOT) { showApp(); return; } // UI checks: no services, straight to the app
+  if (AUTO_APP) setTimeout(showApp, 25000); // never leave the boot page for good
+  bootStatus(); setInterval(bootStatus, 2000); // the window already shows boot.html
+  // T01 first: it auto-starts its bot, so signals flow early; A005 right after it (T01 falls back to REST until the live feed is fresh).
+  // Only the heavy supervisor jobs wait, so the (slow, 5400 rpm) disk is not fought over.
+  await startServices(["T01", "A005", "A013"]);
   await startServices(["supervisor"]);
-  if (SMOKE) {
-    await new Promise((r) => setTimeout(r, 5000)); // let the late services spawn so the quit-cleanup is exercised
-    console.log(up ? "SMOKE OK" : "SMOKE FAIL");
-    app.quit();
-    process.exitCode = up ? 0 : 1;
-  }
 });
