@@ -17,6 +17,9 @@ def main(argv: list[str]) -> int:
             from . import events
             args = json.loads(argv[2]) if len(argv) > 2 else {}
             out = events.snapshot(ROOT, time.time(), window_h=int(args.get("windowH", 24)), include_us=bool(args.get("includeUs")))
+        elif name == "home":
+            from . import home
+            out = home.snapshot(ROOT, time.time())
         elif name == "journal":
             from . import bench, journal
             now = time.time()

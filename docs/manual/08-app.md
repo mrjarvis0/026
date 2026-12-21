@@ -35,3 +35,13 @@ Checks: `SMOKE=1 SMOKE_SELECTOR=".apanel" APP_ROUTE=agents electron .` (exit 0 =
 - "You versus the signal": a dashed slot with 30 dots (one per logged trade). Nothing is compared before 30 trades, and even at 30 it says the comparison is not built, because the signal outcomes are not graded yet.
 - Known gaps: the signal chips "Home: top 3 buying/selling" are labels only (Home feeds do not exist yet); no edit or delete of a saved trade; the T03 "since" date is the first diary entry, not read from the tracker's own start.
 
+## Home screen (chunk 6, 2026-12-21)
+- Shown from what exists: the headline strip (market breadth from A005's `overview`, buyers' share of taker volume for the coins A005 streams in full), leverage (open interest and funding of coins that have it), stablecoin pegs (A003 `peg`, newest reading per asset, median across venues; supply itself is "not measured"), whale exchange flow (A001 `exchange_flow_hourly`, last 24 h net in ETH, always labelled "not validated" and "incomplete"), and 24 h movers (A005 `light`, price change only). Pure maths: `desktop/app/lib/home.js`; stores: `desktop/snapshot/home.py` (`python -m snapshot home`, about 1.5 s).
+- Dashed "Not built" slots, on purpose: net money into the top 200 coins, the bought/sold/tier flowchart, top 20 by market cap, top 3 buying and selling, top traders. They need the flow collector (A009 flow view, plan Task 11b), a market-cap ranking Binance does not provide, and a top-trader feed. Nothing is shown as zero. The time chips and the Pressure | Whales | Both switch are not drawn (a hint line says they come back with the collector) so no control pretends to work.
+
+## Polish (chunk 8, 2026-12-21)
+- `desktop/app/tests/contrast.test.js`: the five palette colours and every hex text colour in `app.css` must reach 4.5:1 on black (spec section 9, item 9). It caught the form placeholder (2.9:1), now `#8a8d93`.
+- Keyboard focus is always visible (`:focus-visible` outline). Motion already pauses on blur and with `prefers-reduced-motion` (chunk 1).
+- Layouts were checked in headless Edge at 1366 and 1600 px for every screen and at 1920 px for Home, Market and Events; real Electron window pictures of Home, Market and Journal at 1366x768 (`APP_SHOT=<png> SMOKE_SELECTOR=<css> APP_SIZE=1366x768 APP_ROUTE=<screen>`, without `SMOKE`).
+- Not done on purpose: the Ctrl+K command palette (spec section 9, item 12 says it is not designed, and he rejected whole designs made without asking), a Windows startup entry for the app (a system setting: needs his yes).
+

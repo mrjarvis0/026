@@ -90,7 +90,7 @@ function makePrefs(file) {
   };
 }
 
-const SNAPSHOTS = ["agents", "events", "journal"]; // grows with each screen
+const SNAPSHOTS = ["agents", "events", "journal", "home"]; // grows with each screen
 // The page may only ask for these arguments; anything else is dropped before it reaches Python.
 const cleanArgs = (name, a) => (name === "events" && a ? { windowH: [24, 168, 720].includes(a.windowH) ? a.windowH : 24, includeUs: a.includeUs === true } : undefined);
 

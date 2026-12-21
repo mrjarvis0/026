@@ -2,7 +2,7 @@ import { html, useState, useEffect, useRef } from "../vendor/htm-preact.js";
 import { DotIcon } from "../lib/dots.js";
 import { ageText, feedState } from "../lib/age.js";
 import { Loading, ErrorBox, view } from "../lib/states.js";
-import { useSnapshot } from "../lib/useData.js";
+import { useSnapshot, useLive } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
 import { layout } from "../lib/candles.js";
 import { coinList, coinView, fmtPrice, fmtUsd, fmtPct, TURB_LEVELS } from "../lib/market.js";
@@ -165,14 +165,8 @@ function Loaded({ live, init, feedAt }) {
 
 export function MarketScreen() {
   const [init, setInit] = useState(null);
-  const [feed, setFeed] = useState({ state: "loading" });
   useEffect(() => { Promise.all([getPref("market.coin", "ETH/USDT"), getPref("market.tf", "1h")]).then(([sym, tf]) => setInit({ sym, tf })); }, []);
-  useEffect(() => {
-    let alive = true;
-    const tick = async () => { try { const r = await window.api.get("feed"); if (alive) setFeed(r.data ? { state: "ok", data: r.data } : { state: "error", error: r.error }); } catch (e) { if (alive) setFeed((p) => (p.data ? p : { state: "error", error: e.message })); } };
-    tick(); const id = setInterval(tick, 2000);
-    return () => { alive = false; clearInterval(id); };
-  }, []);
+  const feed = useLive();
   let body;
   if (!init || feed.state === "loading") body = html`<${Loading} />`;
   else if (feed.state === "error") body = html`<${ErrorBox} what="Could not read the market feed." source="data/market/live.json (A005)" next=${(feed.error || "") + " It tries again every 2 s."} />`;

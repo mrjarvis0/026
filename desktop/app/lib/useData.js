@@ -18,3 +18,19 @@ export function useSnapshot(name, everyMs = 30000, args) {
   }, [name, JSON.stringify(args)]);
   return s;
 }
+
+// The A005 feed (live.json), read again every 2 s. state: loading | ok | error; a failed read after a good one keeps the old copy, and its age keeps counting.
+export function useLive() {
+  const [s, setS] = useState({ state: "loading" });
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try { const r = await window.api.get("feed"); if (alive) setS(r.data ? { state: "ok", data: r.data } : (p) => (p.data ? p : { state: "error", error: r.error || "unreadable" })); }
+      catch (e) { if (alive) setS((p) => (p.data ? p : { state: "error", error: e.message })); }
+    };
+    tick();
+    const id = setInterval(tick, 2000);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
+  return s;
+}

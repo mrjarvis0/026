@@ -5210,3 +5210,14 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Open questions for the operator: should trades be editable or deletable after saving (today they are append-only, which also keeps the later comparison honest)?
 - Next session starts: plan chunk 6 (Home with dashed slots).
 
+
+## 2026-12-21 (night) - Home (chunk 6) and polish (chunk 8) (BUILD-NEW desktop/snapshot/home.py, desktop/app/screens/home.js, lib/home.js, tests/contrast.test.js; REFACTOR useLive hook, app.css, DELETED screens/placeholder.js)
+- Goal: finish the app design in order. All five screens now exist; chunk 7 (the three Home feeds) is deliberately not built here.
+- Built: Home from existing data with dashed "Not built" slots for the rest (see `docs/manual/08-app.md`); `home` snapshot (4 pytest cases: newest peg reading per asset, whale net in the last day, old data gives no day figure, each source fails alone); `homeView` (5 node tests); a shared `useLive()` hook, also used by Market; a contrast test and visible keyboard focus.
+- Verified: 52 node tests and 53 snapshot pytest pass; real Electron `SMOKE` for Home, Events, Agents, Market (chart rendered) and Journal; real Electron window pictures of Home, Market and Journal at 1366x768; headless Edge at 1366, 1600 and 1920 px.
+- Found: (1) the contrast test caught the placeholder text at 2.9:1; (2) the first real-window picture of Home stayed on "checking feed" for over 60 s, the same run repeated alone was fine; at that minute A005's daemon logged a restart (`a005.daemon INFO full: BTC/USDT,ETH/USDT` at 23:38 IST), so a feed that was being replaced is the likely cause, but I did not prove it; (3) A001's whale-flow table still ends on 10 Aug and the A001 flows job timed out after 900 s six times in a row (supervisor log), so Home says "no flow recorded in the last 24 h" and shows its age in amber.
+- Not built, on purpose: chunk 7 (Tasks 11 to 13: top-200 taker flow collector, stablecoin supply, top-trader ratios). They are new collectors that belong in agents (A009 flow view has its own spec and a plan that waits for his answers) and would register jobs in the supervisor; that is his call. Also not built: Ctrl+K palette (not designed), Windows startup entry (system setting).
+- Self-critique. FRAGILE: Home polls the home snapshot every 60 s and the feed every 2 s, each screen starts its own timers (they stop when the screen unmounts); the "no feed" boxes are fixed text. ASSUMED: the A003 `peg` median across venues is a fair single reading. UNTESTED: hours-long runs and memory growth on this 4 GB laptop; widths under 1366 px.
+- Open questions for the operator: (a) build chunk 7, starting with which feed? (b) a Windows startup entry for the app, (c) Ctrl+K palette yes/no, (d) delete groups B, C, D of `docs/cleanup-2026-12-21.md`, (e) push `feat/app-v1`.
+- Next session starts: his answers to (a) to (e); the app design itself is complete.
+

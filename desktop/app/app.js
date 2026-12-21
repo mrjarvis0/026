@@ -2,7 +2,7 @@ import { html, render, useState, useEffect } from "./vendor/htm-preact.js";
 import { DotIcon, Mark026, Wave } from "./lib/dots.js";
 import { feedState } from "./lib/age.js";
 import { getPref, setPref } from "./lib/prefs.js";
-import { placeholder } from "./screens/placeholder.js";
+import { HomeScreen } from "./screens/home.js";
 import { EventsScreen } from "./screens/events.js";
 import { MarketScreen } from "./screens/market.js";
 import { JournalScreen } from "./screens/journal.js";
@@ -11,7 +11,7 @@ import { AgentsScreen } from "./screens/agents.js";
 export const ROUTES = [["home", "Home"], ["market", "Market"], ["events", "Events"], ["journal", "Journal"], ["agents", "Agents"]];
 // Replace an entry when its screen is built (build order: agents, events, market, journal, home).
 const SCREENS = {
-  home: placeholder("Home", "needs the top-200 flow, stablecoin and top-trader feeds, which do not exist yet."),
+  home: HomeScreen,
   market: MarketScreen,
   events: EventsScreen,
   journal: JournalScreen,

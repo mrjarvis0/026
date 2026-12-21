@@ -128,7 +128,7 @@ h2 { font-size: 16px; font-weight: 600; margin: 22px 0 10px; } h2 .mist, h2 .amb
 .empty0 { display: flex; gap: 22px; align-items: center; max-width: none; } .empty0 p { margin: 6px 0 12px; }
 .btn { display: inline-block; background: #1c1d20; color: var(--ink); border: 0; border-radius: 22px; padding: 9px 22px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 .btn.primary { background: var(--ink); color: #000; } .btn:disabled { opacity: .5; cursor: default; }
-.finput { width: 100%; box-sizing: border-box; background: #0c0c0d; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; padding: 10px 12px; } .finput::placeholder { color: #55575c; } textarea.finput { resize: vertical; }
+.finput { width: 100%; box-sizing: border-box; background: #0c0c0d; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; padding: 10px 12px; } .finput::placeholder { color: #8a8d93; } textarea.finput { resize: vertical; }
 .flabel { display: block; color: var(--mist); font-size: 13px; margin-bottom: 5px; } .fgroup { margin: 10px 0; min-width: 0; }
 .frow3 { display: grid; grid-template-columns: minmax(120px, 1.3fr) auto auto auto; gap: 14px; align-items: end; } .frow4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .fbtns { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
@@ -139,3 +139,15 @@ h2 { font-size: 16px; font-weight: 600; margin: 22px 0 10px; } h2 .mist, h2 .amb
 .vs { max-width: none; margin-top: 22px; } .dots30 { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; } .dots30 i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--mist); } .dots30 i.on { background: var(--ink); border-color: var(--ink); }
 @media (max-width: 1500px) { .esplit.jr { grid-template-columns: minmax(0, 1fr) 470px; } .esplit.jr > div:last-child { padding-left: 20px; } .jt { grid-template-columns: 84px 54px minmax(0, 1.3fr) repeat(4, 56px) minmax(0, 1fr); } }
 .empty0 .h3 { font-size: 24px; font-weight: 600; margin: 0 0 6px; }
+
+/* ---- Home ---- */
+.hint { margin: 8px 0 0; }
+.flowgrid { display: grid; grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); gap: 26px; align-items: start; margin: 6px 0; } .colh { margin-bottom: 8px; }
+.ctx { display: grid; gap: 10px; } .cbox { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; } .cbox.dash { border: 1px dashed var(--mist); } .cbox > b { display: block; font-size: 17px; margin: 4px 0 2px; } .cbox .loading { padding: 4px 0; }
+.bigslot { max-width: none; min-height: 200px; } .bigslot p { margin: 10px 0; }
+.mv { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
+@media (max-width: 1500px) { .flowgrid { grid-template-columns: minmax(260px, 44%) minmax(0, 1fr); gap: 18px; } }
+
+/* keyboard focus is always visible (spec section 9, item 12) */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.finput:focus-visible { outline-offset: 0; }
