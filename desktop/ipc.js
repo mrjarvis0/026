@@ -26,13 +26,14 @@ function makeFeedReader(file, { read = fs.readFileSync, wait = sleep, validate =
 // run answers {ok:false, error} together with the last good copy, so one broken panel never blanks the screen.
 function makeSnapshotRunner({ python = "python", cwd, timeoutMs = 45000, ttlMs = 15000, exec = require("child_process").execFile, now = Date.now }) {
   const cache = {}, running = {};
-  return function run(name) {
-    const c = cache[name];
+  return function run(name, args) {
+    const key = args ? name + JSON.stringify(args) : name;
+    const c = cache[key];
     if (c && c.ok && now() - c.fetchedAt < ttlMs) return Promise.resolve(c);
-    if (running[name]) return running[name];
-    return (running[name] = new Promise((resolve) => {
-      exec(python, ["-m", "snapshot", name], { cwd, timeout: timeoutMs, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (err, stdout) => {
-        delete running[name];
+    if (running[key]) return running[key];
+    return (running[key] = new Promise((resolve) => {
+      exec(python, ["-m", "snapshot", name, ...(args ? [JSON.stringify(args)] : [])], { cwd, timeout: timeoutMs, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (err, stdout) => {
+        delete running[key];
         let res;
         try {
           if (err) throw new Error(err.killed ? `took longer than ${timeoutMs / 1000} s` : err.message.split("\n")[0]);
@@ -40,11 +41,19 @@ function makeSnapshotRunner({ python = "python", cwd, timeoutMs = 45000, ttlMs =
           if (j && j.error) throw new Error(j.error);
           res = { ok: true, data: j, fetchedAt: now() };
         } catch (e) { res = { ok: false, data: c ? c.data : null, error: `${name}: ${e.message}`, fetchedAt: now() }; }
-        cache[name] = res.ok ? res : { ...res, fetchedAt: c ? c.fetchedAt : 0 }; // a failure is never cached as fresh
+        cache[key] = res.ok ? res : { ...res, fetchedAt: c ? c.fetchedAt : 0 }; // a failure is never cached as fresh
         resolve(res);
       });
     }));
   };
+}
+
+// A path the page asks to reveal must resolve inside the repository; anything else (.., absolute paths, other drives) is refused.
+function insideRoot(root, rel) {
+  if (typeof rel !== "string" || !rel || path.isAbsolute(rel)) return null;
+  const full = path.resolve(root, rel);
+  const r = path.resolve(root);
+  return full.toLowerCase().startsWith((r + path.sep).toLowerCase()) ? full : null;
 }
 
 function makePrefs(file) {
@@ -60,17 +69,20 @@ function makePrefs(file) {
   };
 }
 
-const SNAPSHOTS = ["agents"]; // grows with each screen
+const SNAPSHOTS = ["agents", "events"]; // grows with each screen
+// The page may only ask for these arguments; anything else is dropped before it reaches Python.
+const cleanArgs = (name, a) => (name === "events" && a ? { windowH: [24, 168, 720].includes(a.windowH) ? a.windowH : 24, includeUs: a.includeUs === true } : undefined);
 
-function register(ipcMain, { ROOT, prefsFile, feedReader = makeFeedReader(path.join(ROOT, "data", "market", "live.json")), snapshots = makeSnapshotRunner({ cwd: __dirname }) }) {
+function register(ipcMain, { ROOT, prefsFile, shell, feedReader = makeFeedReader(path.join(ROOT, "data", "market", "live.json")), snapshots = makeSnapshotRunner({ cwd: __dirname }) }) {
   const prefs = makePrefs(prefsFile);
-  ipcMain.handle("data:get", async (_e, name) => {
+  ipcMain.handle("data:get", async (_e, name, args) => {
     if (name === "feed") return feedReader();
-    if (SNAPSHOTS.includes(name)) return snapshots(name);
+    if (SNAPSHOTS.includes(name)) return snapshots(name, cleanArgs(name, args));
     return { ok: false, error: `no data source named "${name}"`, fetchedAt: Date.now() };
   });
+  ipcMain.handle("open:reveal", (_e, rel) => { const p = insideRoot(ROOT, rel); if (!p || !shell) return false; shell.showItemInFolder(p); return true; });
   ipcMain.handle("prefs:get", (_e, key) => prefs.get(String(key)));
   ipcMain.handle("prefs:set", (_e, key, value) => { prefs.set(String(key), value); return true; });
 }
 
-module.exports = { makeFeedReader, makeSnapshotRunner, makePrefs, register };
+module.exports = { makeFeedReader, makeSnapshotRunner, makePrefs, cleanArgs, insideRoot, register };

@@ -13,6 +13,10 @@ def main(argv: list[str]) -> int:
         if name == "agents":
             from . import agents
             out = agents.snapshot(ROOT, time.time())
+        elif name == "events":
+            from . import events
+            args = json.loads(argv[2]) if len(argv) > 2 else {}
+            out = events.snapshot(ROOT, time.time(), window_h=int(args.get("windowH", 24)), include_us=bool(args.get("includeUs")))
         else:
             out = {"error": f"unknown snapshot {name!r}"}
     except Exception as exc:  # noqa: BLE001 - the caller needs a message, never a traceback

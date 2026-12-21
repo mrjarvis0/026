@@ -3,6 +3,7 @@ import { DotIcon, Mark026, Wave } from "./lib/dots.js";
 import { feedState } from "./lib/age.js";
 import { getPref, setPref } from "./lib/prefs.js";
 import { placeholder } from "./screens/placeholder.js";
+import { EventsScreen } from "./screens/events.js";
 import { AgentsScreen } from "./screens/agents.js";
 
 export const ROUTES = [["home", "Home"], ["market", "Market"], ["events", "Events"], ["journal", "Journal"], ["agents", "Agents"]];
@@ -10,7 +11,7 @@ export const ROUTES = [["home", "Home"], ["market", "Market"], ["events", "Event
 const SCREENS = {
   home: placeholder("Home", "needs the top-200 flow, stablecoin and top-trader feeds, which do not exist yet."),
   market: placeholder("Market", "this screen is not built yet."),
-  events: placeholder("Events", "this screen is not built yet."),
+  events: EventsScreen,
   journal: placeholder("Journal", "this screen is not built yet."),
   agents: AgentsScreen,
 };

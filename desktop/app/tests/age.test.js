@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ageText, feedState } from "../lib/age.js";
+import { ageText, feedState, ago as agoLabel } from "../lib/age.js";
 
 const NOW = Date.parse("2026-12-21T12:00:00Z");
 const ago = (ms) => new Date(NOW - ms).toISOString();
@@ -35,4 +35,9 @@ test("as_of in the future (clock skew) is 'ahead', never a negative age", () => 
   assert.equal(s.kind, "ahead");
   assert.equal(s.text, "clock ahead");
   assert.equal(feedState(ago(-1000), NOW).kind, "live"); // under 5 s of skew is noise
+});
+
+test("ago reads both directions: 5 h ago, in 2 d", () => {
+  assert.equal(agoLabel(ago(5 * 3600e3), NOW), "5 h ago");
+  assert.equal(agoLabel(ago(-2 * 864e5), NOW), "in 2 d");
 });

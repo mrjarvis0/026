@@ -3914,7 +3914,7 @@ should start the rescans step by step. Also gave the operator local launchers
   parser that returns a future scheduled event only when an explicit date/time
   (ISO, "Month DD", "DD Month", weekday, "at 2pm/14:00") resolves inside a
   14-day horizon **and** a scheduling keyword sits in the same sentence. Uses
-  `dateutil` (already installed). `tests/test_events.py` — 10 checks (ISO, month
+  `dateutil` (already installed). `tests/test_events_snapshot.py` — 10 checks (ISO, month
   name, weekday→next occurrence, past/beyond-horizon/vague rejected). New CLI
   `events` command prints upcoming events as JSON from recent items.
   Real data: 590 items → 2 real upcoming events (a CPI report; one loose weekday
@@ -5178,3 +5178,15 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Self-critique. FRAGILE: boxes for ingestion/validation/normalization say "no folder found" for agents (A015) whose pipeline uses other folder names; A015's store box shows the newest file (canary.json), not its main store. ASSUMED: manifests are accurate; the Agents screen does not show the A001 catalog-vs-manifest conflict (not derivable from files). UNTESTED: boot -> app hand-over after hours, window resize below 1366 px, 5 s first snapshot on a cold disk.
 - Open questions for the operator: approve the clean-up list in `docs/cleanup-2026-12-21.md`; push `feat/app-v1`; chunk 3 (Events) next.
 - Next session starts: plan Task 4 (`desktop/snapshot/events.py`).
+
+
+## 2026-12-21 (late night) - clean-up A and E, Events screen (chunk 3) (BUILD-NEW desktop/snapshot/events.py, desktop/app/screens/events.js; REFACTOR desktop/ipc.js, preload.js, main.js, app/lib/useData.js; data correction: worktrees)
+- Goal: the operator said "haan A aur E delete kar do, phir Events screen banao".
+- Clean-up: both `unused.db` files to the Recycle Bin; all 9 worktrees removed (branches kept). Correction to my own first claim that nothing is lost: 8 worktrees held git-ignored run data (about 200 MB: T03 data, A015 `memory/`, A002/T04 data). It was copied to `data/old-worktree-data/` with per-folder count and byte checks before anything was removed. Details in `docs/cleanup-2026-12-21.md`. Groups B, C, D wait for a yes. After the delete: A005 `doctor` OK; full pytest run recorded below.
+- Built (chunk 3): `desktop/snapshot/events.py` (tests first, 12 tests in `tests/test_events_snapshot.py`, one regression test each for a `None` price horizon crashing the median and for wallet-switch noise crowding out delistings), `desktop/app/screens/events.js`, a guarded "open source in Explorer" bridge (`window.api.reveal`, main refuses paths outside the repo), argument passing for snapshots (`cleanArgs` only lets 24/168/720 h and a true/false US switch through). Only `DELISTING_ANNOUNCED` for Binance (from the A015 manifest) is shown as validated; everything else is grey "unvalidated". Coverage chips show what each source was read up to, so an empty list is distinguishable from an unread source.
+- Verified: 19 node tests + 19 pytest; the real ipc runner called the real Python (16 s for the 24 h window); headless Edge pictures at 1600x1000, 1366x768 and the 30 d window with US records on, all with real data. NOT verified: a real Electron window of the Events screen - two smoke runs died because the laptop had about 135 MB RAM free (network service crashed, exit 124); the operator's own old app instance is also still running.
+- Found: real A015 outcomes show a median of -8% after 24 h and -50% after 7 d on only 6 coins (too few to call an edge); A001 flow data ends 10 Aug, A003 shadow ledger 7 Dec, A007 3 Sep - the screen shows these as old, not as "nothing happened".
+- Self-critique. FRAGILE: the macro slot text is fixed, not read from the registry; Events snapshot takes 16-30 s on this disk (30 d window reads about 30 days of A015 files); the A002 verdict comes from the latest impact event for a claim. ASSUMED: A001 amounts are 18-decimal native units (only Ethereum is mapped); the "6 coins" in the aftermath line are the entries that have a price, not all announcements. UNTESTED: real window rendering, Explorer reveal on a real click, rows with missing fields from other A015 event types.
+- Open questions for the operator: B, C, D of the clean-up list; push `feat/app-v1`; quit the old app from the tray and reopen the `026` shortcut so it runs the new code.
+- Next session starts: plan chunk 4 (Market) - klines source `desktop/market-data.js`, coin switch `data/market/selected.json`.
+

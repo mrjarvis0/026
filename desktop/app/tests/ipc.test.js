@@ -80,3 +80,30 @@ test("snapshot: two calls at once share one process", async () => {
   assert.equal(a, b);
   assert.equal(exec.calls.length, 1);
 });
+
+test("snapshot: arguments are passed to python and cached per argument set", async () => {
+  const seen = [];
+  const exec = (cmd, args, opts, cb) => { seen.push(args.slice(2)); setImmediate(() => cb(null, '{"ok":1}')); };
+  const run = ipc.makeSnapshotRunner({ cwd: ".", exec });
+  await run("events", { windowH: 24 });
+  await run("events", { windowH: 168 });
+  await run("events", { windowH: 24 });
+  assert.deepEqual(seen, [["events", '{"windowH":24}'], ["events", '{"windowH":168}']]);
+});
+
+test("the page cannot smuggle arguments: only 24/168/720 hours and a true/false US switch pass", () => {
+  assert.deepEqual(ipc.cleanArgs("events", { windowH: 99999, includeUs: "yes", rm: "-rf" }), { windowH: 24, includeUs: false });
+  assert.deepEqual(ipc.cleanArgs("events", { windowH: 168, includeUs: true }), { windowH: 168, includeUs: true });
+  assert.equal(ipc.cleanArgs("agents", { windowH: 168 }), undefined);
+});
+
+test("reveal: only paths inside the repository are allowed (no .., no absolute paths, no sibling-prefix trick)", () => {
+  const root = path.resolve(os.tmpdir(), "repo");
+  assert.equal(ipc.insideRoot(root, "data/arb/arb.db"), path.resolve(root, "data/arb/arb.db"));
+  assert.equal(ipc.insideRoot(root, "../secret.txt"), null);
+  assert.equal(ipc.insideRoot(root, "data/../../secret.txt"), null);
+  assert.equal(ipc.insideRoot(root, path.resolve(os.tmpdir(), "x.txt")), null);
+  assert.equal(ipc.insideRoot(root, "..\\repo2\\x"), null);
+  assert.equal(ipc.insideRoot(root, ""), null);
+  assert.equal(ipc.insideRoot(root, 5), null);
+});

@@ -1,6 +1,6 @@
 // 026 desktop shell: start supervisor + T01 + A005 + A013, show the boot screen, then the app (desktop/app/index.html).
 // Close = hide to tray (fleet keeps running). Tray > Quit stops everything we started.
-const { app, BrowserWindow, Tray, Menu, ipcMain } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell } = require("electron");
 const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
 const net = require("net");
@@ -157,7 +157,7 @@ app.on("window-all-closed", () => {}); // stay alive in the tray
 
 app.whenReady().then(async () => {
   if (!gotLock) return;
-  ipc.register(ipcMain, { ROOT, prefsFile: path.join(app.getPath("userData"), "prefs.json") });
+  ipc.register(ipcMain, { ROOT, shell, prefsFile: path.join(app.getPath("userData"), "prefs.json") });
   createWindow();
   createTray();
   if (SMOKE || process.env.APP_SHOT) { showApp(); return; } // UI checks: no services, straight to the app

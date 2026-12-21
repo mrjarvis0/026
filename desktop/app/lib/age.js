@@ -18,3 +18,6 @@ export function feedState(asOf, now = Date.now()) {
   if (age < 60000) return { kind: "live", ageMs: age, text: `Binance live, ${ageText(age)} ago` };
   return { kind: "stale", ageMs: age, text: `feed stopped, ${ageText(age)} ago` };
 }
+
+// "5 h ago" / "in 2 d" for an ISO time, relative to now
+export const ago = (iso, now = Date.now()) => { const d = now - Date.parse(iso); return d >= 0 ? `${ageText(d)} ago` : `in ${ageText(-d)}`; };
