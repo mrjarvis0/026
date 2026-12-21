@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="cv"></canvas><script src="dm.js"></script><script>
+// 026 boot v3: every agent is a dot-matrix bot with a face and its own look. State = real data age read on 2026-12-20 (12 registered, 10 empty folders).
+// The whole scene is a pure function of time t, so any frame can be rendered (still, legend, GIF sheet).
+(() => {
+const SW = 1500, SH = 950, Q = new URLSearchParams(location.search), NC = 15, NR = 13;
+const GRN = '#3ddc97', AMB = '#ffb020', RED = '#ff5c5c', GRY = '#7a7d84', OR = '#FF6A2B', INK = '#f4f4f2', MIST = '#8a8d93', LN = '#1c1e24';
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const REG = [{ id: 'A001', st: 'old', cap: '25 h' }, { id: 'A002', st: 'awake', cap: '3 min' }, { id: 'A003', st: 'working', cap: '1 min' }, { id: 'A005', st: 'working', cap: 'live' }, { id: 'A006', st: 'notbuilt', cap: 'scaffold' }, { id: 'A007', st: 'dead', cap: '8.5 d' },
+  { id: 'A013', st: 'working', cap: 'live' }, { id: 'A015', st: 'working', cap: '1 min' }, { id: 'T01', st: 'working', cap: 'live' }, { id: 'T02', st: 'idle', cap: 'no data' }, { id: 'T03', st: 'awake', cap: '8 min' }, { id: 'T04', st: 'idle', cap: 'no data' }];
+const ORDER = ['A005', 'T01', 'A013', 'A015', 'A003', 'A002', 'T03', 'A001', 'A007', 'T02', 'T04'];
+REG.forEach(a => { a.k = ORDER.indexOf(a.id); a.wake = a.k < 0 ? 1e9 : 900 + a.k * 380; });
+const EMPTY = ['A004', 'A008', 'A009', 'A010', 'A011', 'A012', 'A014', 'A016', 'A017', 'A018'];
+// each bot has its own look (rows 0-2 above the head, or the sides): chain ears, headphones, wave hair, candle wicks, glasses, arrow horns, flag, cap, swarm, crown, horns
+const ACC = {
+  A001: [[1, 2], [1, 3], [1, 11], [1, 12], [2, 2], [2, 12]],
+  A002: [[2, 1], [1, 2], [0, 3], [0, 4], [2, 13], [1, 12], [0, 11], [0, 10], [6, 0], [7, 0], [8, 0], [6, 14], [7, 14], [8, 14]],
+  A003: [[1, 3], [0, 4], [1, 5], [1, 9], [0, 10], [1, 11]],
+  A005: [[0, 3], [1, 3], [2, 3], [1, 11], [2, 11], [0, 4], [0, 10]],
+  A007: [[5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 8], [5, 9], [5, 10], [5, 11], [5, 12], [5, 7]],
+  A013: [[1, 2], [0, 3], [1, 4], [1, 10], [0, 11], [1, 12]],
+  A015: [[0, 8], [0, 9], [0, 10], [1, 8], [1, 9], [1, 10], [2, 8]],
+  T01: [[2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [2, 11], [2, 12]],
+  T02: [[0, 2], [1, 4], [0, 6], [1, 9], [0, 11], [1, 13]],
+  T03: [[2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [1, 4], [1, 7], [1, 10]],
+  T04: [[2, 2], [1, 1], [0, 1], [2, 12], [1, 13], [0, 13], [2, 3], [2, 11]] };
+const NOANT = { A015: 1, T01: 1, T03: 1 };
+const scol = a => a.st === 'old' ? AMB : a.st === 'dead' ? RED : a.st === 'idle' ? GRY : GRN;
+const ZS = [[7, 14], [6, 14], [5, 14], [4, 14]];
+const HEAD = []; for (let c = 1; c <= 13; c++) { HEAD.push([3, c], [12, c]); } for (let r = 4; r <= 11; r++) HEAD.push([r, 1], [r, 13]); [[3, 1], [3, 13], [12, 1], [12, 13]].forEach(([r, c]) => { const i = HEAD.findIndex(h => h[0] === r && h[1] === c); if (i >= 0) HEAD.splice(i, 1); });
+function face(a, t) {
+  const l = t - a.wake, d = { eyes: 'closed', mouth: 'sleep', z: true, color: GRY, glow: 0, sweep: -1, acc: 0.3, brows: false, cheeks: false, bags: false, ant: 0, tip: false };
+  if (l < 0) return d;
+  if (l < 520) { d.sweep = Math.floor(l / 520 * NR); d.eyes = l < 360 ? 'closed' : 'half'; d.mouth = 'flat'; d.z = false; d.color = scol(a); d.acc = 0.8; d.ant = 0.6; return d; }
+  const ph = l - 520; d.color = scol(a); d.z = false; d.acc = 0.8; d.glow = 5; d.ant = 1; d.tip = true;
+  const blink = (per, off, dur) => ((t + off) % per) < dur, tip = (Math.sin(t / 380 + a.k) > 0);
+  if (a.st === 'working') { const n = Math.floor(((t + a.k * 130) % 700) / 233); d.mouth = ['flat', 'half', 'open'][n]; const c = (t + a.k * 410) % 1600; d.eyes = c < 400 ? 'left' : c < 800 ? 'open' : c < 1200 ? 'right' : 'open'; if (blink(3400, a.k * 377, 220)) d.eyes = 'closed'; d.brows = true; d.cheeks = true; d.tip = tip; }
+  else if (a.st === 'awake') { d.mouth = 'smile'; d.eyes = 'open'; if (blink(3400, a.k * 377, 220)) d.eyes = 'closed'; d.brows = true; d.cheeks = true; d.tip = tip; }
+  else if (a.st === 'old') { d.mouth = ((t + 1500) % 6500) < 900 ? 'yawn' : 'flat'; d.eyes = blink(5200, a.k * 531, 460) ? 'closed' : 'half'; d.glow = 3; d.bags = true; d.tip = false; d.ant = 0.5; if (((t + 800) % 6000) > 4600) d.z = true; }
+  else if (a.st === 'dead') { if (ph < 700) { d.eyes = 'half'; d.mouth = 'flat'; } else { d.eyes = 'closed'; d.mouth = 'sleep'; d.z = true; d.acc = 0.35; d.glow = 0; d.ant = 0.25; d.tip = false; } d.color = RED; }
+  else if (a.st === 'idle') { d.color = GRY; if (ph < 300) { d.eyes = 'half'; d.mouth = 'flat'; } else { d.eyes = 'closed'; d.mouth = 'sleep'; d.z = true; d.acc = 0.3; d.glow = 0; d.ant = 0.25; d.tip = false; } }
+  return d;
+}
+function eyes(kind) { let rows = [6, 7, 8], sh = 0; if (kind === 'half') rows = [7, 8]; if (kind === 'closed') rows = [8]; if (kind === 'left') sh = -1; if (kind === 'right') sh = 1; const o = []; rows.forEach(r => [3, 4, 5, 9, 10, 11].forEach(c => o.push([r, c + sh]))); return o; }
+const MOUTH = { smile: [[9, 4], [9, 10], [10, 5], [10, 6], [10, 7], [10, 8], [10, 9]], flat: [[10, 6], [10, 7], [10, 8]], sleep: [[10, 7]], half: [[10, 5], [10, 6], [10, 7], [10, 8], [10, 9]], open: [[10, 5], [10, 6], [10, 7], [10, 8], [10, 9], [11, 6], [11, 7], [11, 8]], yawn: [[10, 6], [10, 7], [10, 8], [11, 6], [11, 7], [11, 8]] };
+function drawFace(c, fx, fy, p, a, d, t) {
+  const lit = new Map(), hole = new Set(); const add = (r, cc, al) => { if (r >= 0 && r < NR && cc >= 0 && cc < NC) lit.set(r * NC + cc, al); };
+  HEAD.forEach(([r, cc]) => add(r, cc, d.acc * 0.9)); (ACC[a.id] || []).forEach(([r, cc]) => add(r, cc, d.acc));
+  if (!NOANT[a.id]) { add(2, 7, d.ant * 0.7); add(1, 7, d.tip ? 1.5 : d.ant * 0.55); }
+  eyes(d.eyes).forEach(([r, cc]) => add(r, cc, 1)); if (d.eyes === 'open' || d.eyes === 'left' || d.eyes === 'right') { const sh = d.eyes === 'left' ? -1 : d.eyes === 'right' ? 1 : 0; hole.add(6 * NC + 3 + sh); hole.add(6 * NC + 9 + sh); }
+  if (d.brows) [3, 4, 5, 9, 10, 11].forEach(cc => add(5, cc, 0.5)); if (d.cheeks) [[9, 2], [9, 12]].forEach(([r, cc]) => add(r, cc, 0.6)); if (d.bags) [[9, 3], [9, 5], [9, 9], [9, 11]].forEach(([r, cc]) => add(r, cc, 0.45));
+  MOUTH[d.mouth].forEach(([r, cc]) => add(r, cc, 1));
+  if (d.z) { const k = Math.floor(t / 450) % 5; for (let i = 0; i < k; i++) add(ZS[i][0], ZS[i][1], 0.9); }
+  for (let r = 0; r < NR; r++) for (let cc = 0; cc < NC; cc++) {
+    const x = fx + cc * p, y = fy + r * p, key = r * NC + cc; let al = hole.has(key) ? 0 : lit.get(key), col = d.color;
+    if (d.sweep >= 0 && (r === d.sweep || r === d.sweep - 1)) { al = Math.max(al || 0, r === d.sweep ? 1 : 0.5); col = '#ffffff'; }
+    if (al) { c.save(); c.globalAlpha = clamp(al, 0, 1); c.fillStyle = col; if (d.glow && al > 0.6) { c.shadowColor = d.color; c.shadowBlur = d.glow * (p / 9); } c.beginPath(); c.arc(x, y, p * 0.36 * (al > 1 ? 1.2 : 1), 0, 7); c.fill(); c.restore(); }
+    else { c.fillStyle = '#14161a'; c.beginPath(); c.arc(x, y, p * 0.2, 0, 7); c.fill(); }
+  }
+}
+function rrect(c, x, y, w, h, r, fill, stroke, dash, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.setLineDash(dash || []); c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); c.setLineDash([]); } }
+function tx(c, s, x, y, size, col, o) { o = o || {}; c.font = (o.w || 400) + ' ' + size + 'px Bahnschrift'; c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); }
+function agentTile(c, x, y, w, h, a, t, p) {
+  if (a.st === 'notbuilt') { rrect(c, x, y, w, h, 14, null, 'rgba(255,255,255,.22)', [4, 4]); T(c, '?', x + w / 2 - 12.5 * (w / 156) * 1.3, y + h * 0.2, p * 0.62, 'rgba(255,255,255,.26)'); tx(c, a.id, x + w / 2, y + h - (w > 100 ? 38 : 22), w > 100 ? 16 : 13, '#9a9ca2', { a: 'center', w: 600 }); tx(c, w > 100 ? a.cap : 'not built', x + w / 2, y + h - (w > 100 ? 18 : 7), w > 100 ? 12.5 : 10.5, '#6c6e74', { a: 'center' }); return; }
+  const d = face(a, t), l = t - a.wake; let fl = 0; if (l > 760 && l < 1300) fl = 1 - (l - 760) / 540;
+  rrect(c, x, y, w, h, 14, '#07080a', null); c.save(); c.globalAlpha = l < 0 ? 0.5 : (d.color === GRY ? 0.55 : 0.85); rrect(c, x, y, w, h, 14, null, d.color, null, 1 + fl * 1.5); c.restore();
+  if (fl > 0) { c.save(); c.globalAlpha = fl * 0.5; rrect(c, x - 2, y - 2, w + 4, h + 4, 16, null, d.color, null, 2); c.restore(); }
+  drawFace(c, x + (w - 14 * p) / 2, y + 14, p, a, d, t);
+  tx(c, a.id, x + w / 2, y + h - 40, 16, INK, { a: 'center', w: 600 });
+  const cap = l < 0 ? 'asleep' : l < 760 ? 'waking' : a.cap; tx(c, cap, x + w / 2, y + h - 19, 12.5, l < 0 ? '#6c6e74' : (l < 760 ? AMB : (d.color === GRY ? '#9a9ca2' : d.color)), { a: 'center' });
+}
+const LOGO = []; { const rows = []; const G = { '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'], '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'] };
+  for (let r = 0; r < 7; r++) rows.push(['0', '2', '6'].map(ch => G[ch][r]).join('.')); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') LOGO.push({ i, j, d: rnd() * 900, ph: rnd() * 6.28 }); })); }
+const MQ = 'BTC/USDT 46423.78 +0.74%     ETH/USDT 1489.88 +1.44%     A015 BINANCE DELISTS GLMR GNS HEI MOVR TUE 22 DEC 03:00 UTC     T01 PAPER SPOT -$31.97 FUTURES -$31.22     BUS 3447 EVENTS     REAL ORDERS LOCKED     ';
+const NOW = new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function scene(c, t) {
+  c.fillStyle = '#000'; c.fillRect(0, 0, SW, SH);
+  T(c, '026', 48, 22, 3.4, INK); tx(c, 'Intelligence Engine OS', 112, 38, 14, MIST); tx(c, NOW, SW - 48 - 170, 38, 13.5, MIST, { a: 'right' }); tx(c, 'Real orders locked', SW - 48, 38, 13.5, AMB, { a: 'right' });
+  c.fillStyle = LN; c.fillRect(48, 62, SW - 96, 1);
+  const P = 15.5; LOGO.forEach(p => { const a = clamp((t - p.d) / 500, 0, 1); if (a <= 0) return; const br = t > 2400 ? 0.9 + 0.1 * Math.sin(t / 800 + p.ph) : 1; c.globalAlpha = a * br; c.fillStyle = OR; c.beginPath(); c.arc(48 + p.i * P + P / 2, 100 + p.j * P + P / 2, 6.3 * (0.4 + 0.6 * a), 0, 7); c.fill(); }); c.globalAlpha = 1;
+  let aw = 0, old = 0, idle = 0; REG.forEach(a => { if (t - a.wake > 760) { if (a.st === 'working' || a.st === 'awake') aw++; else if (a.st === 'old' || a.st === 'dead') old++; else if (a.st === 'idle') idle++; } });
+  tx(c, 'Fleet wake-up', 400, 112, 13.5, MIST); tx(c, '22 agents', 400, 168, 54, INK, { w: 300 });
+  [['awake', aw, GRN], ['old data', old, AMB], ['no data yet', idle, GRY], ['not built', 11, '#5f6268']].forEach((s, i) => { const x = 400 + i * 190, y = 204; c.fillStyle = s[2]; c.beginPath(); c.arc(x + 5, y - 5, 5, 0, 7); c.fill(); tx(c, String(s[1]), x + 18, y, 20, INK, { w: 600 }); tx(c, s[0], x + 18 + (String(s[1]).length * 11 + 8), y, 13.5, MIST); });
+  c.fillStyle = LN; c.fillRect(48, 236, SW - 96, 1); c.fillStyle = OR; c.beginPath(); c.arc(48 + ((t / 2800) % 1) * (SW - 96), 236.5, 2.6, 0, 7); c.fill();
+  const p = 3.9, cw = 6 * p, sx = 48, sy = 252, sw = SW - 96;
+  c.save(); c.beginPath(); c.rect(sx, sy, sw, 7 * p); c.clip();
+  c.fillStyle = '#15171b'; for (let r = 0; r < 7; r++) for (let x = sx + p / 2; x < sx + sw; x += p) { c.beginPath(); c.arc(x, sy + r * p + p / 2, p * 0.2, 0, 7); c.fill(); }
+  const off = (t * 0.085) % (MQ.length * cw), ci = Math.floor(off / cw), str = (MQ + MQ).slice(ci, ci + Math.ceil(sw / cw) + 2); T(c, str, sx - (off % cw), sy, p, OR); c.restore();
+  tx(c, 'Registered agents', 48, 322, 16, INK, { w: 600 }); tx(c, 'one bot each, its face shows how old its newest data is', 200, 322, 12.5, MIST);
+  REG.forEach((a, i) => agentTile(c, 48 + (i % 6) * 168, 336 + Math.floor(i / 6) * 196, 156, 184, a, t, 9.2));
+  tx(c, 'Not built yet', 1088, 322, 16, INK, { w: 600 }); tx(c, '10 empty folders', 1196, 322, 12.5, MIST);
+  EMPTY.forEach((id, i) => agentTile(c, 1088 + (i % 4) * 94, 336 + Math.floor(i / 4) * 106, 84, 96, { id, st: 'notbuilt', cap: '' }, t, 5.2));
+  c.fillStyle = LN; c.fillRect(48, 742, SW - 96, 1); tx(c, 'How to read a face', 48, 768, 14, INK, { w: 600 });
+  const LG = [['awake', { id: 'A002', st: 'awake', k: 3, wake: -1e6 }, 'eyes open, blush, antenna blinks'], ['working', { id: 'A003', st: 'working', k: 4, wake: -1e6 }, 'eyes scan, mouth talks'], ['old data', { id: 'A001', st: 'old', k: 7, wake: -1e6 }, 'half-lidded, yawns, amber'], ['asleep', { id: 'A007', st: 'dead', k: 8, wake: -3e6 }, 'closed, zzz, red'], ['no data', { id: 'T02', st: 'idle', k: 9, wake: -3e6 }, 'closed, zzz, grey']];
+  LG.forEach((g, i) => { const x = 48 + i * 280; const d = face(g[1], t + 5000); drawFace(c, x + 6, 784, 5, g[1], d, t); tx(c, g[0], x + 92, 806, 14, INK, { w: 600 }); tx(c, g[2], x + 92, 826, 12, MIST); });
+  tx(c, 'Real orders locked. 026 reads and reports. It never trades.', 48, 912, 13, MIST); tx(c, t > 5400 ? 'Fleet online. The trading console is not built yet.' : 'Waking the fleet', SW - 48, 912, 13, t > 5400 ? AMB : MIST, { a: 'right' });
+}
+const cv = document.getElementById('cv');
+if (Q.get('sheet')) { const n = +Q.get('n') || 32, dt = +Q.get('dt') || 200, cols = 4, fw = 800, fh = 507, rows = Math.ceil(n / cols); cv.width = cols * fw; cv.height = rows * fh; cv.style.width = cols * fw + 'px'; cv.style.height = rows * fh + 'px';
+  const c = cv.getContext('2d'), off = document.createElement('canvas'); off.width = SW; off.height = SH; const oc = off.getContext('2d');
+  for (let k = 0; k < n; k++) { scene(oc, k * dt); c.drawImage(off, (k % cols) * fw, Math.floor(k / cols) * fh, fw, fh); } }
+else { const d = window.devicePixelRatio || 1; cv.width = SW * d; cv.height = SH * d; cv.style.width = SW + 'px'; cv.style.height = SH + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
+  if (Q.get('t') != null) scene(c, +Q.get('t')); else { const t0 = performance.now(); (function f(now) { scene(c, (now - t0) % 12000); requestAnimationFrame(f); })(t0); } }
+})();
+</script>

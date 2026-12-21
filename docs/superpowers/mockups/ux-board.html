@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>026 UX concepts on dark dots (throwaway mockup)</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;background:#050505;color:#fff;font:15px/1.35 -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.bg{position:absolute;inset:0;background:radial-gradient(1300px 850px at 50% 42%,#181818,#050505)}
+.bg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.36) 1.3px,transparent 1.8px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%);mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%)}
+.glass{background:rgba(44,44,46,.46);backdrop-filter:blur(40px) saturate(170%);-webkit-backdrop-filter:blur(40px) saturate(170%);border:.5px solid rgba(255,255,255,.2);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.4),inset 0 .5px 0 rgba(255,255,255,.28)}
+.bar{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:center;gap:22px;padding:0 18px;font-size:13px;background:rgba(20,20,22,.38);border-bottom:.5px solid rgba(255,255,255,.12)}
+.bar span{color:rgba(235,235,245,.72)}.bar .org{color:#ff9f0a}.bar .r{margin-left:auto;display:flex;gap:18px;align-items:center}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#30d158;margin-right:6px}
+.up{color:#30d158}.dn{color:#ff453a}.org{color:#ff9f0a}.sec{color:rgba(235,235,245,.58);font-size:12px}
+.wd{position:absolute;padding:18px 20px;overflow:hidden}
+.wd h3{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tag{font-size:11px;font-weight:500;color:rgba(235,235,245,.6)}
+.chip{display:inline-block;font-size:11px;font-weight:500;padding:1px 9px;border-radius:99px;border:.5px solid;white-space:nowrap}
+.chip.g{color:#30d158;border-color:rgba(48,209,88,.5);background:rgba(48,209,88,.1)}.chip.o{color:#ff9f0a;border-color:rgba(255,159,10,.5);background:rgba(255,159,10,.1)}.chip.n{color:rgba(235,235,245,.7);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.07)}.chip.r{color:#ff453a;border-color:rgba(255,69,58,.5);background:rgba(255,69,58,.1)}
+.seg{display:inline-flex;background:rgba(118,118,128,.3);border-radius:10px;padding:2px}.seg span{padding:4px 13px;border-radius:8px;font-size:13px;color:rgba(235,235,245,.7)}.seg .on{background:rgba(255,255,255,.22);color:#fff;font-weight:600}
+.btn{display:inline-block;padding:7px 18px;border-radius:99px;font-weight:600;font-size:13px}.btn.a{background:#fff;color:#000}.btn.b{background:rgba(255,255,255,.14);color:#fff}
+.dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:14px;padding:11px 16px;border-radius:26px}
+.dock i{position:relative;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.16)}
+.dock i.on{background:rgba(255,255,255,.26)}.dock i.on::after{content:"";position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#fff}
+.dock svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cap{position:absolute;left:18px;bottom:22px;font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.92);color:#000}
+.row{display:grid;grid-template-columns:1fr 68px 64px;align-items:center;gap:0 12px;padding:8px 0;border-top:.5px solid rgba(255,255,255,.12)}.row:first-of-type{border-top:0}.row b{font-weight:600}.row small{grid-column:1/-1}.row em{font-style:normal;font-weight:600;text-align:right}
+.sp{width:68px;height:22px}
+.fi{padding:13px 0;border-top:.5px solid rgba(255,255,255,.12)}.fi:first-child{border-top:0}.fi .ft{display:flex;justify-content:space-between;align-items:center;gap:10px}.fi b{font-weight:600}.fi .fa{display:flex;gap:8px;margin-top:9px}.fi .btn{padding:4px 13px;font-size:12px}
+.cmd{position:absolute;display:flex;align-items:center;gap:10px;padding:0 20px;color:rgba(235,235,245,.6);border-radius:18px;font-size:16px}
+kbd{margin-left:auto;font:11px "Cascadia Mono",Consolas,monospace;padding:2px 7px;border:.5px solid rgba(255,255,255,.25);border-radius:6px;color:rgba(235,235,245,.7)}
+.t2{background:rgba(255,255,255,.07);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.wl{display:grid;grid-template-columns:1fr 56px 64px;align-items:center;padding:10px 10px;border-radius:12px;margin:0 -10px}.wl.on{background:rgba(255,255,255,.13)}.wl b{font-weight:600}.wl em{font-style:normal;font-weight:600;text-align:right}
+.pin{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}.pl{position:absolute;font-size:11px;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.55);border:.5px solid rgba(255,255,255,.25);white-space:nowrap}
+.chart{position:absolute;left:20px;width:calc(100% - 40px)}
+</style></head><body><div class="bg"></div><div id="ui"></div>
+<script>
+const mode=location.hash.slice(1)||'1';
+function R(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const walk=(s,n,d)=>{const r=R(s);let v=50;return Array.from({length:n},()=>v+=(r()-.5)*9+d)};
+const pts=(a,w,h)=>{const lo=Math.min(...a),hi=Math.max(...a);return a.map((v,i)=>[i/(a.length-1)*w,h-4-(v-lo)/(hi-lo||1)*(h-8)])};
+const poly=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+const spark=(s,d,c)=>`<svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${poly(pts(walk(s,30,d),100,30))}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+const coins=[['BTC','Funding +0.010% · OI +2.1%',1.24,1],['ETH','Funding +0.008% · OI +0.4%',0.62,.3],['SOL','Funding +0.031% · OI +6.8%',3.8,1.2],['BNB','Funding +0.005% · OI −0.2%',0.12,0],['DOGE','Funding −0.012% · OI +1.1%',-2.31,-1],['XRP','Funding +0.002% · OI −1.4%',-0.62,-.4]];
+const col=u=>u?'#30d158':'#ff453a',sg=c=>(c>=0?'+':'−')+Math.abs(c).toFixed(2)+'%';
+const moving=`<h3>Moving now<span class="tag">A005 · live</span></h3>`+coins.map((c,i)=>`<div class="row"><b>${c[0]}</b>${spark(20+i*3,c[3],col(c[2]>=0))}<em class="${c[2]>=0?'up':'dn'}">${sg(c[2])}</em><small class="sec">${c[1]}</small></div>`).join('');
+const chartSvg=(w,h,top,extra='')=>{const l=poly(pts(walk(7,70,.25),w,h));return `<svg class="chart" style="top:${top}px;height:${h}px;${extra}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${[1,2,3].map(k=>`<line x1="0" x2="${w}" y1="${k*h/4}" y2="${k*h/4}" stroke="rgba(255,255,255,.1)" stroke-width=".7"/>`).join('')}<polygon points="0,${h} ${l} ${w},${h}" fill="url(#g)"/><polyline points="${l}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
+const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const I={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',mkt:'<path d="M4 18l5-6 4 3 7-9"/><path d="M4 20h16"/>',ev:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',jr:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v13"/>',ag:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',st:'<path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>'};
+const bar=a=>`<div class="bar"><b>026</b>${['Home','Market','Events','Journal','Agents'].map(x=>`<span style="${x===a?'color:#fff;font-weight:600':''}">${x}</span>`).join('')}<div class="r"><span><i class="dot"></i>Bus live</span><span class="org">Real orders locked</span><span>Wed 17 Dec  7:24 PM</span></div></div>`;
+const dock=k=>`<nav class="dock glass">${Object.keys(I).map(x=>`<i class="${x===k?'on':''}">${ic(I[x])}</i>`).join('')}</nav>`;
+const cap=t=>`<div class="cap">${t}</div>`;
+const heat=(()=>{const r=R(5);return Array.from({length:28},()=>{const v=r()*2-.7;return `<i style="aspect-ratio:1;border-radius:5px;background:${v>.1?`rgba(48,209,88,${(.25+v*.55).toFixed(2)})`:v<-.1?`rgba(255,69,58,${(.25-v*.55).toFixed(2)})`:'rgba(255,255,255,.1)'}"></i>`}).join('')})();
+const fi=(t,chip,sub,btns)=>`<div class="fi"><div class="ft"><b>${t}</b>${chip}</div><div class="sec" style="margin-top:3px">${sub}</div><div class="fa">${btns.map(b=>`<span class="btn b">${b}</span>`).join('')}</div></div>`;
+let out='';
+if(mode==='1'){
+const t=(s,p,c,i)=>`<div class="t2"><div style="display:flex;justify-content:space-between"><b>${s}</b><span class="${c>=0?'up':'dn'}">${sg(c)}</span></div><div style="font-size:24px;font-weight:300;margin:2px 0">${p}</div>${spark(30+i,c>=0?1:-1,col(c>=0))}</div>`;
+out=bar('Home')+`<section class="wd glass" style="left:48px;top:50px;width:250px;height:572px"><h3>Watching<span class="tag">3</span></h3>${t('BTC','97,210',1.24,1)}${t('ETH','3,412.80',.62,2)}${t('SOL','214.60',3.8,3)}</section>
+<div class="cmd glass" style="left:322px;top:50px;width:636px;height:54px">&#8981;&nbsp; Search a coin, agent or event…<kbd>Ctrl K</kbd></div>
+<div class="sec" style="position:absolute;left:326px;top:112px;font-weight:600">SINCE YOU LAST LOOKED · 6 H AGO</div>
+<section class="wd glass" style="left:322px;top:140px;width:636px;height:482px;padding:6px 22px">
+${fi('Binance announced delisting of XYZ/USDT','<span class="chip g">Event confirmed</span>','2d 14h left · a perpetual exists · price effect: 7 events, 3 occasions, not enough data',['Open chart','Journal this'])}
+${fi('Bybit will list ABC/USDT','<span class="chip o">Unvalidated</span>','In 6h · spot only',['Open chart','Journal this'])}
+${fi('SOL funding +0.031%','<span class="chip n">Live data</span>','Highest in 30 days · open interest +6.8%',['Open chart'])}
+${fi('ETH reversal scanner','<span class="chip n">Recording only</span>','No signal. 0 of 30 recorded signals needed before any verdict.',['Open study'])}</section>
+<section class="wd glass" style="left:982px;top:50px;width:250px;height:268px"><h3>Next up</h3><div style="margin-top:6px"><b>6 h</b><div class="sec">Bybit lists ABC</div></div><div style="margin-top:14px"><b>2d 14h</b><div class="sec">Binance delists XYZ</div></div><div class="sec" style="margin-top:16px">Nothing else scheduled.</div></section>
+<section class="wd glass" style="left:982px;top:334px;width:250px;height:288px"><h3>Journal</h3><div style="font-size:19px;font-weight:600">No trades today</div><div class="sec" style="margin:4px 0 16px">This week · 3 trades · 2 with a signal</div><span class="btn a">Log a trade</span></section>`+dock('home')+cap('Option 1 · Today feed');
+}
+if(mode==='2'){
+const wl=coins.map((c,i)=>`<div class="wl ${i==1?'on':''}"><b>${c[0]}</b>${spark(20+i*3,c[3],col(c[2]>=0))}<em class="${c[2]>=0?'up':'dn'}">${sg(c[2])}</em></div>`).join('');
+const P=pts(walk(7,70,.25),560,330),pk=P.reduce((m,q,i)=>i>25&&i<60&&q[1]<P[m][1]?i:m,26),pn=(i,t,dx,dy)=>`<div class="pin" style="left:${20+P[i][0]-5}px;top:${70+P[i][1]-5}px"></div><div class="pl" style="left:${20+P[i][0]+dx}px;top:${70+P[i][1]+dy}px">${t}</div>`;
+out=bar('Market')+`<section class="wd glass" style="left:48px;top:50px;width:230px;height:572px"><h3>Watchlist<span class="tag">+ Add</span></h3>${wl}</section>
+<section class="wd glass" style="left:294px;top:50px;width:600px;height:572px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><span style="font-size:22px;font-weight:600">ETH/USDT</span> <span style="margin-left:8px">3,412.80 <span class="up">+1.24%</span></span></div><div class="seg"><span>15m</span><span class="on">1h</span><span>4h</span><span>1d</span></div></div>
+${chartSvg(560,330,70)}${pn(21,"Binance delisting notice",12,-30)+pn(pk,"Funding spike",12,-30)}
+<div style="position:absolute;left:20px;bottom:20px"><div class="seg"><span class="on">Price</span><span>Funding</span><span>Open interest</span><span>Liquidations</span></div></div></section>
+<section class="wd glass" style="left:910px;top:50px;width:322px;height:572px"><h3>Evidence · ETH<span class="tag">what we measured</span></h3>
+<div class="t2"><b>Funding +0.008%</b><div class="sec">Inside its 30-day range</div><span class="chip n" style="margin-top:6px">Live data</span></div>
+<div class="t2"><b>Open interest +0.4%</b><div class="sec">Normal</div><span class="chip n" style="margin-top:6px">Live data</span></div>
+<div class="t2"><b>Reversal scanner</b><div class="sec">No signal · 0 of 30 needed</div><span class="chip o" style="margin-top:6px">Unvalidated</span></div>
+<div style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;gap:10px"><span class="btn a">Log trade</span><span class="btn b">Add note</span></div></section>`+dock('mkt')+cap('Option 2 · Focus desk');
+}
+if(mode==='3'){
+const dots=[[7,'#fff','6h'],[78,'#ff453a','2d 14h']].map(d=>`<div class="pin" style="left:${d[0]}%;top:49px;background:${d[1]};box-shadow:0 0 0 4px ${d[1]}33"></div><div class="sec" style="position:absolute;left:calc(${d[0]}% - 14px);top:68px">${d[2]}</div>`).join('');
+const V=[-34,-21,-8,-21,-12,3,-45];
+const bars=V.map(v=>`<div style="flex:1;display:flex;flex-direction:column"><div style="height:110px;display:flex;align-items:flex-end">${v>0?`<div style="width:100%;height:${v*1.2}px;background:#30d158;border-radius:4px 4px 0 0"></div>`:''}</div><div style="height:60px">${v<0?`<div style="height:${-v*1.2}px;background:#ff453a;border-radius:0 0 4px 4px"></div>`:''}</div></div>`).join('')+'<div style="position:absolute;left:0;right:0;top:110px;height:1px;background:rgba(255,255,255,.4)"></div>';
+const vals=V.map(v=>`<div style="flex:1;text-align:center" class="sec">${v>0?'+':'−'}${Math.abs(v)}%</div>`).join('');
+out=bar('Events')+`<div class="seg" style="position:absolute;left:48px;top:50px"><span>Now</span><span>24 h</span><span class="on">7 days</span></div><div class="seg" style="position:absolute;right:48px;top:50px"><span class="on">All exchanges</span><span>Binance</span><span>Bybit</span></div>
+<section class="wd glass" style="left:48px;top:94px;width:1184px;height:108px;padding:12px 24px"><div class="sec" style="font-weight:600">NEXT 7 DAYS</div><div style="position:absolute;left:24px;right:24px;top:56px;height:1px;background:rgba(255,255,255,.35)"></div>${dots}<div class="sec" style="position:absolute;left:24px;top:82px">Now</div><div class="sec" style="position:absolute;right:24px;top:82px">7 days</div></section>
+<section class="wd glass" style="left:48px;top:218px;width:740px;height:404px;padding:6px 22px">
+${fi('Bybit will list ABC/USDT','<span class="chip o">Unvalidated</span>','In 6h · spot only · announced 12:40',['Open chart','Journal this'])}
+${fi('Binance delisting XYZ/USDT','<span class="chip g">Event confirmed</span>','In 2d 14h · perpetual exists · announced 14:02',['Open chart','Journal this'])}
+<div class="sec" style="padding:14px 0">Nothing else scheduled in the next 7 days.</div></section>
+<section class="wd glass" style="left:804px;top:218px;width:428px;height:404px"><h3>After past Binance delistings<span class="tag">24 h price move</span></h3><div style="position:relative;display:flex;gap:10px;height:170px;margin-top:20px">${bars}</div><div style="display:flex;gap:10px;margin-top:6px">${vals}</div><div style="margin-top:14px;font-size:19px;font-weight:600">Median −21%</div><div class="sec" style="margin-top:4px">7 events · 3 occasions · not enough data to call it a pattern yet.</div><div class="sec" style="margin-top:12px">Measured after the notice, before fees and slippage.</div></section>`+dock('ev')+cap('Option 3 · Event timeline');
+}
+if(mode==='4'){
+out=bar('Home')+`<div style="position:absolute;left:0;right:0;top:46px;display:flex;justify-content:center"><div class="seg"><span>Scalp</span><span>Intraday</span><span>Swing</span><span class="on">Events</span></div></div><span class="btn b" style="position:absolute;right:48px;top:46px;padding:4px 16px">Edit</span>
+<section class="wd glass" style="left:48px;top:92px;width:330px;height:488px">${moving}</section>
+<section class="wd glass" style="left:394px;top:92px;width:838px;height:282px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><span style="font-size:22px;font-weight:600">ETH/USDT</span> <span style="margin-left:8px">3,412.80 <span class="up">+1.24%</span></span></div><div class="seg"><span>1h</span><span class="on">1d</span><span>1w</span></div></div>${chartSvg(800,190,70)}</section>
+<section class="wd glass" style="left:394px;top:390px;width:414px;height:190px"><h3>Listings<span class="tag">A015</span></h3><div class="fi" style="padding:6px 0"><div class="ft"><b>XYZ/USDT</b><span class="chip g">Confirmed</span></div><div class="sec">Delisting · Binance · 2d 14h</div></div><div class="fi" style="padding:6px 0"><div class="ft"><b>ABC/USDT</b><span class="chip o">Unvalidated</span></div><div class="sec">New listing · Bybit · 6h</div></div></section>
+<section class="wd glass" style="left:824px;top:390px;width:408px;height:190px"><h3>Journal<span class="tag">Last 28 days</span></h3><div style="display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:2px 0 10px">${heat}</div><b>Today · 2 trades <span class="up">+0.8%</span></b></section>
+<section class="wd glass" style="left:48px;top:590px;width:1184px;height:38px;padding:9px 20px;border-radius:19px;display:flex;gap:26px;font-size:12px;color:rgba(235,235,245,.7)"><span style="font-weight:600;color:#fff">Agents</span>${['A001 chain','A002 news','A003 DeFi','A005 market','A007 records','A015 listings'].map(a=>`<span><i class="dot"></i>${a}</span>`).join('')}</section>`+dock('home')+cap('Option 4 · Widget board + style presets');
+}
+document.getElementById('ui').innerHTML=out;
+</script></body></html>

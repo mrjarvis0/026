@@ -1,0 +1,73 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script src="dm2.js"></script><script>
+c = setup(); bar('Home');
+
+// ---------- headline strip
+tx('Net money into the top 200 coins, last 24 hours', 40, 112, 14, MIST);
+tx('+$533M', 40, 172, 64, INK, { w: 300, st: 'semi-condensed', ls: -1 });
+tx('118 coins bought', 330, 140, 16, BUY, { w: 600 }); tx('82 coins sold', 330, 166, 16, SELL, { w: 600 });
+line(520, 108, 520, 180);
+tx('Pressure on Binance', 548, 128, 14, MIST); tx('Buyers 55% of taker volume', 548, 156, 20, INK, { w: 600, st: 'semi-condensed' });
+tx('measured from trades, 3 s ago', 548, 178, 13, MIST);
+line(900, 108, 900, 180);
+tx('Top traders on Binance', 928, 128, 14, MIST); tx('58% long', 928, 156, 20, INK, { w: 600, st: 'semi-condensed' });
+tx('proxy for smart money, not validated', 928, 178, 13, AMB);
+function seg(items, x, y, on) { let cx = x; const w0 = cx; items.forEach((s, i) => { const w = tx(s, 0, -50, 13, MIST) + 22;
+  if (i === on) rr(cx, y, w, 28, 14, 'rgba(255,255,255,.12)'); tx(s, cx + w / 2, y + 19, 13, i === on ? INK : MIST, { a: 'center', w: i === on ? 600 : 400 }); cx += w + 2; });
+  rr(w0 - 2, y - 2, cx - w0 + 2, 32, 16, null, LINE); return cx; }
+seg(['1h', '4h', '24h', '7d'], 1180, 112, 2); seg(['Pressure', 'Whales', 'Both'], 1180, 150, 2);
+line(40, 204, W - 40, 204);
+
+// ---------- flowchart (replaces the river): real measured nodes only, no invented source-to-coin links
+tx('Where the money moves', 40, 238, 18, INK, { w: 600 });
+tx('Left to right: what is measured beside the market, the top 200 total, bought or sold, then by market-cap tier.', 40, 260, 13, MIST);
+tx('Measured separately', 40, 296, 13, MIST); tx('All top 200', 310, 296, 13, MIST); tx('Direction', 560, 296, 13, MIST); tx('By market-cap tier', 800, 296, 13, MIST);
+const ctxs = [['Stablecoin supply', '+$0.4B in 24 h', 'A003 · 1 d old', MIST], ['Whale exchange flow', '$190M net left exchanges', 'A001 · 1 d old · not validated', AMB],
+  ['Top traders on Binance', '58% long', 'proxy · not validated', AMB], ['Leverage', 'OI +2.1%, funding +0.010%', 'A005 · 2 d old', MIST]];
+ctxs.forEach((r, i) => { const y = 308 + i * 94; rr(40, y, 220, 84, 10, 'rgba(255,255,255,.03)', LINE);
+  tx(r[0], 54, y + 24, 13, MIST); tx(r[1], 54, y + 50, 16, INK, { w: 600 }); tx(r[2], 54, y + 71, 12, r[3]); if (i === 3) icon('hour', 232, y + 12, 2, AMB);
+  edge(260, y + 42, 310, 491 + (i - 1.5) * 16, 'rgba(255,255,255,.35)', { dash: [4, 4], arrow: false, dots: 0 }); });
+rr(310, 416, 180, 150, 12, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.38)');
+tx('Top 200 coins', 326, 444, 14, MIST); tx('+$533M', 326, 492, 38, INK, { w: 300, st: 'semi-condensed' });
+tx('net taker dollars, 24 h', 326, 516, 12, MIST); tx('Binance trades · 3 s ago', 326, 536, 12, MIST);
+edge(490, 475, 560, 395, BUY); edge(490, 507, 560, 595, SELL);
+rr(560, 347, 170, 96, 12, 'rgba(61,220,151,.08)', BUY); tx('Bought', 576, 374, 14, BUY, { w: 600 }); tx('+$1,343M', 576, 410, 28, INK, { w: 300, st: 'semi-condensed' }); tx('118 coins', 576, 432, 13, MIST);
+rr(560, 547, 170, 96, 12, 'rgba(255,92,92,.08)', SELL); tx('Sold', 576, 574, 14, SELL, { w: 600 }); tx('-$810M', 576, 610, 28, INK, { w: 300, st: 'semi-condensed' }); tx('82 coins', 576, 632, 13, MIST);
+const tiers = [['Top 20', '+$1,013M', '9 coins · BTC, ETH, SOL'], ['Rank 21 to 100', '+$260M', '62 coins'], ['Rank 101 to 200', '+$70M', '47 coins']];
+const tiersS = [['Top 20', '-$615M', '11 coins · DOGE, AVAX, XRP'], ['Rank 21 to 100', '-$150M', '18 coins'], ['Rank 101 to 200', '-$45M', '53 coins']];
+tiers.forEach((t, i) => { const y = 308 + i * 60; edge(730, 395, 800, y + 27, BUY, { dots: 1 }); rr(800, y, 210, 54, 10, 'rgba(255,255,255,.03)', LINE);
+  tx(t[0], 814, y + 23, 14, INK, { w: 600 }); tx(t[1], 996, y + 23, 14, BUY, { a: 'right', w: 600 }); tx(t[2], 814, y + 43, 12, MIST); });
+tiersS.forEach((t, i) => { const y = 508 + i * 60; edge(730, 595, 800, y + 27, SELL, { dots: 1 }); rr(800, y, 210, 54, 10, 'rgba(255,255,255,.03)', LINE);
+  tx(t[0], 814, y + 23, 14, INK, { w: 600 }); tx(t[1], 996, y + 23, 14, SELL, { a: 'right', w: 600 }); tx(t[2], 814, y + 43, 12, MIST); });
+tx('Context is shown beside the flow and never merged into it: no data says which source bought which coin.', 40, 700, 12, MIST);
+line(40, 714, 1010, 714);
+
+// ---------- top 20 ladder
+tx('Top 20 by market cap', 40, 744, 18, INK, { w: 600 }); tx('Above the line is net buying, below is net selling. 24 h taker flow in $M.', 40, 765, 13, MIST);
+const base = 846, sc = 0.1, cw = 48.5;
+line(40, base, 1010, base, 'rgba(255,255,255,.22)');
+COINS.forEach((co, i) => { const v = co[1], h = Math.abs(v) * sc, x = 52 + i * cw, col = v > 0 ? BUY : SELL;
+  rr(x, v > 0 ? base - h : base + 1, 24, h, 3, col);
+  tx((v > 0 ? '+' : '-') + Math.abs(v), x + 12, v > 0 ? base - h - 6 : base + h + 15, 11, MIST, { a: 'center' });
+  tx(co[0], x + 12, 904, 12, INK, { a: 'center', w: 600 });
+  const wl = 30 + Math.round(R() * 40);
+  if (wl >= 50) dot(c, x + 12, 922, 3.4, INK); else { c.strokeStyle = MIST; c.lineWidth = 1; c.beginPath(); c.arc(x + 12, 922, 3.2, 0, 7); c.stroke(); } });
+tx('Dot under each coin: filled when top traders lean long, hollow when short (proxy, not validated).', 40, 950, 12, MIST);
+line(1050, 224, 1050, 940);
+
+// ---------- right column: top 3 lists
+function list(title, rows, y0, col, ic) {
+  icon(ic, 1076, y0 - 12, 2.4, col); tx(title, 1104, y0 + 6, 18, INK, { w: 600 });
+  tx('Sorted by net taker dollars, 24 h', W - 40, y0 + 6, 12, MIST, { a: 'right' });
+  rows.forEach((r, i) => { const yy = y0 + 28 + i * 98; line(1076, yy, W - 40, yy);
+    tx(String(i + 1), 1076, yy + 40, 13, MIST); tx(r[0], 1100, yy + 46, 30, INK, { w: 600, st: 'semi-condensed' });
+    tx((r[1] > 0 ? '+$' : '-$') + Math.abs(r[1]) + 'M', W - 40, yy + 46, 30, col, { a: 'right', w: 300 });
+    const pb = r[1] > 0 ? 70 + i * 3 : 30 - i * 2;
+    tx('Pressure', 1100, yy + 72, 12, MIST); rr(1160, yy + 64, 100, 5, 2.5, 'rgba(255,255,255,.12)'); rr(1160, yy + 64, 100 * pb / 100, 5, 2.5, col); tx(pb + '% buying', 1270, yy + 72, 12, INK);
+    tx('Top traders', 1360, yy + 72, 12, MIST); rr(1426, yy + 64, 54, 5, 2.5, 'rgba(255,255,255,.12)'); rr(1426, yy + 64, 54 * r[2] / 100, 5, 2.5, AMB); tx(r[2] + '% long', 1488, yy + 72, 12, AMB);
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.4; c.beginPath(); let v = 14; for (let j = 0; j <= 24; j++) { v += (R() - (r[1] > 0 ? .42 : .58)) * 5; const sx = 1236 + j * 5.6, sy2 = yy + 40 - v * .5; j ? c.lineTo(sx, sy2) : c.moveTo(sx, sy2); } c.stroke();
+  }); }
+list('Top 3 buying', BUY3, 262, BUY, 'up');
+list('Top 3 selling', SELL3, 606, SELL, 'down');
+tx('Top-trader numbers are amber: a Binance proxy with no measured error rate yet.', 1076, 940, 12, AMB);
+</script>

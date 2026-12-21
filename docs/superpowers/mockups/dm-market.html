@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script src="dm2.js"></script><script src="dm-data.js"></script><script>
+// Market: ETH/USDT from A005's snapshot (18 Dec 16:23 UTC) and the last 96 real hourly candles in T03's price files (to 18 Dec 14:00 UTC).
+c = setup(); bar('Market');
+const DIM = 'rgba(255,255,255,.28)', GT = '#9a9ca2', GD = '#6c6e74';
+function seg(items, x, y, on) { let cx = x; const w0 = cx; items.forEach((s, i) => { const w = tx(s, 0, -50, 13, MIST) + 22;
+  if (i === on) rr(cx, y, w, 28, 14, 'rgba(255,255,255,.12)'); tx(s, cx + w / 2, y + 19, 13, i === on ? INK : MIST, { a: 'center', w: i === on ? 600 : 400 }); cx += w + 2; });
+  rr(w0 - 2, y - 2, cx - w0 + 2, 32, 16, null, LINE); return cx; }
+// coin row (the 14 coins A005 follows in futures)
+let fx = 40; ['BTC', 'ETH', 'SOL', 'XRP', 'ZEC', 'HYPE', 'BNB', 'ENA', 'NEAR', 'DOGE', 'PEPE', 'WLD', 'TRX', 'EDEN'].forEach(s => { const on = s === 'ETH', w = tx(s, 0, -50, 13, MIST) + 22;
+  rr(fx, 98, w, 26, 13, on ? 'rgba(255,255,255,.12)' : null, on ? 'rgba(255,255,255,.4)' : LINE); tx(s, fx + w / 2, 116, 13, on ? INK : MIST, { a: 'center', w: on ? 600 : 400 }); fx += w + 6; });
+icon('hour', W - 40 - 370, 102, 2, AMB); tx('Snapshot 18 Dec 16:23 UTC, feed stopped about 1.9 days ago', W - 40, 116, 12.5, AMB, { a: 'right' });
+line(40, 136, W - 40, 136);
+// price header
+tx('ETH/USDT', 40, 176, 26, INK, { w: 600, st: 'semi-condensed' });
+tx('1,489.88', 190, 180, 44, INK, { w: 300, st: 'semi-condensed', ls: -1 });
+tx('+1.44% in 24 h', 410, 168, 16, BUY, { w: 600 }); tx('range 1,415.08 to 1,508.54', 410, 190, 13, MIST);
+tx('Spot volume 24 h', 640, 168, 13, MIST); tx('$634M', 640, 192, 20, INK, { w: 600, st: 'semi-condensed' });
+tx('Spread', 800, 168, 13, MIST); tx('0.07 bps', 800, 192, 20, INK, { w: 600, st: 'semi-condensed' });
+seg(['15 m', '1 h', '4 h', '1 d'], 1180, 156, 1);
+line(40, 208, W - 40, 208);
+
+// ---- candle chart
+const X0 = 92, X1 = 1004, Y0 = 244, Y1 = 520, PMIN = 1290, PMAX = 1520, yP = p => Y1 - (p - PMIN) / (PMAX - PMIN) * (Y1 - Y0);
+tx('ETH/USDT, 1 hour candles, last 96 hours to 18 Dec 14:00 UTC', 40, 232, 13, MIST);
+for (let p = 1300; p <= 1500; p += 50) { line(X0, yP(p), X1, yP(p), 'rgba(255,255,255,.06)'); tx(p.toLocaleString('en-US'), X0 - 8, yP(p) + 4, 11, GD, { a: 'right' }); }
+const n = CANDLES.length, cw = (X1 - X0) / n; const vmax = Math.max(...CANDLES.map(d => d[5]));
+CANDLES.forEach((d, i) => { const x = X0 + i * cw + cw / 2, up = d[4] >= d[1], col = up ? BUY : SELL;
+  c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.moveTo(x, yP(d[2])); c.lineTo(x, yP(d[3])); c.stroke();
+  const t = yP(Math.max(d[1], d[4])), h = Math.max(1.5, Math.abs(yP(d[1]) - yP(d[4]))); c.fillStyle = col; c.fillRect(x - cw * .32, t, cw * .64, h);
+  c.globalAlpha = .45; c.fillRect(x - cw * .32, 598 - d[5] / vmax * 44, cw * .64, d[5] / vmax * 44); c.globalAlpha = 1;
+  if (i % 24 === 0) tx(d[0], x, 612, 11, GD, { a: 'center' }); });
+// resting orders from A005's book (a snapshot, not support or resistance)
+[[1508.0, '$948K ask', SELL], [1500.0, '$926K ask', SELL], [1495.18, '$468K ask', SELL], [1486.29, '$259K bid', BUY], [1480.3, '$434K bid', BUY], [1477.3, '$238K bid', BUY]].forEach(w => {
+  c.strokeStyle = w[2]; c.globalAlpha = .55; c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(X0, yP(w[0])); c.lineTo(X1, yP(w[0])); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+  });
+c.strokeStyle = INK; c.lineWidth = 1; c.beginPath(); c.moveTo(X0, yP(1489.88)); c.lineTo(X1, yP(1489.88)); c.stroke();
+rr(X1 + 4, yP(1489.88) - 9, 56, 18, 4, INK); tx('1,489.88', X1 + 32, yP(1489.88) + 4, 11, '#000', { a: 'center', w: 600 });
+tx('Dashed lines: the biggest resting orders at 16:23. Asks 1,508.00 $948K, 1,500.00 $926K, 1,495.18 $468K. Bids 1,486.29 $259K, 1,480.30 $434K, 1,477.30 $238K.', 40, 632, 12, MIST);
+tx('They can be cancelled at any moment, so they are not support or resistance.', 40, 650, 12, AMB);
+
+// ---- agents on ETH
+tx('What the agents say about ETH', 40, 672, 17, INK, { w: 600 });
+const AG = [['A005', 'ETH volume burst, z = 6.5, on 16 Dec at 14:55 UTC', 'unvalidated', 1], ['A002', 'Crypto firms make case for flexibility in Ethereum\'s quantum upgrade. Likely true, 1 source.', 'unvalidated', 1],
+  ['T01', 'Its active symbol is ETH/USDT on 15 m. Paper only, no real order.', 'paper', 0]];
+AG.forEach((a, i) => { const y = 688 + i * 44; line(40, y, 1010, y); rr(40, y + 10, 48, 22, 11, null, DIM); tx(a[0], 64, y + 25.5, 12, GT, { a: 'center', w: 600 });
+  tx(a[1], 100, y + 26, 13, a[3] ? GT : '#cfd0d3'); rr(1010 - 86, y + 11, 86, 22, 11, null, 'rgba(255,176,32,.45)'); tx(a[2], 1010 - 43, y + 26.5, 11.5, 'rgba(255,176,32,.75)', { a: 'center' }); });
+line(40, 820, 1010, 820);
+rr(40, 836, 970, 92, 12, 'rgba(255,255,255,.02)', DIM, [4, 4]);
+icon('market', 58, 856, 2.4, DIM); tx('Order blocks and liquidity levels', 92, 874, 15, MIST, { w: 600 });
+tx('A009 is not built. Its plan would draw the origin zone and the next levels on this chart.', 58, 900, 12.5, MIST); tx('Until then no zone is drawn. Nothing is guessed.', 58, 918, 12.5, AMB);
+
+// ---- right column
+line(1040, 224, 1040, 936);
+const RX = 1064, RW = W - 40 - RX;
+tx('Order book, spot', RX, 240, 16, INK, { w: 600 }); chip(W - 40 - 118, 224, 'spread 0.07 bps', MIST);
+const asks = [[1490.04, .004], [1490.03, .0068], [1490.01, .0034], [1490.0, 1.1151], [1489.99, .0036], [1489.94, .0103], [1489.92, .0139], [1489.91, .0282]], bids = [[1489.9, 41.6891], [1489.89, .8129], [1489.88, 6.6561], [1489.87, 2.4571], [1489.83, .724], [1489.82, 1.18], [1489.81, 9.184], [1489.8, 4.2766]];
+const bmax = 41.69;
+asks.forEach((a, i) => { const y = 258 + i * 17; c.globalAlpha = .28; c.fillStyle = SELL; c.fillRect(W - 40 - Math.max(2, a[1] / bmax * RW), y, Math.max(2, a[1] / bmax * RW), 14); c.globalAlpha = 1;
+  tx(a[0].toFixed(2), RX, y + 11, 12, SELL); tx(a[1].toFixed(a[1] < 1 ? 4 : 2), W - 44, y + 11, 12, MIST, { a: 'right' }); });
+rr(RX, 396, RW, 1, 0, 'rgba(255,255,255,.25)');
+bids.forEach((a, i) => { const y = 402 + i * 17; c.globalAlpha = .28; c.fillStyle = BUY; c.fillRect(W - 40 - Math.max(2, a[1] / bmax * RW), y, Math.max(2, a[1] / bmax * RW), 14); c.globalAlpha = 1;
+  tx(a[0].toFixed(2), RX, y + 11, 12, BUY); tx(a[1].toFixed(a[1] < 1 ? 4 : 2), W - 44, y + 11, 12, MIST, { a: 'right' }); });
+tx('Size in ETH. Top 10 levels: imbalance 0.96 on spot, 0.56 on futures.', RX, 552, 11.5, GD);
+
+tx('Futures, ETHUSDT', RX, 592, 16, INK, { w: 600 });
+const FU = [['Mark price', '1,489.79', INK], ['Index, basis', '1,490.52, -4.9 bps', INK], ['Funding rate', '+0.0026%', INK], ['Open interest', '$4.17B, 2.80M ETH', INK], ['Long/short ratio', '1.62', INK], ['Liquidations, 5 min', '$0 long, $630 short', INK]];
+FU.forEach((f, i) => { const y = 604 + i * 24; line(RX, y, W - 40, y); tx(f[0], RX, y + 17, 13, MIST); tx(f[1], W - 40, y + 17, 13, f[2], { a: 'right', w: 600 }); });
+tx('Liquidations are a lower bound: only what the feed saw in 300 s.', RX, 760, 11.5, GD);
+
+tx('Flow, last 136 s', RX, 792, 16, INK, { w: 600 });
+tx('Taker buys, last 10 s: 54%', RX, 816, 13, INK, { w: 600 }); tx('Net taker flow +$135K. Largest: buy $149K at 1,491.88, sell $407K at 1,488.59.', RX, 836, 11.5, MIST);
+
+tx('Turbulence meter', RX, 870, 16, INK, { w: 600 }); tx('size of move, never a direction', W - 40, 870, 12, MIST, { a: 'right' });
+const MX = RX, MW = RW; [['calm', 0, .5], ['normal', .5, .8], ['high', .8, .95], ['very high', .95, 1]].forEach(z => { const on = z[0] === 'normal'; rr(MX + z[1] * MW, 880, (z[2] - z[1]) * MW - 2, 8, 2, on ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.14)'); if (z[0] === 'very high') tx(z[0], MX + MW, 914, 11, GD, { a: 'right' }); else tx(z[0], MX + z[1] * MW, 914, 11, on ? INK : GD); });
+c.fillStyle = INK; c.beginPath(); c.moveTo(MX + .737 * MW, 891); c.lineTo(MX + .737 * MW - 5, 899); c.lineTo(MX + .737 * MW + 5, 899); c.closePath(); c.fill();
+icon('hour', RX, 922, 1.8, AMB); tx('24 h range 6.6%. A 3% move followed in 11.4% of such hours, in 10.7% of all hours.', RX + 22, 933, 11.5, AMB);
+</script>

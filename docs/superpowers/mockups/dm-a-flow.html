@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script>
+const c = setup(); chrome(c, 'HOME');
+T(c, 'SMART MONEY FLOW', 40, 100, 5, C.w);
+T(c, 'TOP 200 COINS | LAST 24H | WHERE MONEY COMES FROM, WHERE IT GOES', 40, 146, 3, C.g);
+T(c, 'FROM', 40, 196, 3, C.g); T(c, 'COINS BOUGHT', 672, 196, 3, C.g); T(c, 'TO', 1040, 196, 3, C.g);
+
+const buyers = [['BTC',412],['ETH',268],['SOL',141],['BNB',63],['LINK',52],['NEAR',33]];
+const sellers = [['DOGE',142],['AVAX',96],['XRP',87],['TON',71],['ARB',57]];
+const k = 0.34, gap = 12, p = 4;
+let y = 228; const mid = [];
+buyers.forEach(b => { mid.push({ n:b[0], v:b[1], y, h:b[1]*k, buy:true, cur:0 }); y += b[1]*k + gap; });
+y += 26;
+sellers.forEach(b => { mid.push({ n:b[0], v:b[1], y, h:b[1]*k, buy:false, cur:0 }); y += b[1]*k + gap; });
+
+const src = [['STABLECOINS',.42,'A003'],['EXCHANGES',.26,'A005'],['WHALE WALLETS',.20,'A001'],['DEFI POOLS',.12,'A003']];
+const sumBuy = buyers.reduce((a,b)=>a+b[1],0)*k, sgap = 26;
+let sy = 228 + (sumBuy + 5*gap)/2 - (sumBuy + 3*sgap)/2; const S = [];
+src.forEach(s => { const h = sumBuy*s[1]; S.push({ n:s[0], ag:s[2], y:sy, h, cur:0, sh:s[1] }); sy += h + sgap; });
+const xS = 330, xM = 640, xM2 = 656, xK = 930;
+// left nodes
+S.forEach(s => { fillbar(c, xS-12, s.y, 8, s.h, 4, C.w);
+  T(c, s.n, xS-28, s.y + s.h/2 - 18, 3.4, C.w, { a:'r' });
+  T(c, s.ag + ' ' + (s.ag==='A001' ? '16D OLD' : '2D OLD'), xS-28, s.y + s.h/2 + 8, 2.6, C.org, { a:'r' }); });
+// inbound ribbons
+mid.filter(m=>m.buy).forEach(m => S.forEach(s => {
+  const th = m.h * s.sh; const y1 = m.y + m.cur + th/2; m.cur += th; const y0 = s.y + s.cur + th/2; s.cur += th;
+  ribbon(c, xS, y0, xM, y1, th, p, C.grn, .55); }));
+// middle nodes + labels
+mid.forEach(m => { fillbar(c, xM, m.y, 8, m.h, 4, m.buy ? C.grn : C.red);
+  if (m.buy) { T(c, m.n, xM2 + 14, m.y + m.h/2 - 12, 3.6, C.w); T(c, '+'+m.v+'M', xM2 + 14 + tw(m.n,3.6) + 16, m.y + m.h/2 - 10, 3, C.grn); }
+  else { T(c, m.n, xM - 16, m.y + m.h/2 - 12, 3.6, C.w, { a:'r' }); T(c, '-'+m.v+'M', xM - 16 - tw(m.n,3.6) - 16, m.y + m.h/2 - 10, 3, C.red, { a:'r' }); } });
+// sinks
+const sinks = [['TO STABLES',.55],['TO EXCHANGES',.30],['TO DEFI',.15]];
+const sumSell = sellers.reduce((a,b)=>a+b[1],0)*k; const sk = []; let ky = mid.find(m=>!m.buy).y + 4;
+sinks.forEach(s => { const h = sumSell*s[1]; sk.push({ n:s[0], y:ky, h, cur:0, sh:s[1] }); ky += h + 20; });
+mid.filter(m=>!m.buy).forEach(m => sk.forEach(s => {
+  const th = m.h * s.sh; const y0 = m.y + m.cur + th/2; m.cur += th; const y1 = s.y + s.cur + th/2; s.cur += th;
+  ribbon(c, xM2 + 8, y0, xK, y1, th, p, C.red, .55); }));
+sk.forEach(s => { fillbar(c, xK, s.y, 8, s.h, 4, C.w); T(c, s.n, xK + 22, s.y + s.h/2 - 10, 2.8, C.w); });
+// right panel
+const px = 1190;
+box(c, px-24, 196, 420, 306, 6, C.d);
+T(c, 'TOP 3 BUYING', px, 214, 3.4, C.grn);
+BUY3.forEach((r,i) => { const yy = 252 + i*80; T(c, r[0], px, yy, 6, C.w); T(c, fmt(r[1]), px+360, yy+6, 4.4, C.grn, { a:'r' });
+  T(c, 'WHALES '+r[2]+'% LONG', px, yy+46, 2.6, C.g); });
+box(c, px-24, 522, 420, 306, 6, C.d);
+T(c, 'TOP 3 SELLING', px, 540, 3.4, C.red);
+SELL3.forEach((r,i) => { const yy = 578 + i*80; T(c, r[0], px, yy, 6, C.w); T(c, fmt(r[1]), px+360, yy+6, 4.4, C.red, { a:'r' });
+  T(c, 'WHALES '+r[2]+'% LONG', px, yy+46, 2.6, C.g); });
+T(c, 'UNVALIDATED', px-24, 852, 3.4, C.org); T(c, 'NO MEASURED ERROR RATE YET', px-24, 884, 2.6, C.g);
+T(c, 'RIBBON WIDTH = USD MOVED. GREEN IN, RED OUT.', 40, 930, 2.6, C.g);
+</script>

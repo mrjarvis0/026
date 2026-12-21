@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000;overflow:hidden"><iframe id="f" src="../../../desktop/boot.html" style="width:1500px;height:950px;border:0"></iframe>
+<script src="boot-v5-data.js"></script><script>
+const q = new URLSearchParams(location.search), stale = q.get('stale') === '1', f = document.getElementById('f');
+f.onload = () => { const coins = D.coins.map((a, i) => ({ s: a[0], p: a[1], g: a[2], g1: 0.1, v: a[3], hi: a[1] * (1.02 + (i % 5) * .01), lo: a[1] * (0.96 - (i % 4) * .01) }));
+  setTimeout(() => f.contentWindow.postMessage({ boot: { services: { T01: 'online', A005: stale ? 'restarting' : 'online', A013: 'online', supervisor: stale ? 'starting' : 'online' }, feed: { ageMs: stale ? 164000000 : 200 }, coins, overview: { up_1m: 31, down_1m: 12 } } }, '*'), 400); };
+</script>

@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>026 maximalism and glassmorphism tries (throwaway mockup)</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;font:15px/1.35 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#000;color:#fff}
+.bgl{position:absolute;inset:0;overflow:hidden}.bgl>*{position:absolute}
+.wd,.cmd,.dock{position:absolute}.wd{padding:18px 20px;overflow:hidden}
+.wd h3{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fi{padding:13px 0}.fi .ft{display:flex;justify-content:space-between;align-items:center;gap:10px}.fi .fa{display:flex;gap:8px;margin-top:9px}
+.chip{display:inline-block;font-size:11px;font-weight:500;padding:1px 9px;border-radius:99px;border:.5px solid;white-space:nowrap}
+.btn{display:inline-block;padding:4px 13px;border-radius:99px;font-weight:600;font-size:12px}
+.t2{border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.sp{width:68px;height:22px}
+.cmd{display:flex;align-items:center;gap:10px;padding:0 20px;font-size:16px}
+kbd{margin-left:auto;font:11px "Cascadia Mono",Consolas,monospace;padding:2px 7px;border-radius:6px;border:1px solid currentColor;opacity:.8}
+.dock{left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:14px;padding:11px 16px}
+.dock i{position:relative;width:46px;height:46px;display:grid;place-items:center}
+.dock svg{width:24px;height:24px;fill:none;stroke:var(--ic,#fff);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cap{position:absolute;left:18px;bottom:22px;font:600 12px "Segoe UI",sans-serif;padding:6px 14px;border-radius:99px;background:#fff;color:#000;z-index:99;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+/* ===== maximalism ===== */
+.mx{--up:#1fa84a;--dn:#e0241a}.mx .bgl{background:#0c0c12}
+.mx .c1{right:-140px;top:-170px;width:560px;height:560px;border-radius:50%;background:linear-gradient(135deg,#ff2d87,#ff8a00)}
+.mx .c1::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.4) 1.6px,transparent 2.2px) 0 0/11px 11px}
+.mx .c2{left:-170px;bottom:-240px;width:540px;height:540px;border-radius:50%;background:#2d5bff}
+.mx .ring{left:500px;bottom:-200px;width:360px;height:360px;border-radius:50%;border:40px solid #c8ff00}
+.mx .stripe{left:330px;top:40px;width:420px;height:46px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,#c8ff00 0 12px,#0c0c12 12px 24px)}
+.mx .big{left:-24px;top:470px;font:900 340px/1 "Segoe UI Black","Arial Black",sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.3);letter-spacing:-.05em}
+.mx .tick{position:absolute;top:0;left:0;right:0;height:37px;background:#c8ff00;color:#0a0a0a;font:700 13px "Cascadia Mono",Consolas,monospace;display:flex;align-items:center;gap:22px;padding:0 18px;white-space:nowrap;overflow:hidden;border-bottom:3px solid #0a0a0a;z-index:6}
+.mx .wd,.mx .cmd,.mx .dock{border:3px solid #0a0a0a;border-radius:20px;box-shadow:8px 8px 0 var(--sh,#c8ff00)}
+.mx .wd h3{font:900 17px "Segoe UI Black","Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.mx .tag{font:700 10px "Cascadia Mono",Consolas,monospace;background:#0a0a0a;color:#c8ff00;padding:3px 9px;border-radius:99px}
+.mx .sec{font-size:12px}.mx b{font-weight:800}
+.mx .chip{border:2px solid #0a0a0a;color:#0a0a0a;font-weight:800;text-transform:uppercase;font-size:10px;padding:2px 10px}.mx .chip.g{background:#3dff7a}.mx .chip.o{background:#ffb020}.mx .chip.n{background:#fff}
+.mx .btn{background:#0a0a0a;color:#f4efe1;border:2px solid #0a0a0a;font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.04em}.mx .btn.a{background:#c8ff00;color:#0a0a0a}
+.mx .fi{border-top:2px dashed #0a0a0a}.mx .fi:first-child{border-top:0}
+.mx .t2{background:#0a0a0a;color:#fff;border:2px solid #fff}.mx .t2 .big2{font:900 26px "Segoe UI Black","Arial Black",sans-serif;color:#c8ff00;margin:2px 0}
+.mx .dock{background:#0a0a0a;border-color:#fff;border-radius:30px;--sh:#ff2d87;padding:10px 14px}.mx .dock i{border-radius:14px;border:2.5px solid #0a0a0a}
+.stk{position:absolute;z-index:8;border:3px solid #0a0a0a;padding:5px 12px;font:900 12px "Segoe UI Black","Arial Black",sans-serif;text-transform:uppercase;box-shadow:4px 4px 0 #0a0a0a}
+/* ===== glassmorphism ===== */
+.gm{--up:#4ade80;--dn:#fb7185;--org:#fbbf24}.gm .bgl{background:linear-gradient(135deg,#1b1147 0%,#0c2257 50%,#3a0d46 100%)}
+.gm .o{border-radius:50%}
+.gm .o1{left:150px;top:30px;width:380px;height:380px;background:linear-gradient(135deg,#8b5cf6,#d946ef)}
+.gm .o2{right:80px;top:350px;width:350px;height:350px;background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+.gm .o3{left:590px;top:430px;width:310px;height:310px;background:linear-gradient(135deg,#f97316,#ec4899)}
+.gm .o4{left:880px;top:10px;width:200px;height:200px;background:linear-gradient(135deg,#22d3ee,#a3e635)}
+.gm .bar,.gm .wd,.gm .cmd,.gm .dock{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));backdrop-filter:blur(24px) saturate(165%) brightness(.82);-webkit-backdrop-filter:blur(24px) saturate(165%) brightness(.82);border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 32px rgba(10,10,70,.45),inset 0 1px 0 rgba(255,255,255,.35);border-radius:24px}
+.gm .bar{position:absolute;top:0;left:0;right:0;height:30px;border-radius:0;display:flex;align-items:center;gap:22px;padding:0 18px;font-size:13px}.gm .bar span{color:rgba(255,255,255,.75)}.gm .bar .on{color:#fff;font-weight:600}.gm .bar .r{margin-left:auto;display:flex;gap:18px}.gm .org{color:var(--org)!important}
+.gm .sec{color:rgba(255,255,255,.72);font-size:12px}.gm .tag{font-size:11px;color:rgba(255,255,255,.7)}
+.gm .t2{background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.18)}
+.gm .fi{border-top:.5px solid rgba(255,255,255,.2)}.gm .fi:first-child{border-top:0}
+.gm .chip.g{color:var(--up);border-color:rgba(74,222,128,.6);background:rgba(74,222,128,.15)}.gm .chip.o{color:var(--org);border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.15)}.gm .chip.n{color:rgba(255,255,255,.85);border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+.gm .btn{background:rgba(255,255,255,.2);color:#fff;border:.5px solid rgba(255,255,255,.3)}.gm .btn.a{background:#fff;color:#1b1147}
+.gm .dock i{border-radius:14px;background:rgba(255,255,255,.14);border:.5px solid rgba(255,255,255,.28)}.gm .dock i.on{background:rgba(255,255,255,.32)}
+.gm .up{color:var(--up)}.gm .dn{color:var(--dn)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:6px}
+</style></head><body>
+<div id="root" style="position:absolute;inset:0"></div>
+<script>
+const mode=location.hash.slice(1)||'mx';const mx=mode==='mx';
+function R(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const walk=(s,n,d)=>{const r=R(s);let v=50;return Array.from({length:n},()=>v+=(r()-.5)*9+d)};
+const pts=(a,w,h)=>{const lo=Math.min(...a),hi=Math.max(...a);return a.map((v,i)=>[i/(a.length-1)*w,h-4-(v-lo)/(hi-lo||1)*(h-8)])};
+const poly=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+const spark=(s,d,c)=>`<svg class="sp" style="color:${c}" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${poly(pts(walk(s,30,d),100,30))}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+const sg=c=>(c>=0?'+':'−')+Math.abs(c).toFixed(2)+'%';
+const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const I=[['home','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>','#c8ff00','#0a0a0a'],['mkt','<path d="M4 18l5-6 4 3 7-9"/><path d="M4 20h16"/>','#ff2d87','#fff'],['ev','<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>','#2d5bff','#fff'],['jr','<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v13"/>','#ff8a00','#0a0a0a'],['ag','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>','#f4efe1','#0a0a0a'],['st','<path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>','#fff','#0a0a0a']];
+const dock=`<nav class="dock">${I.map((x,i)=>`<i class="${i==0?'on':''}" style="${mx?`background:${x[2]};--ic:${x[3]}`:''}">${ic(x[1])}</i>`).join('')}</nav>`;
+const fi=(t,chip,sub,btns)=>`<div class="fi"><div class="ft"><b>${t}</b>${chip}</div><div class="sec" style="margin-top:3px">${sub}</div><div class="fa">${btns.map((b,i)=>`<span class="btn">${b}</span>`).join('')}</div></div>`;
+const tl=(s,p,c,i)=>`<div class="t2"><div style="display:flex;justify-content:space-between"><b>${s}</b><span style="color:${c>=0?(mx?'#3dff7a':'var(--up)'):(mx?'#ff6b6b':'var(--dn)')}">${sg(c)}</span></div><div class="big2" style="font-size:24px;font-weight:300;margin:2px 0">${p}</div>${spark(30+i,c>=0?1:-1,c>=0?(mx?'#3dff7a':'var(--up)'):(mx?'#ff6b6b':'var(--dn)'))}</div>`;
+const y0=mx?64:50,rt1=mx?262:268,rt2=y0+rt1+16,fyt=y0+(mx?90:90);
+const ticker=`<div class="tick"><span>&#9670; BTC +1.24%</span><span>&#9670; ETH +0.62%</span><span>&#9670; SOL +3.80%</span><span>&#9670; DOGE −2.31%</span><span>&#9670; BUS LIVE</span><span>&#9670; REAL ORDERS LOCKED</span><span>&#9670; BTC +1.24%</span><span>&#9670; ETH +0.62%</span></div>`;
+const gbar=`<div class="bar"><b>026</b>${['Home','Market','Events','Journal','Agents'].map(x=>`<span class="${x==='Home'?'on':''}">${x}</span>`).join('')}<div class="r"><span><i class="dot"></i>Bus live</span><span class="org">Real orders locked</span><span>Wed 17 Dec  7:24 PM</span></div></div>`;
+const st=(c1,c2)=>`style="background:${c1};color:${c2}"`;
+const watch=`<section class="wd" style="left:48px;top:${y0}px;width:250px;height:${622-y0}px;${mx?'background:#2d5bff;color:#fff;--sh:#c8ff00':''}"><h3>Watching<span class="tag">3</span></h3>${tl('BTC','97,210',1.24,1)}${tl('ETH','3,412.80',.62,2)}${tl('SOL','214.60',3.8,3)}</section>`;
+const cmd=`<div class="cmd" style="left:322px;top:${y0}px;width:636px;height:54px;${mx?'background:#fff;color:#0a0a0a;--sh:#c8ff00;font-weight:800;text-transform:uppercase;font-size:14px':''}">&#8981;&nbsp; Search a coin, agent or event…<kbd>Ctrl K</kbd></div>`;
+const label=mx?`<div class="stk" style="left:326px;top:${y0+66}px;background:#c8ff00;color:#0a0a0a;transform:rotate(-2deg)">Since you last looked · 6 h ago</div>`:`<div style="position:absolute;left:326px;top:112px;font-weight:600;font-size:12px;color:rgba(255,255,255,.75)">SINCE YOU LAST LOOKED · 6 H AGO</div>`;
+const feed=`<section class="wd" style="left:322px;top:${fyt+(mx?8:0)}px;width:636px;height:${622-fyt-(mx?8:0)}px;padding-top:6px;padding-bottom:6px;${mx?'background:#f4efe1;color:#0a0a0a;--sh:#ff2d87':''}">
+${fi('Binance announced delisting of XYZ/USDT','<span class="chip g">Event confirmed</span>','2d 14h left · perpetual exists · price effect: 7 events, 3 occasions, not enough data',['Open chart','Journal this'])}
+${fi('Bybit will list ABC/USDT','<span class="chip o">Unvalidated</span>','In 6h · spot only',['Open chart','Journal this'])}
+${fi('SOL funding +0.031%','<span class="chip n">Live data</span>','Highest in 30 days · open interest +6.8%',['Open chart'])}
+${fi('ETH reversal scanner','<span class="chip n">Recording only</span>','No signal. 0 of 30 recorded signals needed before any verdict.',['Open study'])}</section>`;
+const next=`<section class="wd" style="left:982px;top:${y0}px;width:250px;height:${rt1}px;${mx?'background:#c8ff00;color:#0a0a0a;--sh:#2d5bff':''}"><h3>Next up</h3><div style="margin-top:6px"><b style="font-size:${mx?26:15}px">6 h</b><div class="sec">Bybit lists ABC</div></div><div style="margin-top:14px"><b style="font-size:${mx?26:15}px">2d 14h</b><div class="sec">Binance delists XYZ</div></div><div class="sec" style="margin-top:14px">Nothing else scheduled.</div></section>`;
+const jour=`<section class="wd" style="left:982px;top:${rt2}px;width:250px;height:${622-rt2}px;${mx?'background:#ff2d87;color:#fff;--sh:#c8ff00':''}"><h3>Journal</h3><div style="font-size:${mx?24:19}px;font-weight:${mx?900:600};${mx?'font-family:\'Segoe UI Black\',\'Arial Black\',sans-serif;text-transform:uppercase;line-height:1.05':''}">No trades today</div><div class="sec" style="margin:6px 0 14px">This week · 3 trades · 2 with a signal</div><span class="btn ${mx?'a':'a'}" style="padding:7px 18px;font-size:13px">Log a trade</span></section>`;
+let html='';
+if(mx){
+ html=`<div class="bgl"><div class="c1"></div><div class="c2"></div><div class="ring"></div><div class="stripe"></div><div class="big">026</div></div>`+ticker+watch+cmd+label+feed+next+jour+
+ `<div class="stk" style="left:262px;top:48px;width:58px;height:58px;border-radius:50%;background:#c8ff00;color:#0a0a0a;display:grid;place-items:center;padding:0;font-size:12px;transform:rotate(12deg);z-index:9">LIVE</div>
+  <div class="stk" style="left:730px;top:572px;background:#ff2d87;color:#fff;transform:rotate(-4deg)">Not enough data = no verdict</div>
+  <div class="stk" style="left:1034px;top:586px;background:#ffb020;color:#0a0a0a;transform:rotate(5deg)">Real orders locked</div>`+dock;
+}else{
+ html=`<div class="bgl"><div class="o o1"></div><div class="o o2"></div><div class="o o3"></div><div class="o o4"></div></div>`+gbar+watch+cmd+label+feed+next+jour+dock;
+}
+document.getElementById('root').className=mode;document.getElementById('root').innerHTML=html+`<div class="cap">${mx?'Try 1 · Maximalism':'Try 2 · Glassmorphism'}</div>`;
+</script></body></html>

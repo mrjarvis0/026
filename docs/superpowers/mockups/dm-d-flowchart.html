@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script>
+const c = setup(); chrome(c, 'HOME', 'EACH BOX SHOWS WHICH AGENT FEEDS IT AND HOW OLD ITS DATA IS. SAMPLE NUMBERS ONLY.');
+T(c, 'MONEY FLOW CHART', 40, 100, 5, C.w);
+T(c, 'FROM SOURCE, THROUGH THE TOP 200, TO THE COINS TO LOOK AT', 40, 146, 3, C.g);
+function node(x, y, w, h, title, sub, col, tag, tagc) {
+  box(c, x, y, w, h, 6, col || C.w);
+  T(c, title, x + 18, y + 16, 3.4, C.w); if (sub) T(c, sub, x + 18, y + 46, 2.8, col === C.d ? C.g : (col || C.w));
+  if (tag) T(c, tag, x + w - 14, y + h - 26, 2.6, tagc || C.org, { a: 'r' });
+}
+// column 1: sources
+const s = [['STABLECOINS IN','+410M','A003 | 2D OLD'],['EXCHANGES','+290M','A005 | 2D OLD'],['WHALE WALLETS','+190M','A001 | 16D OLD'],['DEFI POOLS','+79M','A003 | 2D OLD']];
+s.forEach((r, i) => node(40, 200 + i * 130, 300, 100, r[0], r[1], C.grn, r[2]));
+// hub
+node(480, 330, 330, 160, 'TOP 200 COINS', 'BUY 118 | SELL 82', C.w, 'A005 TOP 50 ONLY');
+T(c, 'NET +516M', 498, 410, 5, C.w);
+// buy / sell
+node(920, 230, 280, 120, 'BUYING', '+969M', C.grn); node(920, 470, 280, 120, 'SELLING', '-453M', C.red);
+// connectors (orthogonal dotted)
+s.forEach((r, i) => { const y = 250 + i * 130; hl(c, 340, 410, y, 6, C.grn); vl(c, 410, Math.min(y, 410), Math.max(y, 410), 6, C.grn); });
+hl(c, 410, 450, 410, 6, C.grn); arrowR(c, 456, 410, 5, C.grn);
+hl(c, 810, 860, 410, 6, C.w); vl(c, 860, 290, 530, 6, C.w); hl(c, 860, 896, 290, 6, C.grn); arrowR(c, 900, 290, 5, C.grn); hl(c, 860, 896, 530, 6, C.red); arrowR(c, 900, 530, 5, C.red);
+// top 3 columns
+BUY3.forEach((r, i) => { const y = 200 + i * 84; hl(c, 1200, 1250, 290, 6, C.grn); node(1260, y, 300, 70, r[0] + '  ' + fmt(r[1]), 'WHALES ' + r[2] + '% LONG', C.grn); });
+vl(c, 1250, 235, 361, 6, C.grn);
+SELL3.forEach((r, i) => { const y = 450 + i * 84; node(1260, y, 300, 70, r[0] + '  ' + fmt(r[1]), 'WHALES ' + r[2] + '% LONG', C.red); });
+hl(c, 1200, 1250, 530, 6, C.red); vl(c, 1250, 485, 611, 6, C.red);
+// proof path lane
+T(c, 'PROOF PATH OF THE WHALE SIGNAL', 40, 760, 3.2, C.g);
+const ps = [['DET-WHALE-01', 'IMPLEMENTED'], ['BACKTEST', 'NONE YET'], ['MATURITY', 'MUTED'], ['SHOWN HERE AS', 'UNVALIDATED']];
+ps.forEach((r, i) => { const x = 40 + i * 390; node(x, 796, 300, 92, r[0], r[1], i > 0 ? C.org : C.w); if (i < 3) { hl(c, x + 300, x + 370, 842, 6, C.d); arrowR(c, x + 370, 842, 5, C.d); } });
+</script>

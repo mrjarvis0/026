@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script>
+// Home v2: data + flow in clean type, dots only for icons / LEDs / motion.
+const c = setup();
+const INK = '#f4f4f2', MIST = '#8a8d93', LINE = 'rgba(255,255,255,.10)', BUY = '#3ddc97', SELL = '#ff5c5c', AMB = '#ffb020';
+const IC = {
+ home:['....#....','...###...','..#####..','.#######.','#########','.##...##.','.##.#.##.','.##.#.##.','.#######.'],
+ market:['.........','.......#.','.....#.#.','.#...#.#.','.#.#.#.#.','.#.#.#.#.','.#.#.#.#.','.#.#.#.#.','#########'],
+ events:['....#....','...###...','..#####..','..#####..','..#####..','.#######.','#########','.........','....#....'],
+ journal:['.#######.','##.....##','##.###.##','##.....##','##.###.##','##.....##','##.###.##','##.....##','.#######.'],
+ agents:['####.####','####.####','####.####','####.####','.........','####.####','####.####','####.####','####.####'],
+ lock:['..#####..','.##...##.','.#.....#.','.#.....#.','#########','#########','####.####','#########','#########'],
+ up:['....#....','...###...','..#####..','.#######.','....#....','....#....','....#....','....#....'],
+ down:['....#....','....#....','....#....','....#....','.#######.','..#####..','...###...','....#....'],
+ hour:['#########','.#######.','..#####..','...###...','....#....','...#.#...','..#...#..','.#######.','#########']
+};
+function icon(n, x, y, p, col, a) { IC[n].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') dot(c, x + i * p + p / 2, y + j * p + p / 2, p * 0.4, col, a); })); }
+function tx(s, x, y, size, col, o) { o = o || {}; c.font = (o.w || 400) + ' ' + size + 'px Bahnschrift'; c.fontStretch = o.st || 'normal'; c.letterSpacing = (o.ls || 0) + 'px';
+  c.fillStyle = col; c.textAlign = o.a || 'left'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); return c.measureText(s).width; }
+function line(x1, y1, x2, y2, col) { c.strokeStyle = col || LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(x1, y1 + .5); c.lineTo(x2, y2 + .5); c.stroke(); }
+function rr(x, y, w, h, r, fill, stroke) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); } }
+const cub = (a, b, c2, d, t) => (1-t)**3*a + 3*(1-t)**2*t*b + 3*(1-t)*t*t*c2 + t**3*d;
+const R = rng(26);
+function rib(x0, y0, x1, y1, th, rgb, a0, a1) {
+  const xm = (x0 + x1) / 2, g = c.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, `rgba(${rgb},${a0})`); g.addColorStop(1, `rgba(${rgb},${a1})`);
+  c.beginPath(); c.moveTo(x0, y0 - th/2); c.bezierCurveTo(xm, y0 - th/2, xm, y1 - th/2, x1, y1 - th/2);
+  c.lineTo(x1, y1 + th/2); c.bezierCurveTo(xm, y1 + th/2, xm, y0 + th/2, x0, y0 + th/2); c.closePath(); c.fillStyle = g; c.fill();
+  // moving dots (animation frame): a few dots riding the ribbon
+  const n = Math.max(2, Math.round(th / 7));
+  for (let i = 0; i < n; i++) { const t = R(), off = (R() - .5) * th * .7;
+    dot(c, cub(x0, xm, xm, x1, t), cub(y0, y0, y1, y1, t) + off, 1.5, '#fff', .55 + R() * .4); }
+}
+
+// ---------- top bar
+T(c, '026', 40, 22, 4.4, INK);
+let nx = 170; [['home','Home'],['market','Market'],['events','Events'],['journal','Journal'],['agents','Agents']].forEach(([ic, n], i) => {
+  const on = i === 0; icon(ic, nx, 26, 2.3, on ? INK : MIST); const w = tx(n, nx + 30, 42, 15, on ? INK : MIST, { w: on ? 600 : 400 });
+  if (on) for (let k = 0; k < Math.round((w + 30) / 5); k++) dot(c, nx + k * 5 + 2, 58, 1.1, INK);
+  nx += w + 74; });
+// live wave (dot equalizer) + status
+[3,5,2,6,4].forEach((h, i) => { for (let k = 0; k < h; k++) dot(c, 960 + i * 6, 44 - k * 5, 1.7, BUY, .95 - k * .08); });
+tx('Binance live, 3 s ago', 998, 42, 14, MIST);
+icon('lock', 1290, 24, 2.4, AMB); tx('Real orders locked', 1322, 42, 14, AMB);
+tx('Sample numbers, not live', W - 40, 66, 12, AMB, { a: 'right' });
+line(40, 78, W - 40, 78);
+
+// ---------- headline strip
+tx('Net money into the top 200 coins, last 24 hours', 40, 112, 14, MIST);
+tx('+$516M', 40, 172, 64, INK, { w: 300, st: 'semi-condensed', ls: -1 });
+tx('118 coins bought', 330, 140, 16, BUY, { w: 600 }); tx('82 coins sold', 330, 166, 16, SELL, { w: 600 });
+line(520, 108, 520, 180);
+tx('Pressure on Binance', 548, 128, 14, MIST); tx('Buyers 55% of taker volume', 548, 156, 20, INK, { w: 600, st: 'semi-condensed' });
+tx('measured from trades, 3 s ago', 548, 178, 13, MIST);
+line(900, 108, 900, 180);
+tx('Whale wallets (on-chain)', 928, 128, 14, MIST); tx('58% long', 928, 156, 20, INK, { w: 600, st: 'semi-condensed' });
+icon('hour', 1022, 140, 2.2, AMB); tx('16 days old, not validated', 928, 178, 13, AMB);
+// segmented controls
+function seg(items, x, y, on) { let cx = x; const w0 = cx; items.forEach((s, i) => { const w = tx(s, 0, -50, 13, MIST) + 22;
+  if (i === on) rr(cx, y, w, 28, 14, 'rgba(255,255,255,.12)'); tx(s, cx + w / 2, y + 19, 13, i === on ? INK : MIST, { a: 'center', w: i === on ? 600 : 400 }); cx += w + 2; });
+  rr(w0 - 2, y - 2, cx - w0 + 2, 32, 16, null, LINE); return cx; }
+seg(['1h', '4h', '24h', '7d'], 1180, 112, 2); seg(['Pressure', 'Whales', 'Both'], 1180, 150, 2);
+line(40, 204, W - 40, 204);
+
+// ---------- flow river
+tx('Where the money moves', 40, 238, 18, INK, { w: 600 });
+tx('Ribbon width is dollars. Top coins are named, the rest are grouped.', 40, 260, 13, MIST);
+tx('Where it comes from', 40, 300, 13, MIST); tx('Coins being bought', 590, 300, 13, MIST);
+const buyers = [['BTC',412],['ETH',268],['SOL',141],['BNB',63],['LINK',52],['133 others',33]];
+const sellers = [['DOGE',142],['AVAX',96],['XRP',87],['TON',71],['78 others',57]];
+const k = 0.182, gap = 9; let y = 316; const mid = [];
+buyers.forEach(b => { mid.push({ n:b[0], v:b[1], y, h:Math.max(4, b[1]*k), buy:true, cur:0 }); y += Math.max(4, b[1]*k) + gap; });
+y += 20; sellers.forEach(b => { mid.push({ n:b[0], v:b[1], y, h:b[1]*k, buy:false, cur:0 }); y += b[1]*k + gap; });
+const src = [['Stablecoins','stable flows, A003 · 2 d old',.42],['Exchanges','Binance net, A005 · 2 d old',.26],['Whale wallets','A001 · 16 d old',.20],['DeFi pools','A003 · 2 d old',.12]];
+const sumB = buyers.reduce((a, b) => a + b[1], 0) * k, sg = 22; let sy = 316; const S = [];
+src.forEach(s => { const h = sumB * s[2]; S.push({ n:s[0], tag:s[1], y:sy, h, cur:0, sh:s[2] }); sy += h + sg; });
+const xS = 250, xM = 590, xK = 860;
+S.forEach(s => { rr(xS - 5, s.y, 5, s.h, 2, INK);
+  tx(s.n, xS - 18, s.y + s.h / 2 - 2, 15, INK, { a: 'right', w: 600 }); tx(s.tag, xS - 18, s.y + s.h / 2 + 15, 12, s.tag.includes('16 d') ? AMB : MIST, { a: 'right' }); });
+mid.filter(m => m.buy).forEach(m => S.forEach(s => { const th = m.h * s.sh, y1 = m.y + m.cur + th / 2; m.cur += th; const y0 = s.y + s.cur + th / 2; s.cur += th; rib(xS, y0, xM, y1, th, '61,220,151', .16, .52); }));
+const sinks = [['Back to stablecoins',.55],['To exchanges',.30],['To DeFi',.15]]; const sumS = sellers.reduce((a, b) => a + b[1], 0) * k;
+let ky = mid.find(m => !m.buy).y; const sk = []; sinks.forEach(s => { const h = sumS * s[1]; sk.push({ n:s[0], y:ky, h, cur:0, sh:s[1] }); ky += h + 16; });
+mid.filter(m => !m.buy).forEach(m => sk.forEach(s => { const th = m.h * s.sh, y0 = m.y + m.cur + th / 2; m.cur += th; const y1 = s.y + s.cur + th / 2; s.cur += th; rib(xM + 5, y0, xK, y1, th, '255,92,92', .52, .16); }));
+mid.forEach(m => { rr(xM, m.y, 5, m.h, 2, m.buy ? BUY : SELL);
+  if (m.buy) { const w = tx(m.n, xM + 16, m.y + m.h / 2 + 5, 15, INK, { w: 600 }); tx('+$' + m.v + 'M', xM + 16 + w + 10, m.y + m.h / 2 + 5, 14, BUY, { w: 600 }); }
+  else { const w = tx('-$' + m.v + 'M', xM - 16, m.y + m.h / 2 + 5, 14, SELL, { a: 'right', w: 600 }); tx(m.n, xM - 16 - w - 10, m.y + m.h / 2 + 5, 15, INK, { a: 'right', w: 600 }); } });
+tx('Coins being sold', xM - 16, mid.find(m => !m.buy).y - 12, 13, MIST, { a: 'right' }); tx('Where it goes', xK, sk[0].y - 12, 13, MIST);
+sk.forEach(s => { rr(xK, s.y, 5, s.h, 2, INK); tx(s.n, xK + 16, s.y + s.h / 2 + 5, 14, INK, { w: 600 }); });
+line(40, 704, 1010, 704);
+
+// ---------- top 20 ladder
+tx('Top 20 by market cap', 40, 738, 18, INK, { w: 600 }); tx('Bars above the line are net buying, below are net selling, 24 h taker flow in $M.', 40, 760, 13, MIST);
+const base = 838, sc = 0.105, cw = 48.5;
+line(40, base, 1010, base, 'rgba(255,255,255,.22)');
+COINS.forEach((co, i) => { const v = co[1], h = Math.abs(v) * sc, x = 52 + i * cw, col = v > 0 ? BUY : SELL;
+  rr(x, v > 0 ? base - h : base + 1, 24, h, 3, col);
+  tx((v > 0 ? '+' : '-') + Math.abs(v), x + 12, v > 0 ? base - h - 6 : base + h + 15, 11, MIST, { a: 'center' });
+  tx(co[0], x + 12, 912, 12, INK, { a: 'center', w: 600 });
+  const wl = 30 + Math.round(R() * 40); dot(c, x + 12, 928, 3.4, wl >= 50 ? INK : 'rgba(0,0,0,0)', 1);
+  if (wl < 50) { c.strokeStyle = MIST; c.lineWidth = 1; c.beginPath(); c.arc(x + 12, 928, 3.2, 0, 7); c.stroke(); } });
+tx('Dot under each coin: filled when whales lean long, hollow when they lean short (unvalidated).', 40, 952, 12, MIST);
+line(1050, 224, 1050, 940);
+
+// ---------- right column: top 3 lists
+function list(title, rows, y0, col, ic) {
+  icon(ic, 1076, y0 - 12, 2.4, col); tx(title, 1104, y0 + 6, 18, INK, { w: 600 });
+  tx('Sorted by net taker dollars, 24 h', W - 40, y0 + 6, 12, MIST, { a: 'right' });
+  rows.forEach((r, i) => { const yy = y0 + 28 + i * 98; line(1076, yy, W - 40, yy);
+    tx(String(i + 1), 1076, yy + 40, 13, MIST); tx(r[0], 1100, yy + 46, 30, INK, { w: 600, st: 'semi-condensed' });
+    tx((r[1] > 0 ? '+$' : '-$') + Math.abs(r[1]) + 'M', W - 40, yy + 46, 30, col, { a: 'right', w: 300 });
+    // two separate evidence lines
+    const pb = r[1] > 0 ? 70 + i * 3 : 30 - i * 2;
+    tx('Pressure', 1100, yy + 72, 12, MIST); rr(1160, yy + 64, 100, 5, 2.5, 'rgba(255,255,255,.12)'); rr(1160, yy + 64, 100 * pb / 100, 5, 2.5, col); tx(pb + '% buying', 1270, yy + 72, 12, INK);
+    tx('Whales', 1376, yy + 72, 12, MIST); rr(1420, yy + 64, 60, 5, 2.5, 'rgba(255,255,255,.12)'); rr(1420, yy + 64, 60 * r[2] / 100, 5, 2.5, AMB); tx(r[2] + '% long', 1490, yy + 72, 12, AMB);
+    // sparkline
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.4; c.beginPath(); let v = 14; for (let j = 0; j <= 24; j++) { v += (R() - (r[1] > 0 ? .42 : .58)) * 5; const sx = 1236 + j * 5.6, sy2 = yy + 40 - v * .5; j ? c.lineTo(sx, sy2) : c.moveTo(sx, sy2); } c.stroke();
+  }); }
+list('Top 3 buying', BUY3, 262, BUY, 'up');
+list('Top 3 selling', SELL3, 606, SELL, 'down');
+tx('Whale numbers are amber because the detector has no measured error rate yet.', 1076, 940, 12, AMB);
+</script>

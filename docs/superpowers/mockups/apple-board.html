@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>026 apple-style on sphere video (throwaway mockup)</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;background:#000;color:#fff;font:15px/1.35 -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stage{position:absolute;inset:0;overflow:hidden}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.w .vid{filter:blur(26px) brightness(.85);transform:scale(1.12)}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.16)}
+.w .shade{background:rgba(0,0,0,.22)}
+.glass{background:rgba(44,44,46,.46);backdrop-filter:blur(40px) saturate(170%);-webkit-backdrop-filter:blur(40px) saturate(170%);border:.5px solid rgba(255,255,255,.2);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.4),inset 0 .5px 0 rgba(255,255,255,.28)}
+.bar{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:center;gap:22px;padding:0 18px;font-size:13px;background:rgba(20,20,22,.38);backdrop-filter:blur(30px) saturate(160%);border-bottom:.5px solid rgba(255,255,255,.12)}
+.bar b{font-weight:600}.bar .on{font-weight:600}.bar span{color:rgba(235,235,245,.72)}.bar .r{margin-left:auto;display:flex;gap:18px;align-items:center}
+.bar svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
+.org{color:#ff9f0a!important}.up{color:#30d158}.dn{color:#ff453a}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#30d158;margin-right:6px;vertical-align:1px}
+.wd{position:absolute;padding:18px 20px;overflow:hidden}
+.wd h3{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tag{font-size:11px;font-weight:500;color:rgba(235,235,245,.6)}
+.sec{color:rgba(235,235,245,.58);font-size:12px}
+.hero{position:absolute;left:48px;top:62px;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+.hero .big{font-size:84px;font-weight:300;letter-spacing:-.02em;line-height:1.05}
+.hero .lbl{font-size:15px;font-weight:600;color:rgba(235,235,245,.7)}
+.hero .sub{font-size:16px;color:rgba(235,235,245,.75)}
+.row{display:grid;grid-template-columns:1fr 68px 64px;align-items:center;gap:0 12px;padding:6px 0;border-top:.5px solid rgba(255,255,255,.12)}
+.row:first-of-type{border-top:0}
+.row b{font-weight:600}.row small{grid-column:1/-1;margin-top:1px}.row em{font-style:normal;font-weight:600;text-align:right}
+.sp{width:68px;height:22px}
+.ev{padding:9px 0;border-top:.5px solid rgba(255,255,255,.12);display:grid;grid-template-columns:1fr auto;gap:1px 8px}
+.chip{font-size:11px;font-weight:500;padding:1px 9px;border-radius:99px;border:.5px solid;align-self:center}
+.chip.g{color:#30d158;border-color:rgba(48,209,88,.5);background:rgba(48,209,88,.1)}.chip.o{color:#ff9f0a;border-color:rgba(255,159,10,.5);background:rgba(255,159,10,.1)}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:8px 0 12px}.heat i{aspect-ratio:1;border-radius:5px;background:rgba(255,255,255,.1)}
+.seg{display:flex;background:rgba(118,118,128,.3);border-radius:10px;padding:2px}.seg span{padding:4px 13px;border-radius:8px;font-size:13px;color:rgba(235,235,245,.7)}.seg .on{background:rgba(255,255,255,.22);color:#fff;font-weight:600}
+.ttl{font-size:22px;font-weight:600}.px{font-size:15px;margin-left:10px}
+.chart{position:absolute;left:20px;width:calc(100% - 40px);top:92px;height:330px}
+.tiles{position:absolute;left:20px;right:20px;bottom:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles div{background:rgba(255,255,255,.07);border-radius:16px;padding:12px 14px}.tiles b{display:block;font-size:19px;font-weight:600;margin-top:2px}
+.gp{background:radial-gradient(1300px 850px at 50% 42%,#181818,#050505)}.gp::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/120px 120px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%);mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%)}
+.gd{background:radial-gradient(1300px 850px at 50% 42%,#181818,#050505)}.gd::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.36) 1.3px,transparent 1.8px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%);mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%)}
+.dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:14px;padding:11px 16px;border-radius:26px}
+.dock i{position:relative;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.16)}
+.dock i.on{background:rgba(255,255,255,.26)}.dock i.on::after{content:"";position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#fff}
+.dock svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+<div class="stage"><div class="shade"></div><div id="ui"></div></div>
+<script>
+const [mode,tt]=location.hash.slice(1).split('@');document.body.className=mode==='w'?'w':'h';
+function R(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const walk=(s,n,d)=>{const r=R(s);let v=50;return Array.from({length:n},()=>v+=(r()-.5)*9+d)};
+const pts=(a,w,h)=>{const lo=Math.min(...a),hi=Math.max(...a);return a.map((v,i)=>[i/(a.length-1)*w,h-4-(v-lo)/(hi-lo||1)*(h-8)])};
+const poly=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+const spark=(s,d,c)=>`<svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${poly(pts(walk(s,30,d),100,30))}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+const coins=[['BTC','Funding +0.010% · OI +2.1%',1.24,1],['ETH','Funding +0.008% · OI +0.4%',0.62,.3],['SOL','Funding +0.031% · OI +6.8%',3.8,1.2],['BNB','Funding +0.005% · OI −0.2%',0.12,0],['DOGE','Funding −0.012% · OI +1.1%',-2.31,-1],['XRP','Funding +0.002% · OI −1.4%',-0.62,-.4]];
+const moving=`<h3>Moving now<span class="tag">A005 · live</span></h3>`+coins.map((c,i)=>{const u=c[2]>=0;return `<div class="row"><b>${c[0]}</b>${spark(20+i*3,c[3],u?'#30d158':'#ff453a')}<em class="${u?'up':'dn'}">${u?'+':'−'}${Math.abs(c[2]).toFixed(2)}%</em><small class="sec">${c[1]}</small></div>`}).join('');
+const listing=`<h3>Listings<span class="tag">A015</span></h3>
+<div class="ev"><b>XYZ/USDT</b><span class="chip g">Validated</span><span class="sec">Delisting · Binance · in 2d 14h</span></div>
+<div class="ev"><b>ABC/USDT</b><span class="chip o">Unvalidated</span><span class="sec">New listing · Bybit · in 6h</span></div>
+<p class="sec" style="margin-top:8px">7 events · 3 occasions · median 24h −21%. Not enough data yet.</p>`;
+const r5=R(5),heat=Array.from({length:28},()=>{const v=r5()*2-.7;return `<i style="background:${v>.1?`rgba(48,209,88,${(.25+v*.55).toFixed(2)})`:v<-.1?`rgba(255,69,58,${(.25-v*.55).toFixed(2)})`:''}"></i>`}).join('');
+const journal=`<h3>Journal<span class="tag">Last 28 days</span></h3><div class="heat">${heat}</div><div style="font-size:19px;font-weight:600">Today · 2 trades <span class="up">+0.8%</span></div><p class="sec" style="margin-top:4px">With a signal 6 · without 8. Compared after a month.</p>`;
+const l=poly(pts(walk(7,70,.25),1100,330));
+const chart=`<svg class="chart" viewBox="0 0 1100 330" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${[1,2,3].map(k=>`<line x1="0" x2="1100" y1="${k*82}" y2="${k*82}" stroke="rgba(255,255,255,.1)" stroke-width=".7"/>`).join('')}<polygon points="0,330 ${l} 1100,330" fill="url(#g)"/><polyline points="${l}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const I={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',mkt:'<path d="M4 18l5-6 4 3 7-9"/><path d="M4 20h16"/>',ev:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',jr:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v13"/>',ag:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',st:'<path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>'};
+const on=mode==='w'?'mkt':'home';
+const dock=`<nav class="dock glass">${Object.keys(I).map(k=>`<i class="${k===on?'on':''}">${ic(I[k])}</i>`).join('')}</nav>`;
+const bar=`<div class="bar"><b>026</b><span class="${on==='home'?'on':''}" style="${on==='home'?'color:#fff':''}">Home</span><span style="${on==='mkt'?'color:#fff;font-weight:600':''}">Market</span><span>Events</span><span>Journal</span><span>Agents</span><div class="r"><span><i class="dot"></i>Bus live</span><span class="org">${ic('<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>')}Real orders locked</span><span>Wed 17 Dec  7:24 PM</span></div></div>`;
+const home=`<div class="hero"><div class="lbl">ETH/USDT</div><div class="big">3,412.80</div><div class="sub"><span class="up">+1.24%</span> today · calm market</div></div>
+<section class="wd glass" style="left:48px;top:232px;width:330px;height:390px">${moving}</section>
+<section class="wd glass" style="right:48px;top:62px;width:330px;height:252px">${listing}</section>
+<section class="wd glass" style="right:48px;top:330px;width:330px;height:292px">${journal}</section>`;
+const work=`<section class="wd glass" style="left:48px;top:50px;width:790px;height:572px"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="ttl">ETH/USDT</span><span class="px">3,412.80 <span class="up">+1.24%</span></span></div><div class="seg"><span>15m</span><span class="on">1h</span><span>4h</span><span>1d</span></div></div>${chart}
+<div class="tiles"><div><span class="sec">Funding</span><b>+0.008%</b></div><div><span class="sec">Open interest</span><b>+0.4%</b></div><div><span class="sec">24h range</span><b>3,360 – 3,431</b></div></div></section>
+<section class="wd glass" style="left:854px;top:50px;width:378px;height:572px">${moving}</section>`;
+const homeD=`<section class="wd glass" style="left:48px;top:50px;width:330px;height:572px">${moving}<div style="position:absolute;left:20px;right:20px;bottom:20px"><div class="sec" style="display:flex;justify-content:space-between"><span>Market turbulence</span><span>Calm</span></div><div style="height:6px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:8px"><div style="width:38%;height:100%;border-radius:9px;background:#fff"></div></div></div></section>
+<section class="wd glass" style="left:394px;top:50px;width:492px;height:572px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="sec" style="font-weight:600;font-size:15px">ETH/USDT</div><div style="font-size:64px;font-weight:300;letter-spacing:-.02em;line-height:1.1">3,412.80</div><div style="font-size:15px"><span class="up">+1.24%</span> today · calm market</div></div><div class="seg"><span>1h</span><span class="on">1d</span><span>1w</span></div></div>${chart.replace('class="chart"','class="chart" style="top:200px;height:350px"')}</section>
+<section class="wd glass" style="left:902px;top:50px;width:330px;height:262px">${listing}</section>
+<section class="wd glass" style="left:902px;top:328px;width:330px;height:294px">${journal}</section>`;
+document.getElementById('ui').innerHTML=bar+(mode==='w'?work:(tt==='d'?homeD:home))+dock;
+const st=document.querySelector('.stage');if(tt==='g'||tt==='d')st.classList.add(tt==='d'?'gd':'gp');else{const v=document.createElement('video');v.className='vid';v.muted=v.loop=v.playsInline=true;
+if(tt===undefined)v.autoplay=true;else{v.preload='auto';v.onloadedmetadata=()=>v.currentTime=+tt;v.onseeked=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1080;c.className='vid';c.getContext('2d').drawImage(v,0,0);v.replaceWith(c)}}
+v.src='file:///F:/site%20background/motionsites-background-052e0de2.mp4';st.prepend(v)}
+</script></body></html>

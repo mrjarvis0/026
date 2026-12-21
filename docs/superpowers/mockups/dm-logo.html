@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="cv"></canvas><script>
+const W = 1600, H = 1000, d = window.devicePixelRatio || 1, cv = document.getElementById('cv');
+cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const c = cv.getContext('2d'); c.scale(d, d); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+const INK = '#f4f4f2', MIST = '#8a8d93', AMB = '#ffb020', OR = '#FF6A2B', OFF = '#2A2D35', BG = '#101114', GRN = '#3ddc97', RED = '#ff5c5c';
+function tx(s, x, y, size, col, o) { o = o || {}; c.font = (o.w || 400) + ' ' + size + 'px Bahnschrift'; c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); }
+// the three glyphs, 5x7
+const G = { '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'], '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'] };
+function wordmark() { const grid = []; for (let r = 0; r < 7; r++) { let row = ''; ['0', '2', '6'].forEach((ch, i) => { row += G[ch][r] + (i < 2 ? '.' : ''); }); grid.push(row); } return grid; }
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+// status of the 12 agents right now (from file times): green 3, amber 5, red 1, none 3
+const FLEET = [GRN, 'amb', GRN, 'amb', 'none', RED, GRN, 'amb', 'amb', 'amb', 'none', 'none'];
+function drawIcon(ctx, type, S, live) {
+  ctx.fillStyle = BG; rrect(ctx, 0, 0, S, S, S * 0.22); ctx.fill();
+  const dot = (x, y, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+  if (type === 'his' || type === 'tight') {
+    const g = wordmark(), pitch = (type === 'his' ? S * 0.79 : S * 0.9) / 17, x0 = (S - pitch * 17) / 2 + pitch / 2, y0 = (S - pitch * 7) / 2 + pitch / 2;
+    g.forEach((row, j) => [...row].forEach((ch, i) => { const on = ch === '#'; if (on || type === 'his') dot(x0 + i * pitch, y0 + j * pitch, pitch * (type === 'his' ? 0.416 : 0.47), on ? OR : OFF); }));
+  } else if (type === 'zero') {
+    const pitch = S * 0.108, x0 = (S - pitch * 5) / 2 + pitch / 2, y0 = (S - pitch * 7) / 2 + pitch / 2;
+    G['0'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') dot(x0 + i * pitch, y0 + j * pitch, pitch * 0.46, OR); }));
+    dot(x0 + 2 * pitch, y0 + 3 * pitch, pitch * 0.56, live || GRN);
+  } else if (type === 'fleet') {
+    const pitch = S * 0.2, x0 = (S - pitch * 3) / 2 - pitch / 2 + pitch, y0 = (S - pitch * 2) / 2 + pitch / 2;
+    FLEET.forEach((s, i) => { const x = (S - pitch * 4) / 2 + pitch / 2 + (i % 4) * pitch, y = (S - pitch * 3) / 2 + pitch / 2 + Math.floor(i / 3 > 0 ? Math.floor(i / 4) : 0) * pitch;
+      const col = s === 'amb' ? AMB : s === 'none' ? null : s; if (col) dot(x, y, pitch * 0.34, col); else { ctx.strokeStyle = '#8a8d93'; ctx.lineWidth = Math.max(0.6, S * 0.012); ctx.beginPath(); ctx.arc(x, y, pitch * 0.3, 0, 7); ctx.stroke(); } });
+  }
+}
+function mk(type, S) { const o = document.createElement('canvas'); o.width = o.height = S; drawIcon(o.getContext('2d'), type, S); return o; }
+function blit(type, S, x, y, scale, bgcol) { if (bgcol) { c.fillStyle = bgcol; c.fillRect(x - 8, y - 8, S * scale + 16, S * scale + 16); } c.imageSmoothingEnabled = false; c.drawImage(mk(type, S), x, y, S * scale, S * scale); }
+
+tx('App and desktop icon', 40, 60, 30, INK, { w: 600 });
+tx('Same four icons at the sizes Windows really uses. The small ones are magnified, so you see the true pixels.', 40, 88, 14, MIST);
+const T = [['his', 'Tumhara logo', 'Orange, 17 x 7 dots, grey off-dots. A wide strip in a square, so the dots are tiny.'], ['tight', 'Tumhara logo, tight', 'Same, off-dots removed and dots bigger. Better, still a strip.'],
+  ['zero', 'Ring with a live dot', 'One 0 in orange. The centre dot shows the fleet: green, amber or red. Reads at 16 px.'], ['fleet', 'Fleet grid', '12 dots = 12 agents. Each dot is that agent\'s data-age LED, the same as the Agents list.']];
+T.forEach((t, i) => { const x = 40 + i * 390;
+  tx(t[1], x, 150, 18, INK, { w: 600 });
+  c.save(); c.translate(x, 170); drawIcon(c, t[0], 220); c.restore();
+  blit(t[0], 16, x, 424, 4); tx('16 px', x + 32, 512, 12, MIST, { a: 'center' });
+  blit(t[0], 32, x + 100, 424, 2); tx('32 px', x + 132, 512, 12, MIST, { a: 'center' });
+  blit(t[0], 32, x + 200, 424, 2, '#f3f3f3'); tx('on light', x + 232, 512, 12, MIST, { a: 'center' });
+  // wrap description
+  const words = t[2].split(' '); let line = '', y = 556; words.forEach(w => { const test = line + w + ' '; c.font = '400 13px Bahnschrift'; if (c.measureText(test).width > 340) { tx(line, x, y, 13, MIST); line = w + ' '; y += 20; } else line = test; }); tx(line, x, y, 13, MIST);
+});
+// recommendation
+tx('Mera suggestion', 40, 700, 18, INK, { w: 600 });
+const R = ['Windows icon: "Ring with a live dot" or "Fleet grid". Both stay readable at 16 px, and the tray icon can show the fleet status, so the logo does a job.',
+  'Keep your orange logo as the big picture: installer, splash screen, About box and the README. It is a good 026 mark at large sizes.',
+  'Inside the app the 026 mark stays white. Amber and orange already mean "unvalidated" or "locked" there, so a permanent orange mark would blur that.',
+  'The SVG files carry a 7 KB hidden C2PA metadata block. I will strip it when I turn the icon into icon.ico and icon.png.'];
+R.forEach((s, i) => { tx(s, 40, 730 + i * 28, 14, i === 3 ? MIST : '#cfd0d3'); });
+tx('Today desktop/main.js uses desktop/icon.png for the window and a 16 px copy for the tray.', 40, 870, 13, MIST);
+</script>

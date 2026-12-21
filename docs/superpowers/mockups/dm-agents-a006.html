@@ -1,0 +1,294 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script src="dm2.js"></script><script>
+c = setup(); bar('Agents');
+const DIM = 'rgba(255,255,255,.28)';
+function stat(x, label, big, sub, col, subcol) { tx(label, x, 112, 14, MIST); tx(big, x, 172, 56, col || INK, { w: 300, st: 'semi-condensed', ls: -1 }); tx(sub, x, 194, 13, subcol || MIST); }
+stat(40, 'Agents registered', '12', '10 more folders are still empty');
+line(380, 108, 380, 196); stat(408, 'Detectors in total', '35', '1 validated, 34 muted until measured', INK, AMB);
+line(760, 108, 760, 196); stat(788, 'Wrote data in the last day', '3 of 12', 'A001, A003, A013');
+line(1120, 108, 1120, 196); stat(1148, 'Real orders', 'Locked', 'T01 and T03 carry order code, both gated', AMB);
+line(40, 208, W - 40, 208);
+
+const A = [['A001','Blockchain','0.9',.9,'substantial',4,0],['A002','News','1.9',1.9,'substantial',3,0],['A003','DeFi flow','0.9',.9,'partial',3,0],['A005','Market data','1.8',1.8,'partial',2,0],
+  ['A006','Macro and economy','-',null,'scaffold',0,0],['A007','Public records','8.4',8.4,'partial',2,0],['A013','Arbitrage','0.7',.7,'partial',1,0],['A015','Listings and delistings','1.8',1.8,'partial',14,1]];
+const Tt = [['T01','Smart Binance','1.8',1.8,'substantial',5,0,true],['T02','Swarm','-',null,'partial',1,0],['T03','Strategy hub','1.8',1.8,'partial',0,0,true],['T04','Survival Arena','-',null,'partial',0,0]];
+function led(x, y, d) { if (d == null) { c.strokeStyle = MIST; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 4, 0, 7); c.stroke(); return; }
+  const col = d <= 1 ? BUY : d <= 3 ? AMB : SELL; for (let k = 0; k < 3; k++) dot(c, x, y, 4.6 - k * 1.2, col, .5 + k * .25); }
+function row(r, y, sel) {
+  if (sel) { rr(40, y, 520, 36, 8, 'rgba(255,255,255,.07)'); rr(40, y + 6, 3, 24, 1.5, INK); }
+  led(58, y + 18, r[3]); tx(r[0], 76, y + 24, 15, INK, { w: 600 }); tx(r[1], 128, y + 24, 14, sel ? INK : '#cfd0d3');
+  if (r[7]) icon('lock', 268, y + 11, 1.6, AMB);
+  tx(r[2] === '-' ? 'none' : r[2] + ' d', 330, y + 24, 13, r[3] == null ? DIM : MIST, { a: 'right' });
+  tx(r[4], 352, y + 24, 13, r[4] === 'scaffold' ? AMB : MIST);
+  if (r[5] === 0) tx('none', 548, y + 24, 12, DIM, { a: 'right' });
+  else for (let i = 0; i < r[5]; i++) rr(548 - (r[5] - i) * 7 + 1, y + 13, 6, 10, 1.5, i < r[6] ? BUY : DIM); }
+function head(title, note, y) { tx(title, 40, y, 15, INK, { w: 600 }); tx(note, 560, y, 12, MIST, { a: 'right' }); }
+head('Intelligence agents', 'read-only, report deviations', 232);
+tx('Agent', 76, 256, 12, MIST); tx('Data', 330, 256, 12, MIST, { a: 'right' }); tx('Status', 352, 256, 12, MIST); tx('Detectors', 548, 256, 12, MIST, { a: 'right' });
+A.forEach((r, i) => row(r, 264 + i * 36, i === 4));
+head('Trading and simulation', 'paper first, orders gated', 580);
+Tt.forEach((r, i) => row(r, 594 + i * 36, false));
+head('Empty folders, not built yet', '10', 758);
+['A004  Sentiment', 'A008  Earnings calendar', 'A009  Technical patterns', 'A010  Volatility regime', 'A011  Reserved', 'A012  Risk assessment', 'A014  Correlation', 'A016  Protocol events', 'A017  Derivatives and leverage', 'A018  Token unlocks']
+  .forEach((s, i) => tx(s, 48 + Math.floor(i / 5) * 250, 784 + (i % 5) * 22, 13, DIM));
+[['Under 1 day', .5], ['1 to 3 days', 2], ['Over 3 days', 5]].forEach((l, i) => { led(52 + i * 130, 918, l[1]); tx(l[0], 64 + i * 130, 923, 12, MIST); });
+c.strokeStyle = MIST; c.beginPath(); c.arc(442, 918, 4, 0, 7); c.stroke(); tx('No data file', 454, 923, 12, MIST);
+tx('Data age is the newest file the agent wrote. It shows the agent ran, not that its numbers are right.', 40, 952, 12, MIST);
+line(580, 224, 580, 940);
+
+// ---------- detail: A006 (read from agent.yaml, README.md, config/agents/registry.yaml on 2026-12-20; nothing else exists)
+const X = 612;
+tx('A006', X, 252, 30, INK, { w: 600, st: 'semi-condensed' }); tx('Macro/Econ Intelligence', X + 78, 252, 30, INK, { w: 300, st: 'semi-condensed' });
+let cx = X + 410; cx += chip(cx, 232, 'scaffold', AMB) + 8; cx += chip(cx, 232, 'trust 1 of 3', MIST) + 8; cx += chip(cx, 232, 'no order code', BUY) + 8; chip(cx, 232, 'not enabled', AMB);
+tx('Planned: track releases, central banks, rates and yields for Forex, and compare each with what the market expected. Nothing is built yet.', X, 280, 13, MIST);
+
+tx('How its data would travel', X, 326, 16, INK, { w: 600 }); tx('Planned pipeline from its README. Every box is dashed: none exists.', W - 40, 326, 12, MIST, { a: 'right' });
+const st = [['Economic event', 'releases, banks'], ['Surprise', 'actual vs expected'], ['Policy path', 'rate expectations'], ['Yield gap', 'bond differentials'], ['FX reaction', 'EUR, GBP, JPY, INR'], ['Cross-check', 'assets, regime'], ['Assessment', 'evidence for you']];
+const bw = 116, gp = 20;
+st.forEach((s, i) => { const x = X + i * (bw + gp), y = 342; rr(x, y, bw, 62, 10, 'rgba(255,255,255,.02)', 'rgba(255,255,255,.3)', [4, 4]);
+  tx(s[0], x + 12, y + 26, 14, MIST, { w: 600 }); tx(s[1], x + 12, y + 46, 11.5, DIM);
+  if (i < st.length - 1) edge(x + bw, y + 31, x + bw + gp, y + 31, DIM, { dots: 0, w: 1.3, dash: [3, 3] });
+  tx('not built', x + 2, 424, 11.5, DIM); });
+
+tx('What it takes to move up', X, 500, 16, INK, { w: 600 }); tx('An agent with no detectors and no tests cannot leave trust level 1.', W - 40, 500, 12, MIST, { a: 'right' });
+const K = [['check', 'Manifest and README', 'agent.yaml and README.md exist'], ['cross', 'Pipeline code', 'the folder holds only those two files'], ['cross', 'Tests', 'none'], ['cross', 'A data source connected', 'no fetcher, no database file'],
+  ['cross', 'A detector with a measured error rate', 'none declared'], ['cross', 'Kernel wiring', 'not on the bus, brain or sentinel (enabled: false)']];
+K.forEach((k, i) => { const y = 516 + i * 34; line(X, y, W - 40, y);
+  icon(k[0], X, y + 8, 2, k[0] === 'check' ? BUY : MIST); tx(k[1], X + 34, y + 23, 14, k[0] === 'check' ? INK : '#cfd0d3', { w: 600 }); tx(k[2], W - 40, y + 23, 12.5, MIST, { a: 'right' }); });
+line(X, 720, W - 40, 720);
+icon('hour', X, 734, 2, AMB); tx('Sources listed for it, none connected: FRED (needs a key), Frankfurter ECB rates (free), World Bank (free).', X + 28, 746, 13, AMB);
+tx('CFTC positioning, Fed statements and federal bills are in its scope, but no source has been checked.', X + 28, 768, 13, MIST);
+
+tx('Tools and memory', X, 806, 16, INK, { w: 600 }); tx('Declared in the manifest, none wired', W - 40, 806, 12, MIST, { a: 'right' });
+let tx0 = X; [['rpc.call', 'chain data'], ['mcp.call', 'MCP servers'], ['brain.query', 'asks the brain'], ['brain.write', 'writes the brain'], ['store.read', 'own store']].forEach(t => { const w = tx(t[0], tx0 + 12, 836, 13, MIST, { w: 600 }); const w2 = tx(t[1], tx0 + 12 + w + 8, 836, 12, DIM); rr(tx0, 820, w + w2 + 32, 26, 13, null, LINE, [3, 3]); tx0 += w + w2 + 40; });
+tx('Reads brain: global, entities, macro, projects   Writes brain: macro, projects   Needs your approval: external.post, store.delete', X, 866, 12, MIST);
+
+tx('Fleet map: agents never call each other', X, 902, 14, INK, { w: 600 }); tx('A006 is not on the bus yet', W - 40, 902, 12, AMB, { a: 'right' });
+['A006, not wired', 'Message bus', 'Shared brain', 'Orchestrator', 'Sentinel', 'You'].forEach((n, i, a) => { const w = 128, g = 36, x = X + i * (w + g), y = 914; rr(x, y, w, 30, 8, i === 0 ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.03)', i === 0 ? AMB : 'rgba(255,255,255,.35)', i === 0 ? [4, 4] : null);
+  tx(n, x + w / 2, y + 20, 12.5, i === 0 ? AMB : (i === 4 ? AMB : INK), { a: 'center', w: 600 }); if (i < a.length - 1) edge(x + w, y + 15, x + w + g, y + 15, i === 0 ? DIM : 'rgba(255,255,255,.5)', { dots: i === 0 ? 0 : 1, w: 1.3, dash: i === 0 ? [3, 3] : [] }); });
+</script><script src="dm2.js"></script><script>
+c = setup(); bar('Agents');
+const DIM = 'rgba(255,255,255,.28)';
+function stat(x, label, big, sub, col, subcol) { tx(label, x, 112, 14, MIST); tx(big, x, 172, 56, col || INK, { w: 300, st: 'semi-condensed', ls: -1 }); tx(sub, x, 194, 13, subcol || MIST); }
+stat(40, 'Agents registered', '12', '10 more folders are still empty');
+line(380, 108, 380, 196); stat(408, 'Detectors in total', '35', '1 validated, 34 muted until measured', INK, AMB);
+line(760, 108, 760, 196); stat(788, 'Wrote data in the last day', '3 of 12', 'A001, A003, A013');
+line(1120, 108, 1120, 196); stat(1148, 'Real orders', 'Locked', 'T01 and T03 carry order code, both gated', AMB);
+line(40, 208, W - 40, 208);
+
+const A = [['A001','Blockchain','0.9',.9,'substantial',4,0],['A002','News','1.9',1.9,'substantial',3,0],['A003','DeFi flow','0.9',.9,'partial',3,0],['A005','Market data','1.8',1.8,'partial',2,0],
+  ['A006','Macro and economy','-',null,'scaffold',0,0],['A007','Public records','8.4',8.4,'partial',2,0],['A013','Arbitrage','0.7',.7,'partial',1,0],['A015','Listings and delistings','1.8',1.8,'partial',14,1]];
+const Tt = [['T01','Smart Binance','1.8',1.8,'substantial',5,0,true],['T02','Swarm','-',null,'partial',1,0],['T03','Strategy hub','1.8',1.8,'partial',0,0,true],['T04','Survival Arena','-',null,'partial',0,0]];
+function led(x, y, d) { if (d == null) { c.strokeStyle = MIST; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 4, 0, 7); c.stroke(); return; }
+  const col = d <= 1 ? BUY : d <= 3 ? AMB : SELL; for (let k = 0; k < 3; k++) dot(c, x, y, 4.6 - k * 1.2, col, .5 + k * .25); }
+function row(r, y, sel) {
+  if (sel) { rr(40, y, 520, 36, 8, 'rgba(255,255,255,.07)'); rr(40, y + 6, 3, 24, 1.5, INK); }
+  led(58, y + 18, r[3]); tx(r[0], 76, y + 24, 15, INK, { w: 600 }); tx(r[1], 128, y + 24, 14, sel ? INK : '#cfd0d3');
+  if (r[7]) icon('lock', 268, y + 11, 1.6, AMB);
+  tx(r[2] === '-' ? 'none' : r[2] + ' d', 330, y + 24, 13, r[3] == null ? DIM : MIST, { a: 'right' });
+  tx(r[4], 352, y + 24, 13, r[4] === 'scaffold' ? AMB : MIST);
+  if (r[5] === 0) tx('none', 548, y + 24, 12, DIM, { a: 'right' });
+  else for (let i = 0; i < r[5]; i++) rr(548 - (r[5] - i) * 7 + 1, y + 13, 6, 10, 1.5, i < r[6] ? BUY : DIM); }
+function head(title, note, y) { tx(title, 40, y, 15, INK, { w: 600 }); tx(note, 560, y, 12, MIST, { a: 'right' }); }
+head('Intelligence agents', 'read-only, report deviations', 232);
+tx('Agent', 76, 256, 12, MIST); tx('Data', 330, 256, 12, MIST, { a: 'right' }); tx('Status', 352, 256, 12, MIST); tx('Detectors', 548, 256, 12, MIST, { a: 'right' });
+A.forEach((r, i) => row(r, 264 + i * 36, i === 4));
+head('Trading and simulation', 'paper first, orders gated', 580);
+Tt.forEach((r, i) => row(r, 594 + i * 36, false));
+head('Empty folders, not built yet', '10', 758);
+['A004  Sentiment', 'A008  Earnings calendar', 'A009  Technical patterns', 'A010  Volatility regime', 'A011  Reserved', 'A012  Risk assessment', 'A014  Correlation', 'A016  Protocol events', 'A017  Derivatives and leverage', 'A018  Token unlocks']
+  .forEach((s, i) => tx(s, 48 + Math.floor(i / 5) * 250, 784 + (i % 5) * 22, 13, DIM));
+[['Under 1 day', .5], ['1 to 3 days', 2], ['Over 3 days', 5]].forEach((l, i) => { led(52 + i * 130, 918, l[1]); tx(l[0], 64 + i * 130, 923, 12, MIST); });
+c.strokeStyle = MIST; c.beginPath(); c.arc(442, 918, 4, 0, 7); c.stroke(); tx('No data file', 454, 923, 12, MIST);
+tx('Data age is the newest file the agent wrote. It shows the agent ran, not that its numbers are right.', 40, 952, 12, MIST);
+line(580, 224, 580, 940);
+
+// ---------- detail: A005 (counts read from live.json, event_log, agent.yaml, README and the bus on 2026-12-20)
+const X = 612;
+tx('A005', X, 252, 30, INK, { w: 600, st: 'semi-condensed' }); tx('Market Data Intelligence', X + 78, 252, 30, INK, { w: 300, st: 'semi-condensed' });
+let cx = X + 420; cx += chip(cx, 232, 'partial', MIST) + 8; cx += chip(cx, 232, 'trust 1 of 3', MIST) + 8; chip(cx, 232, 'no order code', BUY);
+tx('Streams Binance public data: prices for the Top 50, order book and futures for a few chosen coins. Records facts, never advice.', X, 280, 13, MIST);
+
+tx('How its data travels', X, 326, 16, INK, { w: 600 }); tx('Dashed box means nothing was measured or found', W - 40, 326, 12, MIST, { a: 'right' });
+const st = [['Binance public', 'spot and futures'], ['Two tiers', 'Top 50 + chosen'], ['Derive', 'volume z, spread'], ['Snapshot', 'live.json'], ['Event log', 'timestamped facts'], ['Detectors', '2, both muted'], ['Bus and brain', 'burst, thin']];
+const bw = 116, gp = 20;
+st.forEach((s, i) => { const x = X + i * (bw + gp), y = 342; rr(x, y, bw, 62, 10, 'rgba(255,255,255,.03)', 'rgba(255,255,255,.35)');
+  tx(s[0], x + 12, y + 26, 14, INK, { w: 600 }); tx(s[1], x + 12, y + 46, 11.5, MIST);
+  if (i < st.length - 1) edge(x + bw, y + 31, x + bw + gp, y + 31, 'rgba(255,255,255,.5)', { dots: 1, w: 1.4 }); });
+const facts = [['49 of 50 priced', '14 futures coins'], ['full tier now:', 'BTC and ETH only', AMB], ['not measured'], ['file says live,', 'but as of 1.9 d ago', AMB], ['63 events', 'last on 16 Dec'], ['0 may alert', ''], ['311 events sent', 'last on 16 Dec']];
+facts.forEach((f, i) => { const x = X + i * (bw + gp) + 2; if (f.length === 1) { tx(f[0], x, 424, 11.5, DIM); return; }
+  tx(f[0], x, 424, 11.5, INK); if (f[1]) tx(f[1], x, 440, 11.5, f[2] || MIST); });
+
+tx('Can you trust its detectors?', X, 500, 16, INK, { w: 600 }); tx('Built, tested on labelled events, then checked live by a human. Only a validated detector may alert.', W - 40, 500, 12, MIST, { a: 'right' });
+tx('Detector', X, 530, 12, MIST); tx('What it finds', X + 168, 530, 12, MIST);
+const px0 = 1150; tx('Built', px0, 530, 12, MIST, { a: 'center' }); tx('Replay test', px0 + 110, 530, 12, MIST, { a: 'center' }); tx('Live labels', px0 + 220, 530, 12, MIST, { a: 'center' }); tx('Alert', W - 40, 530, 12, MIST, { a: 'right' });
+const D = [['DET-MKT-BURST-01', 'Volume burst: trades spike for a few seconds', ['check', 'hour', 'cross']], ['DET-MKT-THIN-01', 'Thin book: spread far wider than its usual', ['check', 'cross', 'cross']]];
+const IC2 = { check: BUY, hour: AMB, cross: MIST };
+D.forEach((d, i) => { const y = 540 + i * 44; line(X, y, W - 40, y);
+  tx(d[0], X, y + 27, 14, INK, { w: 600 }); tx(d[1], X + 168, y + 27, 12.5, '#cfd0d3');
+  icon(d[2][0], px0 - 9, y + 14, 2, IC2[d[2][0]]); edge(px0 + 14, y + 22, px0 + 92, y + 22, DIM, { arrow: false, dots: 0, w: 1.2 });
+  icon(d[2][1], px0 + 101, y + 14, 2, IC2[d[2][1]]); edge(px0 + 124, y + 22, px0 + 202, y + 22, DIM, { arrow: false, dots: 0, w: 1.2 });
+  icon(d[2][2], px0 + 211, y + 14, 2, IC2[d[2][2]]); chip(W - 40 - 56, y + 11, 'Muted', AMB); });
+line(X, 628, W - 40, 628);
+icon('check', X, 642, 2, BUY); tx('Burst, replayed on 3,693 real events (Oct to Nov): 15% were followed by unusual volatility. A random second does that 6.2% of the time.', X + 28, 654, 13, INK);
+icon('hour', X, 664, 2, AMB); tx('So 85% of events are followed by nothing unusual, and it was never compared with a plain volatility rule. It stays muted.', X + 28, 676, 13, AMB);
+icon('hour', X, 686, 2, AMB); tx('Thin book cannot be replayed: no public order-book history exists, so its thresholds are unmeasured.', X + 28, 698, 13, AMB);
+icon('check', X, 718, 2, BUY); tx('Turbulence meter (size of move, never direction): high beat calm in 40 of 40 coin-years on 10 big coins. The stated percentages drift.', X + 28, 730, 13, INK);
+
+tx('Tools and memory', X, 806, 16, INK, { w: 600 });
+let tx0 = X; [['http.get', 'fetches Binance data'], ['brain.query', 'asks the shared brain']].forEach(t => { const w = tx(t[0], tx0 + 12, 836, 13, INK, { w: 600 }); const w2 = tx(t[1], tx0 + 12 + w + 8, 836, 12, MIST); rr(tx0, 820, w + w2 + 32, 26, 13, null, LINE); tx0 += w + w2 + 44; });
+tx('Reads brain: global, entities, markets, projects   Writes brain: markets   Approval list: none declared', X, 866, 12, MIST);
+
+tx('Fleet map: agents never call each other', X, 902, 14, INK, { w: 600 }); tx('Orders stop at the sentinel and stay locked', W - 40, 902, 12, AMB, { a: 'right' });
+['A005 and 11 others', 'Message bus', 'Shared brain', 'Orchestrator', 'Sentinel', 'You'].forEach((n, i, a) => { const w = 128, g = 36, x = X + i * (w + g), y = 914; rr(x, y, w, 30, 8, i === 0 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.03)', i === 0 ? INK : 'rgba(255,255,255,.35)');
+  tx(n, x + w / 2, y + 20, 12.5, i === 4 ? AMB : INK, { a: 'center', w: 600 }); if (i < a.length - 1) edge(x + w, y + 15, x + w + g, y + 15, 'rgba(255,255,255,.5)', { dots: 1, w: 1.3 }); });
+</script><script src="dm2.js"></script><script>
+c = setup(); bar('Agents');
+const DIM = 'rgba(255,255,255,.28)';
+function stat(x, label, big, sub, col, subcol) { tx(label, x, 112, 14, MIST); tx(big, x, 172, 56, col || INK, { w: 300, st: 'semi-condensed', ls: -1 }); tx(sub, x, 194, 13, subcol || MIST); }
+stat(40, 'Agents registered', '12', '10 more folders are still empty');
+line(380, 108, 380, 196); stat(408, 'Detectors in total', '35', '1 validated, 34 muted until measured', INK, AMB);
+line(760, 108, 760, 196); stat(788, 'Wrote data in the last day', '3 of 12', 'A001, A003, A013');
+line(1120, 108, 1120, 196); stat(1148, 'Real orders', 'Locked', 'T01 and T03 carry order code, both gated', AMB);
+line(40, 208, W - 40, 208);
+
+const A = [['A001','Blockchain','0.9',.9,'substantial',4,0],['A002','News','1.9',1.9,'substantial',3,0],['A003','DeFi flow','0.9',.9,'partial',3,0],['A005','Market data','1.8',1.8,'partial',2,0],
+  ['A006','Macro and economy','-',null,'scaffold',0,0],['A007','Public records','8.4',8.4,'partial',2,0],['A013','Arbitrage','0.7',.7,'partial',1,0],['A015','Listings and delistings','1.8',1.8,'partial',14,1]];
+const Tt = [['T01','Smart Binance','1.8',1.8,'substantial',5,0,true],['T02','Swarm','-',null,'partial',1,0],['T03','Strategy hub','1.8',1.8,'partial',0,0,true],['T04','Survival Arena','-',null,'partial',0,0]];
+function led(x, y, d) { if (d == null) { c.strokeStyle = MIST; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 4, 0, 7); c.stroke(); return; }
+  const col = d <= 1 ? BUY : d <= 3 ? AMB : SELL; for (let k = 0; k < 3; k++) dot(c, x, y, 4.6 - k * 1.2, col, .5 + k * .25); }
+function row(r, y, sel) {
+  if (sel) { rr(40, y, 520, 36, 8, 'rgba(255,255,255,.07)'); rr(40, y + 6, 3, 24, 1.5, INK); }
+  led(58, y + 18, r[3]); tx(r[0], 76, y + 24, 15, INK, { w: 600 }); tx(r[1], 128, y + 24, 14, sel ? INK : '#cfd0d3');
+  if (r[7]) icon('lock', 268, y + 11, 1.6, AMB);
+  tx(r[2] === '-' ? 'none' : r[2] + ' d', 330, y + 24, 13, r[3] == null ? DIM : MIST, { a: 'right' });
+  tx(r[4], 352, y + 24, 13, r[4] === 'scaffold' ? AMB : MIST);
+  if (r[5] === 0) tx('none', 548, y + 24, 12, DIM, { a: 'right' });
+  else for (let i = 0; i < r[5]; i++) rr(548 - (r[5] - i) * 7 + 1, y + 13, 6, 10, 1.5, i < r[6] ? BUY : DIM); }
+function head(title, note, y) { tx(title, 40, y, 15, INK, { w: 600 }); tx(note, 560, y, 12, MIST, { a: 'right' }); }
+head('Intelligence agents', 'read-only, report deviations', 232);
+tx('Agent', 76, 256, 12, MIST); tx('Data', 330, 256, 12, MIST, { a: 'right' }); tx('Status', 352, 256, 12, MIST); tx('Detectors', 548, 256, 12, MIST, { a: 'right' });
+A.forEach((r, i) => row(r, 264 + i * 36, i === 4));
+head('Trading and simulation', 'paper first, orders gated', 580);
+Tt.forEach((r, i) => row(r, 594 + i * 36, false));
+head('Empty folders, not built yet', '10', 758);
+['A004  Sentiment', 'A008  Earnings calendar', 'A009  Technical patterns', 'A010  Volatility regime', 'A011  Reserved', 'A012  Risk assessment', 'A014  Correlation', 'A016  Protocol events', 'A017  Derivatives and leverage', 'A018  Token unlocks']
+  .forEach((s, i) => tx(s, 48 + Math.floor(i / 5) * 250, 784 + (i % 5) * 22, 13, DIM));
+[['Under 1 day', .5], ['1 to 3 days', 2], ['Over 3 days', 5]].forEach((l, i) => { led(52 + i * 130, 918, l[1]); tx(l[0], 64 + i * 130, 923, 12, MIST); });
+c.strokeStyle = MIST; c.beginPath(); c.arc(442, 918, 4, 0, 7); c.stroke(); tx('No data file', 454, 923, 12, MIST);
+tx('Data age is the newest file the agent wrote. It shows the agent ran, not that its numbers are right.', 40, 952, 12, MIST);
+line(580, 224, 580, 940);
+
+// ---------- detail: A003 (counts read from a003.db, agent.yaml, docs/backtest.md and the bus on 2026-12-20)
+const X = 612;
+tx('A003', X, 252, 30, INK, { w: 600, st: 'semi-condensed' }); tx('DeFi Flow Intelligence', X + 78, 252, 30, INK, { w: 300, st: 'semi-condensed' });
+let cx = X + 392; cx += chip(cx, 232, 'partial', MIST) + 8; cx += chip(cx, 232, 'trust 1 of 3', MIST) + 8; chip(cx, 232, 'no order code', BUY);
+tx('Watches money moving in and out of DeFi: locked value net of price, pool liquidity, stablecoin pegs. Reports deviations only.', X, 280, 13, MIST);
+
+tx('How its data travels', X, 326, 16, INK, { w: 600 }); tx('Dashed box means nothing was measured or found', W - 40, 326, 12, MIST, { a: 'right' });
+const st = [['Public feeds', '15 protocols, pools'], ['Ingestion', 'hash + timestamp'], ['Validation', 'coverage check'], ['Normalization', 'flow net of price'], ['Store', 'a003.db'], ['Detectors', '3, all muted'], ['Bus and brain', 'drain, flow, peg']];
+const bw = 116, gp = 20;
+st.forEach((s, i) => { const x = X + i * (bw + gp), y = 342; rr(x, y, bw, 62, 10, 'rgba(255,255,255,.03)', 'rgba(255,255,255,.35)');
+  tx(s[0], x + 12, y + 26, 14, INK, { w: 600 }); tx(s[1], x + 12, y + 46, 11.5, MIST);
+  if (i < st.length - 1) edge(x + bw, y + 31, x + bw + gp, y + 31, 'rgba(255,255,255,.5)', { dots: 1, w: 1.4 }); });
+const facts = [['47 pools', '7 stablecoins'], ['hourly when', 'running'], ['not measured'], ['not measured'], ['20,603 protocol rows', '33,452 pool rows', BUY, 'written 0.9 d ago'], ['0 may alert', ''], ['1 event ever', 'sent on 7 Dec', AMB]];
+facts.forEach((f, i) => { const x = X + i * (bw + gp) + 2; if (f.length === 1) { tx(f[0], x, 424, 11.5, DIM); return; }
+  tx(f[0], x, 424, 11.5, INK); if (f[1]) tx(f[1], x, 440, 11.5, f[2] && f.length < 4 ? f[2] : MIST); if (f[3]) tx(f[3], x, 456, 11.5, f[2]); });
+
+tx('Can you trust its detectors?', X, 500, 16, INK, { w: 600 }); tx('Built, tested on labelled events, then checked live by a human. Only a validated detector may alert.', W - 40, 500, 12, MIST, { a: 'right' });
+tx('Detector', X, 530, 12, MIST); tx('What it finds', X + 168, 530, 12, MIST);
+const px0 = 1150; tx('Built', px0, 530, 12, MIST, { a: 'center' }); tx('Labelled test', px0 + 110, 530, 12, MIST, { a: 'center' }); tx('Live labels', px0 + 220, 530, 12, MIST, { a: 'center' }); tx('Alert', W - 40, 530, 12, MIST, { a: 'right' });
+const D = [['DET-DEFI-FLOW-01', 'Flow: value leaving a protocol, net of price', ['check', 'check', 'cross']], ['DET-DEFI-DRAIN-02', 'Drain: a pool loses liquidity fast', ['check', 'hour', 'cross']], ['DET-DEFI-STABLE-05', 'Stablecoin: price off its peg on 2+ venues', ['check', 'cross', 'cross']]];
+const IC2 = { check: BUY, hour: AMB, cross: MIST };
+D.forEach((d, i) => { const y = 540 + i * 44; line(X, y, W - 40, y);
+  tx(d[0], X, y + 27, 14, INK, { w: 600 }); tx(d[1], X + 168, y + 27, 12.5, '#cfd0d3');
+  icon(d[2][0], px0 - 9, y + 14, 2, IC2[d[2][0]]); edge(px0 + 14, y + 22, px0 + 92, y + 22, DIM, { arrow: false, dots: 0, w: 1.2 });
+  icon(d[2][1], px0 + 101, y + 14, 2, IC2[d[2][1]]); edge(px0 + 124, y + 22, px0 + 202, y + 22, DIM, { arrow: false, dots: 0, w: 1.2 });
+  icon(d[2][2], px0 + 211, y + 14, 2, IC2[d[2][2]]); chip(W - 40 - 56, y + 11, 'Muted', AMB); });
+line(X, 672, W - 40, 672);
+icon('check', X, 686, 2, BUY); tx('Flow, tested on 57 later hacks: 0.35% false alerts per protocol-day, finds 29 of 57. A plain USD-drop rule finds 28 of 57.', X + 28, 698, 13, INK);
+icon('hour', X, 708, 2, AMB); tx('The edge over a plain rule is unproven, so all three stay muted. Drain and stablecoin have no labelled set of their own.', X + 28, 720, 13, AMB);
+icon('hour', X, 730, 2, AMB); tx('Live check: 1 shadow finding so far (drain, 7 Dec), no human label yet. The ledger needs 30 labels before it says anything.', X + 28, 742, 13, AMB);
+
+tx('Tools and memory', X, 806, 16, INK, { w: 600 });
+let tx0 = X; [['http.get', 'fetches public data'], ['store.read', 'reads its own store'], ['brain.query', 'asks the shared brain'], ['brain.write', 'writes to the brain']].forEach(t => { const w = tx(t[0], tx0 + 12, 836, 13, INK, { w: 600 }); const w2 = tx(t[1], tx0 + 12 + w + 8, 836, 12, MIST); rr(tx0, 820, w + w2 + 32, 26, 13, null, LINE); tx0 += w + w2 + 44; });
+tx('Reads brain: global, entities, defi, projects   Writes brain: defi, projects   Needs your approval: external.post, store.delete', X, 866, 12, MIST);
+
+tx('Fleet map: agents never call each other', X, 902, 14, INK, { w: 600 }); tx('Orders stop at the sentinel and stay locked', W - 40, 902, 12, AMB, { a: 'right' });
+['A003 and 11 others', 'Message bus', 'Shared brain', 'Orchestrator', 'Sentinel', 'You'].forEach((n, i, a) => { const w = 128, g = 36, x = X + i * (w + g), y = 914; rr(x, y, w, 30, 8, i === 0 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.03)', i === 0 ? INK : 'rgba(255,255,255,.35)');
+  tx(n, x + w / 2, y + 20, 12.5, i === 4 ? AMB : INK, { a: 'center', w: 600 }); if (i < a.length - 1) edge(x + w, y + 15, x + w + g, y + 15, 'rgba(255,255,255,.5)', { dots: 1, w: 1.3 }); });
+</script><script src="dm2.js"></script><script>
+c = setup(); bar('Agents');
+const DIM = 'rgba(255,255,255,.28)';
+function stat(x, label, big, sub, col, subcol) { tx(label, x, 112, 14, MIST); tx(big, x, 172, 56, col || INK, { w: 300, st: 'semi-condensed', ls: -1 }); tx(sub, x, 194, 13, subcol || MIST); }
+stat(40, 'Agents registered', '12', '10 more folders are still empty');
+line(380, 108, 380, 196); stat(408, 'Detectors in total', '35', '1 validated, 34 muted until measured', INK, AMB);
+line(760, 108, 760, 196); stat(788, 'Wrote data in the last day', '3 of 12', 'A001, A003, A013');
+line(1120, 108, 1120, 196); stat(1148, 'Real orders', 'Locked', 'T01 and T03 carry order code, both gated', AMB);
+line(40, 208, W - 40, 208);
+
+const A = [['A001','Blockchain','0.9',.9,'substantial',4,0],['A002','News','1.9',1.9,'substantial',3,0],['A003','DeFi flow','0.9',.9,'partial',3,0],['A005','Market data','1.8',1.8,'partial',2,0],
+  ['A006','Macro and economy','-',null,'scaffold',0,0],['A007','Public records','8.4',8.4,'partial',2,0],['A013','Arbitrage','0.7',.7,'partial',1,0],['A015','Listings and delistings','1.8',1.8,'partial',14,1]];
+const Tt = [['T01','Smart Binance','1.8',1.8,'substantial',5,0,true],['T02','Swarm','-',null,'partial',1,0],['T03','Strategy hub','1.8',1.8,'partial',0,0,true],['T04','Survival Arena','-',null,'partial',0,0]];
+function led(x, y, d) { if (d == null) { c.strokeStyle = MIST; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 4, 0, 7); c.stroke(); return; }
+  const col = d <= 1 ? BUY : d <= 3 ? AMB : SELL; for (let k = 0; k < 3; k++) dot(c, x, y, 4.6 - k * 1.2, col, .5 + k * .25); }
+function row(r, y, sel) {
+  if (sel) { rr(40, y, 520, 36, 8, 'rgba(255,255,255,.07)'); rr(40, y + 6, 3, 24, 1.5, INK); }
+  led(58, y + 18, r[3]); tx(r[0], 76, y + 24, 15, INK, { w: 600 }); tx(r[1], 128, y + 24, 14, sel ? INK : '#cfd0d3');
+  if (r[7]) icon('lock', 268, y + 11, 1.6, AMB);
+  tx(r[2] === '-' ? 'none' : r[2] + ' d', 330, y + 24, 13, r[3] == null ? DIM : MIST, { a: 'right' });
+  tx(r[4], 352, y + 24, 13, r[4] === 'scaffold' ? AMB : MIST);
+  if (r[5] === 0) tx('none', 548, y + 24, 12, DIM, { a: 'right' });
+  else for (let i = 0; i < r[5]; i++) rr(548 - (r[5] - i) * 7 + 1, y + 13, 6, 10, 1.5, i < r[6] ? BUY : DIM); }
+function head(title, note, y) { tx(title, 40, y, 15, INK, { w: 600 }); tx(note, 560, y, 12, MIST, { a: 'right' }); }
+head('Intelligence agents', 'read-only, report deviations', 232);
+tx('Agent', 76, 256, 12, MIST); tx('Data', 330, 256, 12, MIST, { a: 'right' }); tx('Status', 352, 256, 12, MIST); tx('Detectors', 548, 256, 12, MIST, { a: 'right' });
+A.forEach((r, i) => row(r, 264 + i * 36, i === 4));
+head('Trading and simulation', 'paper first, orders gated', 580);
+Tt.forEach((r, i) => row(r, 594 + i * 36, false));
+head('Empty folders, not built yet', '10', 758);
+['A004  Sentiment', 'A008  Earnings calendar', 'A009  Technical patterns', 'A010  Volatility regime', 'A011  Reserved', 'A012  Risk assessment', 'A014  Correlation', 'A016  Protocol events', 'A017  Derivatives and leverage', 'A018  Token unlocks']
+  .forEach((s, i) => tx(s, 48 + Math.floor(i / 5) * 250, 784 + (i % 5) * 22, 13, DIM));
+[['Under 1 day', .5], ['1 to 3 days', 2], ['Over 3 days', 5]].forEach((l, i) => { led(52 + i * 130, 918, l[1]); tx(l[0], 64 + i * 130, 923, 12, MIST); });
+c.strokeStyle = MIST; c.beginPath(); c.arc(442, 918, 4, 0, 7); c.stroke(); tx('No data file', 454, 923, 12, MIST);
+tx('Data age is the newest file the agent wrote. It shows the agent ran, not that its numbers are right.', 40, 952, 12, MIST);
+line(580, 224, 580, 940);
+
+// ---------- detail: A002 (all counts read from a002.db, a002.yaml and the bus on 2026-12-20)
+const X = 612;
+tx('A002', X, 252, 30, INK, { w: 600, st: 'semi-condensed' }); tx('News Intelligence', X + 78, 252, 30, INK, { w: 300, st: 'semi-condensed' });
+let cx = X + 330; cx += chip(cx, 232, 'substantial', MIST) + 8; cx += chip(cx, 232, 'trust 2 of 3', MIST) + 8; chip(cx, 232, 'no order code', BUY);
+tx('Groups headlines into claims, grades how well sources back each one, and estimates price impact. Never a plain fake or real.', X, 280, 13, MIST);
+
+tx('How its data travels', X, 326, 16, INK, { w: 600 }); tx('Dashed box means nothing was measured or found', W - 40, 326, 12, MIST, { a: 'right' });
+const st = [['News feeds', '5 RSS feeds'], ['Dedup', 'url, title, text'], ['Entities', 'coins, tickers'], ['Narratives', 'cluster into claims'], ['Store', 'a002.db'], ['Detectors', '3, all muted'], ['Bus and brain', 'news narrative']];
+const bw = 116, gp = 20;
+st.forEach((s, i) => { const x = X + i * (bw + gp), y = 342; rr(x, y, bw, 62, 10, 'rgba(255,255,255,.03)', 'rgba(255,255,255,.35)');
+  tx(s[0], x + 12, y + 26, 14, INK, { w: 600 }); tx(s[1], x + 12, y + 46, 11.5, MIST);
+  if (i < st.length - 1) edge(x + bw, y + 31, x + bw + gp, y + 31, 'rgba(255,255,255,.5)', { dots: 1, w: 1.4 }); });
+const facts = [['2,236 stories', 'no social items', AMB], ['not measured'], ['819 entities'], ['1,668 claims', '54 with 2+ sources', AMB], ['66 scans', 'last scan 1.9 d ago', AMB], ['0 may alert', ''], ['47 events sent', 'last on 18 Dec']];
+facts.forEach((f, i) => { const x = X + i * (bw + gp) + 2; if (f.length === 1 && f[0] === 'not measured') { tx(f[0], x, 424, 11.5, DIM); return; }
+  tx(f[0], x, 424, 11.5, INK); if (f[1]) tx(f[1], x, 440, 11.5, f[2] || MIST); });
+
+tx('Can you trust its detectors?', X, 500, 16, INK, { w: 600 }); tx('Built, tested on labelled cases, then checked on real data. Only a validated detector may alert.', W - 40, 500, 12, MIST, { a: 'right' });
+tx('Detector', X, 530, 12, MIST); tx('What it finds', X + 160, 530, 12, MIST);
+const px0 = 1150; tx('Built', px0, 530, 12, MIST, { a: 'center' }); tx('Labelled test', px0 + 110, 530, 12, MIST, { a: 'center' }); tx('Real data', px0 + 220, 530, 12, MIST, { a: 'center' }); tx('Alert', W - 40, 530, 12, MIST, { a: 'right' });
+const D = [['Verification', 'Verdict: how well sources back a claim'], ['Manipulation', 'Coordination: copied or timed-together posts'], ['Impact', 'Impact: chance and size of the price move']];
+D.forEach((d, i) => { const y = 540 + i * 44; line(X, y, W - 40, y);
+  tx(d[0], X, y + 27, 14, INK, { w: 600 }); tx(d[1], X + 160, y + 27, 12.5, '#cfd0d3');
+  icon('check', px0 - 9, y + 14, 2, BUY); edge(px0 + 14, y + 22, px0 + 92, y + 22, DIM, { arrow: false, dots: 0, w: 1.2 });
+  icon('cross', px0 + 101, y + 14, 2, MIST); edge(px0 + 124, y + 22, px0 + 202, y + 22, DIM, { arrow: false, dots: 0, w: 1.2 });
+  icon('hour', px0 + 211, y + 14, 2, AMB); chip(W - 40 - 56, y + 11, 'Muted', AMB); });
+line(X, 672, W - 40, 672);
+icon('hour', X, 690, 2, AMB);
+tx('Only 5 predictions were ever checked, all on BTC from 9 Aug, so accuracy and calibration are not measured.', X + 28, 700, 13, AMB);
+tx('1,332 of 1,668 claims are marked likely true, yet only 54 have two or more sources. Check how likely true is earned.', X + 28, 720, 13, AMB);
+
+tx('Tools and memory', X, 806, 16, INK, { w: 600 });
+let tx0 = X; [['http.get', 'fetches news pages'], ['store.read', 'reads its own store'], ['brain.query', 'asks the shared brain'], ['brain.write', 'writes to the brain']].forEach(t => { const w = tx(t[0], tx0 + 12, 836, 13, INK, { w: 600 }); const w2 = tx(t[1], tx0 + 12 + w + 8, 836, 12, MIST); rr(tx0, 820, w + w2 + 32, 26, 13, null, LINE); tx0 += w + w2 + 44; });
+tx('Reads brain: global, entities, news, projects   Writes brain: news, projects   Needs your approval: external.post, store.delete', X, 866, 12, MIST);
+
+tx('Fleet map: agents never call each other', X, 902, 14, INK, { w: 600 }); tx('Orders stop at the sentinel and stay locked', W - 40, 902, 12, AMB, { a: 'right' });
+['A002 and 11 others', 'Message bus', 'Shared brain', 'Orchestrator', 'Sentinel', 'You'].forEach((n, i, a) => { const w = 128, g = 36, x = X + i * (w + g), y = 914; rr(x, y, w, 30, 8, i === 0 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.03)', i === 0 ? INK : 'rgba(255,255,255,.35)');
+  tx(n, x + w / 2, y + 20, 12.5, i === 4 ? AMB : INK, { a: 'center', w: 600 }); if (i < a.length - 1) edge(x + w, y + 15, x + w + g, y + 15, 'rgba(255,255,255,.5)', { dots: 1, w: 1.3 }); });
+</script>

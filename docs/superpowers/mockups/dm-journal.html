@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script src="dm2.js"></script><script>
+// Journal: the operator has logged no trades yet. Benchmarks are real: T01's closed paper trades (trades.db) and T03's trend tracker (state.json).
+c = setup(); bar('Journal');
+const DIM = 'rgba(255,255,255,.28)', GT = '#9a9ca2', GD = '#6c6e74';
+function stat(x, label, big, sub, col, subcol) { tx(label, x, 112, 14, MIST); tx(big, x, 172, 50, col || INK, { w: 300, st: 'semi-condensed', ls: -1 }); tx(sub, x, 194, 13, subcol || MIST); }
+stat(40, 'Your trades', '0', 'none logged yet', INK, AMB);
+line(400, 108, 400, 196); stat(428, 'T01 spot, paper', '-$31.97', '27 closed, 4 won. A benchmark.', SELL);
+line(800, 108, 800, 196); stat(828, 'T01 futures, paper', '-$31.22', '18 closed, 5 won, 1 open', SELL);
+line(1180, 108, 1180, 196); stat(1208, 'Always hold BTC, since 7 Dec', '-2.9%', 'T03 tracker, $1,000 paper', SELL);
+line(40, 208, W - 40, 208);
+
+function field(x, y, w, label, val, ph) { tx(label, x, y, 12, MIST); rr(x, y + 8, w, 34, 8, 'rgba(255,255,255,.03)', LINE); tx(val || ph, x + 12, y + 30, 13.5, val ? INK : GD); }
+function seg(items, x, y, on) { let cx = x; const w0 = cx; items.forEach((s, i) => { const w = tx(s, 0, -50, 13, MIST) + 22;
+  if (i === on) rr(cx, y, w, 28, 14, 'rgba(255,255,255,.12)'); tx(s, cx + w / 2, y + 19, 13, i === on ? INK : MIST, { a: 'center', w: i === on ? 600 : 400 }); cx += w + 2; });
+  rr(w0 - 2, y - 2, cx - w0 + 2, 32, 16, null, LINE); return cx; }
+
+// ---- left: your journal
+tx('Your journal', 40, 242, 17, INK, { w: 600 });
+rr(40, 258, 740, 138, 14, 'rgba(255,255,255,.02)', DIM, [4, 4]);
+icon('journal', 64, 296, 7, DIM);
+tx('No trades yet', 160, 296, 22, INK, { w: 600, st: 'semi-condensed' });
+tx('Log each trade with its style and the signal that made you look.', 160, 322, 13, MIST); tx('After about 30 trades, 026 compares you with a signal against you alone.', 160, 342, 13, MIST);
+rr(160, 362, 112, 24, 12, INK); tx('Add trade', 216, 379, 13, '#000', { a: 'center', w: 600 });
+
+tx('Add trade', 40, 438, 17, INK, { w: 600 }); tx('A preview of the form. 026 never places an order: this only records what you did on the exchange.', 140, 438, 12.5, MIST);
+line(40, 450, 780, 450);
+field(40, 470, 220, 'Coin', 'ETH/USDT'); tx('Style', 290, 478, 12, MIST); seg(['Spot', 'Futures'], 290, 488, 1); seg(['Intraday', 'Swing', 'Position'], 430, 488, 0);
+tx('Side', 640, 478, 12, MIST); seg(['Long', 'Short'], 640, 488, 0);
+field(40, 540, 170, 'Entry price', '', '0.00'); field(230, 540, 170, 'Size in USDT', '', '0.00'); field(420, 540, 170, 'Stop (optional)', '', '0.00'); field(610, 540, 170, 'Target (optional)', '', '0.00');
+tx('What made you look?', 40, 624, 12, MIST);
+let fx = 40, fy = 634; ['A015 delisting', 'A005 volume burst', 'Home: top 3 buying', 'Home: top 3 selling', 'A002 news', 'My own idea'].forEach((s, i) => { const on = i === 0, w = tx(s, 0, -50, 13, MIST) + 24;
+  rr(fx, fy, w, 28, 14, on ? 'rgba(255,255,255,.12)' : null, on ? 'rgba(255,255,255,.4)' : LINE); tx(s, fx + 12, fy + 19, 13, on ? INK : MIST, { w: on ? 600 : 400 }); fx += w + 8; if (fx > 640) { fx = 40; fy += 36; } });
+tx('Why, in your words', 40, 726, 12, MIST); rr(40, 734, 740, 58, 8, 'rgba(255,255,255,.03)', LINE); tx('For example: Binance announced the delisting, I shorted the perp.', 54, 760, 13.5, GD);
+rr(40, 806, 112, 34, 17, INK); tx('Save trade', 96, 828, 13.5, '#000', { a: 'center', w: 600 }); rr(162, 806, 92, 34, 17, 'rgba(255,255,255,.08)'); tx('Cancel', 208, 828, 13.5, INK, { a: 'center' });
+tx('The signal you pick is stored with the trade, so later it can be graded against your result.', 280, 828, 12.5, MIST);
+tx('Style and signal are what the comparison needs. Everything else is optional.', 40, 876, 12.5, MIST);
+
+// ---- right: benchmarks
+line(810, 226, 810, 936);
+const RX = 838;
+tx('Benchmarks', RX, 242, 17, INK, { w: 600 }); tx('Bots trading on paper beside you. Not advice, and not proof of an edge.', W - 40, 242, 12.5, MIST, { a: 'right' });
+tx('T01 futures paper, latest closed trades', RX, 276, 13.5, INK, { w: 600 });
+const cols = [['Coin', RX], ['Side', RX + 96], ['P&L', RX + 270, 'r'], ['Exit', RX + 300], ['Closed', W - 40, 'r']];
+cols.forEach(k => tx(k[0], k[1], 298, 12, MIST, { a: k[2] === 'r' ? 'right' : 'left' }));
+const TR = [['EDEN', 'short', -32.86, 'stop-loss', '18 Dec 14:49'], ['BANK', 'long', -3.22, 'stop-loss', '18 Dec 15:18'], ['LUMIA', 'long', -0.79, 'stop-loss', '16 Dec 15:12'], ['BANK', 'long', -2.44, 'stop-loss', '16 Dec 15:03'], ['BANK', 'long', -1.5, 'stop-loss', '16 Dec 14:49'],
+  ['ARK', 'long', -0.63, 'stop-loss', '16 Dec 15:00'], ['ICNT', 'long', -0.45, 'stop-loss', '16 Dec 14:39'], ['ICNT', 'long', -0.25, 'stop-loss', '16 Dec 14:13'], ['AAVE', 'short', 4.55, 'take-profit', '16 Dec 15:01']];
+TR.forEach((r, i) => { const y = 306 + i * 25; line(RX, y, W - 40, y); tx(r[0], RX, y + 17, 13, INK, { w: 600 }); tx(r[1], RX + 96, y + 17, 13, MIST);
+  tx((r[2] > 0 ? '+$' : '-$') + Math.abs(r[2]).toFixed(2), RX + 270, y + 17, 13, r[2] > 0 ? BUY : SELL, { a: 'right', w: 600 }); tx(r[3], RX + 300, y + 17, 12.5, MIST); tx(r[4], W - 40, y + 17, 12.5, GT, { a: 'right' }); });
+line(RX, 531, W - 40, 531);
+icon('hour', RX, 542, 2, AMB); tx('One trade explains the futures loss: the EDEN short, -$32.86. Without it the book is +$1.64.', RX + 28, 554, 13, AMB);
+icon('hour', RX, 564, 2, AMB); tx('Stop-loss ended 8 of these 9 trades. Paper fills have no slippage.', RX + 28, 576, 13, AMB);
+
+tx('T03 trend tracker, $1,000 paper per coin', RX, 622, 13.5, INK, { w: 600 });
+[['Coin', RX], ['Always hold', RX + 250, 'r'], ['SMA50 rule', RX + 290], ['MOM28 rule', RX + 500]].forEach(k => tx(k[0], k[1], 644, 12, MIST, { a: k[2] === 'r' ? 'right' : 'left' }));
+[['BTC', '$971  -2.9%', SELL], ['ETH', '$1,010  +1.0%', BUY], ['SOL', '$972  -2.8%', SELL]].forEach((r, i) => { const y = 652 + i * 26; line(RX, y, W - 40, y);
+  tx(r[0], RX, y + 18, 13, INK, { w: 600 }); tx(r[1], RX + 250, y + 18, 13, r[2], { a: 'right', w: 600 }); tx('cash, no trade yet', RX + 290, y + 18, 12.5, MIST); tx('cash, no trade yet', RX + 500, y + 18, 12.5, MIST); });
+line(RX, 730, W - 40, 730);
+tx('As of 17 Dec. The filter rules have not traded once in 13 days.', RX, 750, 12.5, AMB);
+
+rr(RX, 780, W - 40 - RX, 140, 12, 'rgba(255,255,255,.02)', DIM, [4, 4]);
+tx('You versus the signal', RX + 18, 808, 15, INK, { w: 600 }); tx('0 of 30 trades', W - 58, 808, 13, AMB, { a: 'right' });
+tx('After about 30 of your trades, per style: you with a signal against you alone.', RX + 18, 832, 12.5, MIST);
+for (let i = 0; i < 30; i++) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(RX + 24 + i * 22.4, 862, 4.2, 0, 7); c.stroke(); }
+tx('Until then nothing is compared, and no result is shown.', RX + 18, 896, 12.5, AMB);
+</script>

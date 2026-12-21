@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script src="dm2.js"></script><script>
+// Events: every row below is a real record read on 2026-12-20 (A015 event log, a002.db, A005 log, a003 shadow ledger, arb.db, bus).
+c = setup(); bar('Events');
+const GT = '#9a9ca2', GD = '#6c6e74', DIM = 'rgba(255,255,255,.28)';
+function seg(items, x, y, on) { let cx = x; const w0 = cx; items.forEach((s, i) => { const w = tx(s, 0, -50, 13, MIST) + 22;
+  if (i === on) rr(cx, y, w, 28, 14, 'rgba(255,255,255,.12)'); tx(s, cx + w / 2, y + 19, 13, i === on ? INK : MIST, { a: 'center', w: i === on ? 600 : 400 }); cx += w + 2; });
+  rr(w0 - 2, y - 2, cx - w0 + 2, 32, 16, null, LINE); return cx; }
+function fchip(x, y, s, on, dashed) { const w = tx(s, 0, -50, 13, MIST) + 24; rr(x, y, w, 28, 14, on ? 'rgba(255,255,255,.12)' : null, on ? 'rgba(255,255,255,.4)' : (dashed ? DIM : LINE), dashed ? [3, 3] : null);
+  tx(s, x + 12, y + 19, 13, on ? INK : (dashed ? DIM : MIST), { w: on ? 600 : 400 }); return w + 8; }
+// controls
+seg(['24 h', '7 d', '30 d'], 40, 100, 1);
+let fx = 220; [['All', 1], ['Listings'], ['Delistings'], ['News claims'], ['On-chain'], ['Market bursts'], ['Arbitrage']].forEach(f => { fx += fchip(fx, 100, f[0], f[1]); });
+fx += 14; fx += fchip(fx, 100, 'Macro, not built', 0, 1); fchip(fx, 100, 'US records, hidden', 0, 1);
+icon('hour', W - 40 - 330, 108, 2, AMB); tx('Newest event 18 Dec 15:56 UTC, about 2 days ago', W - 40, 124, 12.5, AMB, { a: 'right' });
+line(40, 150, W - 40, 150);
+
+// ---- validated
+rr(40, 172, 8, 12, 2, BUY); tx('Validated alert', 58, 184, 17, INK, { w: 600 });
+tx('Binance delisting announcements. 583 of 583 claims were real. Whether the price falls is still unproven.', 190, 184, 12.5, MIST);
+const V = [['in 1 d 13 h', BUY, 'GLMR   GNS   HEI   MOVR', 'Binance will delist these 4 spot pairs on 22 Dec at 03:00 UTC.', 'announced 8 Dec 15:33 UTC'],
+  ['done', MIST, 'CELO   OPEN', 'Removed from Binance spot on 18 Dec at 03:00 UTC.', 'announced 16 Dec 07:15 UTC'],
+  ['done', MIST, 'PNUT', 'Removed from Binance spot on 16 Dec at 12:00 UTC.', 'announced 16 Dec 07:15 UTC']];
+V.forEach((v, i) => { const y = 200 + i * 64; line(40, y, 1070, y); icon('down', 52, y + 22, 2.4, SELL);
+  tx(v[2], 84, y + 32, 24, i === 0 ? INK : '#cfd0d3', { w: 600, st: 'semi-condensed' }); tx(v[3], 84, y + 52, 12.5, MIST);
+  chip(1070 - 110, y + 8, v[0], v[1]); tx(v[4], 1070, y + 52, 11.5, DIM, { a: 'right' }); });
+line(40, 392, 1070, 392);
+tx('Past Binance announcements: median -21% after 24 h and -50% after 7 d, but only 4 coins have data. Too few to call an edge.', 58, 412, 12.5, AMB); icon('hour', 40, 400, 1.8, AMB);
+
+// ---- unvalidated
+tx('Unvalidated, shown grey', 58, 450, 17, '#cfd0d3', { w: 600 }); rr(40, 438, 8, 12, 2, DIM);
+tx('These detectors have no measured error rate. Read each row as a fact, not an alert.', 250, 450, 12.5, MIST);
+const U = [
+ ['18 Dec', '14:50 UTC', 'A015', 'Bitget will delist 4 spot pairs on 25 Dec at 10:00 UTC', 'UMXM, NS, PNUT, PLAI. Validated for Binance only, not for Bitget.', 'down'],
+ ['18 Dec', '10:00 UTC', 'A015', 'Power Protocol (POWER) listed on KuCoin', 'Listing announced by the exchange.', 'up'],
+ ['18 Dec', '14:51 UTC', 'A002', 'Bitcoin developers unveil "Waystone" against quantum theft', 'Likely true, 1 source, coordination 25 of 100. Headline claim, not checked.', 'news'],
+ ['18 Dec', '12:00 UTC', 'A002', 'Aave weighs $53M treasury contribution to clear Kelp debt', 'Likely true, 1 source, coordination 0 of 100.', 'news'],
+ ['16 Dec', '15:01 UTC', 'A005', 'BTC volume burst, z = 8.7 over a 5 minute window', 'About 15% of such bursts were followed by unusual volatility.', 'burst'],
+ ['16 Dec', '14:55 UTC', 'A005', 'ETH volume burst, z = 6.5 over a 5 minute window', 'Same detector, same caveat.', 'burst'],
+ ['19 Dec', '15:06 UTC', 'A013', 'PHELIX gap: buy on HTX, sell on KuCoin, $4.72 on a $50 order', 'Recorded, not a trade. Transfer time and fees are not modelled.', 'arb'],
+ ['8 Dec', '16:19 UTC', 'A001', 'Exchange flow on Ethereum: WhiteBIT, Stake.com, Revolut', 'Coverage incomplete: only captured blocks, totals are floors.', 'chain'],
+ ['7 Dec', '11:59 UTC', 'A003', 'Pool liquidity down 35.3% against its 58 day baseline', 'Robust z = -17.3, coverage 100%. A data revision cannot be ruled out.', 'chain']];
+U.forEach((u, i) => { const y = 468 + i * 50; line(40, y, 1070, y);
+  tx(u[0], 40, y + 21, 12.5, GT); tx(u[1], 40, y + 38, 11.5, GD);
+  rr(112, y + 10, 48, 22, 11, null, DIM); tx(u[2], 136, y + 25.5, 12, GT, { a: 'center', w: 600 });
+  tx(u[3], 176, y + 22, 13.5, GT, { w: 600 }); tx(u[4], 176, y + 40, 12, GD);
+  rr(1070 - 86, y + 14, 86, 22, 11, null, 'rgba(255,176,32,.45)'); tx('unvalidated', 1070 - 43, y + 29.5, 11.5, 'rgba(255,176,32,.75)', { a: 'center' }); });
+line(40, 918, 1070, 918);
+
+// ---- right column
+line(1100, 172, 1100, 936);
+tx('Coming up', 1124, 190, 17, INK, { w: 600 });
+const Cm = [['Tue 22 Dec, 03:00 UTC', 'Binance delists GLMR, GNS, HEI, MOVR', 1], ['Fri 25 Dec, 10:00 UTC', 'Bitget delists UMXM, NS, PNUT, PLAI', 0]];
+Cm.forEach((m, i) => { const y = 206 + i * 62; line(1124, y, W - 40, y); rr(1124, y + 14, 8, 12, 2, m[2] ? BUY : DIM);
+  tx(m[0], 1144, y + 24, 13.5, m[2] ? INK : GT, { w: 600 }); tx(m[1], 1144, y + 44, 12.5, m[2] ? MIST : GD); });
+line(1124, 330, W - 40, 330);
+// macro slot
+rr(1124, 356, 436, 150, 12, 'rgba(255,255,255,.02)', DIM, [4, 4]);
+icon('events', 1144, 376, 2.4, DIM); tx('Macro calendar', 1176, 394, 15, MIST, { w: 600 });
+tx('CPI, Fed decisions and jobs data will appear here.', 1144, 428, 12.5, MIST); tx('Not built: A006 is a folder with a README only.', 1144, 450, 12.5, AMB);
+chip(1144, 466, 'dashed until A006 exists', MIST);
+// hidden filter
+rr(1124, 530, 436, 112, 12, 'rgba(255,255,255,.02)', DIM, [4, 4]);
+tx('US records, hidden', 1144, 558, 15, MIST, { w: 600 }); tx('Congress and insider trades (A007) are off by default.', 1144, 584, 12.5, MIST); tx('Newest record is from 4 Sep, so they read as history.', 1144, 604, 12.5, AMB);
+chip(1144, 614, 'turn on in the filter bar', MIST);
+// legend
+tx('How to read a row', 1124, 676, 15, INK, { w: 600 });
+rr(1124, 696, 8, 12, 2, BUY); tx('green square: validated, may alert', 1144, 708, 12.5, MIST);
+rr(1124, 722, 8, 12, 2, DIM); tx('grey square: unvalidated, a fact only', 1144, 734, 12.5, MIST);
+rr(1124, 750, 34, 20, 10, null, DIM); tx('A015', 1141, 764, 11, GT, { a: 'center', w: 600 }); tx('which agent saw it', 1168, 764, 12.5, MIST);
+icon('hour', 1124, 784, 1.8, AMB); tx('amber: old data or a known gap', 1144, 797, 12.5, MIST);
+tx('Every row opens its source: exchange notice, article or database row.', 1124, 828, 12.5, MIST);
+tx('Times are UTC. Nothing here is advice.', 1124, 850, 12.5, MIST);
+</script>

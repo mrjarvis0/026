@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="cv"></canvas><script>
+// Four face styles for the 026 bots, each in four states. Same dot-matrix idea, different character.
+(() => {
+const SW = 1500, SH = 950, N = 17, d = window.devicePixelRatio || 1, cv = document.getElementById('cv'); cv.width = SW * d; cv.height = SH * d; cv.style.width = SW + 'px'; cv.style.height = SH + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
+const GRN = '#3ddc97', AMB = '#ffb020', GRY = '#8a8d93', INK = '#f4f4f2', MIST = '#8a8d93';
+const G = () => Array.from({ length: N }, () => Array(N).fill(0)), put = (g, r, k, a) => { if (r >= 0 && r < N && k >= 0 && k < N) g[r][k] = Math.max(g[r][k], a); }, off = (g, r, k) => { if (r >= 0 && r < N && k >= 0 && k < N) g[r][k] = 0; };
+const disc = (g, cr, cc, rad, a) => { for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (Math.hypot(r - cr, k - cc) <= rad) put(g, r, k, a); };
+const ring = (g, cr, cc, rad, a) => { for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (Math.abs(Math.hypot(r - cr, k - cc) - rad) < 0.62) put(g, r, k, a); };
+const many = (g, list, a) => list.forEach(([r, k]) => put(g, r, k, a));
+const eye = (g, r0, k0, w, h, st) => { let rows = []; for (let i = 0; i < h; i++) rows.push(r0 + i); if (st === 'half') rows = rows.slice(Math.floor(h / 2)); if (st === 'closed') rows = [r0 + h - 1]; rows.forEach(r => { for (let i = 0; i < w; i++) put(g, r, k0 + i, 1); }); if (st === 'open' && w >= 2 && h >= 3) off(g, r0, k0); };
+const ZS = [[8, 15], [7, 15], [6, 16], [5, 16]];
+function build(style, state, t) {
+  const g = G(), awake = state === 'awake' || state === 'working', eyes = state === 'awake' ? 'open' : state === 'working' ? 'open' : state === 'old' ? 'half' : 'closed';
+  const talk = state === 'working' ? [0, 1, 2][Math.floor(t / 230) % 3] : -1;
+  if (style === 'A') { // robot head
+    for (let k = 2; k <= 14; k++) { put(g, 4, k, .8); put(g, 15, k, .8); } for (let r = 5; r <= 14; r++) { put(g, r, 2, .8); put(g, r, 14, .8); } off(g, 4, 2); off(g, 4, 14); off(g, 15, 2); off(g, 15, 14);
+    put(g, 3, 8, .6); put(g, 2, 8, awake ? 1.5 : .5); if (state === 'old') many(g, [[2, 4], [2, 5], [3, 4], [2, 11], [2, 12], [3, 12]], .6);
+    eye(g, 7, 4, 3, 3, eyes); eye(g, 7, 10, 3, 3, eyes); if (awake) { many(g, [[10, 3], [10, 13]], .6); many(g, [[6, 4], [6, 5], [6, 6], [6, 10], [6, 11], [6, 12]], .45); }
+    if (state === 'awake') many(g, [[11, 5], [12, 6], [12, 7], [12, 8], [12, 9], [12, 10], [11, 11]], 1); else if (state === 'working') { many(g, [[12, 6], [12, 7], [12, 8], [12, 9], [12, 10]], 1); if (talk >= 1) many(g, [[13, 7], [13, 8], [13, 9]], 1); if (talk === 2) many(g, [[11, 7], [11, 8], [11, 9]], .8); }
+    else if (state === 'old') many(g, [[12, 7], [12, 8], [12, 9]], 1); else put(g, 12, 8, 1);
+  } else if (style === 'B') { // glowing orb
+    disc(g, 8, 8, 7.2, awake ? .14 : .06); ring(g, 8, 8, 7.2, awake ? .95 : .4); if (state === 'working') ring(g, 8, 8, 8.6, .35);
+    const lw = 2; if (eyes === 'open') { for (let r = 6; r <= 10; r++) { put(g, r, 5, 1); put(g, r, 6, 1); put(g, r, 10, 1); put(g, r, 11, 1); } } else if (eyes === 'half') { for (let r = 8; r <= 10; r++) { put(g, r, 5, 1); put(g, r, 6, 1); put(g, r, 10, 1); put(g, r, 11, 1); } } else { for (let k of [5, 6, 10, 11]) put(g, 9, k, 1); }
+    if (state === 'working') { many(g, [[13, 6], [13, 7], [13, 8], [13, 9], [13, 10]], talk === 0 ? .4 : .9); } if (state === 'old') many(g, [[2, 14], [3, 14]], .7);
+  } else if (style === 'C') { // round mascot
+    disc(g, 9, 8, 7.4, awake ? .13 : .06); ring(g, 9, 8, 7.4, awake ? .95 : .45);
+    if (eyes === 'open') { for (let r = 6; r <= 9; r++) for (const k of [5, 6, 10, 11]) put(g, r, k, 1); off(g, 6, 5); off(g, 6, 10); } else if (eyes === 'half') { for (let r = 8; r <= 9; r++) for (const k of [5, 6, 10, 11]) put(g, r, k, 1); put(g, 7, 5, .5); put(g, 7, 6, .5); put(g, 7, 10, .5); put(g, 7, 11, .5); } else { many(g, [[9, 4], [8, 5], [8, 6], [9, 7], [9, 9], [8, 10], [8, 11], [9, 12]], 1); }
+    if (awake) many(g, [[11, 3], [11, 13], [12, 3], [12, 13]], .55);
+    if (state === 'awake') many(g, [[12, 5], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [12, 11]], 1); else if (state === 'working') { many(g, [[12, 6], [12, 7], [12, 8], [12, 9], [12, 10]], 1); if (talk >= 1) many(g, [[13, 7], [13, 8], [13, 9]], 1); if (talk === 2) many(g, [[14, 8]], 1); }
+    else if (state === 'old') { many(g, [[13, 7], [13, 8], [13, 9]], 1); many(g, [[4, 14], [5, 14]], .9); } else many(g, [[13, 8]], 1);
+  } else { // pixel cat
+    disc(g, 9.5, 8, 6.4, awake ? .13 : .06); ring(g, 9.5, 8, 6.4, awake ? .9 : .4); many(g, [[3, 3], [4, 3], [4, 4], [5, 4], [5, 5], [3, 13], [4, 13], [4, 12], [5, 12], [5, 11], [4, 5], [4, 11]], awake ? .95 : .5);
+    eye(g, 8, 5, 2, 2, eyes === 'open' ? 'open' : eyes); eye(g, 8, 10, 2, 2, eyes === 'open' ? 'open' : eyes); if (eyes === 'open') { off(g, 8, 5); off(g, 8, 10); }
+    put(g, 10, 8, 1); many(g, [[11, 7], [12, 8], [11, 9]], 1); if (state === 'working' && talk >= 1) many(g, [[13, 8]], 1);
+    many(g, [[10, 2], [10, 3], [11, 2], [10, 13], [10, 14], [11, 14]], awake ? .6 : .3); if (state === 'old') many(g, [[4, 14], [5, 14]], .9);
+  }
+  if (state === 'asleep') ZS.forEach(([r, k], i) => { if (i <= Math.floor(t / 600) % 4) put(g, r, k, .9); });
+  return g;
+}
+function cell(style, state, x, y, p, t) {
+  const g = build(style, state, t), col = state === 'old' ? AMB : state === 'asleep' ? GRY : GRN, glow = state === 'awake' || state === 'working';
+  for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) { const a = g[r][k], px = x + k * p, py = y + r * p; if (a) { c.save(); c.globalAlpha = Math.min(1, a); c.fillStyle = col; if (glow && a > .6) { c.shadowColor = col; c.shadowBlur = 6; } c.beginPath(); c.arc(px, py, p * .37 * (a > 1 ? 1.2 : 1), 0, 7); c.fill(); c.restore(); } else { c.fillStyle = '#13151a'; c.beginPath(); c.arc(px, py, p * .18, 0, 7); c.fill(); } }
+}
+function tx(s, x, y, size, col, o) { o = o || {}; c.font = (o.w || 400) + ' ' + size + 'px Bahnschrift'; c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); }
+c.fillStyle = '#000'; c.fillRect(0, 0, SW, SH);
+tx('Face style for the 026 bots', 48, 54, 28, INK, { w: 600 }); tx('Same four moods in four styles. Pick the character you want and I build the whole boot screen with it.', 48, 82, 14, MIST);
+const S = [['A', 'Robot head', ['Square head, antenna that blinks.', 'What v3 uses now.']], ['B', 'Glowing orb', ['A round glow with two eyes,', 'like a voice assistant. Calm.']], ['C', 'Round mascot', ['Big shiny eyes, blush, a smile,', 'like a friendly emoji.']], ['D', 'Pixel cat', ['Ears, whiskers and a nose.', 'Playful, easy to tell apart.']]];
+const ST = [['awake', 'Awake', 0], ['working', 'Working, talking', 150], ['old', 'Old data, sleepy', 0], ['asleep', 'Asleep', 900]];
+ST.forEach((s, i) => tx(s[1], 470 + i * 260 + 72, 122, 14, i === 2 ? AMB : i === 3 ? MIST : GRN, { a: 'center', w: 600 }));
+S.forEach((s, j) => { const y0 = 140 + j * 200; c.fillStyle = '#1c1e24'; c.fillRect(48, y0 - 6, SW - 96, 1);
+  tx(s[0], 48, y0 + 56, 44, '#FF6A2B', { w: 600 }); tx(s[1], 100, y0 + 44, 20, INK, { w: 600 }); tx(s[2][0], 100, y0 + 70, 12.5, MIST); tx(s[2][1], 100, y0 + 90, 12.5, MIST);
+  ST.forEach((m, i) => cell(s[0], m[0], 470 + i * 260, y0 + 8, 8.6, m[2])); });
+tx('Real orders locked. 026 reads and reports. It never trades.', 48, 940, 13, MIST);
+})();
+</script>

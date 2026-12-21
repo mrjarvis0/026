@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="cv"></canvas><script src="boot-v4-data.js"></script><script>
+// 026 boot v4 options: keep v1's logo (top) and BTC/ETH prices (bottom), replace the middle with a flow design built from real data (read 2026-12-20 ~21:40 IST).
+(() => {
+const SW = 1500, SH = 950, Q = new URLSearchParams(location.search), OPT = +(Q.get('opt') || 1), d = window.devicePixelRatio || 1, cv = document.getElementById('cv');
+cv.width = SW * d; cv.height = SH * d; cv.style.width = SW + 'px'; cv.style.height = SH + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
+const GRN = '#3ddc97', RED = '#ff5c5c', AMB = '#ffb020', INK = '#f4f4f2', MIST = '#8a8d93', OR = '#FF6A2B', LN = '#1c1e24', DIM = 'rgba(255,255,255,.28)';
+const tx = (s, x, y, size, col, o) => { o = o || {}; c.font = (o.w || 400) + ' ' + size + 'px Bahnschrift'; c.fontStretch = o.st || 'normal'; c.letterSpacing = (o.ls || 0) + 'px'; c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); };
+const rr = (x, y, w, h, r, fill, stroke, dash, lw) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.setLineDash(dash || []); c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); c.setLineDash([]); } };
+const cub = (a, b, k, e, t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * k + t ** 3 * e;
+function edge(x0, y0, x1, y1, col, o) { o = o || {}; const xm = (x0 + x1) / 2; c.strokeStyle = col; c.lineWidth = o.w || 1.6; c.setLineDash(o.dash || []); c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(xm, y0, xm, y1, x1, y1); c.stroke(); c.setLineDash([]);
+  if (o.arrow !== false) { c.fillStyle = col; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - 8, y1 - 4.5); c.lineTo(x1 - 8, y1 + 4.5); c.closePath(); c.fill(); }
+  const n = o.dots == null ? 3 : o.dots; for (let i = 0; i < n; i++) { const t = .14 + (i + .5) / (n + .2) * .72; c.fillStyle = '#fff'; c.globalAlpha = .9; c.beginPath(); c.arc(cub(x0, xm, xm, x1, t), cub(y0, y0, y1, y1, t), 2, 0, 7); c.fill(); c.globalAlpha = 1; } }
+const f2 = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// ---------- shared frame (v1): logo on top, sweep, tag; prices and foot at the bottom
+c.fillStyle = '#000'; c.fillRect(0, 0, SW, SH);
+{ const G = { '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'], '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'] }, P = 26, ox = (SW - P * 17) / 2, oy = 38;
+  for (let r = 0; r < 7; r++) { const row = ['0', '2', '6'].map(ch => G[ch][r]).join('.'); [...row].forEach((ch, i) => { if (ch === '#') { c.fillStyle = OR; c.beginPath(); c.arc(ox + i * P + P / 2, oy + r * P + P / 2, 10.6, 0, 7); c.fill(); } }); } }
+c.fillStyle = LN; c.fillRect(370, 250, 760, 1); c.fillStyle = OR; c.beginPath(); c.arc(370 + .41 * 760, 250.5, 2.6, 0, 7); c.fill();
+tx('Intelligence Engine OS', SW / 2, 284, 15, MIST, { a: 'center', ls: 1 });
+{ const parts = [['BTC/USDT', f2(D.btc.price), D.btc.chg], ['ETH/USDT', f2(D.eth.price), D.eth.chg]]; let x = 0; const w = [], gap = 44;
+  c.font = '600 17px Bahnschrift'; parts.forEach(p => { c.font = '600 17px Bahnschrift'; const a = c.measureText(p[0] + '  ').width; c.font = '400 17px Bahnschrift'; const b = c.measureText(p[1] + '  ').width; c.font = '600 17px Bahnschrift'; const e = c.measureText((p[2] >= 0 ? '+' : '') + p[2].toFixed(2) + '%').width; w.push([a, b, e]); });
+  const tot = w.reduce((s, v) => s + v[0] + v[1] + v[2], 0) + gap * (parts.length - 1) + 100; x = (SW - tot) / 2;
+  parts.forEach((p, i) => { tx(p[0], x, 846, 17, INK, { w: 600 }); x += w[i][0]; tx(p[1], x, 846, 17, INK); x += w[i][1]; tx((p[2] >= 0 ? '+' : '') + p[2].toFixed(2) + '%', x, 846, 17, p[2] >= 0 ? GRN : RED, { w: 600 }); x += w[i][2] + gap; });
+  tx('feed 0.2 s', x - gap + 20, 846, 14, MIST); }
+tx('Real orders locked. 026 reads and reports. It never trades.', SW / 2, 892, 13, MIST, { a: 'center' });
+const box = (x, y, w, h, col, fill) => rr(x, y, w, h, 12, fill || 'rgba(255,255,255,.03)', col || 'rgba(255,255,255,.32)');
+const tag = (s) => tx(s, SW / 2, 4, 1, '#000'); // no-op placeholder
+// ---------- option 1: where trading volume sits (top 50 coins, split by 24 h price direction)
+function opt1() {
+  tx('Where trading volume sits', 250, 346, 18, INK, { w: 600 }); tx('Top 50 Binance coins, split by which way their price moved in 24 h', 250, 368, 13, MIST);
+  box(250, 460, 240, 150); tx('Top 50 coins', 268, 490, 14, MIST); tx('$' + D.volAll.toFixed(2) + 'B', 268, 540, 36, INK, { w: 300, st: 'semi-condensed' }); tx('traded in 24 h', 268, 566, 13, MIST); tx(D.n - 1 + ' priced, ' + (D.n - D.nUp - D.nDn - 1) + ' flat', 268, 590, 12, MIST);
+  const pu = D.volUp / D.volAll * 100, pd = D.volDn / D.volAll * 100;
+  box(580, 390, 270, 130, GRN, 'rgba(61,220,151,.07)'); tx('Rising', 598, 420, 14, GRN, { w: 600 }); tx(D.nUp + ' coins', 760, 420, 13, MIST); tx('$' + D.volUp.toFixed(2) + 'B', 598, 472, 34, INK, { w: 300, st: 'semi-condensed' }); tx(pu.toFixed(0) + '% of the volume', 598, 502, 13, MIST);
+  box(580, 560, 270, 130, RED, 'rgba(255,92,92,.07)'); tx('Falling', 598, 590, 14, RED, { w: 600 }); tx(D.nDn + ' coins', 760, 590, 13, MIST); tx('$' + D.volDn.toFixed(2) + 'B', 598, 642, 34, INK, { w: 300, st: 'semi-condensed' }); tx(pd.toFixed(0) + '% of the volume', 598, 672, 13, MIST);
+  edge(490, 520, 580, 455, GRN, { dots: 2 }); edge(490, 550, 580, 625, RED, { dots: 3 });
+  const lst = (x, y, title, rows, col) => { tx(title, x, y, 14, col, { w: 600 }); rows.forEach((r, i) => { const yy = y + 14 + i * 40; c.fillStyle = LN; c.fillRect(x, yy, 320, 1); tx(r.sym, x, yy + 27, 20, INK, { w: 600, st: 'semi-condensed' }); tx((r.chg > 0 ? '+' : '') + r.chg.toFixed(1) + '%', x + 320, yy + 27, 18, col, { a: 'right', w: 600 }); tx('$' + r.vol.toFixed(1) + 'M traded', x + 120, yy + 27, 12.5, MIST); }); };
+  edge(850, 455, 930, 455, GRN, { dots: 1 }); edge(850, 625, 930, 625, RED, { dots: 1 });
+  lst(940, 408, 'Biggest risers', D.gain, GRN); lst(940, 578, 'Biggest fallers', D.lose, RED);
+  tx('This shows where the volume sits by price direction. It does not show who bought.', 250, 740, 12.5, AMB);
+}
+// ---------- option 2: how the data reaches you (fleet flow with live counts)
+function opt2() {
+  tx('How the data reaches you', 245, 346, 18, INK, { w: 600 }); tx('Events written to the bus in the last hour. Dashed means nothing came.', 245, 368, 13, MIST);
+  const rows = [['Binance feeds', 'A005', D.bus.A005 || 0], ['16 exchanges', 'A015', D.bus.A015 || 0], ['5 news feeds', 'A002', D.bus.A002 || 0], ['DeFi data', 'A003', D.bus.A003 || 0], ['7 EVM chains', 'A001', D.bus.A001 || 0], ['Paper bots', 'T01 + T03', (D.bus.T01 || 0) + (D.bus.T03 || 0)]];
+  const y0 = 392, st = 56, sx = 245, ax = 470, bx = 680;
+  rows.forEach((r, i) => { const y = y0 + i * st, on = r[2] > 0; box(sx, y, 160, 44); tx(r[0], sx + 14, y + 28, 13.5, INK, { w: 600 }); box(ax, y, 140, 44, on ? 'rgba(61,220,151,.6)' : 'rgba(255,255,255,.2)', on ? 'rgba(61,220,151,.06)' : null);
+    c.fillStyle = on ? GRN : '#2A2D35'; c.beginPath(); c.arc(ax + 16, y + 22, 5, 0, 7); c.fill(); tx(r[1], ax + 30, y + 21, 14, on ? INK : MIST, { w: 600 }); tx(r[2] + ' this hour', ax + 30, y + 37, 11.5, on ? GRN : MIST);
+    edge(sx + 160, y + 22, ax, y + 22, on ? 'rgba(255,255,255,.5)' : DIM, { dots: on ? 1 : 0, dash: on ? [] : [4, 4], w: 1.4 }); edge(ax + 140, y + 22, bx, 392 + 3 * st + 22 - 22 + 22, on ? GRN : DIM, { dots: on ? 2 : 0, dash: on ? [] : [4, 4], w: 1.4 }); });
+  box(bx, 392, 130, 5 * st + 44, 'rgba(61,220,151,.5)'); tx('Message bus', bx + 14, 428, 15, INK, { w: 600 }); tx(D.busTotal.toLocaleString('en-US'), bx + 14, 500, 30, INK, { w: 300, st: 'semi-condensed' }); tx('events in total', bx + 14, 522, 12.5, MIST);
+  const hr = Object.values(D.bus).reduce((a, b) => a + b, 0); tx(hr, bx + 14, 580, 26, GRN, { w: 600 }); tx('in the last hour', bx + 14, 600, 12.5, MIST);
+  const ox = 880; box(ox, 520, 140, 88); tx('Orchestrator', ox + 14, 552, 14, INK, { w: 600 }); tx('fuses what the', ox + 14, 574, 12, MIST); tx('agents say', ox + 14, 590, 12, MIST);
+  box(1066, 520, 130, 88, 'rgba(255,176,32,.6)'); tx('Sentinel', 1080, 552, 14, AMB, { w: 600 }); tx('order gate', 1080, 574, 12, MIST); tx('locked', 1080, 590, 12, AMB);
+  box(1236, 520, 80, 88, 'rgba(255,255,255,.5)'); tx('You', 1276, 570, 17, INK, { a: 'center', w: 600 });
+  edge(bx + 130, 564, ox, 564, GRN, { dots: 2 }); edge(ox + 140, 564, 1066, 564, 'rgba(255,255,255,.5)', { dots: 1 }); edge(1196, 564, 1236, 564, 'rgba(255,255,255,.5)', { dots: 1 });
+  tx('No agent calls another. Everything goes through the bus.', 880, 650, 12.5, MIST);
+}
+// ---------- option 3: the next 48 hours (funding, delistings) plus BTC and ETH perpetual facts
+function opt3() {
+  const now = new Date(D.now).getTime(), H = 3600e3, X0 = 250, X1 = 1250, pxh = (X1 - X0) / 48, hx = h => X0 + h * pxh;
+  tx('The next 48 hours', 250, 346, 18, INK, { w: 600 }); tx('What is scheduled on Binance and the exchanges A015 watches', 250, 368, 13, MIST);
+  const AY = 470; c.fillStyle = '#2A2D35'; c.fillRect(X0, AY, X1 - X0, 2);
+  for (let h = 0; h <= 48; h += 6) { c.fillStyle = '#2A2D35'; c.fillRect(hx(h), AY - 6, 1, 14); const t = new Date(now + h * H); tx(h === 0 ? 'now' : t.toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }), hx(h), AY + 30, 11.5, h === 0 ? INK : MIST, { a: 'center' }); }
+  c.fillStyle = OR; c.beginPath(); c.arc(hx(0), AY + 1, 6, 0, 7); c.fill();
+  const fh = (D.fBTC.next - now) / H; for (let k = 0; k < 6; k++) { const h = fh + k * 8; if (h > 48) break; c.fillStyle = k === 0 ? GRN : 'rgba(61,220,151,.45)'; c.beginPath(); c.arc(hx(h), AY + 1, k === 0 ? 6 : 4, 0, 7); c.fill(); }
+  const hm = h => Math.floor(h) + ' h ' + Math.round((h % 1) * 60) + ' m';
+  tx('Funding in ' + hm(fh), hx(fh), AY - 38, 15, GRN, { a: 'center', w: 600 }); tx('BTC ' + (D.fBTC.fund * 100).toFixed(4) + '%   ETH ' + (D.fETH.fund * 100 >= 0 ? '+' : '') + (D.fETH.fund * 100).toFixed(4) + '%', hx(fh), AY - 18, 12.5, MIST, { a: 'center' });
+  const b = D.upcoming[0], bh = (Date.parse(b.at) - now) / H; c.fillStyle = RED; c.beginPath(); c.arc(hx(bh), AY + 1, 7, 0, 7); c.fill(); c.strokeStyle = RED; c.lineWidth = 1; c.beginPath(); c.moveTo(hx(bh), AY - 8); c.lineTo(hx(bh), AY - 52); c.stroke();
+  tx('Binance delists ' + b.coins.join(', '), hx(bh), AY - 82, 15, INK, { a: 'center', w: 600 }); tx('in ' + hm(bh) + ', validated alert', hx(bh), AY - 62, 12.5, RED, { a: 'center' });
+  tx('Later: Bitget delists ' + D.upcoming[1].coins.length + ' pairs on 25 Dec and ' + D.upcoming[2].coins.length + ' on 30 Dec (10:00 UTC)', 250, 548, 12.5, MIST);
+  const tile = (x, name, s) => { box(x, 590, 480, 150); tx(name + ' perpetual', x + 20, 620, 13.5, MIST); tx(f2(s.mark), x + 20, 666, 34, INK, { w: 300, st: 'semi-condensed' });
+    [['Funding', (s.fund * 100 >= 0 ? '+' : '') + (s.fund * 100).toFixed(4) + '%', s.fund >= 0 ? GRN : RED], ['Open interest', '$' + (s.oi / 1e9).toFixed(2) + 'B', INK], ['Long / short', s.ls.toFixed(2), INK]].forEach((r, i) => { tx(r[0], x + 20 + i * 150, 700, 12, MIST); tx(r[1], x + 20 + i * 150, 724, 17, r[2], { w: 600 }); }); };
+  tile(250, 'BTC', D.fBTC); tile(770, 'ETH', D.fETH);
+}
+[opt1, opt2, opt3][OPT - 1]();
+})();
+</script>

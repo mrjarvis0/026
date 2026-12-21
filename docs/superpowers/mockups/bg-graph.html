@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><title>026 graph-paper backgrounds (throwaway mockup)</title>
+<style>
+*{margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+.bg{position:absolute;inset:0;display:none;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:0}
+.g{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.b1,.b3{background:radial-gradient(1300px 850px at 50% 42%,#181818,#050505)}
+.b1::before{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/120px 120px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%);mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%)}
+.b2{background:radial-gradient(1300px 850px at 50% 40%,#fcfcfa,#e4e4e0)}
+.b2::before{background:linear-gradient(rgba(0,0,0,.085) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(0,0,0,.085) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(rgba(0,0,0,.22) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,rgba(0,0,0,.22) 1px,transparent 1px) 0 0/120px 120px}
+.b3::before{background:radial-gradient(circle,rgba(255,255,255,.36) 1.3px,transparent 1.8px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%);mask-image:radial-gradient(ellipse at 50% 45%,#000 28%,transparent 84%)}
+</style></head><body>
+<div class="bg b1"><div class="g"></div></div>
+<div class="bg b2"><div class="g"></div></div>
+<div class="bg b3"><div class="g"></div></div>
+<script>document.querySelector('.b'+(location.hash.slice(1)||'1')).style.display='block'</script>
+</body></html>

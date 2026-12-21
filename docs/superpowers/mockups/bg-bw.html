@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><title>026 black-white blur backgrounds (throwaway mockup)</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+.bg{position:absolute;inset:0;overflow:hidden;display:none}
+.bg i{position:absolute;display:block}
+.bg .g{position:absolute;inset:0;opacity:.11;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bg .vg{position:absolute;inset:0;box-shadow:inset 0 0 260px 40px rgba(0,0,0,.65)}
+.o{border-radius:50%;animation:d 16s ease-in-out infinite alternate}
+@keyframes d{to{transform:translate(70px,40px) scale(1.12)}}
+/* 1 fog */
+.b1{background:#080808}
+.b1 .o{filter:blur(120px)}
+.b1 .a{left:980px;top:-260px;width:980px;height:760px;background:#fff;opacity:.6}
+.b1 .b{left:-220px;top:380px;width:900px;height:900px;background:#c8c8c8;opacity:.34;animation-delay:-5s}
+.b1 .c{left:640px;top:640px;width:1100px;height:620px;background:#707070;opacity:.38;animation-delay:-9s}
+.b1 .d{left:1500px;top:640px;width:700px;height:700px;background:#fff;opacity:.26;animation-delay:-3s}
+/* 2 spotlight */
+.b2{background:radial-gradient(1200px 760px at 50% -10%,rgba(255,255,255,.92),rgba(255,255,255,.28) 38%,transparent 72%),radial-gradient(1000px 420px at 50% 118%,rgba(255,255,255,.16),transparent 70%),#040405}
+.b2 .o{filter:blur(130px);left:560px;top:80px;width:800px;height:520px;background:#fff;opacity:.16}
+/* 3 silk */
+.b3{background:linear-gradient(120deg,#040404,#181818 45%,#040404)}
+.b3 .s{left:-300px;width:2600px;border-radius:50%;filter:blur(64px);transform:rotate(-22deg)}
+.b3 .s1{top:120px;height:300px;background:#fff;opacity:.62}
+.b3 .s2{top:400px;height:240px;background:#919191;opacity:.55}
+.b3 .s3{top:640px;height:320px;background:#fff;opacity:.4}
+.b3 .s4{top:880px;height:220px;background:#505050;opacity:.5}
+</style></head><body>
+<div class="bg b1"><i class="o a"></i><i class="o b"></i><i class="o c"></i><i class="o d"></i><div class="vg"></div><div class="g"></div></div>
+<div class="bg b2"><i class="o"></i><div class="vg"></div><div class="g"></div></div>
+<div class="bg b3"><i class="s s1"></i><i class="s s2"></i><i class="s s3"></i><i class="s s4"></i><div class="vg"></div><div class="g"></div></div>
+<script>const k=location.hash.slice(1)||'1';document.querySelector('.b'+k).style.display='block'</script>
+</body></html>

@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="cv"></canvas><script src="boot-v5-data.js"></script><script>
+// 026 boot v5: option 1 (volume flow) made richer + a heat-map variant. v1 frame kept (logo top, prices bottom). Real data: 48 Binance coins from A005 live.json.
+(() => {
+const SW = 1500, SH = 950, Q = new URLSearchParams(location.search), OPT = +(Q.get('opt') || 1), d = window.devicePixelRatio || 1, cv = document.getElementById('cv');
+cv.width = SW * d; cv.height = SH * d; cv.style.width = SW + 'px'; cv.style.height = SH + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
+const GRN = '#3ddc97', RED = '#ff5c5c', AMB = '#ffb020', INK = '#f4f4f2', MIST = '#8a8d93', OR = '#FF6A2B', LN = '#1c1e24', DIM = 'rgba(255,255,255,.28)';
+const tx = (s, x, y, size, col, o) => { o = o || {}; c.font = (o.w || 400) + ' ' + size + 'px Bahnschrift'; c.fontStretch = o.st || 'normal'; c.letterSpacing = (o.ls || 0) + 'px'; c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); };
+const rr = (x, y, w, h, r, fill, stroke, lw) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); } };
+const cub = (a, b, k, e, t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * k + t ** 3 * e;
+function edge(x0, y0, x1, y1, col, w, dots) { const xm = (x0 + x1) / 2; c.strokeStyle = col; c.globalAlpha = .55; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(xm, y0, xm, y1, x1, y1); c.stroke(); c.globalAlpha = 1;
+  for (let i = 0; i < (dots == null ? 3 : dots); i++) { const t = .15 + (i + .5) / ((dots == null ? 3 : dots) + .2) * .7; c.fillStyle = '#fff'; c.beginPath(); c.arc(cub(x0, xm, xm, x1, t), cub(y0, y0, y1, y1, t), Math.min(2.6, 1.4 + w / 8), 0, 7); c.fill(); } }
+const f2 = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const heat = chg => { const t = clamp(Math.abs(chg) / 20, 0, 1), base = [34, 38, 45], tgt = chg >= 0 ? [61, 220, 151] : [255, 92, 92], m = mix(base, tgt, 0.25 + 0.75 * t); return 'rgb(' + m.join(',') + ')'; };
+// ---------- v1 frame
+c.fillStyle = '#000'; c.fillRect(0, 0, SW, SH);
+{ const G = { '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'], '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'] }, P = 26, ox = (SW - P * 17) / 2, oy = 38;
+  for (let r = 0; r < 7; r++) { const row = ['0', '2', '6'].map(ch => G[ch][r]).join('.'); [...row].forEach((ch, i) => { if (ch === '#') { c.fillStyle = OR; c.beginPath(); c.arc(ox + i * P + P / 2, oy + r * P + P / 2, 10.6, 0, 7); c.fill(); } }); } }
+c.fillStyle = LN; c.fillRect(370, 250, 760, 1); c.fillStyle = OR; c.beginPath(); c.arc(370 + .41 * 760, 250.5, 2.6, 0, 7); c.fill();
+tx('Intelligence Engine OS', SW / 2, 284, 15, MIST, { a: 'center', ls: 1 });
+{ const parts = [['BTC/USDT', f2(D.btc.price), D.btc.chg], ['ETH/USDT', f2(D.eth.price), D.eth.chg]]; const w = [], gap = 44;
+  parts.forEach(p => { c.font = '600 17px Bahnschrift'; const a = c.measureText(p[0] + '  ').width; c.font = '400 17px Bahnschrift'; const b = c.measureText(p[1] + '  ').width; c.font = '600 17px Bahnschrift'; const e = c.measureText((p[2] >= 0 ? '+' : '') + p[2].toFixed(2) + '%').width; w.push([a, b, e]); });
+  let x = (SW - (w.reduce((s, v) => s + v[0] + v[1] + v[2], 0) + gap + 100)) / 2;
+  parts.forEach((p, i) => { tx(p[0], x, 846, 17, INK, { w: 600 }); x += w[i][0]; tx(p[1], x, 846, 17, INK); x += w[i][1]; tx((p[2] >= 0 ? '+' : '') + p[2].toFixed(2) + '%', x, 846, 17, p[2] >= 0 ? GRN : RED, { w: 600 }); x += w[i][2] + gap; }); tx('feed 0.2 s', x - gap + 20, 846, 14, MIST); }
+tx('Real orders locked. 026 reads and reports. It never trades.', SW / 2, 892, 13, MIST, { a: 'center' });
+// ---------- numbers
+const C = D.coins.map(a => ({ s: a[0], p: a[1], g: a[2], v: a[3] })), TOT = C.reduce((s, x) => s + x.v, 0), vsorted = C.slice().sort((a, b) => b.v - a.v), TOP = new Set(vsorted.slice(0, 10).map(x => x.s));
+const sum = (arr) => arr.reduce((s, x) => s + x.v, 0), B = v => '$' + (v / 1e9).toFixed(2) + 'B', M = v => '$' + (v / 1e6).toFixed(1) + 'M';
+const grp = (f) => { const a = C.filter(f); return { n: a.length, v: sum(a), a }; };
+const R_T = grp(x => TOP.has(x.s) && x.g > 0), F_T = grp(x => TOP.has(x.s) && x.g <= 0), R_O = grp(x => !TOP.has(x.s) && x.g > 0), F_O = grp(x => !TOP.has(x.s) && x.g <= 0);
+const vw = C.reduce((s, x) => s + x.g * x.v, 0) / TOT, med = C.map(x => x.g).sort((a, b) => a - b)[Math.floor(C.length / 2)];
+const box = (x, y, w, h, col, fill) => rr(x, y, w, h, 12, fill || 'rgba(255,255,255,.03)', col || 'rgba(255,255,255,.3)');
+function opt1() {
+  tx('Where trading volume sits', 120, 346, 18, INK, { w: 600 }); tx('Binance top 50 coins, from the top 10 by volume down to the rest, split by 24 h price direction', 120, 368, 13, MIST);
+  tx('Volume-weighted change ' + (vw >= 0 ? '+' : '') + vw.toFixed(1) + '%      Median coin ' + (med >= 0 ? '+' : '') + med.toFixed(1) + '%', 1380, 346, 13.5, MIST, { a: 'right' });
+  const W = v => 2 + 20 * v / TOT;
+  box(120, 470, 200, 150); tx('Top 50 coins', 138, 500, 14, MIST); tx(B(TOT), 138, 548, 34, INK, { w: 300, st: 'semi-condensed' }); tx('traded in 24 h', 138, 574, 13, MIST); tx(C.length + ' coins with volume', 138, 596, 12, MIST);
+  const T10 = sum(vsorted.slice(0, 10)), OTH = TOT - T10;
+  box(400, 392, 220, 112); tx('Top 10 by volume', 418, 420, 14, MIST); tx(B(T10), 418, 462, 28, INK, { w: 300, st: 'semi-condensed' }); tx((T10 / TOT * 100).toFixed(0) + '% of volume, incl. BTC, ETH', 418, 488, 12, MIST);
+  box(400, 558, 220, 112); tx('Other ' + (C.length - 10) + ' coins', 418, 586, 14, MIST); tx(B(OTH), 418, 628, 28, INK, { w: 300, st: 'semi-condensed' }); tx((OTH / TOT * 100).toFixed(0) + '% of volume', 418, 654, 12, MIST);
+  edge(320, 530, 400, 448, 'rgba(255,255,255,.7)', W(T10), 3); edge(320, 560, 400, 614, 'rgba(255,255,255,.7)', W(OTH), 3);
+  const nodes = [[700, 380, R_T, GRN, 'Rising'], [700, 442, F_T, RED, 'Falling'], [700, 548, R_O, GRN, 'Rising'], [700, 610, F_O, RED, 'Falling']];
+  nodes.forEach(([x, y, g, col, name], i) => { if (g.n === 0) { box(x, y, 260, 52, DIM); tx(name, x + 16, y + 22, 14, MIST, { w: 600 }); tx('none today', x + 16, y + 41, 12, MIST); return; } box(x, y, 260, 52, col, col === GRN ? 'rgba(61,220,151,.07)' : 'rgba(255,92,92,.07)'); tx(name, x + 16, y + 22, 14, col, { w: 600 }); tx(g.n + ' coins', x + 16, y + 41, 12, MIST); tx(B(g.v), x + 244, y + 34, 22, INK, { a: 'right', w: 300, st: 'semi-condensed' }); });
+  if (R_T.n) edge(620, 448, 700, 406, GRN, W(R_T.v), 2); if (F_T.n) edge(620, 448, 700, 468, RED, W(F_T.v), 2); if (R_O.n) edge(620, 614, 700, 574, GRN, W(R_O.v), 2); if (F_O.n) edge(620, 614, 700, 636, RED, W(F_O.v), 2);
+  const lst = (x, y, title, rows, col, max) => { tx(title, x, y, 14, col, { w: 600 }); rows.forEach((r, i) => { const yy = y + 12 + i * 40; c.fillStyle = LN; c.fillRect(x, yy, 340, 1); tx(r.s, x, yy + 27, 20, INK, { w: 600, st: 'semi-condensed' }); tx((r.g > 0 ? '+' : '') + r.g.toFixed(1) + '%', x + 340, yy + 27, 18, col, { a: 'right', w: 600 });
+    c.fillStyle = col; c.globalAlpha = .45; c.fillRect(x + 96, yy + 18, 4 + 90 * Math.sqrt(r.v / max), 5); c.globalAlpha = 1; tx(M(r.v), x + 96 + 4 + 90 * Math.sqrt(r.v / max) + 8, yy + 25, 11.5, MIST); }); };
+  const mx = Math.max(...C.map(x => x.v)), up = C.filter(x => x.g > 0).sort((a, b) => b.g - a.g).slice(0, 3), dn = C.filter(x => x.g < 0).sort((a, b) => a.g - b.g).slice(0, 3);
+  if (R_T.n) edge(960, 406, 1040, 420, GRN, 2, 1); if (R_O.n) edge(960, 574, 1040, 420, GRN, 2, 1); if (F_T.n) edge(960, 468, 1040, 580, RED, 2, 1); if (F_O.n) edge(960, 636, 1040, 580, RED, 2, 1);
+  lst(1040, 392, 'Biggest risers', up, GRN, mx); lst(1040, 572, 'Biggest fallers', dn, RED, mx);
+  // dot strip: every coin on a numeric 24 h change axis, dot size = volume
+  const AX0 = 120, AX1 = 1380, MINC = -35, MAXC = 40, ay = 782, xo = g => AX0 + (g - MINC) / (MAXC - MINC) * (AX1 - AX0);
+  tx('All ' + C.length + ' coins on a 24 h change axis. Dot size is volume.', 120, 724, 12.5, MIST);
+  c.fillStyle = LN; c.fillRect(AX0, ay + 16, AX1 - AX0, 1); [-30, -20, -10, 0, 10, 20, 30, 40].forEach(g => { c.fillStyle = g === 0 ? 'rgba(255,255,255,.35)' : LN; c.fillRect(xo(g), g === 0 ? 732 : ay + 10, 1, g === 0 ? 66 : 7); tx((g > 0 ? '+' : '') + g + '%', xo(g), ay + 32, 11, MIST, { a: 'center' }); });
+  const placed = []; C.slice().sort((a, b) => a.g - b.g).forEach(x => { const r = 2.8 + 6.5 * Math.sqrt(x.v / mx), px = xo(x.g); let off = 0, k = 0; const ok = oy => placed.every(p => Math.hypot(p.x - px, p.y - (ay + oy)) >= p.r + r + 1); while (!ok(off) && k < 60) { k++; off = -k * 3; } placed.push({ x: px, y: ay + off, r, s: x.s, g: x.g }); });
+  placed.forEach(p => { c.fillStyle = heat(p.g); c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); if (p.s === 'BTC' || p.s === 'ETH') { c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke(); } });
+  const lab = ['BTC', 'ETH', placed.slice().sort((a, b) => a.g - b.g)[0].s, placed.slice().sort((a, b) => b.g - a.g)[0].s]; placed.filter(p => lab.includes(p.s)).forEach(p => tx(p.s, p.x, p.y - p.r - 5, 11.5, INK, { a: 'center', w: 600 }));
+  tx('Grouped by price direction. This is where volume sits, not who bought.', 1380, 724, 12.5, AMB, { a: 'right' });
+}
+// ---------- option 2: market map (treemap, tile area = volume compressed, colour = 24 h change) + the direction summary
+function squarify(items, x, y, w, h) { const out = []; let rest = items.slice(), rx = x, ry = y, rw = w, rh = h;
+  const worst = (r, s) => { const sm = r.reduce((a, b) => a + b.a, 0), mx = Math.max(...r.map(v => v.a)), mn = Math.min(...r.map(v => v.a)); return Math.max(s * s * mx / (sm * sm), sm * sm / (s * s * mn)); };
+  while (rest.length) { const s = Math.min(rw, rh); let row = [rest[0]], i = 1; while (i < rest.length && worst(row.concat(rest[i]), s) <= worst(row, s)) { row.push(rest[i]); i++; } const sm = row.reduce((a, b) => a + b.a, 0);
+    if (rw >= rh) { const cw = sm / rh; let cy = ry; row.forEach(r => { const ch = r.a / cw; out.push(Object.assign({}, r, { x: rx, y: cy, w: cw, h: ch })); cy += ch; }); rx += cw; rw -= cw; } else { const hh = sm / rw; let cx = rx; row.forEach(r => { const cw2 = r.a / hh; out.push(Object.assign({}, r, { x: cx, y: ry, w: cw2, h: hh })); cx += cw2; }); ry += hh; rh -= hh; } rest = rest.slice(row.length); } return out; }
+function opt2() {
+  tx('Market map', 120, 346, 18, INK, { w: 600 }); tx('Every tile is one coin. Size is its 24 h volume (compressed so small coins stay visible), colour is its 24 h price change.', 120, 368, 13, MIST);
+  // left: direction summary
+  const R = grp(x => x.g > 0), F = grp(x => x.g <= 0); box(120, 400, 270, 118); tx('Top 50 coins', 138, 428, 14, MIST); tx(B(TOT), 138, 474, 34, INK, { w: 300, st: 'semi-condensed' }); tx('traded in 24 h', 138, 498, 13, MIST);
+  const bw = 270, gw = bw * R.v / TOT; tx('By price direction', 120, 548, 13, MIST); rr(120, 560, bw, 16, 8, 'rgba(255,92,92,.75)'); rr(120, 560, Math.max(gw, 10), 16, 8, GRN);
+  tx('Rising', 120, 604, 14, GRN, { w: 600 }); tx(R.n + ' coins', 120, 624, 12.5, MIST); tx(B(R.v), 120, 660, 28, INK, { w: 300, st: 'semi-condensed' }); tx((R.v / TOT * 100).toFixed(0) + '% of volume', 120, 682, 12.5, MIST);
+  tx('Falling', 390, 604, 14, RED, { a: 'right', w: 600 }); tx(F.n + ' coins', 390, 624, 12.5, MIST, { a: 'right' }); tx(B(F.v), 390, 660, 28, INK, { a: 'right', w: 300, st: 'semi-condensed' }); tx((F.v / TOT * 100).toFixed(0) + '% of volume', 390, 682, 12.5, MIST, { a: 'right' });
+  tx('Biggest riser ' + C.slice().sort((a, b) => b.g - a.g)[0].s + ' +' + C.slice().sort((a, b) => b.g - a.g)[0].g.toFixed(1) + '%', 120, 730, 13, GRN, { w: 600 }); tx('Biggest faller ' + C.slice().sort((a, b) => a.g - b.g)[0].s + ' ' + C.slice().sort((a, b) => a.g - b.g)[0].g.toFixed(1) + '%', 120, 752, 13, RED, { w: 600 });
+  // right: treemap
+  const X = 440, Y = 392, Wd = 940, Ht = 372, items = C.slice().sort((a, b) => b.v - a.v).map(x => Object.assign({}, x, { a: Math.sqrt(x.v) })); const tot = items.reduce((s, x) => s + x.a, 0); items.forEach(x => x.a = x.a / tot * Wd * Ht);
+  squarify(items, X, Y, Wd, Ht).forEach(t => { const x = t.x + 1.5, y = t.y + 1.5, w = t.w - 3, h = t.h - 3; rr(x, y, w, h, 6, heat(t.g)); const big = Math.min(w, h);
+    if (w > 46 && h > 30) { tx(t.s, x + 8, y + (big > 90 ? 28 : 20), big > 140 ? 28 : big > 90 ? 20 : 14, INK, { w: 600, st: 'semi-condensed' }); tx((t.g > 0 ? '+' : '') + t.g.toFixed(1) + '%', x + 8, y + (big > 140 ? 52 : big > 90 ? 48 : 36), big > 140 ? 18 : big > 90 ? 14 : 11.5, 'rgba(255,255,255,.88)', { w: 600 }); if (big > 140) tx(M(t.v), x + 8, y + 74, 13, 'rgba(255,255,255,.7)'); } });
+  // legend
+  const lg = c.createLinearGradient(X, 0, X + 300, 0); lg.addColorStop(0, heat(-20)); lg.addColorStop(.5, heat(0)); lg.addColorStop(1, heat(20)); c.fillStyle = lg; c.fillRect(X, 782, 300, 8); tx('-20%', X, 806, 11.5, MIST); tx('0', X + 150, 806, 11.5, MIST, { a: 'center' }); tx('+20% and more', X + 300, 806, 11.5, MIST, { a: 'right' });
+  tx('By price direction. This is where volume sits, not who bought.', 1380, 806, 12.5, AMB, { a: 'right' });
+}
+[opt1, opt2][OPT - 1]();
+})();
+</script>

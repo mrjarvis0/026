@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:1040px;background:#070707;color:#e8e8e8;font:15px/1.45 "Consolas","Courier New",monospace;position:relative;overflow:hidden}
+body:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.28) 1.3px,transparent 1.6px);background-size:24px 24px}
+.w{position:relative;padding:34px 44px}
+h1{font-size:26px;letter-spacing:6px;font-weight:400}
+.sub{color:#8a8a8a;margin:6px 0 26px}
+.row{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr 60px 1fr;align-items:stretch;margin-bottom:34px}
+.n{background:rgba(10,10,10,.92);border:2px dotted #cfcfcf;padding:14px 16px;min-height:330px}
+.n h2{font-size:17px;letter-spacing:3px;font-weight:400;margin-bottom:2px}
+.n .q{color:#8a8a8a;font-size:13px;margin-bottom:10px}
+.n li{list-style:none;margin:5px 0;font-size:13.5px}
+.a{align-self:center;text-align:center;color:#cfcfcf;font-size:20px;letter-spacing:-2px}
+.h{color:#fff}.p{color:#f5a623}.m{color:#ff5c5c}
+.h:before{content:"● "}.p:before{content:"◐ "}.m:before{content:"○ "}
+.loop{border:2px dotted #666;border-top:none;height:26px;margin:-24px 120px 24px;position:relative}
+.loop span{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:#070707;padding:0 12px;color:#8a8a8a;font-size:13px}
+.key{display:flex;gap:34px;margin-top:6px;font-size:14px}
+.cross{margin-top:22px;border:2px dotted #666;padding:12px 16px;background:rgba(10,10,10,.92);font-size:13.5px}
+.num{display:inline-block;border:1px dotted #fff;padding:0 7px;margin-right:8px}
+</style>
+<div class="w">
+<h1>026 · TRADER LOOP</h1>
+<div class="sub">Step 0 — ek pro manual trader ka ek din, 7 padav. Har padav ke neeche: 026 ke paas kya HAI, kya ADHURA, kya NAHI HAI. (Aaj ka haal 2026-12-20)</div>
+
+<div class="row">
+ <div class="n"><h2><span class="num">1</span>CONTEXT</h2><div class="q">Aaj bazaar ka mausam kaisa hai?</div><ul>
+  <li class="p">A005 live feed: Top-50 + funding/OI — band hai, data 43 ghante purana</li>
+  <li class="h">T03 daily trend: BTC / ETH / SOL (SMA50, MOM28)</li>
+  <li class="m">Macro / central bank / yields — A006 sirf khali manifest</li>
+  <li class="m">BTC dominance, total market cap — kisi agent me nahi</li></ul></div>
+ <div class="a">···▶</div>
+ <div class="n"><h2><span class="num">2</span>CATALYST</h2><div class="q">Aaj kya hone wala hai / ho chuka?</div><ul>
+  <li class="h">A002 news narratives + sach/jhooth verdict</li>
+  <li class="h">A015 listing / delisting / maintenance calendar (17 exchanges)</li>
+  <li class="m">Economic calendar (CPI, FOMC) — nahi</li>
+  <li class="m">Token unlocks (A018) — sirf spec</li>
+  <li class="m">Social sentiment (A004) — khali</li></ul></div>
+ <div class="a">···▶</div>
+ <div class="n"><h2><span class="num">3</span>SCAN</h2><div class="q">Kahan dekhna hai? (ranked, kyun)</div><ul>
+  <li class="p">A005 volume/volatility burst, liquidity thin — 2 detectors, muted</li>
+  <li class="h">A015 DELISTING_ANNOUNCED (Binance) — akela validated</li>
+  <li class="p">A003 DeFi flow / drain / peg — muted</li>
+  <li class="p">A001 whale / exchange flow — data Aug tak</li>
+  <li class="p">A013 arbitrage gaps — record ho raha, 24 h review baaki</li>
+  <li class="m">A009 order-block board — sirf design</li></ul></div>
+ <div class="a">···▶</div>
+ <div class="n"><h2><span class="num">4</span>SETUP</h2><div class="q">Ek coin ko andar se dekho</div><ul>
+  <li class="h">Candles + indicators (Binance REST/WS)</li>
+  <li class="p">Order book, funding, OI, liquidations (A005, jab chalu ho)</li>
+  <li class="p">Is coin par kaun-kaun se agent ne kya kaha (ek jagah)</li>
+  <li class="m">Support/resistance, liquidity levels — nahi</li>
+  <li class="m">Options / IV — sirf A002 ke andar Deribit</li></ul></div>
+</div>
+
+<div class="loop"><span>poora loop roz — review se wapas context par</span></div>
+
+<div class="row">
+ <div class="n" style="min-height:300px"><h2><span class="num">5</span>RISK &amp; SIZE</h2><div class="q">Kitna lagaun, stop kahan, kitna kho sakta hoon?</div><ul>
+  <li class="m">Position size / stop calculator — nahi</li>
+  <li class="m">Fee + funding + slippage ka kharcha — nahi</li>
+  <li class="m">Daily loss limit, total exposure — nahi</li>
+  <li class="m">TERE asli exchange account ke positions / balance — koi link nahi</li></ul></div>
+ <div class="a">···▶</div>
+ <div class="n" style="min-height:300px"><h2><span class="num">6</span>ACT</h2><div class="q">Order — tu khud, exchange par</div><ul>
+  <li class="h">Dashboard order nahi lagata (real engine locked)</li>
+  <li class="h">T01 paper spot + futures, T03 testnet = sirf benchmark</li>
+  <li class="p">Alerts: sirf A015 Binance delisting; Telegram jura nahi</li></ul></div>
+ <div class="a">···▶</div>
+ <div class="n" style="min-height:300px"><h2><span class="num">7</span>REVIEW</h2><div class="q">Kya sahi / galat gaya? Signal ne madad ki?</div><ul>
+  <li class="m">Tera apna trade journal — nahi (purana app me tha, merge nahi)</li>
+  <li class="p">T01 spot paper: 23 trade, 4 jeete, −31.97</li>
+  <li class="p">"signal + tu" vs "akela tu" — ek mahine ka data chahiye</li></ul></div>
+ <div class="a"></div>
+ <div class="n" style="min-height:300px;border-style:dashed"><h2>HAR JAGAH</h2><div class="q">Do cheez har panel par</div><ul>
+  <li class="h">Maturity label: validated / muted / sim</li>
+  <li class="h">Freshness: data kitna purana</li>
+  <li class="h">"Cannot be determined" = valid state</li></ul></div>
+</div>
+
+<div class="key"><span class="h">hai aur chalu</span><span class="p">hai par adhura / muted / purana</span><span class="m">nahi hai</span></div>
+</div>

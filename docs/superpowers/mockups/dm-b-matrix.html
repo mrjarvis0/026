@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script>
+const c = setup(); chrome(c, 'HOME');
+T(c, 'TOP 200 MAP', 40, 100, 5, C.w);
+T(c, 'EVERY DOT IS ONE COIN. SIZE = SMART MONEY NET FLOW 24H. GREEN BUYING, RED SELLING.', 40, 146, 3, C.g);
+// top 20 cells: 2 rows x 10
+const cw = 96, ch = 118, x0 = 40, y0 = 196;
+T(c, 'TOP 20', x0, y0 - 2, 3, C.g);
+COINS.forEach((co, i) => {
+  const cx = x0 + (i % 10) * cw, cy = y0 + 26 + Math.floor(i / 10) * ch, v = co[1], col = v > 0 ? C.grn : C.red;
+  const r = 8 + Math.min(1, Math.abs(v) / 420) * 22, mx = cx + 42, my = cy + 44;
+  // dot-matrix disc: grid dots inside radius
+  const p = 4; for (let a = -r; a <= r; a += p) for (let b = -r; b <= r; b += p) if (a*a + b*b <= r*r) dot(c, mx + a, my + b, 1.5, col);
+  T(c, co[0], mx, cy, 3, C.w, { a: 'c' });
+  T(c, fmt(v), mx, cy + 84, 2.6, col, { a: 'c' });
+});
+// ranks 21-200: 30 x 6 field
+const R = rng(26), fx = 40, fy = 540, pp = 31;
+T(c, 'RANK 21 TO 200', fx, fy - 28, 3, C.g);
+for (let j = 0; j < 6; j++) for (let i = 0; i < 30; i++) {
+  const v = (R() - .46) * 2, col = v > 0 ? C.grn : C.red, r = 2 + Math.abs(v) * 8;
+  const x = fx + 6 + i * pp, y = fy + 8 + j * pp; const q = 3;
+  for (let a = -r; a <= r; a += q) for (let b = -r; b <= r; b += q) if (a*a + b*b <= r*r) dot(c, x + a, y + b, 1.1, col, .85);
+}
+T(c, 'BUYING 118 COINS', 40, 790, 3.6, C.grn); T(c, 'SELLING 82 COINS', 420, 790, 3.6, C.red);
+T(c, 'NET IN +516M', 800, 790, 3.6, C.w);
+// right panel
+const px = 1120;
+T(c, 'TOP 3 BUYING', px, 196, 3.4, C.grn);
+BUY3.forEach((r, i) => { const yy = 236 + i * 92; T(c, r[0], px, yy, 7, C.w); T(c, fmt(r[1]), W - 40, yy + 10, 5, C.grn, { a: 'r' });
+  T(c, 'WHALES ' + r[2] + '% LONG', px, yy + 62, 2.6, C.g); });
+T(c, 'TOP 3 SELLING', px, 536, 3.4, C.red);
+SELL3.forEach((r, i) => { const yy = 576 + i * 92; T(c, r[0], px, yy, 7, C.w); T(c, fmt(r[1]), W - 40, yy + 10, 5, C.red, { a: 'r' });
+  T(c, 'WHALES ' + r[2] + '% LONG', px, yy + 62, 2.6, C.g); });
+T(c, 'UNVALIDATED. TOP 200 NOT BUILT YET, TOP 50 ONLY.', 40, 900, 2.8, C.org);
+</script>

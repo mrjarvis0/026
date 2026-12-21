@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><title>026 style board (throwaway mockup)</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--up:#2dffa8;--down:#ff4d7d;--mono:"Cascadia Mono",Consolas,monospace}
+body{background:#010207;color:#e8f1ff;font:14px/1.4 "Segoe UI",system-ui,sans-serif;padding:28px 20px 60px;display:grid;gap:44px;justify-items:center}
+.wrap{width:min(1180px,100%)}
+h2{font:600 15px var(--mono);letter-spacing:.14em;color:#c9d6ee;margin-bottom:4px}
+.d{color:#7f93b5;margin-bottom:12px}
+.scene{position:relative;overflow:hidden;height:600px;border-radius:22px;border:1px solid rgba(255,255,255,.08);isolation:isolate}
+.bg{position:absolute;inset:0;z-index:0}.bg>*{position:absolute;inset:0}
+.ui{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;padding:14px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.02));backdrop-filter:blur(var(--blur)) saturate(150%);-webkit-backdrop-filter:blur(var(--blur)) saturate(150%);border:1px solid var(--edge);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+/* A deep space grid */
+.a{--neon:#25e8ff;--blur:16px;--edge:rgba(120,220,255,.22)}
+.a .bg{background:radial-gradient(900px 480px at 50% -12%,rgba(37,232,255,.24),transparent 60%),radial-gradient(700px 420px at 100% 100%,rgba(122,92,255,.26),transparent 60%),#04060e}
+.a .stars{background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 38% 12%,#9fe,transparent),radial-gradient(1.5px 1.5px at 66% 28%,#fff,transparent),radial-gradient(1px 1px at 85% 14%,#bdf,transparent),radial-gradient(1px 1px at 52% 40%,#fff,transparent);opacity:.7}
+.a .grid{inset:auto 0 0 0;height:62%;background:linear-gradient(rgba(37,232,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(37,232,255,.6) 1px,transparent 1px);background-size:56px 56px;transform:perspective(520px) rotateX(62deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(to top,#000,transparent 88%);mask-image:linear-gradient(to top,#000,transparent 88%);animation:flow 3.5s linear infinite}
+@keyframes flow{to{background-position:0 56px,0 0}}
+/* B nano lattice */
+.b{--neon:#3dffb0;--blur:12px;--edge:rgba(61,255,176,.26)}
+.b .bg{background:radial-gradient(800px 480px at 15% -5%,rgba(61,255,176,.16),transparent 60%),radial-gradient(700px 480px at 95% 105%,rgba(255,61,240,.18),transparent 60%),#02070a}
+.b .hex{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%2339ffb0' stroke-opacity='.42'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%2339ffb0' stroke-opacity='.42'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000,transparent 78%);mask-image:radial-gradient(ellipse at 50% 42%,#000,transparent 78%)}
+.b .scan{inset:auto;left:0;right:0;top:0;height:150px;background:linear-gradient(transparent,rgba(61,255,176,.13),transparent);animation:scan 6s linear infinite}
+@keyframes scan{from{transform:translateY(-150px)}to{transform:translateY(600px)}}
+/* C liquid aurora */
+.c{--neon:#a89bff;--blur:32px;--edge:rgba(255,255,255,.22)}
+.c .bg{background:#07060f}
+.c .glass{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(14,10,34,.38))}
+.c .orb{inset:auto;border-radius:50%;filter:blur(80px);opacity:.5;animation:drift 12s ease-in-out infinite alternate}
+.c .o1{width:500px;height:500px;left:-90px;top:-120px;background:#6d4bff}
+.c .o2{width:420px;height:420px;right:-60px;top:60px;background:#10d4ff;animation-delay:-4s}
+.c .o3{width:460px;height:460px;left:34%;bottom:-190px;background:#ff3fb4;animation-delay:-8s}
+@keyframes drift{to{transform:translate(70px,46px) scale(1.18)}}
+/* shell */
+.rail{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0}
+.rail i{font-style:normal;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:#9fb2d4;font-size:18px}
+.rail i.on{color:var(--neon);background:rgba(255,255,255,.08);box-shadow:0 0 0 1px var(--edge),0 0 18px -4px var(--neon)}
+.rail .end{margin-top:auto}
+.logo{font:700 15px var(--mono);color:var(--neon);text-shadow:0 0 12px var(--neon);margin-bottom:8px}
+.main{display:grid;grid-template-rows:48px minmax(0,1fr);gap:14px;min-width:0;min-height:0}
+.top{display:flex;gap:12px}
+.cmd{flex:1;display:flex;align-items:center;gap:10px;padding:0 16px;color:#8ea1c2;border-radius:14px}
+kbd{margin-left:auto;font:11px var(--mono);padding:2px 7px;border:1px solid var(--edge);border-radius:6px;color:#b9c8e4}
+.pill{display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:14px;font:12px var(--mono);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.glass.lock{color:#ffc857;border-color:rgba(255,200,87,.38)}
+.cards{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:0}
+.card{padding:14px 16px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.k1{grid-column:1/3}.k2{grid-column:3;grid-row:1/3}.k3{grid-column:1}.k4{grid-column:2}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.ch b{font-weight:600;letter-spacing:.02em}
+.tag{font:11px var(--mono);color:var(--neon);padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--edge);white-space:nowrap}
+.price{font:600 20px var(--mono)}.price small{font:12px var(--mono);margin-left:8px}
+.chips{display:flex;gap:4px}.chips u{text-decoration:none;font:11px var(--mono);padding:3px 9px;border-radius:8px;color:#9fb2d4}.chips u.on{color:var(--neon);background:rgba(255,255,255,.09)}
+.chart{flex:1;width:100%;min-height:0}
+.row{display:grid;grid-template-columns:1fr 78px 64px;align-items:center;gap:2px 10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row b{font-weight:600}.row small{grid-column:1/-1}
+.row small,.sm{display:block;color:#7f93b5;font:11px var(--mono)}
+.sp{width:78px;height:24px}
+.row em{font:600 13px var(--mono);font-style:normal;text-align:right}
+.up{color:var(--up)}.dn{color:var(--down)}
+.meter{margin-top:auto;padding-top:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font:11px var(--mono);color:#9fb2d4}
+.meter i{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.meter u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--neon),var(--up));box-shadow:0 0 12px var(--neon)}
+.ev{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.07)}
+.chip{font:600 10px var(--mono);padding:2px 8px;border-radius:6px;letter-spacing:.06em;grid-row:span 2}
+.chip.r{color:var(--down);background:rgba(255,77,125,.13);box-shadow:0 0 14px -4px var(--down)}
+.chip.n{color:var(--neon);background:rgba(255,255,255,.08);box-shadow:0 0 14px -4px var(--neon)}
+.mat{font:10px var(--mono);padding:1px 8px;border-radius:99px;border:1px solid;white-space:nowrap}
+.mat.ok{color:var(--up);border-color:rgba(45,255,168,.45)}.mat.no{color:#ffc857;border-color:rgba(255,200,87,.45)}
+.note{margin-top:auto;padding-top:6px;font:11px var(--mono);color:#9fb2d4}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:2px 0 10px}
+.heat i{aspect-ratio:1;border-radius:5px;background:rgba(255,255,255,.07)}
+.big{font:600 15px var(--mono)}
+.v{--neon:#eaf3ff;--blur:22px;--edge:rgba(255,255,255,.26)}
+.v .glass{background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 45%),rgba(8,10,14,.62)}
+.vid{width:100%;height:100%;object-fit:cover}
+.shade{background:rgba(2,3,6,1)}
+.home{display:grid;grid-template-columns:310px minmax(0,1fr) 310px;gap:14px;min-height:0}
+.col1,.col2{display:flex;flex-direction:column;gap:14px;min-height:0}.col1>.card,.col2>.card{flex:1}
+.hero{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;padding-bottom:4px}
+.px{font:600 34px var(--mono);text-shadow:0 0 26px rgba(255,255,255,.4)}.px small{font-size:15px}
+</style></head><body>
+<div class="wrap"><h2>A · DEEP SPACE GRID</h2><p class="d">Thanda, shant, control-room feel. Neeche neon grid beh raha hai. Dense data ke liye sabse saaf.</p>
+<section class="scene a"><div class="bg"><div class="stars"></div><div class="grid"></div></div><div class="ui"></div></section></div>
+<div class="wrap"><h2>B · NANO LATTICE</h2><p class="d">Nano-tech jaali (hexagon) peeche, ek scan-line upar se neeche chalti hai. Sabse "tech" aur "living" lagta hai.</p>
+<section class="scene b"><div class="bg"><div class="hex"></div><div class="scan"></div></div><div class="ui"></div></section></div>
+<div class="wrap"><h2>C · LIQUID AURORA</h2><p class="d">Bade rangeen glow-gole dheere behte hain, upar frosted glass. Sabse premium aur soft, thoda kam dense.</p>
+<section class="scene c"><div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div><div class="ui"></div></section></div>
+<div class="wrap"><h2>1A · GOLA VIDEO · HOME SCREEN</h2><p class="d">Gola beech mein dikhta hai, data dono taraf. Home ya "overview" ke liye.</p><section class="scene v s1h" data-f="052e0de2" data-m="home"><div class="bg"><div class="shade" style="opacity:0.2"></div></div><div class="ui"></div></section></div>
+<div class="wrap"><h2>1B · GOLA VIDEO · KAAM KI SCREEN</h2><p class="d">Chart wali screen: video dheema, glass ke peeche. Padhna aasaan.</p><section class="scene v s1w" data-f="052e0de2" data-m="work"><div class="bg"><div class="shade" style="opacity:0.5"></div></div><div class="ui"></div></section></div>
+<div class="wrap"><h2>2A · SPACE VIDEO · HOME SCREEN</h2><p class="d">Taare aur neela-hara roshni beech mein. Home ya overview ke liye.</p><section class="scene v s2h" data-f="9c9750ac" data-m="home"><div class="bg"><div class="shade" style="opacity:0.25"></div></div><div class="ui"></div></section></div>
+<div class="wrap"><h2>2B · SPACE VIDEO · KAAM KI SCREEN</h2><p class="d">Chart wali screen: video dheema, glass ke peeche.</p><section class="scene v s2w" data-f="9c9750ac" data-m="work"><div class="bg"><div class="shade" style="opacity:0.5"></div></div><div class="ui"></div></section></div>
+<script>
+function R(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function walk(s,n,d){const r=R(s);let v=50,a=[];for(let i=0;i<n;i++){v+=(r()-.5)*9+d;a.push(v)}return a}
+function pts(a,w,h){const lo=Math.min(...a),hi=Math.max(...a);return a.map((v,i)=>[i/(a.length-1)*w,h-4-(v-lo)/(hi-lo||1)*(h-8)])}
+const poly=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+const spark=(s,d,c)=>`<svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none" style="color:${c};filter:drop-shadow(0 0 3px ${c})"><polyline points="${poly(pts(walk(s,30,d),100,30))}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+const chart=i=>{const l=poly(pts(walk(7,70,.25),600,170));return `<svg class="chart" viewBox="0 0 600 170" preserveAspectRatio="none"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--neon);stop-opacity:.38"/><stop offset="1" style="stop-color:var(--neon);stop-opacity:0"/></linearGradient></defs>${[1,2,3].map(k=>`<line x1="0" x2="600" y1="${k*42}" y2="${k*42}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 5"/>`).join('')}<polygon points="0,170 ${l} 600,170" fill="url(#g${i})"/><polyline points="${l}" fill="none" stroke="var(--neon)" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 6px var(--neon))"/></svg>`};
+const coins=[['BTC','fund +0.010% · OI +2.1%',1.24,1],['ETH','fund +0.008% · OI +0.4%',0.62,.3],['SOL','fund +0.031% · OI +6.8%',3.8,1.2],['BNB','fund +0.005% · OI -0.2%',0.12,0],['DOGE','fund -0.012% · OI +1.1%',-2.31,-1],['XRP','fund +0.002% · OI -1.4%',-0.62,-.4]];
+const rows=coins.map((c,i)=>{const up=c[2]>=0,col=up?'var(--up)':'var(--down)';return `<div class="row"><b>${c[0]}</b>${spark(20+i*3,c[3],col)}<em class="${up?'up':'dn'}">${up?'+':''}${c[2].toFixed(2)}%</em><small>${c[1]}</small></div>`}).join('');
+const heat=(()=>{const r=R(5);return Array.from({length:28},()=>{const v=r()*2-.7;return `<i style="background:${v>.1?`rgba(45,255,168,${(.2+v*.5).toFixed(2)})`:v<-.1?`rgba(255,77,125,${(.2-v*.5).toFixed(2)})`:''}"></i>`}).join('')})();
+const TPL=i=>`<nav class="rail glass"><b class="logo">026</b><i class="on">◈</i><i>≋</i><i>◧</i><i>✦</i><i>▤</i><i class="end">⚙︎</i></nav>
+<div class="main"><header class="top"><div class="cmd glass"><span>⌕</span>Coin, agent ya event dhoondo…<kbd>Ctrl K</kbd></div><div class="pill glass"><u class="dot"></u>&nbsp;bus live</div><div class="pill glass lock">◉ real orders locked</div></header>
+<div class="cards">
+<section class="card glass k1"><div class="ch"><span class="price">ETH/USDT <small class="up">+1.24%</small></span><span class="chips"><u>15m</u><u class="on">1h</u><u>4h</u><u>1d</u></span></div>${chart(i)}</section>
+<section class="card glass k2"><div class="ch"><b>Abhi kya move ho raha hai</b><span class="tag">A005 · live</span></div>${rows}<div class="meter"><span>turbulence</span><i><u style="width:38%"></u></i><b>calm</b></div></section>
+<section class="card glass k3"><div class="ch"><b>Listing / delisting</b><span class="tag">A015</span></div>
+<div class="ev"><span class="chip r">DELIST</span><b>XYZ/USDT · Binance</b><span class="mat ok">validated · Binance</span><span class="sm">2d 14h baaki · perp hai</span></div>
+<div class="ev"><span class="chip n">NEW</span><b>ABC/USDT · Bybit</b><span class="mat no">unvalidated</span><span class="sm">6h baaki</span></div>
+<div class="note">7 events · 3 occasions · 24h median -21% — abhi "insufficient"</div></section>
+<section class="card glass k4"><div class="ch"><b>Tumhari journal</b><span class="tag">pichhle 28 din</span></div><div class="heat">${heat}</div><span class="big">Aaj: 2 trade <span class="up">+0.8%</span></span><span class="sm">signal ke saath 6 · bina signal 8 → 1 mahine baad compare</span></section>
+</div></div>`;
+const RAIL=`<nav class="rail glass"><b class="logo">026</b><i class="on">◈</i><i>≋</i><i>◧</i><i>✦</i><i>▤</i><i class="end">⚙︎</i></nav>`;
+const TOP=`<header class="top"><div class="cmd glass"><span>⌕</span>Coin, agent ya event dhoondo…<kbd>Ctrl K</kbd></div><div class="pill glass"><u class="dot"></u>&nbsp;bus live</div><div class="pill glass lock">◉ real orders locked</div></header>`;
+const HOME=i=>RAIL+`<div class="main">${TOP}<div class="home"><div class="col1"><section class="card glass"><div class="ch"><b>Abhi kya move ho raha hai</b><span class="tag">A005 · live</span></div>${rows}<div class="meter"><span>turbulence</span><i><u style="width:38%"></u></i><b>calm</b></div></section></div>
+<div class="hero"><span class="sm">ETH/USDT</span><b class="px">3,412.80 <small class="up">+1.24%</small></b><span class="sm">calm market · 6 coins moving · bus live</span></div>
+<div class="col2"><section class="card glass"><div class="ch"><b>Listing / delisting</b><span class="tag">A015</span></div>
+<div class="ev"><span class="chip r">DELIST</span><b>XYZ/USDT</b><span class="mat ok">validated</span><span class="sm">Binance · 2d 14h baaki</span></div>
+<div class="ev"><span class="chip n">NEW</span><b>ABC/USDT</b><span class="mat no">unvalidated</span><span class="sm">Bybit · 6h baaki</span></div>
+<div class="note">7 events · 3 occasions · 24h median -21% — abhi "insufficient"</div></section>
+<section class="card glass"><div class="ch"><b>Tumhari journal</b><span class="tag">28 din</span></div><div class="heat">${heat}</div><span class="big">Aaj: 2 trade <span class="up">+0.8%</span></span><span class="sm">signal ke saath 6 · bina signal 8</span></section></div></div></div>`;
+document.querySelectorAll('.scene').forEach((s,i)=>s.querySelector('.ui').innerHTML=(s.dataset.m==='home'?HOME:TPL)(i));
+const [hh,tt]=location.hash.slice(1).split('@'),[h,m]=hh.split('-');if(h){if(m==='bg')document.querySelectorAll('.ui').forEach(u=>u.style.display='none');document.body.style.padding='0';document.querySelectorAll('.wrap').forEach(w=>{if(!w.querySelector('.scene.'+h))w.remove();else{w.querySelector('h2').remove();w.querySelector('.d').remove()}})}
+document.querySelectorAll('.scene[data-f]').forEach(s=>{const v=document.createElement('video');v.className='vid';v.muted=v.loop=v.playsInline=true;
+if(tt===undefined)v.autoplay=true;else{v.preload='auto';v.onloadedmetadata=()=>v.currentTime=+tt;v.onseeked=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1080;c.className='vid';c.getContext('2d').drawImage(v,0,0);v.replaceWith(c)}}
+v.src='file:///F:/site%20background/motionsites-background-'+s.dataset.f+'.mp4';s.querySelector('.bg').prepend(v)});
+</script></body></html>

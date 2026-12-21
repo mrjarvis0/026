@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="dm.js"></script><script>
+const c = setup(); chrome(c, 'HOME');
+// headline strip
+T(c, 'MONEY IN', 40, 100, 3, C.g);  T(c, '+969M', 40, 128, 8, C.grn);
+T(c, 'MONEY OUT', 420, 100, 3, C.g); T(c, '-453M', 420, 128, 8, C.red);
+T(c, 'NET', 800, 100, 3, C.g);       T(c, '+516M', 800, 128, 8, C.w);
+T(c, 'TOP 200 | 24H', 1140, 134, 3, C.g); T(c, 'BUYING 118 | SELLING 82', 1140, 164, 3, C.g);
+hl(c, 40, W - 40, 200, 6, C.d);
+// table
+const cols = { n:70, sym:136, px:300, chg:430, net:560, bar:720, long:1000, pr:1130 };
+const hy = 214; const hs = 2.6;
+T(c, '#', cols.n, hy, hs, C.g); T(c, 'COIN', cols.sym, hy, hs, C.g); T(c, 'PRICE', cols.px, hy, hs, C.g); T(c, '24H', cols.chg, hy, hs, C.g);
+T(c, 'SMART NET', cols.net, hy, hs, C.g); T(c, 'SELL <-  -> BUY', cols.bar, hy, hs, C.g); T(c, 'WHALES LONG', cols.long, hy, hs, C.g);
+const price = [45331,2410,98,312,0.62,0.18,0.55,0.14,31,15.4,5.6,7.4,0.00002,72,248,9.1,8.2,4.9,9.8,0.9];
+const rows = COINS.slice().sort((a, b) => b[1] - a[1]);
+const R = rng(7); const rh = 34;
+rows.forEach((co, i) => {
+  const y = 244 + i * rh, v = co[1], col = v > 0 ? C.grn : C.red, rank = COINS.findIndex(x => x[0] === co[0]) + 1;
+  if (i < 3 || i >= 17) T(c, i < 3 ? '▲' : '▼', 40, y, 3, col);
+  T(c, rank, 112, y, 3, C.g, { a: 'r' });
+  T(c, co[0], 136, y, 3.4, C.w);
+  const pr = price[COINS.findIndex(x => x[0] === co[0])]; T(c, pr >= 1 ? pr.toLocaleString('en-US') : pr, cols.px + 110, y, 3, C.w, { a: 'r' });
+  const chg = ((R() - .5) * 8); T(c, (chg > 0 ? '+' : '') + chg.toFixed(1) + '%', cols.chg + 90, y, 3, chg > 0 ? C.grn : C.red, { a: 'r' });
+  T(c, fmt(v), cols.net + 110, y, 3, col, { a: 'r' });
+  // diverging dot bar around centre axis at cols.bar+120
+  const ax = cols.bar + 120, n = Math.round(Math.abs(v) / 420 * 30);
+  vl(c, ax, y - 4, y + 22, 4, C.d);
+  for (let k2 = 1; k2 <= n; k2++) for (let r2 = 0; r2 < 3; r2++) dot(c, ax + (v > 0 ? 1 : -1) * k2 * 4, y + 3 + r2 * 6, 1.5, col);
+  const lg = 30 + Math.round(R() * 40); T(c, lg + '%', cols.long, y, 3, C.w);
+  for (let k2 = 0; k2 < 10; k2++) dot(c, cols.long + 80 + k2 * 6, y + 10, 2, k2 < lg / 10 ? C.w : C.d);
+  T(c, 'UNVAL', cols.pr, y, 2.6, C.org);
+  hl(c, 40, 1230, y + 28, 8, C.d, .5);
+});
+// right column
+const px = 1290;
+T(c, 'TOP 3 BUY', px, 214, 3.2, C.grn);
+BUY3.forEach((r, i) => { T(c, r[0], px, 250 + i * 80, 6, C.w); T(c, fmt(r[1]), px + 168, 250 + i * 80 + 14, 3.2, C.grn); });
+T(c, 'TOP 3 SELL', px, 510, 3.2, C.red);
+SELL3.forEach((r, i) => { T(c, r[0], px, 546 + i * 80, 6, C.w); T(c, fmt(r[1]), px + 168, 546 + i * 80 + 14, 3.2, C.red); });
+T(c, 'ALL UNVALIDATED', px, 820, 2.8, C.org);
+</script>
