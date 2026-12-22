@@ -5262,4 +5262,5 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 ## 2026-12-22 (night) - no side scrollbar in the app (MINOR-FIX desktop/app/app.css)
 - Operator asked to hide the scrollbar on the dashboard. `html { scrollbar-width: none; }`; checked in a real window over the debug port: bar width 0, content still taller than the window, `scrollTo` moved the page.
 - Seen while checking, not changed: Home's top-200 flow (A009) counts Binance's tokenized stocks as coins (29 of 200 on this run, -13M of the -146M 24 h net); the boot map already leaves them out. Waiting for the operator.
+- Session closed (2026-12-22, about 20:30 IST). Report: `docs/handoff/2026-12-22-session-summary.md`. Next session starts with the tokenized stocks in Home's flow (A009 universe) or the Windows startup entry, whichever he picks.
 
