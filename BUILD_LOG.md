@@ -5254,4 +5254,5 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Found: on this laptop the boot page takes 10 to 26 s to appear when the machine is busy (Electron start-up on the slow disk); that is why the 5 s count starts at the page, not at program start.
 - Self-critique. FRAGILE: supervisor "up" comes from the process or a fresh `live/state.json`; A013 from its process or a fresh arb file. ASSUMED: 5 s means "at least 5 s before Skip works". UNTESTED: a real cold start with all four services actually starting (the running instance already had them), many hours on the boot screen.
 - Open questions for the operator: none new. Still open: a Windows startup entry for 026.
+- Push (2026-12-22 evening, operator: "commit and push"): the five commits since the first push (CoinGecko credit, Binance boot map, hand-over fix, stay-until-Skip, this note) were pushed to `origin/feat/app-v1` after a scan for secret-like strings and files over 5 MB (none). The other session's uncommitted files (`research/improve/*`, `research/onchain/`, the direction15 spec) were left alone. Not merged into `main`, no pull request.
 
