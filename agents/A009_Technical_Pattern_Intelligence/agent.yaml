@@ -1,0 +1,46 @@
+# 026 Fleet Manifest — A009 Technical Pattern Intelligence.
+# Spec: AGENTS.md §2. A-series, read-only. Design: docs/superpowers/specs/2026-12-19-a009-crypto-order-block-board-design.md (section 5.9, the flow view).
+
+id: A009
+name: "Technical Pattern Intelligence"
+version: 0.1.0
+status: partial              # only the flow view is built (2026-12-22); chart patterns, order-block zones and the board are specified, not built
+
+role: >
+  Fleet-wide, read-only market-structure service. Built so far: the flow view — where Binance's taker money moved across
+  the top 200 coins (1 h to 7 d, finished hourly candles only) and what Binance's top traders hold on the perpetuals (a proxy).
+  Reports measured dollars and shares with their basis, never advice, never a trade.
+
+model:
+  tier: none                 # deterministic arithmetic on public market data, no LLM
+  note: "Binance public REST (data-api.binance.vision, api.binance.com, fapi.binance.com) and CoinGecko's keyless markets list; no key anywhere"
+
+memory:                      # not wired to the brain or bus yet; the app reads data/home/*.json directly
+  reads:  []
+  writes: []
+
+tools:
+  - http.get
+
+trust:
+  level: 1
+
+invariants:
+  execution_enabled: false   # PROOF: tests/test_a009_architecture.py bans every order, key, signature and transfer primitive in this agent's code.
+  reports_deviation_only: true
+
+evidence:
+  detectors: []              # none yet: net taker flow and top-trader shares are measurements, not detectors; nothing here may alert
+  coverage_required_for_absence: true   # flow.json records how many of the 200 coins answered and which failed
+
+produces: []                 # bus event types only; its two files (data/home/flow.json, toptraders.json) are read by the app directly
+
+charter: |
+  - Measurements, not advice. Net taker dollars are what takers bought minus sold; they do not say who they were.
+  - Taker flow is partly caused by the price move itself (the 2026-12-02 whale study found no predictive value): context for a human, never a signal.
+  - Top-trader long share is a proxy for "smart money": Binance picks the accounts, nobody can check it, it has no measured error rate. Always labelled proxy, never validated.
+  - Only finished hourly candles count; a coin with too short a history has no number for that window instead of a smaller one.
+  - Rank by CoinGecko market cap when it answers; coins it does not list are ranked after the others by volume, and the file says how many.
+  - Read-only public data; no key, order, transfer or withdraw path exists. Stop and ask before any action outside the declared tools.
+
+origin: "Flow view built 2026-12-22 from the 2026-12-19 A009 design (section 5.9) for the app's Home screen; replaces the empty scaffold"

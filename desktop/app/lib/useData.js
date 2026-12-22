@@ -1,4 +1,4 @@
-import { useState, useEffect } from "../vendor/htm-preact.js";
+import { useState, useEffect, useRef } from "../vendor/htm-preact.js";
 
 // Reads a main-process data source every `everyMs`. state: loading | fresh | stale (refresh failed, old copy kept) | error (nothing to show).
 export function useSnapshot(name, everyMs = 30000, args) {
@@ -33,4 +33,17 @@ export function useLive() {
     return () => { alive = false; clearInterval(id); };
   }, []);
   return s;
+}
+
+// Width of the element the returned ref is attached to, kept current: charts are drawn at the pixel width they get.
+export function useWidth(initial = 900) {
+  const ref = useRef(null);
+  const [w, setW] = useState(initial);
+  useEffect(() => {
+    if (!ref.current || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(320, Math.floor(e.contentRect.width))));
+    ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
 }

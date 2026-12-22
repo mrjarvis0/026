@@ -63,3 +63,15 @@ def test_each_source_fails_on_its_own(tmp_path):
     s = home.snapshot(tmp_path, NOW)
     assert s["pegs"]["ok"] is False and s["pegs"]["error"]
     assert s["whales"]["ok"] is False and s["whales"]["error"]
+
+
+def test_collector_files_pass_through_and_a_missing_or_broken_one_is_an_error_for_that_feed_only(tmp_path):
+    d = tmp_path / "data" / "home"
+    d.mkdir(parents=True)
+    (d / "flow.json").write_text('{"asOf": "x", "windows": {}}')
+    (d / "toptraders.json").write_text("{not json")
+    s = home.snapshot(tmp_path, NOW)
+    assert s["flow"] == {"ok": True, "data": {"asOf": "x", "windows": {}}, "error": None}
+    assert s["topTraders"]["ok"] is False and "unreadable" in s["topTraders"]["error"]
+    assert s["stablecoin"]["ok"] is False and "has not run yet" in s["stablecoin"]["error"]
+    assert "pegs" in s and "whales" in s   # the older sources are unaffected

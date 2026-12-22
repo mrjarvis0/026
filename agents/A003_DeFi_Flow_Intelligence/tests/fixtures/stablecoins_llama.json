@@ -1,0 +1,59 @@
+{
+ "peggedAssets": [
+  {
+   "id": "1",
+   "name": "Tether",
+   "symbol": "USDT",
+   "pegType": "peggedUSD",
+   "circulating": {
+    "peggedUSD": 169975898557.38177
+   },
+   "circulatingPrevDay": {
+    "peggedUSD": 169971791152.97223
+   },
+   "circulatingPrevWeek": {
+    "peggedUSD": 172242041844.6249
+   }
+  },
+  {
+   "id": "2",
+   "name": "USD Coin",
+   "symbol": "USDC",
+   "pegType": "peggedUSD",
+   "circulating": {
+    "peggedUSD": 69041693258.602
+   },
+   "circulatingPrevDay": {
+    "peggedUSD": 69305081808.81577
+   },
+   "circulatingPrevWeek": {
+    "peggedUSD": 69598631231.50961
+   }
+  },
+  {
+   "id": "49",
+   "name": "Euro Tether",
+   "symbol": "EURT",
+   "pegType": "peggedEUR",
+   "circulating": {
+    "peggedEUR": 4446381.243691803
+   },
+   "circulatingPrevDay": {
+    "peggedEUR": 4446381.243691803
+   },
+   "circulatingPrevWeek": {
+    "peggedEUR": 4446381.243691803
+   }
+  },
+  {
+   "id": "999",
+   "name": "Brand New Dollar",
+   "symbol": "NEWD",
+   "pegType": "peggedUSD",
+   "circulating": {
+    "peggedUSD": 5000000.0
+   }
+  }
+ ],
+ "chains": []
+}

@@ -1,6 +1,7 @@
 """Home screen facts that live in agent stores (the rest of Home comes straight from A005's live.json). Read-only, never counts or scans a big table."""
 from __future__ import annotations
 
+import json
 import sqlite3
 import statistics
 import time
@@ -56,9 +57,25 @@ def _whales(root: Path, now: float) -> dict:
     return {"ok": True, "newest": iso(newest) if newest else None, "last24h": day, "incomplete": True, "error": None}
 
 
+FEEDS = {"flow": "flow.json", "topTraders": "toptraders.json", "stablecoin": "stablecoin.json"}  # written by A009 (flow, top traders) and A003 (supply)
+
+
+def _feed(root: Path, name: str) -> dict:
+    """A collector's file passed through as is. The app computes ages from its own `asOf`, so a stalled collector shows as old, not as missing."""
+    p = root / "data" / "home" / name
+    if not p.is_file():
+        return {"ok": False, "error": f"{name} not found: its collector has not run yet"}
+    try:
+        return {"ok": True, "data": json.loads(p.read_text(encoding="utf-8")), "error": None}
+    except (OSError, ValueError) as exc:
+        return {"ok": False, "error": f"{name} unreadable: {type(exc).__name__}"}
+
+
 def snapshot(root, now: float) -> dict:
     root = Path(root)
     out = {"asOf": iso(now)}
+    for key, name in FEEDS.items():
+        out[key] = _feed(root, name)
     for key, read in (("pegs", lambda: _pegs(root)), ("whales", lambda: _whales(root, now))):
         try:
             out[key] = read()

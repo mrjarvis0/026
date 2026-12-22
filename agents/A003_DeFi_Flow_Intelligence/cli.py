@@ -236,6 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor")
     sub.add_parser("demo")
     sub.add_parser("backtest")
+    sub.add_parser("supply", help="stablecoin supply (D003) -> data/home/stablecoin.json for the app")
     sh = sub.add_parser("shadow")
     sh.add_argument("--label", nargs="+", default=None)
     sd = sub.add_parser("seed")
@@ -260,6 +261,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "poll":
         protos = a.protocols if a.protocols is not None else (cfg.protocols_cfg().get("protocols", {}).get("phase_1_seed") or [])
         return poll(protos, a.pools, a.verbose)
+    if a.cmd == "supply":
+        from agents.A003_DeFi_Flow_Intelligence import supply
+        try:
+            r = supply.run(Path(__file__).resolve().parents[2])
+        except (OSError, ValueError) as exc:  # network, bad JSON, or no dollar stablecoins in the answer; the old file stays
+            print(f"[A003] supply failed: {exc}")
+            return 1
+        print(f"[A003] supply: {r['assets']} USD stablecoins, total ${r['totalUsd'] / 1e9:.1f}B, 24 h change ${(r['change24hUsd'] or 0) / 1e6:+.0f}M")
+        return 0
     return {"doctor": doctor, "demo": demo, "backtest": backtest}[a.cmd]()
 
 

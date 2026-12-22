@@ -14,7 +14,8 @@ test("the five palette colours are readable on black", () => {
 
 test("no rule sets a text colour (color, fill) from a hex literal below 4.5:1", () => {
   const bad = [];
+  const textSelector = /(^|[\s,])(text\.|\.t\d+|\.axis|\.nowtxt)/; // an SVG `fill` is text colour only on text; on a shape it is decoration
   for (const rule of css.matchAll(/([^{}]+)\{([^}]*)\}/g))
-    for (const d of rule[2].matchAll(/(?<![-\w])(color|fill):\s*(#[0-9a-fA-F]{6})/g)) if (onBlack(d[2]) < 4.5) bad.push(`${rule[1].trim()} ${d[1]} ${d[2]}`);
+    for (const d of rule[2].matchAll(/(?<![-\w])(color|fill):\s*(#[0-9a-fA-F]{6})/g)) if ((d[1] === "color" || textSelector.test(rule[1].trim())) && onBlack(d[2]) < 4.5) bad.push(`${rule[1].trim()} ${d[1]} ${d[2]}`);
   assert.deepEqual(bad, []);
 });

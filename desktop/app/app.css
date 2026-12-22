@@ -151,3 +151,20 @@ h2 { font-size: 16px; font-weight: 600; margin: 22px 0 10px; } h2 .mist, h2 .amb
 /* keyboard focus is always visible (spec section 9, item 12) */
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .finput:focus-visible { outline-offset: 0; }
+
+/* ---- Home: flow feeds ---- */
+.bigrow { display: flex; align-items: center; gap: 18px; } .cnt { display: flex; flex-direction: column; gap: 4px; font-size: 16px; font-weight: 600; }
+.hctl { display: flex; justify-content: flex-end; gap: 14px; padding: 10px 0 0; flex-wrap: wrap; }
+.cbox b.inl { display: inline; font-size: inherit; margin: 0; }
+.flowsvg { width: 100%; height: auto; display: block; max-height: 420px; }
+.cb { fill: #0a0a0b; stroke: var(--mist); stroke-width: 1; } .cb.big { fill: #101012; } .cb.bought { stroke: var(--buy); fill: rgba(61,220,151,.06); } .cb.sold { stroke: var(--sell); fill: rgba(255,92,92,.06); }
+.t12 { font-size: 13px; fill: var(--ink); } .t13 { font-size: 13px; fill: var(--ink); } .t14 { font-size: 16px; fill: var(--ink); } .t26 { font-size: 28px; fill: var(--ink); } .t34 { font-size: 36px; font-weight: 300; fill: var(--ink); }
+text.b { font-weight: 600; } text.mist { fill: var(--mist); } text.buy { fill: var(--buy); } text.sell { fill: var(--sell); }
+.fl { fill: none; stroke-width: 1.4; opacity: .85; } .fl.buy { stroke: var(--buy); } .fl.sell { stroke: var(--sell); }
+.fdot { fill: var(--ink); offset-rotate: 0deg; animation: travelp 1.8s steps(14) infinite; } @keyframes travelp { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.base { stroke: var(--mist); stroke-width: 1; } .dotf { fill: var(--ink); } .dote { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.t3 { display: grid; grid-template-columns: 22px 110px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); } .t3 .n { font-size: 14px; } .t3 .sym { font-size: 28px; font-weight: 500; } .t3 .net { font-size: 28px; font-weight: 300; text-align: right; }
+.t3b { grid-column: 1 / -1; display: grid; grid-template-columns: 92px minmax(0, 1fr) 100px; gap: 6px 12px; align-items: center; font-size: 14px; white-space: nowrap; } .t3b .pbar { width: 100%; }
+.pbar { display: inline-block; height: 6px; background: #2b2d31; position: relative; } .pbar i { position: absolute; left: 0; top: 0; bottom: 0; }
+.spark { max-width: 100%; }
+@media (max-width: 1500px) { .t3 { grid-template-columns: 20px 90px minmax(0, 1fr) auto; } .t3 .sym, .t3 .net { font-size: 24px; } .t3b { grid-template-columns: 84px minmax(0, 1fr) 92px; } }

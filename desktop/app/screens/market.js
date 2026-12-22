@@ -1,8 +1,8 @@
-import { html, useState, useEffect, useRef } from "../vendor/htm-preact.js";
+import { html, useState, useEffect } from "../vendor/htm-preact.js";
 import { DotIcon } from "../lib/dots.js";
 import { ageText, feedState } from "../lib/age.js";
 import { Loading, ErrorBox, view } from "../lib/states.js";
-import { useSnapshot, useLive } from "../lib/useData.js";
+import { useSnapshot, useLive, useWidth } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
 import { layout } from "../lib/candles.js";
 import { coinList, coinView, fmtPrice, fmtUsd, fmtPct, TURB_LEVELS } from "../lib/market.js";
@@ -34,18 +34,6 @@ function useKlines(sym, tf) {
     return () => { alive = false; clearInterval(id); };
   }, [sym, tf]);
   return s;
-}
-
-function useWidth() {
-  const ref = useRef(null);
-  const [w, setW] = useState(900);
-  useEffect(() => {
-    if (!ref.current || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(320, Math.floor(e.contentRect.width))));
-    ro.observe(ref.current);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
 }
 
 function Chart({ k, v, tf }) {

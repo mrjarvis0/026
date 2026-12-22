@@ -40,3 +40,69 @@ test("a feed without these parts gives empty lists and null breadth, never a cra
   assert.deepEqual([v.pressure, v.gainers, v.losers, v.leverage], [[], [], [], []]);
   assert.equal(homeView(null), null);
 });
+
+import { flowView } from "../lib/home.js";
+
+const NOW = Date.parse("2026-12-22T02:30:00Z");
+const win = (net, tiers = {}) => ({ net, bought: 1000, sold: -400, coinsBought: 3, coinsSold: 2, coins: 5, buyShare: 0.52,
+  tiers: { top20: { net: 10, bought: 500, sold: -100, coinsBought: 2, coinsSold: 1, coins: 3 }, r21_100: { net: 5, bought: 300, sold: -200, coinsBought: 1, coinsSold: 1, coins: 2 }, r101_200: { net: 0, bought: 0, sold: 0, coinsBought: 0, coinsSold: 0, coins: 0 }, ...tiers } });
+const coin = (symbol, rank, net24, extra = {}) => ({ symbol, rank, mcRank: rank, quoteVolume24h: 5e8, thin: false, net: { "1h": 1, "4h": 2, "24h": net24, "7d": 3 }, buyShare24h: 0.5, spark: [1, 2, 3], ...extra });
+const feeds = {
+  flow: { ok: true, data: { asOf: "2026-12-22T02:00:00+00:00", windowEnd: "2026-12-22T02:00:00+00:00", source: { rank: "market_cap", universe: 5, ok: 5, mcRanked: 4, failed: [] },
+    windows: { "1h": win(1), "4h": win(2), "24h": win(-149), "7d": win(3) },
+    coins: [coin("BTC", 1, -87), coin("ETH", 2, 40), coin("XRP", 3, 30), coin("SOL", 4, null), coin("DOGE", 5, -20), coin("ADA", 6, 10), coin("LINK", 7, -5)] } },
+  topTraders: { ok: true, data: { asOf: "2026-12-22T02:00:00+00:00", aggregate: { longPct: 62, coins: 20 }, coins: [{ symbol: "BTC", longPct: 67.1 }, { symbol: "ETH", longPct: 40.2 }] } },
+  stablecoin: { ok: true, data: { asOf: "2026-12-22T02:20:00+00:00", totalUsd: 280.9e9, change24hUsd: 6e8, topMinted: [], topBurned: [] } },
+};
+
+test("the chosen window's numbers are used, and its age comes from the collector's own asOf", () => {
+  const v = flowView(feeds, "24h", NOW);
+  assert.equal(v.flow.win.net, -149);
+  assert.equal(v.flow.ageMs, 30 * 60e3);
+  assert.equal(v.flow.stale, false);
+  assert.equal(flowView(feeds, "1h", NOW).flow.win.net, 1);
+});
+
+test("a collector that stopped for over 90 minutes is stale, not hidden", () => {
+  assert.equal(flowView(feeds, "24h", NOW + 2 * 3600e3).flow.stale, true);
+});
+
+test("top 3 buying and selling skip coins without a number and keep each side's own sign", () => {
+  const v = flowView(feeds, "24h", NOW);
+  assert.deepEqual(v.buying.map((c) => c.symbol), ["ETH", "XRP", "ADA"]);
+  assert.deepEqual(v.selling.map((c) => c.symbol), ["BTC", "DOGE", "LINK"]);
+  assert.ok(v.buying.every((c) => c.net > 0) && v.selling.every((c) => c.net < 0));
+});
+
+test("top-trader share joins by symbol; a coin without a perpetual has none", () => {
+  const v = flowView(feeds, "24h", NOW);
+  assert.equal(v.selling[0].topLong, 67.1);
+  assert.equal(v.buying[1].topLong, null);
+});
+
+test("the ladder is the top 20 by rank, in rank order, without coins that have no number", () => {
+  const v = flowView(feeds, "24h", NOW);
+  assert.deepEqual(v.ladder.map((c) => c.symbol), ["BTC", "ETH", "XRP", "DOGE", "ADA", "LINK"]);
+});
+
+test("a feed that is missing or broken gives null and its reason, never zeros", () => {
+  const v = flowView({ flow: { ok: false, error: "flow.json not found: its collector has not run yet" }, topTraders: { ok: false, error: "x" }, stablecoin: { ok: false, error: "y" } }, "24h", NOW);
+  assert.equal(v.flow, null); assert.equal(v.flowError, "flow.json not found: its collector has not run yet");
+  assert.deepEqual([v.buying, v.selling, v.ladder], [[], [], []]);
+  assert.equal(v.top, null); assert.equal(v.supply, null);
+});
+
+test("supply and top-trader aggregate carry their own ages", () => {
+  const v = flowView(feeds, "24h", NOW);
+  assert.equal(v.supply.change24hUsd, 6e8); assert.equal(v.supply.ageMs, 10 * 60e3);
+  assert.deepEqual([v.top.longPct, v.top.coins], [62, 20]);
+});
+
+test("tier boxes name the biggest coins on each side", () => {
+  const f = structuredClone(feeds);
+  f.flow.data.coins = [coin("BTC", 1, 50), coin("ETH", 2, 40), coin("XRP", 3, 30), coin("DOGE", 4, 20), coin("AAA", 30, -9), coin("BBB", 31, -3)];
+  const v = flowView(f, "24h", NOW);
+  assert.deepEqual(v.tierCoins.top20.bought, ["BTC", "ETH", "XRP"]);
+  assert.deepEqual(v.tierCoins.r21_100.sold, ["AAA", "BBB"]);
+  assert.deepEqual(v.tierCoins.r101_200.bought, []);
+});

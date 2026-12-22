@@ -72,12 +72,17 @@ A015_CLI = "agents.A015_Exchange_Listing_Delisting_Intelligence.cli"
 BUS_EVERY_MIN = 5             # relay + consume are two short subprocesses; A015 only produces every 15 min
 PRUNE_EVERY_MIN = 7 * 24 * 60  # retention: weekly
 OUTCOMES_EVERY_MIN = 60       # A015 price follow-up: only horizons that have matured are fetched
+A009_CLI = "agents.A009_Technical_Pattern_Intelligence.cli"
+A003_CLI = "agents.A003_DeFi_Flow_Intelligence.cli"
+FLOW_EVERY_MIN = 30           # A009 flow view: hourly candles, about 85 s per run; its numbers only change on the hour
+SUPPLY_EVERY_MIN = 60         # A003 stablecoin supply (DeFiLlama updates it about hourly), 5 s per run
 FAST_EVERY_MIN = 2            # announcement lists only: early warning is worth a request or two a minute
-JOB_NAMES = ("a001", "a002", "a003", "a015", "a015watch", "a015fast", "a015listen", "a015outcomes", "bus", "prune")
+JOB_NAMES = ("a001", "a002", "a003", "a015", "a015watch", "a015fast", "a015listen", "a015outcomes", "bus", "prune", "a009flow", "a003supply")
 # Two lanes run in parallel threads: a long A001 ingest (up to RUN_TIMEOUT_SEC) must not delay the
 # 15-minute A015 poll past its stale window. Each lane owns disjoint state keys.
 LANES = {"slow": ("a002", "a003", "a001", "a015outcomes"), "fast": ("a015", "a015watch", "a015listen", "bus", "prune"),
-         "quick": ("a015fast",)}     # its own lane: a 3-minute market poll must not delay a 2-minute check
+         "quick": ("a015fast",),     # its own lane: a 3-minute market poll must not delay a 2-minute check
+         "flow": ("a009flow", "a003supply")}   # public-data collectors for the app's Home: 85 s of requests must not delay A015 or wait behind A001
 
 
 def load_bus_config(path: Path | None = None) -> dict:
@@ -217,6 +222,14 @@ def a015_listen() -> bool:
 
 def a015_outcomes() -> bool:
     return run([A015_CLI, "outcomes", "update"], "A015 outcomes")
+
+
+def a009_flow() -> bool:
+    return run([A009_CLI, "flow"], "A009 flow")
+
+
+def a003_supply() -> bool:
+    return run([A003_CLI, "supply"], "A003 supply")
 
 
 def bus_prune() -> bool:
@@ -419,6 +432,8 @@ def tick(state: dict, now: datetime, clock=lambda: datetime.now(UTC), lane: str 
             ("a015fast", FAST_EVERY_MIN, lambda: a015_fast()),
             ("a015listen", 1, lambda: a015_listen()),
             ("a015outcomes", OUTCOMES_EVERY_MIN, lambda: a015_outcomes()),
+            ("a009flow", FLOW_EVERY_MIN, lambda: a009_flow()),
+            ("a003supply", SUPPLY_EVERY_MIN, lambda: a003_supply()),
             ("bus", BUS_EVERY_MIN, lambda: bus_cycle()),
             ("prune", PRUNE_EVERY_MIN, lambda: bus_prune()))
     if lane:
@@ -470,6 +485,7 @@ def main() -> None:
     slow = threading.Thread(target=_lane_loop, args=(state, "slow"), daemon=True, name="lane-slow")
     slow.start()
     threading.Thread(target=_lane_loop, args=(state, "quick"), daemon=True, name="lane-quick").start()
+    threading.Thread(target=_lane_loop, args=(state, "flow"), daemon=True, name="lane-flow").start()
     _lane_loop(state, "fast")   # the main thread runs the fast lane; Ctrl+C lands here
 
 
