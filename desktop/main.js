@@ -7,6 +7,7 @@ const net = require("net");
 const path = require("path");
 const { restartDelayMs } = require("./restart-policy");
 const ipc = require("./ipc");
+const { handOver } = require("./hand-over");
 const binanceMap = require("./binance-map");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -39,7 +40,7 @@ const listening = (port) => new Promise((ok) => {
   s.once("error", () => ok(false));
 });
 
-let bootReady = false;
+let bootReady = false, bootShownAt = null; // bootShownAt: when the boot page actually finished loading
 const bootRun = (js) => { if (!inApp && bootReady && win && !win.isDestroyed()) win.webContents.executeJavaScript(js).then((r) => { if (!bootRun.logged) { bootRun.logged = true; fs.writeSync(LOG, "[boot] first push to the page: " + r + "\n"); } }).catch((e) => fs.writeSync(LOG, "[boot] push failed: " + e.message + "\n")); };
 // Real status for the boot screen: each LED turns green only when the thing is really up (port answering, feed fresh, process alive).
 const bootErrs = new Set(); const bootErr = (kind, msg) => { if (!bootErrs.has(kind)) { bootErrs.add(kind); fs.writeSync(LOG, "[boot] " + kind + ": " + msg + "\n"); } };
@@ -73,7 +74,7 @@ async function bootStatus() {
   };
   if (!bootStatus.logged) { bootStatus.logged = true; fs.writeSync(LOG, "[boot] first status " + JSON.stringify(services) + " feed age ms " + ageMs + "\n"); }
   const map = bootMap(feed, ageMs);
-  if (AUTO_APP && !inApp && Object.values(services).every((v) => v === "online") && Date.now() - bootAt > 4000) showApp(); // everything is up: show the app
+  if (AUTO_APP && !inApp && handOver(Object.values(services).every((v) => v === "online"), Date.now(), bootAt, bootShownAt)) showApp();
   bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, feed: { ageMs, err: err || null }, map, overview: feed && feed.overview ? { up_1m: feed.overview.up_1m, down_1m: feed.overview.down_1m } : null }) + "), 'ok') : 'page has no boot api')");
 }
 
@@ -126,7 +127,7 @@ function createWindow() {
   win.webContents.on("before-input-event", (_e, input) => { if (AUTO_APP && input.type === "keyDown") showApp(); });
   win.webContents.on("did-finish-load", () => {
     if (inApp) return appLoaded();
-    bootReady = true; fs.writeSync(LOG, "[boot] page loaded\n");
+    bootReady = true; bootShownAt = Date.now(); fs.writeSync(LOG, `[boot] page loaded after ${((bootShownAt - bootAt) / 1000).toFixed(1)} s\n`);
     if (process.env.BOOT_SHOT && !createWindow.shot) { createWindow.shot = true; setTimeout(() => win.webContents.capturePage().then((img) => { fs.writeFileSync(process.env.BOOT_SHOT, img.toPNG()); fs.writeSync(LOG, "[boot] screenshot saved\n"); }).catch((e) => fs.writeSync(LOG, "[boot] screenshot failed: " + e.message + "\n")), 35000); } });
   win.webContents.on("console-message", (...a) => { const e = a[0] && a[0].message !== undefined ? a[0] : { level: a[1], message: a[2] }; if (e.level === "error" || e.level === "warning" || e.level >= 2) fs.writeSync(LOG, "[boot] page " + e.level + ": " + e.message + "\n"); });
   win.webContents.on("did-fail-load", (e, code, desc) => fs.writeSync(LOG, `[boot] page failed to load: ${desc}\n`));
@@ -176,7 +177,6 @@ app.whenReady().then(async () => {
   createWindow();
   createTray();
   if (SMOKE || process.env.APP_SHOT) { showApp(); return; } // UI checks: no services, straight to the app
-  if (AUTO_APP) setTimeout(showApp, 25000); // never leave the boot page for good
   bootStatus(); setInterval(bootStatus, 2000); // the window already shows boot.html
   if (process.env.NO_SERVICES) return; // UI check of the boot page only (with BOOT_SHOT)
   // T01 first: it auto-starts its bot, so signals flow early; A005 right after it (T01 falls back to REST until the live feed is fresh).
