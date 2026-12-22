@@ -150,6 +150,8 @@ def main() -> None:
         for day, coins in status().items():
             print(day, "  ".join(f"{c} {v['good']}/1440 good ({v['good'] / 1440:.0%})" for c, v in coins.items()))
         return
+    global COINS
+    COINS = tuple(sys.argv[1:]) or COINS  # e.g. `python record.py HOME/USDT` records only that coin
     OUT.mkdir(parents=True, exist_ok=True)
     lock = acquire_lock(OUT / "record.lock")
     if lock is None:
