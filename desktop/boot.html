@@ -33,6 +33,10 @@
   #tick { position:absolute; left:0; right:0; top:826px; text-align:center; font-size:17px; } #tick span { margin:0 22px; } #tick b { font-weight:600; } #tick .m { color:var(--mist); font-size:14px; } #tick .up { color:var(--grn); font-weight:600; } #tick .dn { color:var(--red); font-weight:600; }
   #svc { position:absolute; left:0; right:0; top:864px; text-align:center; font-size:12px; color:var(--mist); } #svc span { margin:0 12px; } #svc .led { margin-right:6px; }
   #foot { position:absolute; left:0; right:0; top:890px; text-align:center; color:var(--mist); font-size:13px; }
+  #skip { position:absolute; right:120px; top:40px; font:600 15px Bahnschrift, "Segoe UI", sans-serif; color:var(--mist); background:transparent; border:1px solid rgba(255,255,255,.25); border-radius:22px; padding:9px 24px; min-width:210px; cursor:pointer; }
+  #skip.ready { color:#000; background:var(--ink); border-color:var(--ink); } #skip:disabled { cursor:default; } #skip:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  #svc .prog { margin-left:22px; } #svc .prog.done { color:var(--grn); }
+  body.paused * { animation-play-state:paused !important; } body.paused .tile .dt { animation:none !important; }
   @media (prefers-reduced-motion: reduce) { .sweep i, .led.starting, .led.restarting, #wait .sw i, .tile .dt { animation:none !important; } .tile { transition:none; } }
 </style></head>
 <body><div id="stage">
@@ -42,6 +46,7 @@
   <div id="left"></div><div id="tm"></div><div id="wait"><div>Waiting for the first market data<div class="sw"><i></i></div></div></div>
   <div id="leg"><div class="gr"></div><div class="lb"><span id="lmin">-10%</span><span>0</span><span id="lmax">+10% and more</span></div><div class="nt" id="lnote"></div></div>
   <div id="tick"></div><div id="svc"></div><div id="foot">Real orders locked. 026 reads and reports. It never trades.</div>
+  <button id="skip" type="button" disabled>Skip in 5 s</button>
 </div>
 <script>
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +61,7 @@ const dots = []; rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch =
 const t0 = performance.now();
 (function frame(now) { const t = RM ? 99999 : now - t0; ctx.clearRect(0, 0, CW, CH);
   dots.forEach(p => { const a = Math.min(1, Math.max(0, (t - p.d) / 500)); if (a <= 0) return; const br = t > 2600 && !RM ? 0.9 + 0.1 * Math.sin(now / 800 + p.ph) : 1; ctx.globalAlpha = a * br; ctx.fillStyle = '#FF6A2B'; ctx.beginPath(); ctx.arc(p.x, p.y, 10.6 * (0.4 + 0.6 * a), 0, 7); ctx.fill(); });
-  ctx.globalAlpha = 1; if (!RM) requestAnimationFrame(frame); })(t0);
+  ctx.globalAlpha = 1; if (RM) return; if (t < 2600) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), document.hasFocus() ? 80 : 1000); })(t0);
 // ---- market map: tiles and sector boxes arrive already laid out (binance-map.js, tested); this page only draws them
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const heat = (g, scale) => { if (g == null) return 'rgb(48,52,60)'; const t = clamp(Math.abs(g) / scale, 0, 1), m = mix([34, 38, 45], g >= 0 ? [61, 220, 151] : [255, 92, 92], 0.25 + 0.75 * t); return 'rgb(' + m.join(',') + ')'; };
@@ -112,12 +117,31 @@ function render(map, overview) {
 }
 let feedAge = null; function paintTick() { const h = $('tick').dataset.html || ''; const fresh = feedAge != null && feedAge < 30000; $('tick').innerHTML = h + (feedAge != null ? '<span class="m" style="' + (fresh ? '' : 'color:var(--amb)') + '">' + (fresh ? 'feed ' + (feedAge / 1000).toFixed(1) + ' s' : 'feed is ' + (feedAge > 3600e3 ? (feedAge / 86400e3).toFixed(1) + ' d' : Math.round(feedAge / 1000) + ' s') + ' old') + '</span>' : ''); }
 const SV = [['T01', 'T01'], ['A005', 'A005'], ['A013', 'A013'], ['supervisor', 'Supervisor']]; const sstate = {};
-function paintSvc() { $('svc').innerHTML = SV.map(s => '<span><i class="led ' + (sstate[s[0]] || 'starting') + '"></i>' + s[1] + (sstate[s[0]] === 'restarting' ? ' restarting' : '') + '</span>').join(''); } paintSvc();
+let prog = null;
+function paintSvc() { const nm = n => n === 'supervisor' ? 'Supervisor' : n;
+  const line = !prog ? '' : prog.done === prog.total ? '<span class="prog done">All ' + prog.total + ' systems are running</span>' : '<span class="prog">Starting one by one: ' + prog.done + ' of ' + prog.total + ' running' + (prog.now ? ', now ' + nm(prog.now) : '') + '</span>';
+  $('svc').innerHTML = SV.map(s => '<span><i class="led ' + (sstate[s[0]] || 'waiting') + '"></i>' + s[1] + (sstate[s[0]] === 'restarting' ? ' restarting' : sstate[s[0]] === 'waiting' ? ' waiting' : '') + '</span>').join('') + line; } paintSvc();
 window.boot = { update(o) {
+  if (o.progress) { prog = o.progress; allUp = prog.done === prog.total; paintSkip(); }
   if (o.services) { Object.assign(sstate, o.services); paintSvc(); }
   if (o.feed) { feedAge = o.feed.ageMs; const fresh = feedAge != null && feedAge < 30000; $('fled').className = 'led ' + (fresh ? 'online' : 'restarting'); 
     $('ftxt').textContent = o.feed.err ? 'Market feed unreadable: ' + o.feed.err : fresh ? 'Binance feed live, ' + (feedAge / 1000).toFixed(1) + ' s old' : 'Feed stopped ' + (feedAge > 3600e3 ? (feedAge / 86400e3).toFixed(1) + ' days' : Math.round(feedAge / 1000) + ' s') + ' ago, showing the last snapshot'; $('ftxt').style.color = fresh ? '' : 'var(--amb)'; paintTick(); }
   if (o.map) render(o.map, o.overview); $('tm').classList.toggle('stale', !!shownMap && (shownMap.source === 'a005' ? feedAge != null && feedAge >= 30000 : shownMap.state === 'stale')); return 'ok'; } };
+// ---- the boot screen stays until Skip is pressed; Skip works after 5 seconds, so the map is seen
+const MIN_MS = 5000, born = performance.now(), skip = $('skip'); let allUp = false, leaving = false, ticking = null;
+function paintSkip() {
+  if (leaving) return;
+  const left = Math.ceil((MIN_MS - (performance.now() - born)) / 1000);
+  skip.disabled = left > 0; skip.classList.toggle('ready', left <= 0);
+  skip.textContent = left > 0 ? 'Skip in ' + left + ' s' : allUp ? 'Open dashboard' : 'Skip to dashboard';
+  clearTimeout(ticking); if (left > 0) ticking = setTimeout(paintSkip, 200);
+}
+function leave() { if (skip.disabled || leaving) return; leaving = true; skip.textContent = 'Opening'; skip.disabled = true; if (window.api && window.api.skipBoot) window.api.skipBoot(); }
+skip.addEventListener('click', leave);
+addEventListener('keydown', e => { if (e.key === 'Escape') leave(); }); // only Escape: a stray keypress must not close the screen
+paintSkip();
+const calm = () => document.body.classList.toggle('paused', document.hidden || !document.hasFocus());
+addEventListener('blur', calm); addEventListener('focus', calm); document.addEventListener('visibilitychange', calm); calm();
 addEventListener('message', e => { if (e.data && e.data.boot) window.boot.update(e.data.boot); });
 addEventListener('error', e => console.error('boot.html error: ' + e.message));
 </script></body></html>

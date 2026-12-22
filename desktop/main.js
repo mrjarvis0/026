@@ -1,4 +1,5 @@
-// 026 desktop shell: start supervisor + T01 + A005 + A013, show the boot screen, then the app (desktop/app/index.html).
+// 026 desktop shell: show the boot screen and, behind it, start T01, A005, A013 and the supervisor one at a time.
+// The boot screen stays until the operator presses Skip; then the app (desktop/app/index.html).
 // Close = hide to tray (fleet keeps running). Tray > Quit stops everything we started.
 const { app, BrowserWindow, Tray, Menu, ipcMain, shell } = require("electron");
 const { spawn, execFileSync } = require("child_process");
@@ -7,7 +8,8 @@ const net = require("net");
 const path = require("path");
 const { restartDelayMs } = require("./restart-policy");
 const ipc = require("./ipc");
-const { handOver } = require("./hand-over");
+const { giveUp } = require("./hand-over");
+const { startInOrder } = require("./start-order");
 const binanceMap = require("./binance-map");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -15,7 +17,7 @@ const ICON = path.join(__dirname, "icon.png");
 try { const lp = path.join(__dirname, "desktop.log"); if (fs.statSync(lp).size > 2 * 1024 * 1024) fs.renameSync(lp, lp + ".old"); } catch {} // keep one old copy, start a fresh log
 const LOG = fs.openSync(path.join(__dirname, "desktop.log"), "a");
 const SMOKE = !!process.env.SMOKE;
-const AUTO_APP = !process.env.BOOT_SHOT; // BOOT_SHOT photographs the boot page, so it must not hand over
+const AUTO_APP = !process.env.BOOT_SHOT; // BOOT_SHOT photographs the boot page, so even the safety net must not swap it away
 if (process.env.USER_DATA_DIR) app.setPath("userData", process.env.USER_DATA_DIR); // tests: a private profile, so a running 026 does not block them
 
 // [name, port to probe (null = supervisor guards itself with a lock), cmd, args, cwd]
@@ -31,6 +33,8 @@ const started = []; // pids we own; anything already running (e.g. via start-026
 const crashes = {}; // consecutive quick deaths per service, for the restart back-off
 const pidByName = {}; // service name -> pid, for the boot screen
 const svcState = {}; // name -> "up" | "down" (a service we started died and is waiting to restart)
+const launched = new Set(), launchedAt = {}; // the boot screen shows "waiting" until a service has had its turn
+let startingNow = null;
 let win, tray, quitting = false, inApp = false;
 const bootAt = Date.now();
 
@@ -41,17 +45,21 @@ const listening = (port) => new Promise((ok) => {
 });
 
 let bootReady = false, bootShownAt = null; // bootShownAt: when the boot page actually finished loading
+// Services start once the map is on screen, so their start-up does not slow it down. On this laptop a cold start takes
+// up to about 30 s to show the page; after 45 s they start anyway.
+let markBootUp; const bootUp = new Promise((r) => { markBootUp = r; setTimeout(r, 45000); });
 const bootRun = (js) => { if (!inApp && bootReady && win && !win.isDestroyed()) win.webContents.executeJavaScript(js).then((r) => { if (!bootRun.logged) { bootRun.logged = true; fs.writeSync(LOG, "[boot] first push to the page: " + r + "\n"); } }).catch((e) => fs.writeSync(LOG, "[boot] push failed: " + e.message + "\n")); };
 // Real status for the boot screen: each LED turns green only when the thing is really up (port answering, feed fresh, process alive).
 const bootErrs = new Set(); const bootErr = (kind, msg) => { if (!bootErrs.has(kind)) { bootErrs.add(kind); fs.writeSync(LOG, "[boot] " + kind + ": " + msg + "\n"); } };
 const readFeed = ipc.makeFeedReader(path.join(ROOT, "data", "market", "live.json"), { validate: (j) => !!j.light });
 // The boot map: Binance's own market overview (saved copy shows at once, then it refreshes); A005's live list if that fails.
 // BOOT_MAP=a005 keeps the old source only.
-const mapSource = process.env.BOOT_MAP === "a005" ? null : binanceMap.makeMapSource({ dir: path.join(ROOT, "data", "app", "binance-map"), log: (m) => bootErr("market map", m) });
+// The boot screen can stay as long as the operator likes, so ask Binance at most once a minute, and only while the window is visible.
+const mapSource = process.env.BOOT_MAP === "a005" ? null : binanceMap.makeMapSource({ dir: path.join(ROOT, "data", "app", "binance-map"), dynamicMinMs: 60e3, log: (m) => bootErr("market map", m) });
 function bootMap(feed, ageMs) {
   const a005Fresh = !!(feed && feed.light) && ageMs !== null && ageMs < 30000;
   if (mapSource && !inApp) { // only while the boot page shows: nothing reads this map once the app has taken over
-    mapSource.refresh().catch((e) => bootErr("market map refresh", e.message));
+    if (win && !win.isDestroyed() && win.isVisible() && !win.isMinimized()) mapSource.refresh().catch((e) => bootErr("market map refresh", e.message));
     const cur = mapSource.current();
     const tooOld = cur.state !== "fresh" && a005Fresh && Date.now() - cur.fetchedAt > 3600e3; // a live list beats an hour-old saved map
     if (cur.coins.length && !tooOld) return binanceMap.toMap(cur.coins, { source: "binance-overview", fetchedAt: cur.fetchedAt, state: cur.state, note: cur.note });
@@ -59,23 +67,31 @@ function bootMap(feed, ageMs) {
   if (!feed || !feed.light) return null;
   return binanceMap.toMap(binanceMap.fromLight(feed.light), { source: "a005", fetchedAt: Date.parse(feed.as_of), state: a005Fresh ? "fresh" : "stale" });
 }
+const alive = (n) => !!pidByName[n] && started.includes(pidByName[n]);
+// When a service counts as up, so the next one may start.
+const isUp = {
+  T01: () => listening(8000),
+  A005: async () => { const r = await readFeed(); return !!r.data && Date.now() - Date.parse(r.data.as_of) < 30000; },
+  A013: async () => alive("A013") && Date.now() - launchedAt.A013 > 3000,
+  supervisor: async () => alive("supervisor") && Date.now() - launchedAt.supervisor > 3000,
+};
 async function bootStatus() {
   const ageOf = (f) => { try { return Date.now() - fs.statSync(f).mtimeMs; } catch { return Infinity; } };
   const r = await readFeed(); const feed = r.data, err = r.ok ? null : r.error; let ageMs = null;
   if (err) bootErr("live.json unreadable", err);
   if (feed) { ageMs = Date.now() - Date.parse(feed.as_of); if (!isFinite(ageMs)) ageMs = null; }
-  const alive = (n) => !!pidByName[n] && started.includes(pidByName[n]);
-  const st = (n, ok) => (svcState[n] === "down" ? "restarting" : ok ? "online" : "starting");
+  const st = (n, ok) => (svcState[n] === "down" ? "restarting" : ok ? "online" : launched.has(n) ? "starting" : "waiting");
   const services = {
     T01: st("T01", await listening(8000)),
     A005: st("A005", ageMs !== null && ageMs < 30000),
-    A013: st("A013", alive("A013") || ageOf(path.join(ROOT, "data", "arb", "live.json")) < 600000),
-    supervisor: st("supervisor", alive("supervisor")),
+    A013: st("A013", launched.has("A013") && (alive("A013") || ageOf(path.join(ROOT, "data", "arb", "live.json")) < 600000)),
+    supervisor: st("supervisor", alive("supervisor") || (launched.has("supervisor") && ageOf(path.join(ROOT, "live", "state.json")) < 120000)),
   };
+  const progress = { done: Object.values(services).filter((v) => v === "online").length, total: 4, now: startingNow };
   if (!bootStatus.logged) { bootStatus.logged = true; fs.writeSync(LOG, "[boot] first status " + JSON.stringify(services) + " feed age ms " + ageMs + "\n"); }
   const map = bootMap(feed, ageMs);
-  if (AUTO_APP && !inApp && handOver(Object.values(services).every((v) => v === "online"), Date.now(), bootAt, bootShownAt)) showApp();
-  bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, feed: { ageMs, err: err || null }, map, overview: feed && feed.overview ? { up_1m: feed.overview.up_1m, down_1m: feed.overview.down_1m } : null }) + "), 'ok') : 'page has no boot api')");
+  if (AUTO_APP && !inApp && giveUp(Date.now(), bootAt, bootShownAt)) showApp();
+  bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, progress, feed: { ageMs, err: err || null }, map, overview: feed && feed.overview ? { up_1m: feed.overview.up_1m, down_1m: feed.overview.down_1m } : null }) + "), 'ok') : 'page has no boot api')");
 }
 
 async function startServices(names) {
@@ -109,7 +125,7 @@ const stopServices = () => started.splice(0).forEach((pid) => {
 
 const winSize = () => { const m = /^(\d+)x(\d+)$/.exec(process.env.APP_SIZE || ""); return m ? { width: +m[1], height: +m[2], useContentSize: true } : { width: 1500, height: 950 }; }; // APP_SIZE=1366x768 for layout checks
 
-// Boot page -> app. Called when every service LED is green (after 4 s), after 25 s, or on any key press.
+// Boot page -> app: the operator pressed Skip (or the boot page never appeared).
 function showApp() {
   if (inApp || !win || win.isDestroyed()) return;
   inApp = true; bootReady = false;
@@ -124,10 +140,9 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   win.on("close", (e) => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  win.webContents.on("before-input-event", (_e, input) => { if (AUTO_APP && input.type === "keyDown") showApp(); });
   win.webContents.on("did-finish-load", () => {
     if (inApp) return appLoaded();
-    bootReady = true; bootShownAt = Date.now(); fs.writeSync(LOG, `[boot] page loaded after ${((bootShownAt - bootAt) / 1000).toFixed(1)} s\n`);
+    bootReady = true; bootShownAt = Date.now(); markBootUp(); fs.writeSync(LOG, `[boot] page loaded after ${((bootShownAt - bootAt) / 1000).toFixed(1)} s\n`);
     if (process.env.BOOT_SHOT && !createWindow.shot) { createWindow.shot = true; setTimeout(() => win.webContents.capturePage().then((img) => { fs.writeFileSync(process.env.BOOT_SHOT, img.toPNG()); fs.writeSync(LOG, "[boot] screenshot saved\n"); }).catch((e) => fs.writeSync(LOG, "[boot] screenshot failed: " + e.message + "\n")), 35000); } });
   win.webContents.on("console-message", (...a) => { const e = a[0] && a[0].message !== undefined ? a[0] : { level: a[1], message: a[2] }; if (e.level === "error" || e.level === "warning" || e.level >= 2) fs.writeSync(LOG, "[boot] page " + e.level + ": " + e.message + "\n"); });
   win.webContents.on("did-fail-load", (e, code, desc) => fs.writeSync(LOG, `[boot] page failed to load: ${desc}\n`));
@@ -174,13 +189,19 @@ app.on("window-all-closed", () => {}); // stay alive in the tray
 app.whenReady().then(async () => {
   if (!gotLock) return;
   ipc.register(ipcMain, { ROOT, shell, prefsFile: path.join(app.getPath("userData"), "prefs.json") });
+  ipcMain.handle("boot:skip", () => showApp()); // the Skip button on the boot screen
   createWindow();
   createTray();
   if (SMOKE || process.env.APP_SHOT) { showApp(); return; } // UI checks: no services, straight to the app
   bootStatus(); setInterval(bootStatus, 2000); // the window already shows boot.html
   if (process.env.NO_SERVICES) return; // UI check of the boot page only (with BOOT_SHOT)
-  // T01 first: it auto-starts its bot, so signals flow early; A005 right after it (T01 falls back to REST until the live feed is fresh).
-  // Only the heavy supervisor jobs wait, so the (slow, 5400 rpm) disk is not fought over.
-  await startServices(["T01", "A005", "A013"]);
-  await startServices(["supervisor"]);
+  // Behind the boot screen, one at a time. T01 first (its bot starts trading on paper), then the live feed, then the rest.
+  await bootUp;
+  await startInOrder({
+    start: async (name) => { launched.add(name); launchedAt[name] = Date.now(); fs.writeSync(LOG, `[boot] starting ${name}\n`); await startServices([name]); },
+    ready: (name) => isUp[name](),
+    stop: () => quitting,
+    onStep: (name) => { startingNow = name; if (!name) fs.writeSync(LOG, "[boot] all services started\n"); },
+    onError: (name, e) => bootErr("start " + name, e.message),
+  });
 });
