@@ -121,3 +121,5 @@ desktop/node_modules/
 
 # A003 runtime state
 agents/A003_DeFi_Flow_Intelligence/memory/
+
+desktop/desktop.log.old
