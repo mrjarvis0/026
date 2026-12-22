@@ -56,3 +56,12 @@ test("the caller is told which service is being brought up, and when all are don
   await startInOrder({ ...world({}), onStep: (n) => seen.push(n) });
   assert.deepEqual(seen, ["T01", "A005", "A013", "supervisor", null]);
 });
+
+test("regression: a live file left over from before the restart does not count as the feed being up", () => {
+  const start = Date.parse("2026-12-22T14:00:00Z");
+  const at = (s) => new Date(start + s * 1000).toISOString();
+  assert.equal(so.fedSince(at(-14), start, start + 1000), false);   // written by the old instance, 14 s before
+  assert.equal(so.fedSince(at(3), start, start + 5000), true);      // written after we started it
+  assert.equal(so.fedSince(at(3), start, start + 60000), false);    // written after, but stopped since
+  assert.equal(so.fedSince("garbage", start, start), false);
+});

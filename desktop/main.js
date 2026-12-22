@@ -9,7 +9,7 @@ const path = require("path");
 const { restartDelayMs } = require("./restart-policy");
 const ipc = require("./ipc");
 const { giveUp } = require("./hand-over");
-const { startInOrder } = require("./start-order");
+const { startInOrder, fedSince } = require("./start-order");
 const binanceMap = require("./binance-map");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -71,7 +71,7 @@ const alive = (n) => !!pidByName[n] && started.includes(pidByName[n]);
 // When a service counts as up, so the next one may start.
 const isUp = {
   T01: () => listening(8000),
-  A005: async () => { const r = await readFeed(); return !!r.data && Date.now() - Date.parse(r.data.as_of) < 30000; },
+  A005: async () => { const r = await readFeed(); return !!r.data && fedSince(r.data.as_of, launchedAt.A005); },
   A013: async () => alive("A013") && Date.now() - launchedAt.A013 > 3000,
   supervisor: async () => alive("supervisor") && Date.now() - launchedAt.supervisor > 3000,
 };
@@ -83,7 +83,7 @@ async function bootStatus() {
   const st = (n, ok) => (svcState[n] === "down" ? "restarting" : ok ? "online" : launched.has(n) ? "starting" : "waiting");
   const services = {
     T01: st("T01", await listening(8000)),
-    A005: st("A005", ageMs !== null && ageMs < 30000),
+    A005: st("A005", !!feed && launched.has("A005") && fedSince(feed.as_of, launchedAt.A005)),
     A013: st("A013", launched.has("A013") && (alive("A013") || ageOf(path.join(ROOT, "data", "arb", "live.json")) < 600000)),
     supervisor: st("supervisor", alive("supervisor") || (launched.has("supervisor") && ageOf(path.join(ROOT, "live", "state.json")) < 120000)),
   };

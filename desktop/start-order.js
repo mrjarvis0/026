@@ -18,4 +18,7 @@ async function startInOrder({ start, ready, steps = STEPS, sleep = (ms) => new P
   if (!stop()) onStep(null);
 }
 
-module.exports = { startInOrder, STEPS };
+// The live feed counts as up only if it was written after we started it (a file left by the previous run is not) and lately.
+const fedSince = (asOf, since, now = Date.now()) => { const t = Date.parse(asOf); return t > since && now - t < 30e3; };
+
+module.exports = { startInOrder, fedSince, STEPS };
