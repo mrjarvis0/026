@@ -5281,3 +5281,6 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 - Verified: A009 40, research/fvg 15, desktop snapshot 56, app 97 node tests, root 7, bootstrap 214, sentinel 44 pass; sentinel A009 PASS (fleet HOLD is older); headless Edge pictures with real ETH 1h data; the real ipc runner called the real Python.
 - Self-critique. FRAGILE: marks re-read every 60 s from the network, 3 s each. ASSUMED: 0.10 % round-trip cost. UNTESTED: a real Electron window with the marks; 1-minute intrabar order (downloaded, not used); funding. The random-price model is simple, so the leftover 0.03 R is rough.
 - Next session: only on a new idea, with its own pre-registration; run `check_random.py` on any new verdict first.
+
+## 2026-12-22 (night, 3) - the strategy is called FVG (MINOR-FIX)
+- Operator named it FVG: the Market screen switch reads "FVG". Nothing else changes; the test result stands (no edge, loses after fees).

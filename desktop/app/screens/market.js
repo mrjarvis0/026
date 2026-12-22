@@ -97,7 +97,7 @@ function Candles({ v, tf, tfRow, on, toggle }) {
   const fmt = (side) => depth.filter((d) => d.side === side).map((d) => `${fmtPrice(d.price)} ${fmtUsd(d.usd)}`).join(", ");
   return html`${k.state === "stale" ? html`<div class="stale amber">Candles are a saved copy from ${ageText(now - k.fetchedAt)} ago (${k.error}).</div>` : ""}
     <p class="mist small cap">${v.sym}, ${tfRow[2]} candles, last ${k.candles.length}; the newest opened ${utc(last)} UTC and is still forming.</p>
-    <p class="small cap"><button class=${"fchip" + (on ? " on" : "")} aria-pressed=${on} onClick=${toggle}>Gaps, trend, breakouts</button>
+    <p class="small cap"><button class=${"fchip" + (on ? " on" : "")} aria-pressed=${on} onClick=${toggle} title="Fair value gaps, trend, breakouts and Fibonacci">FVG</button>
       ${!on ? "" : m ? html` <b class=${TREND[m.trend][2]}>Trend ${TREND[m.trend][0]}</b> <span class="mist">${TREND[m.trend][1]} · ${m.zones.length} gaps still open · ${m.filled} filled, hidden · BO means a candle closed beyond a swing</span>`
         : snap.error ? html` <span class="amber">Marks unavailable: ${snap.error}</span>` : html` <span class="mist">Marking the chart…</span>`}</p>
     <${Chart} k=${k} v=${v} tf=${tf} m=${m} />

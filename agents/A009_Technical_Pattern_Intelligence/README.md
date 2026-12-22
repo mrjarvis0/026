@@ -21,7 +21,8 @@ breakouts (a close, not a wick) and the 50 / 61.8 % lines of the last leg. Code:
 
 **Measured (`research/fvg/REPORT.md`):** price returns to a gap as often as to a fake zone with no gap (1h: 75 % in 10
 candles, 88 % in 50). Fibonacci adds nothing. A broken level holds a retest about 30 % of the time (15m: 3 points above
-a fake level). Shown on the app's Market screen (switch "Gaps, trend, breakouts").
+a fake level). Shown on the app's Market screen (switch "FVG").
+The operator's name for this strategy is **FVG** (elsewhere: the Smart Money Concepts fair value gap retest).
 
 **Traded (part 2 of the report):** entry at the gap, stop beyond it, target 2R, loses after fees on every timeframe on
 14 coins (-0.06 to -0.44 R a trade; about zero before fees). Two coins never seen (HOMEUSDT, 龙虾USDT) say the same
