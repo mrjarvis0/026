@@ -7,6 +7,7 @@ const net = require("net");
 const path = require("path");
 const { restartDelayMs } = require("./restart-policy");
 const ipc = require("./ipc");
+const binanceMap = require("./binance-map");
 
 const ROOT = path.resolve(__dirname, "..");
 const ICON = path.join(__dirname, "icon.png");
@@ -43,6 +44,20 @@ const bootRun = (js) => { if (!inApp && bootReady && win && !win.isDestroyed()) 
 // Real status for the boot screen: each LED turns green only when the thing is really up (port answering, feed fresh, process alive).
 const bootErrs = new Set(); const bootErr = (kind, msg) => { if (!bootErrs.has(kind)) { bootErrs.add(kind); fs.writeSync(LOG, "[boot] " + kind + ": " + msg + "\n"); } };
 const readFeed = ipc.makeFeedReader(path.join(ROOT, "data", "market", "live.json"), { validate: (j) => !!j.light });
+// The boot map: Binance's own market overview (saved copy shows at once, then it refreshes); A005's live list if that fails.
+// BOOT_MAP=a005 keeps the old source only.
+const mapSource = process.env.BOOT_MAP === "a005" ? null : binanceMap.makeMapSource({ dir: path.join(ROOT, "data", "app", "binance-map"), log: (m) => bootErr("market map", m) });
+function bootMap(feed, ageMs) {
+  const a005Fresh = !!(feed && feed.light) && ageMs !== null && ageMs < 30000;
+  if (mapSource && !inApp) { // only while the boot page shows: nothing reads this map once the app has taken over
+    mapSource.refresh().catch((e) => bootErr("market map refresh", e.message));
+    const cur = mapSource.current();
+    const tooOld = cur.state !== "fresh" && a005Fresh && Date.now() - cur.fetchedAt > 3600e3; // a live list beats an hour-old saved map
+    if (cur.coins.length && !tooOld) return binanceMap.toMap(cur.coins, { source: "binance-overview", fetchedAt: cur.fetchedAt, state: cur.state, note: cur.note });
+  }
+  if (!feed || !feed.light) return null;
+  return binanceMap.toMap(binanceMap.fromLight(feed.light), { source: "a005", fetchedAt: Date.parse(feed.as_of), state: a005Fresh ? "fresh" : "stale" });
+}
 async function bootStatus() {
   const ageOf = (f) => { try { return Date.now() - fs.statSync(f).mtimeMs; } catch { return Infinity; } };
   const r = await readFeed(); const feed = r.data, err = r.ok ? null : r.error; let ageMs = null;
@@ -57,9 +72,9 @@ async function bootStatus() {
     supervisor: st("supervisor", alive("supervisor")),
   };
   if (!bootStatus.logged) { bootStatus.logged = true; fs.writeSync(LOG, "[boot] first status " + JSON.stringify(services) + " feed age ms " + ageMs + "\n"); }
-  const coins = feed && feed.light ? Object.entries(feed.light).filter(([, v]) => v && isFinite(v.change_24h_pct) && v.quote_volume_24h > 0).map(([s, v]) => ({ s: s.split("/")[0], p: v.price, g: v.change_24h_pct, g1: v.change_1m_pct, v: v.quote_volume_24h, hi: v.high_24h, lo: v.low_24h })) : [];
+  const map = bootMap(feed, ageMs);
   if (AUTO_APP && !inApp && Object.values(services).every((v) => v === "online") && Date.now() - bootAt > 4000) showApp(); // everything is up: show the app
-  bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, feed: { ageMs, err: err || null }, coins, overview: feed && feed.overview ? { up_1m: feed.overview.up_1m, down_1m: feed.overview.down_1m } : null }) + "), 'ok') : 'page has no boot api')");
+  bootRun("(window.boot ? (window.boot.update(" + JSON.stringify({ services, feed: { ageMs, err: err || null }, map, overview: feed && feed.overview ? { up_1m: feed.overview.up_1m, down_1m: feed.overview.down_1m } : null }) + "), 'ok') : 'page has no boot api')");
 }
 
 async function startServices(names) {
@@ -163,6 +178,7 @@ app.whenReady().then(async () => {
   if (SMOKE || process.env.APP_SHOT) { showApp(); return; } // UI checks: no services, straight to the app
   if (AUTO_APP) setTimeout(showApp, 25000); // never leave the boot page for good
   bootStatus(); setInterval(bootStatus, 2000); // the window already shows boot.html
+  if (process.env.NO_SERVICES) return; // UI check of the boot page only (with BOOT_SHOT)
   // T01 first: it auto-starts its bot, so signals flow early; A005 right after it (T01 falls back to REST until the live feed is fresh).
   // Only the heavy supervisor jobs wait, so the (slow, 5400 rpm) disk is not fought over.
   await startServices(["T01", "A005", "A013"]);

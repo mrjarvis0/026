@@ -25,10 +25,11 @@
   .tile .rg { position:absolute; left:8px; right:8px; bottom:5px; height:3px; border-radius:2px; background:rgba(255,255,255,.18); } .tile .rg i { position:absolute; top:-1.5px; width:2px; height:6px; background:rgba(255,255,255,.85); }
   .tile .dt { position:absolute; right:6px; top:6px; width:5px; height:5px; border-radius:50%; background:#fff; opacity:0; } .tile.up .dt { background:var(--grn); animation:blink .9s; } .tile.dn .dt { background:var(--red); animation:blink .9s; }
   @keyframes blink { 0% { opacity:1; } 100% { opacity:0; } }
+  .grp { position:absolute; border:1px solid rgba(255,255,255,.14); border-radius:6px; transition:left .8s, top .8s, width .8s, height .8s; } .grp span { position:absolute; left:6px; top:1px; font-size:11px; color:var(--mist); white-space:nowrap; overflow:hidden; max-width:calc(100% - 10px); }
   #tm.stale { opacity:.45; }
   #wait { position:absolute; left:440px; top:392px; width:940px; height:372px; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--mist); font-size:15px; }
   #wait .sw { width:240px; height:1px; background:var(--line); margin:14px auto 0; position:relative; } #wait .sw i { position:absolute; top:-2px; left:0; width:5px; height:5px; border-radius:50%; background:var(--or); animation:sw2 1.6s linear infinite; } @keyframes sw2 { to { left:235px; } }
-  #leg { position:absolute; left:440px; top:782px; width:940px; font-size:11.5px; color:var(--mist); } #leg .gr { width:300px; height:8px; border-radius:2px; background:linear-gradient(90deg,#ff5c5c,#22262d 50%,#3ddc97); margin-bottom:6px; } #leg .lb { width:300px; display:flex; justify-content:space-between; } #leg .nt { position:absolute; right:0; top:0; color:var(--amb); font-size:12.5px; text-align:right; }
+  #leg { position:absolute; left:440px; top:782px; width:940px; font-size:11.5px; color:var(--mist); } #leg .gr { width:300px; height:8px; border-radius:2px; background:linear-gradient(90deg,#ff5c5c,#22262d 50%,#3ddc97); margin-bottom:6px; } #leg .lb { width:300px; display:flex; justify-content:space-between; } #leg .nt { position:absolute; right:0; top:0; width:600px; color:var(--amb); font-size:12px; text-align:right; }
   #tick { position:absolute; left:0; right:0; top:826px; text-align:center; font-size:17px; } #tick span { margin:0 22px; } #tick b { font-weight:600; } #tick .m { color:var(--mist); font-size:14px; } #tick .up { color:var(--grn); font-weight:600; } #tick .dn { color:var(--red); font-weight:600; }
   #svc { position:absolute; left:0; right:0; top:864px; text-align:center; font-size:12px; color:var(--mist); } #svc span { margin:0 12px; } #svc .led { margin-right:6px; }
   #foot { position:absolute; left:0; right:0; top:890px; text-align:center; color:var(--mist); font-size:13px; }
@@ -36,10 +37,10 @@
 </style></head>
 <body><div id="stage">
   <canvas id="logo"></canvas><div class="sweep"><i></i></div><div class="tag">Intelligence Engine OS</div>
-  <div class="t1">Market map</div><div class="t2" id="sub">Every tile is one coin. Size is its 24 h volume (compressed so small coins stay visible), colour is its 24 h price change.</div>
+  <div class="t1">Market map</div><div class="t2" id="sub">Reading Binance's market overview.</div>
   <div id="feed"><span class="led starting" id="fled"></span><span id="ftxt">Waiting for the market feed</span></div>
   <div id="left"></div><div id="tm"></div><div id="wait"><div>Waiting for the first market data<div class="sw"><i></i></div></div></div>
-  <div id="leg"><div class="gr"></div><div class="lb"><span>-20%</span><span>0</span><span>+20% and more</span></div><div class="nt">Thin line at the bottom of a tile: where the price sits in its 24 h range.<br>Colour is price direction. It shows where volume sits, not who bought.</div></div>
+  <div id="leg"><div class="gr"></div><div class="lb"><span id="lmin">-10%</span><span>0</span><span id="lmax">+10% and more</span></div><div class="nt" id="lnote"></div></div>
   <div id="tick"></div><div id="svc"></div><div id="foot">Real orders locked. 026 reads and reports. It never trades.</div>
 </div>
 <script>
@@ -56,38 +57,57 @@ const t0 = performance.now();
 (function frame(now) { const t = RM ? 99999 : now - t0; ctx.clearRect(0, 0, CW, CH);
   dots.forEach(p => { const a = Math.min(1, Math.max(0, (t - p.d) / 500)); if (a <= 0) return; const br = t > 2600 && !RM ? 0.9 + 0.1 * Math.sin(now / 800 + p.ph) : 1; ctx.globalAlpha = a * br; ctx.fillStyle = '#FF6A2B'; ctx.beginPath(); ctx.arc(p.x, p.y, 10.6 * (0.4 + 0.6 * a), 0, 7); ctx.fill(); });
   ctx.globalAlpha = 1; if (!RM) requestAnimationFrame(frame); })(t0);
-// ---- market map
+// ---- market map: tiles and sector boxes arrive already laid out (binance-map.js, tested); this page only draws them
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-const heat = g => { const t = clamp(Math.abs(g) / 20, 0, 1), m = mix([34, 38, 45], g >= 0 ? [61, 220, 151] : [255, 92, 92], 0.25 + 0.75 * t); return 'rgb(' + m.join(',') + ')'; };
-const f2 = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), B = v => '$' + (v / 1e9).toFixed(2) + 'B', M = v => '$' + (v / 1e6).toFixed(1) + 'M', sg = g => (g > 0 ? '+' : '') + g.toFixed(1) + '%';
-function squarify(items, x, y, w, h) { const out = []; let rest = items.slice(), rx = x, ry = y, rw = w, rh = h;
-  const worst = (r, s) => { const sm = r.reduce((a, b) => a + b.a, 0), mx = Math.max(...r.map(v => v.a)), mn = Math.min(...r.map(v => v.a)); return Math.max(s * s * mx / (sm * sm), sm * sm / (s * s * mn)); };
-  while (rest.length) { const s = Math.min(rw, rh); let row = [rest[0]], i = 1; while (i < rest.length && worst(row.concat(rest[i]), s) <= worst(row, s)) { row.push(rest[i]); i++; } const sm = row.reduce((a, b) => a + b.a, 0);
-    if (rw >= rh) { const cw = sm / rh; let cy = ry; row.forEach(r => { const ch = r.a / cw; out.push(Object.assign({}, r, { x: rx, y: cy, w: cw, h: ch })); cy += ch; }); rx += cw; rw -= cw; }
-    else { const hh = sm / rw; let cx = rx; row.forEach(r => { const cw2 = r.a / hh; out.push(Object.assign({}, r, { x: cx, y: ry, w: cw2, h: hh })); cx += cw2; }); ry += hh; rh -= hh; } rest = rest.slice(row.length); } return out; }
-const tiles = {}, prev = {}; let lastCoins = null;
-function render(coins, overview) {
-  const C = coins.filter(c => c && c.v > 0 && isFinite(c.g)); if (!C.length) return; lastCoins = C; $('sub').textContent = C.length < 20 ? 'Loading the rest of the top 50. A005 fetches the full list a few seconds after it starts.' : 'Every tile is one coin. Size is its 24 h volume (compressed so small coins stay visible), colour is its 24 h price change.';
-  $('wait').style.display = 'none'; const W = 940, H = 372, tot = C.reduce((s, c) => s + Math.sqrt(c.v), 0);
-  const items = C.slice().sort((a, b) => b.v - a.v).map(c => Object.assign({}, c, { a: Math.sqrt(c.v) / tot * W * H }));
+const heat = (g, scale) => { if (g == null) return 'rgb(48,52,60)'; const t = clamp(Math.abs(g) / scale, 0, 1), m = mix([34, 38, 45], g >= 0 ? [61, 220, 151] : [255, 92, 92], 0.25 + 0.75 * t); return 'rgb(' + m.join(',') + ')'; };
+const f2 = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), sg = g => g == null ? 'new' : (g > 0 ? '+' : '') + g.toFixed(1) + '%';
+const usd = v => v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >= 1e9 ? '$' + (v / 1e9).toFixed(v >= 1e11 ? 0 : 1) + 'B' : '$' + (v / 1e6).toFixed(0) + 'M';
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); // coin and tag names come from Binance: never as markup
+const tiles = {}, gboxes = {}, prev = {}; let shownMap = null;
+function drawGroups(groups) {
   const seen = new Set();
-  squarify(items, 0, 0, W, H).forEach(t => { seen.add(t.s); let el = tiles[t.s]; if (!el) { el = tiles[t.s] = document.createElement('div'); el.className = 'tile'; el.innerHTML = '<div class="sy"></div><div class="ch"></div><div class="vo"></div><div class="rg"><i></i></div><div class="dt"></div>'; $('tm').appendChild(el); }
-    const w = t.w - 3, h = t.h - 3, big = Math.min(w, h); Object.assign(el.style, { left: t.x + 1.5 + 'px', top: t.y + 1.5 + 'px', width: w + 'px', height: h + 'px', backgroundColor: heat(t.g) });
-    const sy = el.children[0], ch = el.children[1], vo = el.children[2], rg = el.children[3], dt = el.children[4]; const show = w > 46 && h > 30; sy.style.display = ch.style.display = show ? '' : 'none';
-    sy.textContent = t.s; ch.textContent = sg(t.g); sy.style.fontSize = (big > 140 ? 28 : big > 90 ? 20 : 14) + 'px'; ch.style.fontSize = (big > 140 ? 18 : big > 90 ? 14 : 11.5) + 'px'; ch.style.marginTop = (big > 140 ? 4 : 2) + 'px';
-    vo.style.display = big > 140 ? '' : 'none'; vo.textContent = M(t.v); rg.style.display = h > 44 && isFinite(t.hi) && t.hi > t.lo ? '' : 'none'; if (rg.style.display === '') rg.firstChild.style.left = clamp((t.p - t.lo) / (t.hi - t.lo), 0, 1) * 100 + '%';
+  groups.forEach(g => { if (!g.title) return; seen.add(g.name); let el = gboxes[g.name]; if (!el) { el = gboxes[g.name] = document.createElement('div'); el.className = 'grp'; el.innerHTML = '<span></span>'; $('tm').appendChild(el); }
+    Object.assign(el.style, { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px' }); el.firstChild.textContent = g.name; });
+  Object.keys(gboxes).forEach(k => { if (!seen.has(k)) { gboxes[k].remove(); delete gboxes[k]; } });
+}
+function drawTiles(map) {
+  const seen = new Set(), byCap = map.source === 'binance-overview';
+  map.tiles.forEach(t => { seen.add(t.s); let el = tiles[t.s]; if (!el) { el = tiles[t.s] = document.createElement('div'); el.className = 'tile'; el.innerHTML = '<div class="sy"></div><div class="ch"></div><div class="vo"></div><div class="rg"><i></i></div><div class="dt"></div>'; $('tm').appendChild(el); }
+    const w = Math.max(0, t.w - 2.4), h = Math.max(0, t.h - 2.4), big = Math.min(w, h);
+    Object.assign(el.style, { left: t.x + 1.2 + 'px', top: t.y + 1.2 + 'px', width: w + 'px', height: h + 'px', backgroundColor: heat(t.g, map.scale), padding: big < 40 ? '2px 4px' : '6px 8px' });
+    el.title = t.name + ' (' + t.s + ')  ' + sg(t.g);
+    const sy = el.children[0], ch = el.children[1], vo = el.children[2], rg = el.children[3], dt = el.children[4];
+    const full = w > 46 && h > 30, mini = !full && w > 26 && h > 15; sy.style.display = full || mini ? '' : 'none'; ch.style.display = full ? '' : 'none';
+    sy.textContent = t.s; ch.textContent = sg(t.g); sy.style.fontSize = (big > 140 ? 28 : big > 90 ? 20 : full ? 14 : 10) + 'px'; ch.style.fontSize = (big > 140 ? 18 : big > 90 ? 14 : 11.5) + 'px'; ch.style.marginTop = (big > 140 ? 4 : 2) + 'px';
+    vo.style.display = big > 110 ? '' : 'none'; vo.textContent = (byCap ? 'cap ' : 'vol ') + usd(byCap ? t.mc : t.v); rg.style.display = h > 44 && w > 46 && isFinite(t.hi) && t.hi > t.lo ? '' : 'none'; if (rg.style.display === '') rg.firstChild.style.left = clamp((t.p - t.lo) / (t.hi - t.lo), 0, 1) * 100 + '%';
     const pp = prev[t.s]; if (pp !== undefined && t.p !== pp) { el.classList.remove('up', 'dn'); void el.offsetWidth; el.classList.add(t.p > pp ? 'up' : 'dn'); } prev[t.s] = t.p; });
   Object.keys(tiles).forEach(k => { if (!seen.has(k)) { tiles[k].remove(); delete tiles[k]; } });
-  // left summary
-  const TOT = C.reduce((s, c) => s + c.v, 0), R = C.filter(c => c.g > 0), F = C.filter(c => c.g <= 0), rv = R.reduce((s, c) => s + c.v, 0), fv = TOT - rv;
-  const vw = C.reduce((s, c) => s + c.g * c.v, 0) / TOT, med = C.map(c => c.g).sort((a, b) => a - b)[Math.floor(C.length / 2)], top = C.slice().sort((a, b) => b.g - a.g)[0], bot = C.slice().sort((a, b) => a.g - b.g)[0];
-  const o = overview && overview.up_1m != null && overview.up_1m + overview.down_1m > 0 ? '<div>Last minute: <b class="g">' + overview.up_1m + ' up</b>, <b class="r">' + overview.down_1m + ' down</b></div>' : '';
-  $('left').innerHTML = '<div class="box"><div class="k">Binance top 50 by volume</div><div class="big">' + B(TOT) + '</div><div class="s">traded in 24 h, ' + C.length + ' coins with data</div></div>'
-    + '<div id="dir">By price direction<div class="bar"><i style="width:' + (rv / TOT * 100).toFixed(1) + '%"></i></div></div>'
-    + '<div class="two"><div><b class="g">Rising</b><small>' + R.length + ' coins</small><div class="n">' + B(rv) + '</div><small>' + (rv / TOT * 100).toFixed(0) + '% of volume</small></div><div style="text-align:right"><b class="r">Falling</b><small>' + F.length + ' coins</small><div class="n">' + B(fv) + '</div><small>' + (fv / TOT * 100).toFixed(0) + '% of volume</small></div></div>'
-    + '<div class="lines"><div>Volume-weighted change <b>' + sg(vw) + '</b></div><div>Median coin <b>' + sg(med) + '</b></div>' + o + '<div class="g">Biggest riser ' + top.s + ' ' + sg(top.g) + '</div><div class="r">Biggest faller ' + bot.s + ' ' + sg(bot.g) + '</div></div>';
+}
+function drawSide(map, overview) {
+  const S = map.stats, byCap = map.source === 'binance-overview', unit = byCap ? 'market cap' : 'volume', tot = byCap ? S.mc : S.volume, up = byCap ? S.rising.mc : S.rising.volume, down = byCap ? S.falling.mc : S.falling.volume;
+  const pct = v => tot > 0 ? (v / tot * 100).toFixed(0) + '% of ' + unit : '';
+  const o = !byCap && overview && overview.up_1m != null && overview.up_1m + overview.down_1m > 0 ? '<div>Last minute: <b class="g">' + overview.up_1m + ' up</b>, <b class="r">' + overview.down_1m + ' down</b></div>' : '';
+  const sector = (x, cls, word) => x ? '<div class="' + cls + '">' + word + ' sector ' + esc(x.name) + ' ' + sg(x.change) + '</div>' : '';
+  $('left').innerHTML = '<div class="box"><div class="k">' + (byCap ? 'Top ' + S.count + ' coins by market cap' : 'Binance top 50 by volume') + '</div><div class="big">' + usd(tot) + '</div><div class="s">' + (byCap ? usd(S.volume) + ' traded in 24 h' : 'traded in 24 h, ' + S.count + ' coins with data') + '</div></div>'
+    + '<div id="dir">By price direction<div class="bar"><i style="width:' + (tot > 0 ? (up / tot * 100).toFixed(1) : 0) + '%"></i></div></div>'
+    + '<div class="two"><div><b class="g">Rising</b><small>' + S.rising.count + ' coins</small><div class="n">' + usd(up) + '</div><small>' + pct(up) + '</small></div><div style="text-align:right"><b class="r">Falling</b><small>' + S.falling.count + ' coins</small><div class="n">' + usd(down) + '</div><small>' + pct(down) + '</small></div></div>'
+    + '<div class="lines"><div>' + (byCap ? 'Cap' : 'Volume') + '-weighted change <b>' + sg(S.weightedChange) + '</b></div><div>Median coin <b>' + sg(S.median) + '</b></div>' + o + (byCap ? sector(S.bestSector, 'g', 'Best') + sector(S.worstSector, 'r', 'Weakest') : '')
+    + (S.top ? '<div class="g">Biggest riser ' + esc(S.top.s) + ' ' + sg(S.top.g) + '</div><div class="r">Biggest faller ' + esc(S.bottom.s) + ' ' + sg(S.bottom.g) + '</div>' : '') + '</div>';
+}
+function drawText(map) {
+  const age = Math.max(0, Math.round((Date.now() - map.fetchedAt) / 1000)), ago = age < 90 ? age + ' s ago' : age < 5400 ? Math.round(age / 60) + ' min ago' : (age / 3600).toFixed(1) + ' h ago';
+  const byCap = map.source === 'binance-overview';
+  $('sub').textContent = map.title + (byCap ? '. Binance, read ' + ago + (map.state === 'cached' ? ' (saved copy)' : map.state === 'stale' ? ' (Binance not answering)' : '') : '. Binance\'s market overview is not reachable right now.') + (map.note ? ' ' + map.note : '');
+  $('sub').style.color = byCap && map.state === 'fresh' ? '' : 'var(--amb)';
+  $('lmin').textContent = '-' + map.scale + '%'; $('lmax').textContent = '+' + map.scale + '% and more';
+  $('lnote').innerHTML = byCap ? 'Size: Binance market cap (square-rooted). Colour: 24 h change. Line: price in its 24 h range.<br>Sectors are Binance\'s tags. Stablecoins, stock tokens, gold and wrapped coins are left out.'
+    : 'Size: 24 h volume (square-rooted). Colour: 24 h change. Line: price in its 24 h range.<br>It shows where volume sits, not who bought.';
+}
+function render(map, overview) {
+  if (!map.tiles.length) return; shownMap = map; $('wait').style.display = 'none';
+  drawGroups(map.groups); drawTiles(map); drawSide(map, overview); drawText(map);
   // bottom ticker: BTC and ETH from the same data
-  const q = s => C.find(c => c.s === s), tk = (s) => { const c = q(s); return c ? '<span><b>' + s + '/USDT</b>  ' + f2(c.p) + '  <span class="' + (c.g >= 0 ? 'up' : 'dn') + '">' + (c.g >= 0 ? '+' : '') + c.g.toFixed(2) + '%</span></span>' : ''; };
+  const q = s => map.tiles.find(c => c.s === s), tk = (s) => { const c = q(s); return c ? '<span><b>' + s + '/USDT</b>  ' + f2(c.p) + '  <span class="' + (c.g >= 0 ? 'up' : 'dn') + '">' + (c.g == null ? '' : (c.g >= 0 ? '+' : '') + c.g.toFixed(2) + '%') + '</span></span>' : ''; };
   $('tick').dataset.html = tk('BTC') + tk('ETH'); paintTick();
 }
 let feedAge = null; function paintTick() { const h = $('tick').dataset.html || ''; const fresh = feedAge != null && feedAge < 30000; $('tick').innerHTML = h + (feedAge != null ? '<span class="m" style="' + (fresh ? '' : 'color:var(--amb)') + '">' + (fresh ? 'feed ' + (feedAge / 1000).toFixed(1) + ' s' : 'feed is ' + (feedAge > 3600e3 ? (feedAge / 86400e3).toFixed(1) + ' d' : Math.round(feedAge / 1000) + ' s') + ' old') + '</span>' : ''); }
@@ -97,7 +117,7 @@ window.boot = { update(o) {
   if (o.services) { Object.assign(sstate, o.services); paintSvc(); }
   if (o.feed) { feedAge = o.feed.ageMs; const fresh = feedAge != null && feedAge < 30000; $('fled').className = 'led ' + (fresh ? 'online' : 'restarting'); 
     $('ftxt').textContent = o.feed.err ? 'Market feed unreadable: ' + o.feed.err : fresh ? 'Binance feed live, ' + (feedAge / 1000).toFixed(1) + ' s old' : 'Feed stopped ' + (feedAge > 3600e3 ? (feedAge / 86400e3).toFixed(1) + ' days' : Math.round(feedAge / 1000) + ' s') + ' ago, showing the last snapshot'; $('ftxt').style.color = fresh ? '' : 'var(--amb)'; paintTick(); }
-  if (o.coins && o.coins.length) render(o.coins, o.overview); $('tm').classList.toggle('stale', feedAge != null && feedAge >= 30000 && Object.keys(tiles).length > 0); return 'ok'; } };
+  if (o.map) render(o.map, o.overview); $('tm').classList.toggle('stale', !!shownMap && (shownMap.source === 'a005' ? feedAge != null && feedAge >= 30000 : shownMap.state === 'stale')); return 'ok'; } };
 addEventListener('message', e => { if (e.data && e.data.boot) window.boot.update(e.data.boot); });
 addEventListener('error', e => console.error('boot.html error: ' + e.message));
 </script></body></html>

@@ -5,7 +5,8 @@ Windows app for the operator: five screens (Home, Market, Events, Journal, Agent
 | Path | Role |
 |---|---|
 | `desktop/main.js` | Electron shell: starts T01, A005, A013 and the supervisor, shows `boot.html`, then `app/index.html`. Close = hide to tray. |
-| `desktop/boot.html` | Start screen: logo, live market map from A005, service LEDs. |
+| `desktop/boot.html` | Start screen: logo, market map (from `binance-map.js`), service LEDs. It only draws; the layout arrives ready. |
+| `desktop/binance-map.js` | The boot map's data: Binance's own product lists, market cap, sectors, treemap layout, saved copy, A005 fallback. |
 | `desktop/preload.js` | The only bridge to the page: `window.api.get(name)` and `window.api.prefs`. |
 | `desktop/ipc.js` | Main-process side: reads `data/market/live.json` (`feed`), runs Python snapshots with a cache, stores prefs. |
 | `desktop/snapshot/` | `python -m snapshot <name>` prints one JSON object. Today: `agents`. Never counts rows or scans big tables (slow disk). |
@@ -51,4 +52,11 @@ The three collectors the Home screen was waiting for exist now. Each writes one 
 - **Stablecoin supply**: A003, `python -m agents.A003_DeFi_Flow_Intelligence.cli supply`, DeFiLlama stablecoins (D003), supervisor lane `flow` every 60 min. USD-pegged only; the 24 h change counts only assets that have both numbers.
 - **Home screen**: window chips 1h / 4h / 24h / 7d and the switch Pressure | Whales | Both persist (`home.window`, `home.kind`). Headline strip, the flowchart (top 200 -> bought / sold -> three tiers, SVG, dots move only on measured lines), the top-20 ladder with a dot per coin for the top traders' lean, top 3 buying and selling with sparkline, pressure bar and the amber top-trader bar. Whales-only hides the Binance flow and says why. Pure maths in `lib/home.js` (`flowView`, 8 tests).
 - **Known gaps**: the ladder and tiers use 24 h numbers only for the pressure bar (per-window buy share exists only in the totals); 195 of 198 coins are under $100M of 24 h volume so almost every coin is marked thin (the footnote says so, the mark is kept for the top 20 only); the top-trader aggregate is a plain mean of 20 coins; the supervisor has to be restarted once to pick up the new lane (the app restarts it).
+
+## Boot market map (2026-12-22)
+The operator asked for Binance's own heatmap data instead of A005's top 50, without the three limits of the first map (50 coins, size by volume, no sectors).
+- **Source:** the two public lists Binance's Markets page is built on, `bapi/asset/v2/friendly/asset-service/product/get-product-static` (circulating supply, Binance's tags; re-read every 6 h) and `get-product-dynamic` (open, high, low, last, 24 h quote volume; at most every 30 s, only while the boot page shows). No key, no login. **They are website endpoints, not Binance's documented API:** they can change without notice, and Binance's `robots.txt` asks crawlers to stay out of `/bapi/` (this is a personal app making a few requests, not a crawler, but it is the operator's call). Set `BOOT_MAP=a005` in the environment to turn this source off.
+- **Map:** the top 100 USDT coins by market cap (supply x price), square-rooted so small coins stay visible, grouped by sector. A coin with several tags sits under the first of Meme, AI, Gaming, NFT, RWA, Fan tokens, Storage, DeFi, Payments, Infrastructure, Layer 1 and 2; a sector with fewer than 3 coins joins "Other". Left out: stablecoins and fiat, tokenized stocks (`bStocks`), gold tokens, wrapped coins. Colour is the 24 h change on a +/-10% scale (+/-20% for the fallback).
+- **If Binance does not answer:** the last saved map (`data/app/binance-map/`, labelled with its age in amber) shows at once; after an hour, a live A005 list replaces it (top 50 by volume, labelled). A failed read waits 10 s before the next try.
+- **Test hook:** `BOOT_SHOT=<png> NO_SERVICES=1 USER_DATA_DIR=<scratch> electron .` photographs the real boot window without starting anything.
 
