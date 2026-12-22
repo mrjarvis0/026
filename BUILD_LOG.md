@@ -5284,3 +5284,29 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 
 ## 2026-12-22 (night, 3) - the strategy is called FVG (MINOR-FIX)
 - Operator named it FVG: the Market screen switch reads "FVG". Nothing else changes; the test result stands (no edge, loses after fees).
+
+## 2026-12-22 (night, 4) - pullback to the counter candles ("order block") tested (BUILD-NEW)
+- Operator: 1-2 opposite candles inside a run, price peaks, returns to them and goes on; test on HOME (21 Dec example) and other coins, both directions.
+- BUILD-NEW `research/pullback/{PREREGISTRATION.md,pullback.py,test_pullback.py,REPORT.md,results.json,results.md}`. No app, agent or order code touched. Not committed.
+- Rules fixed before the run; version B (no swing trend, waits 200) added after looking at the example day, before any result.
+- Result: no timeframe makes money after cost on 14 coins or HOME + 龙虾 (interval never above 0); price returns as often as to a fake zone; after returning, the old peak comes before the stop about 1 in 4. Random-price check of this control: real minus fake about 0.
+- The example: under B the trade is taken 22 Dec 08:00 IST and stopped at 18:15 before price rose.
+- Verified: research/pullback + research/fvg tests pass (offline); example checked on live spot candles.
+- Self-critique. FRAGILE: results depend on the data folders, git-ignored. ASSUMED: India time for the operator's window; 0.10 % cost. UNTESTED: other stop widths (deliberately not tried).
+- Next session: only a new idea with its own pre-registration.
+
+## 2026-12-22 (night, 5) - count of pullback patterns and returns (BUILD-NEW)
+- Operator: how many such trends in all the data, and in how many did the market come back to the candle.
+- BUILD-NEW `research/pullback/count.py`, `counts.md`; REFACTOR `pullback.py` (`zones()` shared by trade and count, rows unchanged on a before/after check). 19 tests pass.
+- 52,869 patterns; 23,572 got 2 ATR away first; 22,985 of those came back ever (98 %), 65 % within 50 candles; fake zones 97 %. Not committed.
+
+## 2026-12-22 (night, 6) - two red candles in one trend: return to each (BUILD-NEW)
+- Operator: how often price comes back to the second red candle too, up and down, all data.
+- BUILD-NEW `research/pullback/stairs.py`, `stairs.md`; addendum 2 in the pre-registration before the run; 22 tests pass.
+- Within 200 candles: red 1 81 % (fake 82), red 2 63 % (65), 78 % of red-1 touches go on to red 2. No difference from fake; up and down alike. Count only. Not committed.
+
+## 2026-12-22 (night, 7) - the pullback study is named CCZ (REFACTOR)
+- Operator chose the name CCZ (Counter Candle Zone). `research/pullback/` moved to `research/ccz/` (untracked, so a plain move); report and table titles updated. The three entries above name the old folder.
+- Kept apart from the "order block" of the A009 board design (2026-12-19), which has a different rule.
+- No app switch: CCZ is a study only.
+Committed on feat/app-v1 with the entries of nights 4 to 7.
