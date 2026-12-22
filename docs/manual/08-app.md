@@ -9,7 +9,7 @@ Windows app for the operator: five screens (Home, Market, Events, Journal, Agent
 | `desktop/binance-map.js` | The boot map's data: Binance's own product lists, market cap, sectors, treemap layout, saved copy, A005 fallback. |
 | `desktop/preload.js` | The only bridge to the page: `window.api.get(name)` and `window.api.prefs`. |
 | `desktop/ipc.js` | Main-process side: reads `data/market/live.json` (`feed`), runs Python snapshots with a cache, stores prefs. |
-| `desktop/snapshot/` | `python -m snapshot <name>` prints one JSON object. Today: `agents`. Never counts rows or scans big tables (slow disk). |
+| `desktop/snapshot/` | `python -m snapshot <name>` prints one JSON object. Including `agents` and `marks`. Never counts rows or scans big tables (slow disk). |
 | `desktop/app/` | The page: Preact + htm (vendored in `vendor/`, no build step), `lib/` helpers, `screens/`, `tests/`. |
 
 Run: shortcut `026` (made by `desktop/install-shortcut.ps1`) or `npm start` in `desktop/`.
@@ -24,10 +24,11 @@ Checks: `SMOKE=1 SMOKE_SELECTOR=".apanel" APP_ROUTE=agents electron .` (exit 0 =
 - Known gaps: macro slot text ("A006 is a folder with a README only") is fixed text, not read from the registry; A002 verdict is the latest impact event for the claim, "not assessed" when none; A001 values assume 18-decimal native units (Ethereum only); the 30 d window reads about 30 days of A015 event files (slow on this laptop, about 20-30 s).
 
 ## Market screen (chunk 4, 2026-12-21)
-- Data: `data/market/live.json` (A005) read by the main process every 2 s; `desktop/app/lib/market.js` turns it into one coin's view (price, 24 h change from `light`, book, flow, turbulence, resting orders and futures rows from the full tier). Candles: `desktop/market-data.js` fetches Binance public klines (`data-api.binance.vision`, then `api.binance.com`), keeps a copy in `data/app/klines/<PAIR>-<tf>.json` (git-ignored) and labels it stale with the reason when the network fails. Timeframes 15 m / 1 h / 4 h / 1 d (96/96/90/90 candles).
+- Data: `data/market/live.json` (A005) read by the main process every 2 s; `desktop/app/lib/market.js` turns it into one coin's view (price, 24 h change from `light`, book, flow, turbulence, resting orders and futures rows from the full tier). Candles: `desktop/market-data.js` fetches Binance public klines (`data-api.binance.vision`, then `api.binance.com`), keeps a copy in `data/app/klines/<PAIR>-<tf>.json` (git-ignored) and labels it stale with the reason when the network fails. Timeframes 15 m / 1 h / 4 h / 1 d (300 candles each).
 - Chart: pure maths in `desktop/app/lib/candles.js` (`layout`, `niceTicks`), drawn as SVG in `screens/market.js` (deviation from the plan's canvas: testable without a window, no pixel-ratio handling). Dashed lines = biggest resting orders from `depth_profile`, always captioned "not support or resistance".
 - Coin switch: the first 14 coins of `futures.symbols` as chips, the rest in a "More coins" list. Picking a coin without full data calls `window.api.selectCoin`, which writes `data/market/selected.json` (`{"symbols":["SOL/USDT"]}`, atomic) - the app's only write besides prefs, not an order - and shows "full data starts in about a minute". Light-data coins keep price, change, volume and the futures basics; book, flow and turbulence show dashed slots.
 - Agents' findings about the coin: the Events snapshot (7 d, same cache) filtered by ticker or common name (`NAMES` in `market.js`). A009 order blocks: dashed "not built" slot.
+- Structure marks (switch "Gaps, trend, breakouts", on by default, saved as `market.marks`): `python -m snapshot marks {"symbol","tf"}` (`desktop/snapshot/marks.py`) runs A009's `cli.latest` on the last 300 finished spot candles and adds what `research/fvg/results*.json` measured for that timeframe. `desktop/app/lib/marks.js` places them on the chart by candle time (marks of another coin or timeframe are never drawn) and keeps the right-hand labels apart. Filled gaps are hidden and counted. The amber line under the chart says the gaps measured no different from fake zones and lose after fees. Futures-only coins (龙虾) are not in the app: its candles are spot.
 - Not yet: T01's active symbol line from the mockup is not shown (no reader for it), and only a few coin names are mapped for the text match.
 
 ## Journal screen (chunk 5, 2026-12-21)

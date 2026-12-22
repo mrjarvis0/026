@@ -95,6 +95,9 @@ test("the page cannot smuggle arguments: only 24/168/720 hours and a true/false 
   assert.deepEqual(ipc.cleanArgs("events", { windowH: 99999, includeUs: "yes", rm: "-rf" }), { windowH: 24, includeUs: false });
   assert.deepEqual(ipc.cleanArgs("events", { windowH: 168, includeUs: true }), { windowH: 168, includeUs: true });
   assert.equal(ipc.cleanArgs("agents", { windowH: 168 }), undefined);
+  assert.deepEqual(ipc.cleanArgs("marks", { symbol: "ETH/USDT", tf: "1h", x: 1 }), { symbol: "ETH/USDT", tf: "1h" });
+  assert.equal(ipc.cleanArgs("marks", { symbol: "ETH/USDT; rm", tf: "1h" }), undefined);
+  assert.equal(ipc.cleanArgs("marks", { symbol: "ETH/USDT", tf: "7y" }), undefined);
 });
 
 test("reveal: only paths inside the repository are allowed (no .., no absolute paths, no sibling-prefix trick)", () => {

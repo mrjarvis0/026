@@ -4,11 +4,12 @@
 id: A009
 name: "Technical Pattern Intelligence"
 version: 0.1.0
-status: partial              # only the flow view is built (2026-12-22); chart patterns, order-block zones and the board are specified, not built
+status: partial              # flow view and structure marks built (2026-12-22); order-block zones and the board are specified, not built
 
 role: >
   Fleet-wide, read-only market-structure service. Built so far: the flow view — where Binance's taker money moved across
   the top 200 coins (1 h to 7 d, finished hourly candles only) and what Binance's top traders hold on the perpetuals (a proxy).
+  Structure marks on any coin and timeframe: fair value gaps, swing trend, breakouts, Fibonacci of the last leg.
   Reports measured dollars and shares with their basis, never advice, never a trade.
 
 model:
@@ -36,6 +37,7 @@ evidence:
 produces: []                 # bus event types only; its two files (data/home/flow.json, toptraders.json) are read by the app directly
 
 charter: |
+  - A gap or breakout mark is a map, not a signal: the 2026-12-22 study (research/fvg/) found price returns to a gap no more often than to a fake zone.
   - Measurements, not advice. Net taker dollars are what takers bought minus sold; they do not say who they were.
   - Taker flow is partly caused by the price move itself (the 2026-12-02 whale study found no predictive value): context for a human, never a signal.
   - Top-trader long share is a proxy for "smart money": Binance picks the accounts, nobody can check it, it has no measured error rate. Always labelled proxy, never validated.

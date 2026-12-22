@@ -90,9 +90,13 @@ function makePrefs(file) {
   };
 }
 
-const SNAPSHOTS = ["agents", "events", "journal", "home"]; // grows with each screen
+const SNAPSHOTS = ["agents", "events", "journal", "home", "marks"]; // grows with each screen
 // The page may only ask for these arguments; anything else is dropped before it reaches Python.
-const cleanArgs = (name, a) => (name === "events" && a ? { windowH: [24, 168, 720].includes(a.windowH) ? a.windowH : 24, includeUs: a.includeUs === true } : undefined);
+const cleanArgs = (name, a) => {
+  if (name === "events" && a) return { windowH: [24, 168, 720].includes(a.windowH) ? a.windowH : 24, includeUs: a.includeUs === true };
+  if (name === "marks" && a && marketData.SYMBOL_RE.test(a.symbol) && marketData.LIMITS[a.tf]) return { symbol: a.symbol, tf: a.tf };
+  return undefined;
+};
 
 function register(ipcMain, { ROOT, prefsFile, shell, feedReader = makeFeedReader(path.join(ROOT, "data", "market", "live.json")), snapshots = makeSnapshotRunner({ cwd: __dirname }), journalWriter = makeJournalWriter({ cwd: __dirname }) }) {
   const prefs = makePrefs(prefsFile);

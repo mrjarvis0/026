@@ -4,7 +4,8 @@
 > This file describes what *is* â€” not what is planned. Planned work lives in the
 > roadmaps in `README.md`, `ROADMAP.md`, and `AGENTS.md`.
 
-- **Last updated:** 2026-12-21
+- **A009 structure marks + FVG study (2026-12-22)** - the Market screen draws fair value gaps, trend, breakouts and Fibonacci on 300 candles (switch "Gaps, trend, breakouts"); `cli structure <COIN> <tf>` prints the same. Backtests (`research/fvg/REPORT.md`): price returns to a gap no more often than to a fake zone; trading every gap loses after fees on every timeframe (14 coins -0.06 to -0.44 R a trade, about zero before fees); HOMEUSDT and 龙虾USDT agree except 42 daily trades, too few; no filter rescues it. The pre-registered "beats a fake zone" rule was found tilted (it passes on random prices). FRAGILE: one fixed definition set; study data is git-ignored (`data/research/fvg_new`, `data/old-worktree-data/`). UNTESTED: a real Electron window with the marks (checked in headless Edge and through the Python bridge). Next: nothing to trade here; a different idea needs a new pre-registration.
+- **Last updated:** 2026-12-22
 - **Repo root:** `F:\026`
 - **Boot screen stays until Skip (2026-12-22)** - no automatic switch to the app; Skip works after 5 s (Escape too); T01, A005, A013 and the supervisor start one at a time behind the map (`desktop/start-order.js`). Takes effect when the running app is restarted.
 - **Boot map now reads Binance's own market lists (2026-12-22, `desktop/binance-map.js`)** - top 100 coins by market cap, grouped by Binance's sector tags, saved copy and A005 fallback; uses Binance website endpoints (`bapi/.../get-product-static|dynamic`), not the documented API (robots.txt asks crawlers to skip `/bapi/`; the operator has been told). On the same day 026 was off from 09:06 IST (the laptop was shut down; the app is not in Windows startup) until restarted.

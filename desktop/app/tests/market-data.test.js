@@ -26,7 +26,7 @@ test("klines: first host down, second answers", async () => {
   const r = await md.getKlines(tmp(), "ETH/USDT", "1h", f);
   assert.equal(r.stale, false);
   assert.equal(urls.length, 2);
-  assert.match(urls[0], /symbol=ETHUSDT&interval=1h&limit=96/);
+  assert.match(urls[0], /symbol=ETHUSDT&interval=1h&limit=300/);
 });
 
 test("klines: network fails, saved copy is returned and labelled stale with the reason", async () => {

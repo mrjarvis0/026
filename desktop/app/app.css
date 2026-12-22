@@ -111,6 +111,9 @@ h2 { font-size: 16px; font-weight: 600; margin: 22px 0 10px; } h2 .mist, h2 .amb
 .axis { fill: var(--mist); font-size: 12px; } .grid { stroke: rgba(255,255,255,.07); }
 .cu, .cd { stroke-width: 1; } .cu { stroke: var(--buy); } .cd { stroke: var(--sell); } .fu { fill: var(--buy); } .fd { fill: var(--sell); } .vu { fill: rgba(61,220,151,.38); } .vd { fill: rgba(255,92,92,.38); }
 .rest { stroke-width: 1; stroke-dasharray: 3 3; opacity: .75; } .rest.ask { stroke: var(--sell); } .rest.bid { stroke: var(--buy); }
+.gap { fill-opacity: .18; stroke-opacity: .65; } .gap.up { fill: var(--buy); stroke: var(--buy); } .gap.down { fill: var(--sell); stroke: var(--sell); }
+.bo { stroke: var(--ink); stroke-width: 1; } .fibline { stroke: var(--amb); stroke-dasharray: 4 4; } .sw { font-size: 10px; fill: var(--ink); opacity: .75; } .sw.bold { font-weight: 700; opacity: 1; }
+.mk { font-size: 11px; fill: var(--mist); } .mk.buy { fill: var(--buy); } .mk.sell { fill: var(--sell); } .mk.amb { fill: var(--amb); }
 .now { stroke: var(--ink); stroke-width: 1; } .nowbox { fill: var(--ink); } .nowtxt { fill: #000; font-size: 12px; font-weight: 600; }
 .erow.m { grid-template-columns: 58px minmax(0, 1fr) auto; }
 .rhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; } .rhead .sech { margin-bottom: 6px; }

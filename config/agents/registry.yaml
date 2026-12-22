@@ -132,7 +132,7 @@ agents:
     dir: agents/A009_Technical_Pattern_Intelligence
     manifest: agents/A009_Technical_Pattern_Intelligence/agent.yaml
     name: "Technical Pattern Intelligence"
-    domain: "Flow view (built): top-200 Binance taker flow and top-trader long share for the app's Home; chart patterns and order-block zones specified, not built; read-only"
+    domain: "Flow view (built): top-200 Binance taker flow and top-trader long share for the app's Home; fair value gaps, trend and breakout marks (CLI and the app's Market chart; measured, no profit); order-block zones specified, not built; read-only"
     status: partial
     trust: 1
     enabled: true

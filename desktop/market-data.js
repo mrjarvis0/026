@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 const SYMBOL_RE = /^[A-Z0-9]{2,15}\/[A-Z0-9]{2,10}$/; // same shape A005 accepts (core/symbols.py)
-const LIMITS = { "15m": 96, "1h": 96, "4h": 90, "1d": 90 }; // candles per timeframe
+const LIMITS = { "15m": 300, "1h": 300, "4h": 300, "1d": 300 }; // candles per timeframe; A009 marks the same 300
 const HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
 
 function writeAtomic(file, text) {

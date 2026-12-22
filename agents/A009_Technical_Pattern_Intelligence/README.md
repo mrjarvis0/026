@@ -1,4 +1,4 @@
-# A009 — Technical Pattern Intelligence (flow view built, rest specified)
+# A009 — Technical Pattern Intelligence (flow view and structure marks built, rest specified)
 
 > **Status: partial.** Only the **flow view** exists (2026-12-22). Chart patterns, order-block zones and the board are
 > in the design (`docs/superpowers/specs/2026-12-19-a009-crypto-order-block-board-design.md`) but not built.
@@ -14,6 +14,20 @@
 
 Sources: Binance public REST (`data-api.binance.vision`, fallback `api.binance.com`; `fapi.binance.com` for the perpetuals), CoinGecko's keyless markets list for the market-cap rank. If CoinGecko does not answer, tiers fall back to 24 h volume and the file says so.
 
+## Structure marks (2026-12-22)
+`python -m agents.A009_Technical_Pattern_Intelligence.cli structure BTCUSDT 1h` (15m, 1h, 4h, 1d) prints JSON for the
+last 300 finished candles: fair value gaps with their state (open, touched, half, filled), swings (HH LH HL LL), trend,
+breakouts (a close, not a wick) and the 50 / 61.8 % lines of the last leg. Code: `structure.py`, shared with the backtest.
+
+**Measured (`research/fvg/REPORT.md`):** price returns to a gap as often as to a fake zone with no gap (1h: 75 % in 10
+candles, 88 % in 50). Fibonacci adds nothing. A broken level holds a retest about 30 % of the time (15m: 3 points above
+a fake level). Shown on the app's Market screen (switch "Gaps, trend, breakouts").
+
+**Traded (part 2 of the report):** entry at the gap, stop beyond it, target 2R, loses after fees on every timeframe on
+14 coins (-0.06 to -0.44 R a trade; about zero before fees). Two coins never seen (HOMEUSDT, 龙虾USDT) say the same
+except 42 daily trades, too few to count. The "beats a fake zone" rule also passes on random prices
+(`check_random.py`), so it is not evidence.
+
 ## Rules it keeps
 - Measurements, not advice. Taker flow is partly caused by the price move, and the 2026-12-02 whale study found no predictive value: it is context for a human, never a signal.
 - Only finished candles count (the forming hour would understate the last hour). A coin with a shorter history than a window has no number for that window.
@@ -21,4 +35,4 @@ Sources: Binance public REST (`data-api.binance.vision`, fallback `api.binance.c
 - Tests: `python -m pytest agents/A009_Technical_Pattern_Intelligence/tests -q` (offline, recorded responses in `tests/fixtures/`).
 
 ## Not built
-Pattern detectors, zones, the UP/DOWN board, OI change next to price, the Coinbase premium, the placebo study. Each needs the operator's answers listed in the design.
+Alerting detectors, order-block zones, the UP/DOWN board, OI change next to price, the Coinbase premium, the placebo study. Each needs the operator's answers listed in the design.

@@ -5,6 +5,7 @@ import { Loading, ErrorBox, view } from "../lib/states.js";
 import { useSnapshot, useLive, useWidth } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
 import { layout } from "../lib/candles.js";
+import { placeMarks, spread } from "../lib/marks.js";
 import { coinList, coinView, fmtPrice, fmtUsd, fmtPct, TURB_LEVELS } from "../lib/market.js";
 
 const TFS = [["15m", "15 m", "15 minute", 96, 0.25], ["1h", "1 h", "1 hour", 96, 1], ["4h", "4 h", "4 hour", 90, 4], ["1d", "1 d", "1 day", 90, 24]];
@@ -36,23 +37,59 @@ function useKlines(sym, tf) {
   return s;
 }
 
-function Chart({ k, v, tf }) {
+const TREND = { up: ["UP", "higher highs and higher lows", "buy"], down: ["DOWN", "lower highs and lower lows", "sell"], sideways: ["SIDEWAYS", "highs and lows disagree", "mist"] };
+
+// A009's gaps, swings, breakouts and fib lines, drawn behind (zones) and over (lines, letters) the candles.
+function zonesOf(m, L, right) {
+  return m.zones.map((z) => html`<rect x=${L.bars[z.at].x} y=${L.y(z.top)} width=${Math.max(0, right - L.bars[z.at].x)} height=${Math.max(2, L.y(z.bottom) - L.y(z.top))} class=${"gap " + (z.dir > 0 ? "up" : "down")}>
+    <title>${z.dir > 0 ? "Gap left by a move up" : "Gap left by a move down"}: ${fmtPrice(z.bottom)} to ${fmtPrice(z.top)}, ${z.state}</title></rect>`);
+}
+function linesOf(m, L, right) {
+  return html`${m.breakouts.map((b) => html`<g><line x1=${L.bars[b.from].x} x2=${L.bars[b.to].x} y1=${L.y(b.level)} y2=${L.y(b.level)} class="bo" /><text x=${L.bars[b.to].x + 2} y=${L.y(b.level) + (b.dir > 0 ? -3 : 11)} class="sw bold">BO</text></g>`)}
+    ${m.swings.map((s) => html`<text x=${L.bars[s.at].x} y=${L.y(s.price) + (s.kind === "H" ? -5 : 13)} text-anchor="middle" class="sw">${s.label}</text>`)}
+    ${m.fib ? [m.fib.r50, m.fib.r618].map((p) => html`<line x1=${L.bars[m.fib.at].x} x2=${right} y1=${L.y(p)} y2=${L.y(p)} class="fibline" />`) : ""}`;
+}
+function labelsOf(m, L, live) {
+  const out = [];
+  if (m) {
+    for (const z of m.zones) out.push({ y: (L.y(z.top) + L.y(z.bottom)) / 2, cls: z.dir > 0 ? "buy" : "sell", text: `${z.dir > 0 ? "▲" : "▼"} ${fmtPrice(z.bottom)}-${fmtPrice(z.top)} ${z.state}` });
+    if (m.fib) for (const [p, name] of [[m.fib.r50, "fib 50"], [m.fib.r618, "fib 61.8"]]) out.push({ y: L.y(p), cls: "amb", text: `${name} ${fmtPrice(p)}` });
+  }
+  if (live != null && L.inRange(live)) out.push({ y: L.y(live), live: true, text: fmtPrice(live) });
+  return spread(out, 14);
+}
+
+function Chart({ k, v, tf, m }) {
   const [ref, w] = useWidth();
-  const H = 340, VOL = 64, AX = 18, L = layout(k.candles, { w, h: H, volH: VOL, padL: 64, padR: 78, padT: 10 });
+  const H = m ? 420 : 340, VOL = 64, AX = 18, PADR = m ? 160 : 78, L = layout(k.candles, { w, h: H, volH: VOL, padL: 64, padR: PADR, padT: 10 }), right = w - PADR;
   const labelEvery = Math.max(1, Math.round(k.candles.length / 5));
   const live = v.price;
   return html`<div ref=${ref} class="chartwrap"><svg width=${w} height=${H + AX} role="img" aria-label=${v.sym + " candles"}>
-    ${L.ticks.map((t) => html`<g><line x1="64" x2=${w - 78} y1=${t.y} y2=${t.y} class="grid" /><text x="58" y=${t.y + 4} text-anchor="end" class="axis">${fmtPrice(t.price)}</text></g>`)}
+    ${L.ticks.map((t) => html`<g><line x1="64" x2=${right} y1=${t.y} y2=${t.y} class="grid" /><text x="58" y=${t.y + 4} text-anchor="end" class="axis">${fmtPrice(t.price)}</text></g>`)}
+    ${m ? zonesOf(m, L, right) : ""}
     ${L.bars.map((b) => html`<g><line x1=${b.x} x2=${b.x} y1=${b.wickTop} y2=${b.wickBot} class=${b.up ? "cu" : "cd"} /><rect x=${b.x - b.w / 2} y=${b.bodyTop} width=${b.w} height=${b.bodyH} class=${b.up ? "fu" : "fd"} />
       <rect x=${b.x - b.w / 2} y=${b.volTop} width=${b.w} height=${b.volH} class=${b.up ? "vu" : "vd"} /></g>`)}
-    ${v.depth.filter((d) => L.inRange(d.price)).map((d) => html`<line x1="64" x2=${w - 78} y1=${L.y(d.price)} y2=${L.y(d.price)} class=${"rest " + d.side}><title>${d.side === "ask" ? "Resting sell orders" : "Resting buy orders"} ${fmtUsd(d.usd)} at ${fmtPrice(d.price)}</title></line>`)}
-    ${live != null && L.inRange(live) ? html`<g><line x1="64" x2=${w - 78} y1=${L.y(live)} y2=${L.y(live)} class="now" /><rect x=${w - 76} y=${L.y(live) - 10} width="74" height="20" rx="4" class="nowbox" /><text x=${w - 39} y=${L.y(live) + 4} text-anchor="middle" class="nowtxt">${fmtPrice(live)}</text></g>` : ""}
+    ${m ? linesOf(m, L, right) : ""}
+    ${v.depth.filter((d) => L.inRange(d.price)).map((d) => html`<line x1="64" x2=${right} y1=${L.y(d.price)} y2=${L.y(d.price)} class=${"rest " + d.side}><title>${d.side === "ask" ? "Resting sell orders" : "Resting buy orders"} ${fmtUsd(d.usd)} at ${fmtPrice(d.price)}</title></line>`)}
+    ${live != null && L.inRange(live) ? html`<line x1="64" x2=${right} y1=${L.y(live)} y2=${L.y(live)} class="now" />` : ""}
+    ${labelsOf(m, L, live).map((l) => (l.live ? html`<g><rect x=${right + 2} y=${l.at - 10} width="74" height="20" rx="4" class="nowbox" /><text x=${right + 39} y=${l.at + 4} text-anchor="middle" class="nowtxt">${l.text}</text></g>`
+      : html`<text x=${right + 4} y=${l.at + 4} class=${"mk " + l.cls}>${l.text}</text>`))}
     ${k.candles.map((c, i) => (i % labelEvery === 0 ? html`<text x=${L.bars[i].x} y=${H + 13} text-anchor="middle" class="axis">${utc(c[0], tf !== "1d")}</text>` : ""))}
   </svg></div>`;
 }
 
-function Candles({ v, tf, tfRow }) {
+// What was measured for this timeframe, said next to the marks so a zone is not read as a signal.
+const signed = (x) => (x > 0 ? "+" : "") + x.toFixed(2);
+function Measured({ e, tfName }) {
+  if (!e || !e.gap) return html`<p class="amber small">No test results are saved for this timeframe, so treat the marks as unproven.</p>`;
+  const g = e.gap, t = e.trade;
+  return html`<p class="amber small">Tested on 14 coins over 2 years, ${tfName} candles: price came back to a gap within 10 candles ${g.touch10.real}% of the time, and to a fake zone with no gap ${g.touch10.fake}%. After touching it, ${g.bounce.real}% turned away (fake ${g.bounce.fake}%).${t ? ` Trading every gap (entry at the gap, stop beyond it, target 2R) averaged ${signed(t.net_real)} R a trade after fees, ${signed(t.gross_real)} R before them.` : ""} The marks are a map, not a signal.</p>`;
+}
+
+function Candles({ v, tf, tfRow, on, toggle }) {
   const k = useKlines(v.sym, tf), now = Date.now();
+  const snap = useSnapshot("marks", 60000, { symbol: v.sym, tf });
+  const m = on && k.candles ? placeMarks(snap.data, k.candles, v.sym, tf) : null;
   if (k.state === "loading") return html`<${Loading} />`;
   if (k.state === "error") return html`<${ErrorBox} what=${"No candles for " + v.sym + "."} source="Binance public klines (data-api.binance.vision), no saved copy" next=${k.error + ". It tries again every 30 s."} />`;
   const last = k.candles[k.candles.length - 1][0];
@@ -60,7 +97,11 @@ function Candles({ v, tf, tfRow }) {
   const fmt = (side) => depth.filter((d) => d.side === side).map((d) => `${fmtPrice(d.price)} ${fmtUsd(d.usd)}`).join(", ");
   return html`${k.state === "stale" ? html`<div class="stale amber">Candles are a saved copy from ${ageText(now - k.fetchedAt)} ago (${k.error}).</div>` : ""}
     <p class="mist small cap">${v.sym}, ${tfRow[2]} candles, last ${k.candles.length}; the newest opened ${utc(last)} UTC and is still forming.</p>
-    <${Chart} k=${k} v=${v} tf=${tf} />
+    <p class="small cap"><button class=${"fchip" + (on ? " on" : "")} aria-pressed=${on} onClick=${toggle}>Gaps, trend, breakouts</button>
+      ${!on ? "" : m ? html` <b class=${TREND[m.trend][2]}>Trend ${TREND[m.trend][0]}</b> <span class="mist">${TREND[m.trend][1]} · ${m.zones.length} gaps still open · ${m.filled} filled, hidden · BO means a candle closed beyond a swing</span>`
+        : snap.error ? html` <span class="amber">Marks unavailable: ${snap.error}</span>` : html` <span class="mist">Marking the chart…</span>`}</p>
+    <${Chart} k=${k} v=${v} tf=${tf} m=${m} />
+    ${m ? html`<${Measured} e=${m.evidence} tfName=${tfRow[2]} />` : ""}
     ${depth.length ? html`<p class="mist small">Dashed lines: the biggest resting orders now. ${fmt("ask") ? "Asks " + fmt("ask") + ". " : ""}${fmt("bid") ? "Bids " + fmt("bid") + "." : ""}</p><p class="amber small">They can be cancelled at any moment, so they are not support or resistance.</p>`
       : html`<p class="mist small">No resting-order lines: they exist only for coins A005 streams in full.</p>`}`;
 }
@@ -129,6 +170,8 @@ function Loaded({ live, init, feedAt }) {
   const coins = coinList(live), shown = coins.slice(0, 14), rest = coins.slice(14);
   const [sym, setSym] = useState(coins.includes(init.sym) ? init.sym : coins[0]);
   const [tf, setTfS] = useState(init.tf);
+  const [marksOn, setMarksOn] = useState(init.marks);
+  const toggleMarks = () => { setMarksOn(!marksOn); setPref("market.marks", !marksOn); };
   const [note, setNote] = useState(null);
   const chipSyms = rest.includes(sym) ? [...shown, sym] : shown;
   const v = coinView(live, sym);
@@ -146,14 +189,14 @@ function Loaded({ live, init, feedAt }) {
       <div class=${"newest " + (fs.kind === "live" ? "mist" : "amber")}>${fs.kind === "live" ? "Snapshot " + whenOf(feedAt) + ", " + ageText(fs.ageMs) + " old" : html`<${DotIcon} name="hour" size=${1.6} color="var(--amb)" /> Snapshot ${feedAt ? whenOf(feedAt) : "unknown"}, ${fs.text}`}</div></div>
     ${note ? html`<p class="amber small">${v.base}: ${note}.</p>` : v.full ? "" : html`<p class="amber small">${v.base} has light data only (price, change, volume, futures basics). Full data starts in about a minute after you pick it.</p>`}
     <${Header} v=${v} tf=${tf} setTf=${setTf} />
-    <div class="esplit mk"><div class="emain-col"><${Candles} v=${v} tf=${tf} tfRow=${tfRow} /><${Agents} base=${v.base} />
-      <div class="slot dash"><b class="mist">Order blocks and liquidity levels</b><p class="mist">A009 is not built. Its plan would draw the origin zone and the next levels on this chart.</p><p class="amber">Until then no zone is drawn. Nothing is guessed.</p></div></div>
+    <div class="esplit mk"><div class="emain-col"><${Candles} v=${v} tf=${tf} tfRow=${tfRow} on=${marksOn} toggle=${toggleMarks} /><${Agents} base=${v.base} />
+      <div class="slot dash"><b class="mist">Order blocks and liquidity levels</b><p class="mist">Not built. The gaps, swings and breakouts on the chart come from A009; no order block is drawn.</p></div></div>
       <aside class="eside"><${Book} v=${v} /><${Futures} v=${v} /><${Flow} v=${v} /><${Turbulence} v=${v} /></aside></div>`;
 }
 
 export function MarketScreen() {
   const [init, setInit] = useState(null);
-  useEffect(() => { Promise.all([getPref("market.coin", "ETH/USDT"), getPref("market.tf", "1h")]).then(([sym, tf]) => setInit({ sym, tf })); }, []);
+  useEffect(() => { Promise.all([getPref("market.coin", "ETH/USDT"), getPref("market.tf", "1h"), getPref("market.marks", true)]).then(([sym, tf, marks]) => setInit({ sym, tf, marks })); }, []);
   const feed = useLive();
   let body;
   if (!init || feed.state === "loading") body = html`<${Loading} />`;

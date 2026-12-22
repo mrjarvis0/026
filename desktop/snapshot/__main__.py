@@ -28,6 +28,10 @@ def main(argv: list[str]) -> int:
         elif name == "journal-add":
             from . import journal
             out = {"id": journal.add(ROOT, json.loads(argv[2]))}  # ValueError text goes to the form as is
+        elif name == "marks":
+            sys.path.insert(0, str(ROOT))  # A009 lives under agents/
+            from . import marks
+            out = marks.snapshot(ROOT, json.loads(argv[2]))
         else:
             out = {"error": f"unknown snapshot {name!r}"}
     except Exception as exc:  # noqa: BLE001 - the caller needs a message, never a traceback
