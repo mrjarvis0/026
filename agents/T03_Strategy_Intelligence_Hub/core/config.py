@@ -42,6 +42,19 @@ def get_secret(name: str, default: str | None = None) -> str | None:
     return os.environ.get(name, default)
 
 
+MIN_TIMEFRAME = "15m"     # operator's rule, 2026-12-22: no trade on anything shorter
+
+
+def tradeable_timeframe(tf: str) -> str:
+    """``tf`` if it is MIN_TIMEFRAME or longer, else MIN_TIMEFRAME (also for anything unreadable)."""
+    minutes = {"m": 1, "h": 60, "d": 1440, "w": 10080}
+    try:
+        long_enough = int(tf[:-1]) * minutes[tf[-1]] >= 15
+    except (KeyError, ValueError, TypeError, IndexError):
+        long_enough = False
+    return tf if long_enough else MIN_TIMEFRAME
+
+
 @dataclass(frozen=True)
 class BacktestConfig:
     """Default backtest assumptions. Overridable per-agent via config.yaml."""

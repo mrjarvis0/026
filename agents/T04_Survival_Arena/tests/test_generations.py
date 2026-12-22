@@ -50,7 +50,7 @@ def test_too_little_data_is_refused(csv_path, tmp_path):
 
 def test_cli_evolve_reports_honestly(csv_path, tmp_path, capsys):
     args = ["evolve", "--csv", csv_path, "--db", str(tmp_path / "c.db"), "--bots", "12",
-            "--generations", "2", "--bars", "300", "--exam-bars", "400"]
+            "--generations", "2", "--bars", "20", "--exam-bars", "40"]   # the feed holds 100 15m candles
     assert main(args) == 0
     out = capsys.readouterr().out
     assert "Exam on unseen data" in out and "do nothing" in out and "buy and hold" in out

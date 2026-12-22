@@ -58,6 +58,8 @@ def position_size(balance: float, price: float, mode: str = "paper",
     if stop_distance <= 0:
         return 0.0
 
+    if mode == "paper":                      # the loss limit covers the two fees as well
+        stop_distance += price * 2 * config.PAPER_FEE_PCT
     qty_risk = (balance * risk_pct) / stop_distance
 
     slots_left = max(1, config.MAX_CONCURRENT_POSITIONS - open_count)
@@ -65,6 +67,27 @@ def position_size(balance: float, price: float, mode: str = "paper",
     qty_cap = max_notional / price
 
     return round(min(qty_risk, qty_cap), 8)
+
+
+def order_cap(capital: float, profitable_trades: int) -> float:
+    """Most USDT one trade may use (operator's rule)."""
+    proven = profitable_trades >= config.PROVEN_AFTER_WINS
+    return capital * (config.POS_CAP_PCT_PROVEN if proven else config.POS_CAP_PCT)
+
+
+def size_limit(capital: float, profitable_trades: int, needed: float) -> float:
+    """``order_cap``, rounded up to ``needed`` (the exchange's smallest workable order) when that is close."""
+    cap = order_cap(capital, profitable_trades)
+    return needed if cap < needed <= capital * config.MIN_ORDER_MAX_PCT else cap
+
+
+def refusal(price: float, notional: float, capital: float, needed: float) -> str | None:
+    """Why the operator's rules or the exchange forbid this order, or None."""
+    if config.PRICE_BELOW_CAPITAL and price >= capital:
+        return f"coin price {price:g} is not below the capital {capital:.2f} USDT"
+    if notional < needed - 1e-9:
+        return f"order {notional:.2f} USDT is under the exchange minimum {needed:.2f} USDT"
+    return None
 
 
 def stop_loss_price(entry: float, side: str = "buy", atr: float = 0.0,

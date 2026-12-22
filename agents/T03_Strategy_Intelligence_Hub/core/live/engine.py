@@ -13,7 +13,7 @@ from typing import Any
 
 import pandas as pd
 
-from ..config import LiveConfig
+from ..config import LiveConfig, tradeable_timeframe
 from ..data import get_data
 from ..learn import MistakeMemory, check_trade, latest_context
 from .broker import LiveBroker
@@ -58,7 +58,7 @@ class LiveTrader:
         self.strategy = strategy
         self.market = config["market"]
         self.symbol = _primary_symbol(config)
-        self.timeframe = config.get("timeframe", "1d")
+        self.timeframe = tradeable_timeframe(config.get("timeframe", "1d"))
         self.live_cfg = live_cfg or LiveConfig.from_dict(config.get("live"))
         self.broker = LiveBroker(self.market)
 

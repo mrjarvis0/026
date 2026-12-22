@@ -2,10 +2,10 @@
 
 market: crypto
 symbol: BTC/USDT
-timeframe: "5m"
+timeframe: "15m"    # never shorter (operator, 2026-12-22)
 
 # Multi-timeframe analysis windows (must include `timeframe` above or smaller)
-mtf_timeframes: ["1m", "5m", "15m", "1h"]
+mtf_timeframes: ["15m", "1h"]
 
 data:
   start: "2024-01-01"   # short history fine for intraday indicators

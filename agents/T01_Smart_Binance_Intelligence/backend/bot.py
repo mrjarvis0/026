@@ -41,7 +41,7 @@ class TradingBot:
 
     def __init__(self):
         self.symbol = db.get_state("active_symbol", config.DEFAULT_SYMBOL)
-        self.timeframe = db.get_state("active_timeframe", config.DEFAULT_TIMEFRAME)
+        self.timeframe = config.tradeable_timeframe(db.get_state("active_timeframe", config.DEFAULT_TIMEFRAME))
         self.running = db.get_state("bot_running", "false") == "true"
         self.interval = 12  # seconds between analysis cycles
         self.paper = PaperEngine()
@@ -93,8 +93,8 @@ class TradingBot:
         self.symbol = symbol
         db.set_state("active_symbol", symbol)
         if timeframe:
-            self.timeframe = timeframe
-            db.set_state("active_timeframe", timeframe)
+            self.timeframe = config.tradeable_timeframe(timeframe)
+            db.set_state("active_timeframe", self.timeframe)
         self.log("info", f"Instrument switched to {symbol} @ {self.timeframe}")
         self.publish_watchlist()
 
@@ -478,7 +478,7 @@ class TradingBot:
                         self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
                                           f"qty {opened['quantity']:.6f}")
                     else:
-                        why = "limit/dup/halt/min-notional"
+                        why = (mode == "paper" and self.paper.refusal) or "limit/dup/halt/min-notional"
                         if mode == "paper" and not risk.target_worth_it(price, atr_v):
                             why = "target too small to pay the fee"
                             await asyncio.to_thread(db.set_state, "last_fee_block_at", _now_iso())

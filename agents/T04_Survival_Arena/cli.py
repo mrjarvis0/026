@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--csv", default=str(DEFAULT_CSV))
         if name != "doctor":
-            p.add_argument("--minutes", type=int, default=1, choices=(1, 5, 15, 60), help="candle length")
+            p.add_argument("--minutes", type=int, default=15, choices=(15, 60), help="candle length (never under 15)")
         if name == "replay":
             p.add_argument("--bars", type=int, default=1440)
             p.add_argument("--bots", type=int, default=50)

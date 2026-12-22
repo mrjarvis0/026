@@ -1,6 +1,6 @@
 # T04 Survival Arena
 
-Paper-only. Many bots, one replayed BTC/USDT 1-minute feed, 1000 USDT paper wallet each.
+Paper-only. Many bots, one replayed BTC/USDT feed as 15-minute candles (never shorter), 1000 USDT paper wallet each.
 Below 500 equity (open position included) a bot dies. A bot that touches its wallet, the
 shared blackboard, or returns a bad action is killed and diaried.
 

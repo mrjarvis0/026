@@ -175,6 +175,12 @@ def get_closed_trades(mode: Optional[str] = None, limit: int = 500) -> list[dict
         return [dict(r) for r in rows]
 
 
+def count_wins(mode: str) -> int:
+    with get_conn() as conn:
+        return conn.execute("SELECT COUNT(*) FROM trades WHERE status='closed' AND mode=? AND pnl>0",
+                            (mode,)).fetchone()[0]
+
+
 def get_all_trades(mode: Optional[str] = None, limit: int = 500) -> list[dict]:
     query = "SELECT * FROM trades"
     params: list = []

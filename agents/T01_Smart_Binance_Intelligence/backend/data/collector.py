@@ -83,6 +83,16 @@ def list_symbols(quote: str = "USDT", limit: int = 400) -> list[str]:
     return symbols[:limit]
 
 
+def min_order(symbol: str) -> float | None:
+    """The smallest spot order (USDT) the exchange takes for this pair; None when it cannot be read."""
+    try:
+        ex = get_exchange()
+        ex.load_markets()
+        return float(ex.markets[symbol]["limits"]["cost"]["min"])
+    except Exception:
+        return None
+
+
 def fetch_ohlcv(symbol: str, timeframe: str = "5m", limit: int = 200) -> list[list]:
     """Fetch OHLCV candles for any symbol. Returns [[ts, o, h, l, c, v], ...]."""
     ex = get_exchange()

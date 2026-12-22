@@ -24,7 +24,7 @@ from typing import Any
 
 import pandas as pd
 
-from ..config import HUB_ROOT, LiveConfig
+from ..config import HUB_ROOT, LiveConfig, tradeable_timeframe
 from ..data import get_data
 from ..live.risk import RiskEngine, RiskLimits, RiskState
 from ..paper import HUMAN_CONFIRM_PHRASE
@@ -149,8 +149,9 @@ class FuturesScalper:
         if isinstance(self.symbol, (list, tuple)):
             self.symbol = self.symbol[0]
         self.market: str = config.get("market", "crypto")
-        self.timeframe: str = config.get("timeframe", "5m")
-        self.mtf_tfs: list[str] = config.get("mtf_timeframes", ["1m", "5m", "15m", "1h"])
+        self.timeframe: str = tradeable_timeframe(config.get("timeframe", "15m"))
+        self.mtf_tfs: list[str] = [t for t in config.get("mtf_timeframes", []) if tradeable_timeframe(t) == t] \
+            or ["15m", "1h"]
         self.data_start: str = config.get("data", {}).get("start", "2024-01-01")
 
         sc = config.get("scalper", {}) or {}

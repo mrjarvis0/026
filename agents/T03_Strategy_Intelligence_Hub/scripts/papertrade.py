@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from _common import fetch_for, load_agent, primary_symbol  # noqa: E402
+from core.config import tradeable_timeframe  # noqa: E402
 from core.paper import HUMAN_CONFIRM_PHRASE, OrderRefused, PaperOrder  # noqa: E402
 
 BROKERS = {
@@ -40,6 +41,7 @@ def main() -> int:
     agent_dir, config, strategy = load_agent(args.agent)
     market = config["market"]
     symbol = primary_symbol(config)
+    config = {**config, "timeframe": tradeable_timeframe(config.get("timeframe", "1d"))}
     _, timeframe, data = fetch_for(config)
 
     signals = strategy.generate_signals(data)

@@ -29,13 +29,33 @@ def _get_bool(key: str, default: bool) -> bool:
     return val.strip().lower() in ("1", "true", "yes", "on")
 
 
+# --- Operator's trade rules (2026-12-22), paper books. Not read from .env: change them here. ---
+MIN_TIMEFRAME = "15m"                 # no trade on anything shorter
+PRICE_BELOW_CAPITAL = True            # only coins priced below the wallet's capital
+POS_CAP_PCT = 0.10                    # most of the capital one trade may use ...
+POS_CAP_PCT_PROVEN = 0.26             # ... and after this many profitable trades
+PROVEN_AFTER_WINS = 100
+MIN_ORDER_USDT = 5.0                  # Binance rejects smaller orders, so paper does too (used when unknown)
+MIN_ORDER_MAX_PCT = 0.12              # an order may be rounded up to that minimum, but no further than this
+
+
+def tradeable_timeframe(tf: str) -> str:
+    """``tf`` if it is MIN_TIMEFRAME or longer, else MIN_TIMEFRAME (also for anything unreadable)."""
+    minutes = {"m": 1, "h": 60, "d": 1440, "w": 10080}
+    try:
+        long_enough = int(tf[:-1]) * minutes[tf[-1]] >= 15
+    except (KeyError, ValueError, TypeError, IndexError):
+        long_enough = False
+    return tf if long_enough else MIN_TIMEFRAME
+
+
 # --- Binance credentials (only used for real trading) ---
 BINANCE_API_KEY = os.getenv("BINANCE_API_KEY", "")
 BINANCE_API_SECRET = os.getenv("BINANCE_API_SECRET", "")
 BINANCE_TESTNET = _get_bool("BINANCE_TESTNET", True)
 
 # --- Paper trading ---
-PAPER_START_BALANCE = _get_float("PAPER_START_BALANCE", 1000.0)
+PAPER_START_BALANCE = _get_float("PAPER_START_BALANCE", 10.0)
 # Round-trip trading fee applied to paper fills so simulated PnL is net-of-fee
 # (0.001 = 0.10 %, Binance spot taker default).
 PAPER_FEE_PCT = _get_float("PAPER_FEE_PCT", 0.001)
@@ -49,7 +69,7 @@ ACCURACY_UNLOCK_THRESHOLD = _get_float("ACCURACY_UNLOCK_THRESHOLD", 70.0)
 ACCURACY_MIN_TRADES = _get_int("ACCURACY_MIN_TRADES", 50)
 
 # --- Risk ---
-RISK_PER_TRADE_PAPER = _get_float("RISK_PER_TRADE_PAPER", 0.02)
+RISK_PER_TRADE_PAPER = _get_float("RISK_PER_TRADE_PAPER", 0.01)
 RISK_PER_TRADE_REAL = _get_float("RISK_PER_TRADE_REAL", 0.01)
 STOP_LOSS_PCT = _get_float("STOP_LOSS_PCT", 0.02)
 TAKE_PROFIT_PCT = _get_float("TAKE_PROFIT_PCT", 0.04)
@@ -126,14 +146,14 @@ EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check ca
 # Public Binance futures data only: no key, no order path. Its trades carry mode "paper_futures", so the
 # real-mode accuracy gate (which counts mode "paper" only) never sees them.
 FUT_ENABLED = _get_bool("FUT_ENABLED", True)
-FUT_START_BALANCE = _get_float("FUT_START_BALANCE", 1000.0)
+FUT_START_BALANCE = _get_float("FUT_START_BALANCE", 10.0)
 FUT_FEE_PCT = _get_float("FUT_FEE_PCT", 0.0005)          # USDT-M taker fee per side
 FUT_SLIP_PCT = _get_float("FUT_SLIP_PCT", 0.0002)        # every fill is a little worse than the mark
 FUT_LEVERAGE = min(5, max(1, _get_int("FUT_LEVERAGE", 1)))   # 1 = no leverage; paper cap 5
 FUT_MAX_POSITIONS = _get_int("FUT_MAX_POSITIONS", 5)
 FUT_RISK_PCT = _get_float("FUT_RISK_PCT", 0.01)          # a full stop-out costs at most this much of the wallet
 FUT_NET_THRESHOLD = _get_float("FUT_NET_THRESHOLD", 2.0)  # fixed, pre-set: not touched by the spot self-tuner
-FUT_TIMEFRAME = os.getenv("FUT_TIMEFRAME", "15m")
+FUT_TIMEFRAME = tradeable_timeframe(os.getenv("FUT_TIMEFRAME", "15m"))
 FUT_SCAN_S = _get_float("FUT_SCAN_S", 300.0)
 FUT_EXIT_S = max(2.0, _get_float("FUT_EXIT_S", 10.0))
 FUT_UNIVERSE = _get_int("FUT_UNIVERSE", 60)               # top-N perpetuals by 24 h USDT volume
@@ -150,4 +170,4 @@ LOGS_DIR.mkdir(exist_ok=True)
 
 # Default symbol shown on first load (user can pick any Binance pair)
 DEFAULT_SYMBOL = "BTC/USDT"
-DEFAULT_TIMEFRAME = "5m"
+DEFAULT_TIMEFRAME = MIN_TIMEFRAME

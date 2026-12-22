@@ -161,7 +161,7 @@ class MTFSignal:
 class MTFAnalyzer:
     """Run multi-timeframe analysis on a single symbol."""
 
-    DEFAULT_TFS = ["1m", "5m", "15m", "1h"]
+    DEFAULT_TFS = ["15m", "1h"]   # nothing shorter (operator, 2026-12-22)
     DEFAULT_START = "2024-01-01"   # short history is fine for intraday indicators
 
     def __init__(

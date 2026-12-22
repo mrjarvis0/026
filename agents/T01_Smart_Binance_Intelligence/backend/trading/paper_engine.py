@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from backend import config
 from backend.analysis import risk
-from backend.data import database as db
+from backend.data import collector, database as db
 from backend.trading import fees
 
 MODE = "paper"
@@ -25,6 +25,8 @@ def _not_before_last_close(stamp: str) -> str:
 
 
 class PaperEngine:
+    refusal: str | None = None     # why the last entry was refused by the trade rules
+
     def __init__(self, start_balance: float | None = None):
         stored = db.get_state("paper_balance")
         if stored is not None:
@@ -122,6 +124,7 @@ class PaperEngine:
     # ---------- trade actions ----------
     def open_trade(self, symbol: str, price: float, reason: str = "",
                    atr: float = 0.0, meta: dict | None = None) -> dict | None:
+        self.refusal = None
         if not risk.can_open_position(len(self.open_positions())):
             return None
         # one position per symbol at a time
@@ -138,6 +141,14 @@ class PaperEngine:
         qty = risk.position_size(self.balance, price, mode=MODE,
                                  open_count=len(self.open_positions()),
                                  atr=atr, stop_mult=stop_mult)
+        capital = self.balance + self._open_cost()
+        stop = risk.stop_loss_price(price, "buy", atr, stop_mult)
+        # large enough that even the sale at the stop is still an order the exchange accepts
+        needed = (collector.min_order(symbol) or config.MIN_ORDER_USDT) * 1.01 * price / max(stop, price / 2)
+        qty = min(qty, risk.size_limit(capital, db.count_wins(MODE), needed) / price)
+        self.refusal = risk.refusal(price, qty * price, capital, needed)
+        if self.refusal:
+            return None
         # Entry cost includes the taker fee, so the wallet is debited what a real
         # fill would actually cost. The affordability check uses that same figure.
         cost = fees.entry_cost(qty, price, config.PAPER_FEE_PCT)
@@ -153,7 +164,7 @@ class PaperEngine:
             "side": "buy",
             "entry_price": price,
             "quantity": qty,
-            "stop_loss": risk.stop_loss_price(price, "buy", atr, stop_mult),
+            "stop_loss": stop,
             "take_profit": risk.take_profit_price(price, "buy", atr),
             "entry_reason": reason,
             "entry_factor": meta.get("factor"),
@@ -170,13 +181,17 @@ class PaperEngine:
         return trade
 
     def open_trend_trade(self, symbol: str, price: float, reason: str, context: dict | None = None) -> dict | None:
-        """The whole free paper wallet, long, until the trend rule turns down."""
+        """Long until the trend rule turns down, within the same size rules as any entry."""
         positions = self.open_positions()
         if not price > 0 or any(p["symbol"] == symbol for p in positions) or not risk.can_open_position(len(positions)):
             return None
         self._reload_balance()
-        qty = self.balance / (price * (1 + config.PAPER_FEE_PCT))
-        if self.balance < 10 or not qty > 0:
+        capital = self.balance + self._open_cost()
+        needed = collector.min_order(symbol) or config.MIN_ORDER_USDT
+        qty = min(self.balance / (price * (1 + config.PAPER_FEE_PCT)),
+                  risk.size_limit(capital, db.count_wins(MODE), needed) / price)
+        self.refusal = risk.refusal(price, qty * price, capital, needed)
+        if self.refusal or not qty > 0:
             return None
         self.balance -= fees.entry_cost(qty, price, config.PAPER_FEE_PCT)
         self._save_balance()

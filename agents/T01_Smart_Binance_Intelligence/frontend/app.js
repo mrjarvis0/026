@@ -8,7 +8,7 @@ const fmt = (n, d = 2) =>
     ? "—" : Number(n).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
 
 const state = {
-  symbol: null, timeframe: "5m",
+  symbol: null, timeframe: "15m",
   candles: [],          // [[ts,o,h,l,c,v],...]
   equity: [],           // [{balance,equity,ts}]
   lastPrice: null,

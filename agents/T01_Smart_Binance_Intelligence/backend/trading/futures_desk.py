@@ -139,6 +139,8 @@ def bucket_stats(trades: list[dict], since: dict) -> dict:
 class FuturesBook:
     """Wallet and positions. Sync and DB-backed: the same shape as PaperEngine, short-aware."""
 
+    refusal: str | None = None     # why the last entry was refused by the trade rules
+
     def balance(self) -> float:
         return float(db.get_state("fut_balance") or config.FUT_START_BALANCE)
 
@@ -157,6 +159,7 @@ class FuturesBook:
         return eq
 
     def open(self, symbol: str, side: str, price: float, atr: float, meta: dict | None = None) -> dict | None:
+        self.refusal = None
         held = self.open_positions()
         if len(held) >= config.FUT_MAX_POSITIONS or any(p["symbol"] == symbol for p in held):
             return None
@@ -174,9 +177,12 @@ class FuturesBook:
             return None                                   # the stop must sit well inside the liquidation price
         bal = self.balance()
         slots_left = max(1, config.FUT_MAX_POSITIONS - len(held))
-        qty = min(bal * config.FUT_RISK_PCT / dist,
-                  (bal / slots_left) / (entry * (1.0 / lev + config.FUT_FEE_PCT)))
-        if qty <= 0:
+        capital = bal + sum(p["quantity"] * p["entry_price"] / _ctx(p).get("lev", 1) for p in held)
+        qty = min(bal * config.FUT_RISK_PCT / (dist + entry * cost_pct),
+                  (bal / slots_left) / (entry * (1.0 / lev + config.FUT_FEE_PCT)),
+                  risk.size_limit(capital, db.count_wins(MODE), config.MIN_ORDER_USDT) / entry)
+        self.refusal = risk.refusal(entry, qty * entry, capital, config.MIN_ORDER_USDT)
+        if self.refusal or qty <= 0:
             return None
         margin, fee = qty * entry / lev, qty * entry * config.FUT_FEE_PCT
         self._save(bal - margin - fee)

@@ -5285,6 +5285,17 @@ Funding is not charged. `stop_loss` also labels a trailed stop that locks profit
 ## 2026-12-22 (night, 3) - the strategy is called FVG (MINOR-FIX)
 - Operator named it FVG: the Market screen switch reads "FVG". Nothing else changes; the test result stands (no edge, loses after fees).
 
+## 2026-12-22 (night, 3) - operator's paper rules, restart from zero, Alpha Arena study (BUILD-NEW / REFACTOR / data correction)
+- Operator asked: remove the old paper data and start from 0; no trading under 15 m "in code"; study other bots' mistakes; rules: 10 USD only, coins priced under the capital, 10 % per trade with 1 % max loss and several trades allowed, 20-26 % after 100 profitable trades.
+- T01 (REFACTOR): wallets 10 USDT; `tradeable_timeframe` clamps to 15 m; coin-below-capital, size caps (10 % / 26 %), fee-inclusive 1 % risk, exchange minimum per spot coin (rounded up to at most 12 %, stop sale still above the minimum) in spot and futures paper paths. Chart select no longer offers 1 m / 5 m. `real_engine.py` and the gate untouched.
+- T03 scalper / live engine / papertrade and T04 CLI (MINOR-FIX): nothing under 15 m.
+- Data correction: bot stopped through `/api/stop`; 97 paper trades, equity curve and learned params archived to `agents/T01_.../data/archive/` and cleared; both wallets 10; active symbol DOGE/USDT. Bot stays stopped until the app is restarted.
+- `research/alpha_arena/` (BUILD-NEW): 38 AI bot accounts from public fills; fill counts match the source page 38/38; 5 up after fees; details in REPORT.md.
+- Verified: T01 184, T03 221, T04 77, tests + bootstrap + security 265 pass; live smoke on DOGE: 1.02 USDT order, full stop costs 0.1 % of wallet.
+- Self-critique. FRAGILE: the 12 % round-up is my addition; paper does not model lot-size steps. ASSUMED: "half of capital" in the request is not a second rule (price < capital used). UNTESTED: the restarted app on the new code; a real-exchange order. Consequence: at 10 USDT only the unproven spot vote on 1-USDT-minimum coins can trade; futures, trend and arbitrage cannot. R4 and R5 of the rulebook are not in code. The spot bot watches one coin, so "several trades" is allowed (max 3) but in practice one at a time.
+- Open questions: futures at 10 USDT needs 5x leverage or more capital, or stays off; the 100-wins step counts wins, not net profit.
+- Next session: restart done -> check the first DOGE paper trades; the operator's futures decision; then the desk plan.
+
 ## 2026-12-22 (night, 4) - pullback to the counter candles ("order block") tested (BUILD-NEW)
 - Operator: 1-2 opposite candles inside a run, price peaks, returns to them and goes on; test on HOME (21 Dec example) and other coins, both directions.
 - BUILD-NEW `research/pullback/{PREREGISTRATION.md,pullback.py,test_pullback.py,REPORT.md,results.json,results.md}`. No app, agent or order code touched. Not committed.

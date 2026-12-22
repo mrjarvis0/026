@@ -1,3 +1,5 @@
+import pytest
+
 from agents.T04_Survival_Arena.cli import main
 
 
@@ -22,3 +24,12 @@ def test_unknown_cheater_is_rejected(csv_path, capsys):
         assert e.code == 2
     else:
         raise AssertionError("accepted an unknown cheater")
+
+
+def test_cli_replays_15m_candles_by_default_and_refuses_shorter_ones(csv_path, tmp_path, capsys):
+    run = ["replay", "--csv", csv_path, "--db", str(tmp_path / "r.db"), "--bars", "50", "--bots", "5"]
+    assert main(run) == 0
+    assert "15m candles" in capsys.readouterr().out
+    for short in ("1", "5"):
+        with pytest.raises(SystemExit):
+            main([*run, "--minutes", short])

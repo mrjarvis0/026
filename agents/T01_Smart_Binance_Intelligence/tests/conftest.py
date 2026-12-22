@@ -43,3 +43,14 @@ def _isolated_pause_flags(tmp_path, monkeypatch):
     """The real data/risk/pause_flags.json must never decide a test's outcome."""
     from backend import config
     monkeypatch.setattr(config, "PAUSE_FLAGS_PATH", tmp_path / "pause_flags.json")
+
+
+@pytest.fixture(autouse=True)
+def _older_tests_without_the_trade_rules(monkeypatch):
+    """Older tests use a 1000 USDT wallet and any coin price; test_t01_trade_rules switches the rules on."""
+    from backend import config
+    from backend.data import collector
+    monkeypatch.setattr(collector, "min_order", lambda symbol: None)     # never ask Binance from a test
+    for k, v in {"PRICE_BELOW_CAPITAL": False, "POS_CAP_PCT": 1.0, "POS_CAP_PCT_PROVEN": 1.0,
+                 "MIN_ORDER_USDT": 0.0, "PAPER_START_BALANCE": 1000.0, "FUT_START_BALANCE": 1000.0}.items():
+        monkeypatch.setattr(config, k, v, raising=False)
