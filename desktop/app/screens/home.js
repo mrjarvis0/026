@@ -96,7 +96,7 @@ function Ladder({ fv, win }) {
     ${rows.map((r, i) => { const x = pad + slot * i + slot / 2, h = (Math.abs(r.net) / max) * half, up = r.net >= 0, bw = Math.min(26, slot * 0.6);
       return html`<g><rect x=${x - bw / 2} y=${up ? mid - h : mid} width=${bw} height=${Math.max(1, h)} class=${up ? "fu" : "fd"} /><text x=${x} y=${up ? mid - h - 5 : mid + h + 13} text-anchor="middle" class="t12 mist">${m(r.net)}</text>
         <text x=${x} y="232" text-anchor="middle" class=${"t13 b"}>${r.symbol}${r.thin ? "*" : ""}</text>${r.topLong == null ? "" : html`<circle cx=${x} cy="248" r="4" class=${r.topLong > 50 ? "dotf" : "dote"}><title>${"Top traders " + r.topLong.toFixed(0) + "% long (proxy)"}</title></circle>`}</g>`; })}</svg></div>
-    <p class="mist small">${win} taker flow in $M. Dot under a coin: filled when top traders lean long, hollow when short (proxy, not validated). ${rows.some((r) => r.thin) ? "* Under $100M traded in 24 h: the buy and sell ratio is noise." : ""}${src.rank === "volume" ? " Ranked by volume because the market-cap list did not answer." : ""}</p>`;
+    <p class="mist small">${win} taker flow in $M. Dot under a coin: filled when top traders lean long, hollow when short (proxy, not validated). ${rows.some((r) => r.thin) ? "* Under $100M traded in 24 h: the buy and sell ratio is noise." : ""}${src.rank === "volume" ? " Ranked by volume because the market-cap list did not answer." : ` Market-cap rank: CoinGecko (${src.mcRanked} of ${src.universe} coins; the rest are placed after them by volume).`}</p>`;
 }
 
 const Spark = ({ pts, side }) => {
@@ -140,7 +140,7 @@ function HomeBody({ live, snap, init }) {
       <h2 class="sech">Where the money moves <span class="mist">Left to right: what is measured beside the market, the top 200 total, bought or sold, then by market-cap tier.</span></h2>
       <div class="flowgrid"><div><div class="mist small colh">Measured separately</div><${Context} snap=${snap} fv=${fv} v=${v} kind=${kind} now=${now} /></div>
         <div>${!showFlow ? html`<div class="slot dash"><span class="mist">Whales only. Switch to Pressure or Both to see the Binance taker flow.</span></div>` : fv.flow ? html`${fv.flow.stale ? html`<p class="amber small">Collector stopped: data is ${ageText(fv.flow.ageMs)} old.</p>` : ""}<${FlowChart} fv=${fv} win=${win} />` : why}</div></div>
-      <p class="mist small">Context is shown beside the flow and never merged into it: no data says which source bought which coin. Taker flow is partly caused by the price move itself.</p>
+      <p class="mist small">Context is shown beside the flow and never merged into it: no data says which source bought which coin. Taker flow is partly caused by the price move itself.${fv.flow && fv.flow.source.rank === "market_cap" ? " Market-cap tiers use CoinGecko's ranking." : ""}</p>
       <h2 class="sech">${fv.flow && fv.flow.source.rank === "volume" ? "Top 20 by 24 h volume" : "Top 20 by market cap"} <span class="mist">Above the line is net buying, below is net selling.</span></h2>
       ${!showFlow ? html`<div class="slot dash"><span class="mist">Whales only.</span></div>` : fv.flow ? html`<${Ladder} fv=${fv} win=${win} />` : why}</div>
       <aside class="eside">${!showFlow ? html`<div class="slot dash"><span class="mist">Top 3 buying and selling need the Binance flow: switch to Pressure or Both.</span></div>` : fv.flow ? html`<${Top3} list=${fv.buying} side="buy" title="Top 3 buying" /><${Top3} list=${fv.selling} side="sell" title="Top 3 selling" />
