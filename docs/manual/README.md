@@ -25,6 +25,7 @@ Read in order the first time. After that, jump to the section you need.
 | 07 | [Glossary](07-glossary.md) | Every 026 term defined in one place | ✅ written |
 | 08 | [The app](08-app.md) | The Windows app: five screens, what each reads, what is deliberately "Not built" | ✅ written |
 | — | [Teams](../teams/README.md) | The four fleet teams (A / R / T / X): who does what, how they hand off, and the gap register | ✅ written · structure proposed ([ADR-0006](../adr/ADR-0006-fleet-teams.md)) |
+| — | [Rule book](../rules/README.md) | 379 trading rules in Hinglish, each with an exact definition, how it fails and its source; [STATUS](../rules/STATUS.md) says what each may do and what its exam found | ✅ written 2026-12-23 |
 | 08 | Manual log | What changed in the manual, and the rules for updating it | ⬜ planned |
 
 *Sections 03 and 08 are planned and will be added one at a time — no rush.*

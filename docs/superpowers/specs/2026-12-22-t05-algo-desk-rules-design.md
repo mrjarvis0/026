@@ -52,12 +52,15 @@ Koi bot is line ko bypass nahi karta.
 - R4 Hafte mein 6% = hafta band.
 - R5 Peak se 15% girawat = desk OFF, sirf aap chalu karoge.
 - R6 Kai trades ek saath (T01 spot max 3, futures max 5), ek coin par 1. *Aapka badlaav; "same disha 2%" hata diya.*
-  Note: spot bot abhi ek hi coin dekhta hai (DOGE), isliye amal mein ek hi spot trade khulti hai. Kai coins: code baaki.
+  Spot bot har band candle par sabhi 1 USDT minimum wale coins dekhta hai (2026-12-23); sabse zyada score pehle, 3 tak.
 - R7 Leverage 1x (hard max 2x).
 - R8 Stop-loss entry ke saath; nuksaan wali trade mein aur paisa nahi; martingale kabhi nahi.
+  Bot Stop par bhi stop-loss/target chalte rahenge; Stop sirf nayi kharid rokta hai. *Aapka rule 2026-12-23; T01 code mein.*
+- R8a Trade band hone ke baad wahi coin agli candle se pehle nahi. *Aapka rule 2026-12-23; T01 spot code mein.*
 
 ### Trade lene ke
 - R9 Target move >= 3 x kul kharcha (fee + slippage + funding), warna trade nahi.
+  T01 spot paper: spread bhi kharche mein; khareed ask par, bikri bid par (2026-12-23). 29 coins ka spread 0.02% se 0.52%.
 - R9a Koi trade quota nahi. Signal nahi to trade nahi.
 - R9c 15 min se chhota time frame nahi. *Aapka rule; T01, T03, T04 mein code hai.*
 - R9d Sirf wo coin jiski price wallet ki capital se kam ho (10 USDT wallet = 10 USDT se sasta coin). *Aapka rule; code mein.*

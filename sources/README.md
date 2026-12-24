@@ -106,7 +106,7 @@ mapped to more than one access method.)*
 | S017 | Dune API | apis | onchain | PAID-LATER | A003 | 🔜 |
 | S018 | *reserved / dropped in research* | — | — | — | — | — |
 | S019 | *reserved / dropped in research* | — | — | — | — | — |
-| S020 | Yahoo Finance (`yfinance`) | apis | stock | FREE | A005 | ⬜ |
+| S020 | Yahoo Finance (`yfinance`) | apis | stock | FREE | A005 | ⬜ (the app's Market screen reads its chart API, 2026-12-23) |
 | S021 | Alpha Vantage | apis | stock | FREE* | A005 | ⬜ |
 | S022 | Nasdaq Data Link | apis | stock+macro | FREE* | A006 | 🔜 |
 | S023 | ~~IEX Cloud~~ | — | stock | DEAD | — | ✖ dead (shut 2024-08-31) |

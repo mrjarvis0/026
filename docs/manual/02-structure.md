@@ -81,6 +81,7 @@ are still empty — later slices.
 | `environments` | Per-environment settings (dev, prod). |
 | `feature_flags` | On/off switches for features. |
 | `models` | Model routing — which model each tier uses. |
+| `rules` | `rules.json` (2026-12-23): why each rule of `docs/rules` without code has none. It can explain, not permit: the right to suggest a trade is worked out from the exam. |
 | `sources` | Machine-config for source access (endpoints + key-NAMES code reads; never secrets). **Built 2026-09-07:** `sources/a001.yaml` — A001's sources by role, each referencing a `sources/` stable ID; free-first priority tiers. A001's live RPC resolution still lives in the agent's own `config/rpc/`. |
 
 ### `dashboard/`
@@ -108,6 +109,7 @@ are still empty — later slices.
 | `api` | API reference. |
 | `agents` | Per-agent design specs. |
 | `runbooks` | Operational how-tos. |
+| `rules` | **Rule book (2026-12-23):** 379 rules in Hinglish in 19 files, exact enough to code. `README.md` is the index, `STATUS.md` (generated) the verdict and permission of every rule, `CATALOG.md` where each of the LuxAlgo Library's 801 concepts went. The ids are the ids in `agents/A009_*/rulebook/`. |
 
 Plus top-level files in `docs/`: `STACK.md` (the chosen tech stack) and `SOURCES.md`
 (a pointer to the `sources/` registry).
