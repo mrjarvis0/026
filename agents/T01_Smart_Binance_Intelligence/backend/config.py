@@ -56,7 +56,7 @@ BINANCE_API_SECRET = os.getenv("BINANCE_API_SECRET", "")
 BINANCE_TESTNET = _get_bool("BINANCE_TESTNET", True)
 
 # --- Paper trading ---
-PAPER_START_BALANCE = _get_float("PAPER_START_BALANCE", 10.0)
+PAPER_START_BALANCE = _get_float("PAPER_START_BALANCE", 100.0)   # operator, 2026-12-24 (was 10)
 # Round-trip trading fee applied to paper fills so simulated PnL is net-of-fee
 # (0.001 = 0.10 %, Binance spot taker default).
 PAPER_FEE_PCT = _get_float("PAPER_FEE_PCT", 0.001)

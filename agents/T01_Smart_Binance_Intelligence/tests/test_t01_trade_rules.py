@@ -48,10 +48,10 @@ def _wins(mode: str, n: int) -> None:
         db.close_trade(tid, 1.1, 0.1, 10.0, "take_profit")
 
 
-def test_wallets_start_at_10_and_100_usdt_and_nothing_runs_under_15m():
+def test_wallets_start_at_100_usdt_and_nothing_runs_under_15m():
     got = _fresh_config("c.PAPER_START_BALANCE, c.FUT_START_BALANCE, c.DEFAULT_TIMEFRAME, c.FUT_TIMEFRAME",
                         FUT_TIMEFRAME="5m", PAPER_START_BALANCE="", FUT_START_BALANCE="")
-    assert got == "10.0 100.0 15m 15m"
+    assert got == "100.0 100.0 15m 15m"
 
 
 def test_the_bot_raises_a_short_timeframe_to_15m():
