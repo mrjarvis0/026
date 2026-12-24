@@ -37,6 +37,13 @@ export const typedPair = (text) => { const t = String(text).trim().toUpperCase()
 // The same for a stock ("tcs.ns") or a currency pair ("eurusd"), as Yahoo knows them.
 export const typedSymbol = (cls, text) => { const t = String(text).trim().toUpperCase(); if (cls === "crypto") return typedPair(t); if (cls === "stock") return /^[\^A-Z0-9][A-Z0-9.&=^-]{0,19}$/.test(t) ? t : null; const p = t.replace(/[^A-Z]/g, ""); return p.length === 6 ? p.slice(0, 3) + "/" + p.slice(3) : null; };
 
+// A live price put into the newest candle: [t, o, h, l, c, v]. null = it belongs to a candle that is not on the chart yet. An older price changes nothing.
+export const ticked = (last, tick, len) => (!last || !tick || tick.at >= last.timestamp + len ? null : tick.at < last.timestamp ? [last.timestamp, last.open, last.high, last.low, last.close, last.volume]
+  : [last.timestamp, last.open, Math.max(last.high, tick.price), Math.min(last.low, tick.price), tick.price, last.volume]);
+// Which list a stock stands in: NSE and BSE names end in .NS and .BO.
+export const isIndian = (s) => /\.(NS|BO)$/.test(s);
+export const fmtMoney = (n, currency) => (typeof n !== "number" || !Number.isFinite(n) ? "n/a" : currency === "INR" ? `${(n / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 0 })} crore` : (n < 0 ? "-" : "") + fmtCount(Math.abs(n)));
+
 export const coinList = (live) => (live && live.futures && live.futures.symbols ? Object.keys(live.futures.symbols) : []);
 
 function futuresRows(f, base) {

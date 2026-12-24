@@ -1,23 +1,23 @@
 // The Market terminal: watchlist, live chart, order book, the paper bot and the operator's own trade on one screen, for coins, stocks and currencies.
 // Coins: chart, book and trades straight from Binance (main process), the list, funding and coin data from A005, the bot from T01.
-// Stocks and currencies: list and chart from Yahoo. It has no order book and no stream, and no 026 agent follows their price yet.
+// Stocks and currencies: list, chart and live prices from Yahoo. It has no order book, and no 026 agent follows their price yet.
 import { html, useState, useEffect, useMemo, useRef } from "../vendor/htm-preact.js";
 import { Loading } from "../lib/states.js";
 import { useSnapshot, useLive, useDesk, useQuotes } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
 import { KChart, INDICATORS, TOOLS, BAR_MS } from "../lib/chart.js";
 import { alertsLayer, placeMarks, marksLayer, levelsLayer, levelsNote, tradesLayer, planLayer, wallsLayer } from "../lib/marks.js";
-import { keyOf, useLivePic, useWatch } from "../lib/stream.js";
+import { keyOf, newest, useLivePic, useWatch } from "../lib/stream.js";
 import { base, capitals, closedRows, openRows } from "../lib/desk.js";
-import { coinList, coinView, decimalsOf, fixed, fmtPct, fmtPrice, fmtUsd, perpOf, typedPair, typedSymbol } from "../lib/market.js";
+import { coinList, coinView, decimalsOf, fixed, fmtPct, fmtPrice, fmtUsd, isIndian, perpOf, typedPair, typedSymbol } from "../lib/market.js";
 import { COST, marketOf, unitOf } from "../lib/plan.js";
-import { Book, BotPanel, Bottom, Foot, MyTrade, Seg, Tabs, clock, tone, whenOf } from "./market-panels.js";
-import { Alerts, Setups, TradeTest, useAlerts } from "./market-tools.js";
+import { Book, BotPanel, Bottom, Foot, MyTrade, Tabs, clock, tone, whenOf } from "./market-panels.js";
+import { Alerts, Earnings, Setups, TradeTest, useAlerts, useResults } from "./market-tools.js";
 import { Rules } from "./market-rules.js";
 
 const TFS = [["15m", "15 minute"], ["1h", "1 hour"], ["4h", "4 hour"], ["1d", "1 day"]];
 const NAMES = { BTC: "Bitcoin", ETH: "Ethereum|Ether", SOL: "Solana", XRP: "Ripple", DOGE: "Dogecoin", BNB: "Binance Coin", ADA: "Cardano", TRX: "Tron", AVAX: "Avalanche", LINK: "Chainlink" };
-const CLASSES = [["crypto", "Crypto"], ["stock", "Stocks"], ["fx", "Forex"]];
+const CLASSES = [["crypto", "Crypto", "Binance: live prices, order book, 026's agents and the paper bot"], ["stock", "Stocks", "Yahoo: live prices of India and the US while they trade. No order book, no bot"], ["fx", "Forex", "Yahoo: live prices, Monday to Friday. No order book, no bot"]];
 const UI = { cls: "crypto", stock: "AAPL", fx: "EUR/USD", stars: { stock: [], fx: [] }, perp: true, book: true, trades: true, liq: true, walls: false, inds: ["VOL"], mine: [], bot: "spot" };
 const PLAN = { side: "long", entry: "", stop: "", target: "", size: "", style: "intraday", signal: "", why: "" };
 const TREND = { up: ["UP", "higher highs and higher lows", "buy"], down: ["DOWN", "lower highs and lower lows", "sell"], sideways: ["SIDEWAYS", "highs and lows disagree", "mist"] };
@@ -44,30 +44,32 @@ const Star = ({ on, flip }) => html`<button class=${"t-star" + (on ? " on" : "")
 
 /* ---- stocks and currencies ---- */
 const quoted = (cls, p) => (p == null ? "n/a" : p.toLocaleString("en-US", { minimumFractionDigits: cls === "fx" ? 3 : 2, maximumFractionDigits: 5 }));
-function QuoteBar({ cls, pair, q, fav, setFav }) {
-  const old = q && q.at && Date.now() - q.at > 1200000; // no trade for 20 minutes: closed, or Yahoo is late
+function QuoteBar({ cls, pair, q, pic, fav, setFav }) {
+  const age = q && q.at ? Date.now() - q.at : Infinity, up = pic && pic.live, live = up && age < 120000, out = pic && pic.outside, away = out && q && q.price && out.at > q.at ? (out.price / q.price - 1) * 100 : null;
   return html`<div class="t-sym"><${Star} on=${fav} flip=${setFav} /><h1>${pair}</h1>${q && q.name ? html`<span class="mist">${q.name}</span>` : ""}
     <div class=${"t-last " + tone(q && q.changePct)}><b>${quoted(cls, q && q.price)}</b><span>${q && q.changePct != null ? `${fmtPct(q.changePct)} since the last close` : ""}</span></div>
     ${cls === "stock" ? html`<div class="t-stat"><span>Priced in</span><b>${unitOf(cls, pair)}</b></div>` : ""}
-    <div class="t-stat t-age" role="status"><span>Yahoo, not live</span><b class=${old ? "amber" : ""}>${q && q.at ? `last price ${whenOf(q.at)} UTC` : "no price"}</b></div></div>`;
+    ${away != null ? html`<div class="t-stat" title="Traded while the exchange is closed: few buyers and sellers, so the price can jump. The chart does not hold it."><span>Outside hours</span><b class=${tone(away)}>${quoted(cls, out.price)} ${fmtPct(away)}</b></div>` : ""}
+    <div class="t-stat t-age" role="status"><span>${live ? "Yahoo, live" : up ? "Market closed or quiet" : pic && pic.at ? "Yahoo, line lost" : "Yahoo, connecting"}</span><b class=${live ? "" : "amber"}>${!q || !q.at ? "no price" : live ? `${clock(q.at)} UTC` : `last price ${whenOf(q.at)} UTC`}</b></div></div>`;
 }
-function QuoteList({ cls, seg, quotes, sym, mine, pick }) {
-  const [q, setQ] = useState(""), [tab, setTab] = useState("all"), typed = q.trim().toUpperCase(), other = typed ? typedSymbol(cls, q) : null, tight = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const rows = quotes.rows.filter((r) => (typed ? tight(r.symbol).includes(tight(typed)) || r.name.toUpperCase().includes(typed) : tab === "all" || mine.includes(r.symbol))), go = (s) => { setQ(""); pick(s); }, best = rows.find((r) => r.symbol === other) || (cls === "fx" && !rows.length ? null : rows[0]);
-  return html`<section class="t-watch" aria-label=${cls === "stock" ? "Stocks" : "Currencies"}>${seg}<input class="finput t-search" type="search" value=${q} placeholder=${cls === "stock" ? "Like Apple or TCS.NS" : "Like EURUSD"} aria-label="Search" onInput=${(e) => setQ(e.target.value)} onKeyDown=${(e) => { if (e.key === "Enter" && (best || other)) go(best ? best.symbol : other); if (e.key === "Escape") setQ(""); }} />
-    <${Tabs} label="List" value=${tab} onPick=${setTab} options=${[["all", "All"], ["mine", "★ Mine"]]} />
+function QuoteList({ cls, quotes, sym, mine, pick }) {
+  const stock = cls === "stock", [q, setQ] = useState(""), [tab, setTab] = useState(!stock ? "all" : isIndian(sym) ? "in" : "us"), typed = q.trim().toUpperCase(), other = typed ? typedSymbol(cls, q) : null, tight = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const rows = quotes.rows.filter((r) => (typed ? tight(r.symbol).includes(tight(typed)) || r.name.toUpperCase().includes(typed) : tab === "mine" ? mine.includes(r.symbol) : tab === "all" || isIndian(r.symbol) === (tab === "in"))), go = (s) => { setQ(""); pick(s); }, best = rows.find((r) => r.symbol === other) || (cls === "fx" && !rows.length ? null : rows[0]);
+  useEffect(() => { if (stock) setTab((t) => (t === "mine" ? t : isIndian(sym) ? "in" : "us")); }, [sym]); // one opened from a search or an alert shows its own list
+  return html`<section class="t-watch" aria-label=${cls === "stock" ? "Stocks" : "Currencies"}><input class="finput t-search" type="search" value=${q} placeholder=${cls === "stock" ? "Like Apple or TCS.NS" : "Like EURUSD"} aria-label="Search" onInput=${(e) => setQ(e.target.value)} onKeyDown=${(e) => { if (e.key === "Enter" && (best || other)) go(best ? best.symbol : other); if (e.key === "Escape") setQ(""); }} />
+    <${Tabs} label="List" value=${tab} onPick=${setTab} options=${[...(stock ? [["in", "India"], ["us", "US"]] : [["all", "All"]]), ["mine", "★ Mine"]]} />
     <div class="t-w t-th"><span>${cls === "stock" ? "Stock" : "Pair"}</span><span>Price</span><span>Day</span></div>
-    <div class="t-list">${rows.map((r) => html`<button key=${r.symbol} class=${"t-w" + (r.symbol === sym ? " on" : "")} title=${r.name} aria-pressed=${r.symbol === sym} onClick=${() => go(r.symbol)}><b>${r.symbol}</b><span>${quoted(cls, r.price)}</span><span class=${tone(r.changePct)}>${r.changePct == null ? "" : fmtPct(r.changePct, 1)}</span></button>`)}
+    <div class="t-list">${rows.map((r) => html`<button key=${r.symbol} class=${"t-w" + (r.symbol === sym ? " on" : "")} title=${r.name} aria-pressed=${r.symbol === sym} onClick=${() => go(r.symbol)}><b>${tab === "in" ? r.symbol.replace(/\.(NS|BO)$/, "") : r.symbol}</b><span>${quoted(cls, r.price)}</span><span class=${tone(r.changePct)}>${r.changePct == null ? "" : fmtPct(r.changePct, 1)}</span></button>`)}
       ${other && !rows.some((r) => r.symbol === other) ? html`<button class="t-w wide" onClick=${() => go(other)}><b>Open ${other}</b></button>` : ""}
       ${quotes.error ? html`<p class="t-pad amber">Prices could not be refreshed: ${quotes.error}</p>` : !quotes.rows.length ? html`<div class="t-pad"><${Loading} /></div>` : !rows.length && !typed ? html`<p class="t-pad mist">Press the star beside a name to keep it here.</p>` : ""}</div></section>`;
 }
 
-function Watch({ seg, live, feedError, sym, held, named, ev, mine, pick }) {
+function Watch({ live, feedError, sym, held, named, ev, mine, pick }) {
   const [q, setQ] = useState(""), [tab, setTab] = useState("all"), typed = q.trim().toUpperCase();
   const all = coinList(live), extra = mine.filter((s) => !all.includes(s)), pool = tab === "mine" ? mine : tab === "ev" ? all.filter((s) => named.has(base(s))) : [...extra, ...all];
   const rows = typed ? [...extra, ...all].filter((s) => s.includes(typed.replace(/[\s/-]/g, "").replace(/(.)USDT$/, "$1"))) : pool, other = typedPair(q);
   const go = (s) => { setQ(""); pick(s); };
-  return html`<section class="t-watch" aria-label="Coins">${seg}<input class="finput t-search" type="search" value=${q} placeholder="Search any Binance coin" aria-label="Search coin" onInput=${(e) => setQ(e.target.value)} onKeyDown=${(e) => { if (e.key === "Enter" && (rows[0] || other)) go(rows.find((s) => base(s) === typed) || rows[0] || other); if (e.key === "Escape") setQ(""); }} />
+  return html`<section class="t-watch" aria-label="Coins"><input class="finput t-search" type="search" value=${q} placeholder="Search any Binance coin" aria-label="Search coin" onInput=${(e) => setQ(e.target.value)} onKeyDown=${(e) => { if (e.key === "Enter" && (rows[0] || other)) go(rows.find((s) => base(s) === typed) || rows[0] || other); if (e.key === "Escape") setQ(""); }} />
     <${Tabs} label="Coin list" value=${tab} onPick=${setTab} options=${[["all", "All"], ["mine", "★ Mine"], ["ev", "With events"]]} />
     <div class="t-w t-th"><span>Coin</span><span>Price</span><span>24h</span></div>
     <div class="t-list">${rows.map((s) => { const v = coinView(live, s); return html`<button key=${s} class=${"t-w" + (s === sym ? " on" : "")} aria-pressed=${s === sym} onClick=${() => go(s)}><b>${base(s)}${held.has(s) || held.has(perpOf(live, s)) ? html`<i class="t-dot" title="The bot holds a paper trade"></i>` : ""}</b><span>${v ? fmtPrice(v.price) : "n/a"}</span><span class=${v ? tone(v.changePct) : "mist"}>${v ? fmtPct(v.changePct, 1) : ""}</span></button>`; })}
@@ -112,8 +114,8 @@ function Terminal({ live, feedError, init }) {
   const setRisk = (r) => { setRiskS(r); setPref("market.risk", r); };
   const setTf = (t) => { setTfS(t); setPref("market.tf", t); };
   const cls = ui.cls, crypto = cls === "crypto", perp = ui.perp, market = marketOf(cls, perp), pair = !crypto ? ui[cls] : perp ? perpOf(live, sym) || sym : sym, streamKey = keyOf(market, pair, tf), coin = crypto ? base(sym) : pair, mineTab = side === "mine" || !crypto;
-  const streamError = useWatch(crypto ? market : null, pair, tf), pic = useLivePic(crypto && mineTab ? streamKey : null);
-  const stars = crypto ? ui.mine : ui.stars[cls] || [], quotes = useQuotes(crypto ? null : cls, crypto ? [] : [...new Set([pair, ...stars])]), quote = quotes.rows.find((r) => r.symbol === pair) || null, box = useAlerts();
+  const streamError = useWatch(market, pair, tf), pic = useLivePic(mineTab ? streamKey : null);
+  const stars = crypto ? ui.mine : ui.stars[cls] || [], read = useQuotes(crypto ? null : cls, crypto ? [] : [...new Set([pair, ...stars])]), quotes = { ...read, rows: read.rows.map((r) => newest(r)) }, quote = quotes.rows.find((r) => r.symbol === pair) || null, box = useAlerts();
   const blank = () => setPlan((p) => ({ ...p, entry: "", stop: "", target: "" }));
   const v = coinView(live, sym), desk = useDesk(), d = desk.data;
 
@@ -122,7 +124,7 @@ function Terminal({ live, feedError, init }) {
     if (next !== sym) { setSym(next); setPref("market.coin", next); blank(); const cv = coinView(live, next); if (cv && !cv.full && window.api.selectCoin) window.api.selectCoin(next); }
     if (book) set({ perp: book === "futures", bot: book });
   };
-  const setCls = (c) => { if (c !== cls) { blank(); set("cls", c); } };
+  const setCls = (c) => { if (c !== cls) { blank(); set("cls", c); } }, results = useResults(cls === "stock" ? pair : null);
   const goTo = (s, m) => { // from an alert or a setup, whatever market it is in
     if (m === "stock" || m === "fx") { if (m !== cls || s !== ui[m]) { blank(); set({ cls: m, [m]: s }); } return; }
     if (!crypto) blank();
@@ -145,16 +147,17 @@ function Terminal({ live, feedError, init }) {
   const setups = useSnapshot(tab === "setups" ? "setups" : null, 1800000, { market: cls }), waiting = box.alerts.filter((a) => !a.rang);
   const ruleBook = useSnapshot(tab === "rules" ? "rulebook" : null, 3600000), ruleNow = useSnapshot(tab === "rules" && crypto ? "rules" : null, 60000, { symbol: pair, tf, market });
   const tools = {
+    ...(cls === "stock" ? { earn: ["Earnings", html`<${Earnings} s=${results} pair=${pair} name=${quote && quote.name} />`] } : {}),
     test: ["Trade test", html`<${TradeTest} plan=${plan} cls=${cls} pair=${pair} market=${market} cost=${cost} price=${price} setTarget=${(target) => editPlan({ target })} />`],
     setups: ["Setups", html`<${Setups} snap=${setups} cls=${cls} pair=${pair} pick=${(s) => goTo(s, crypto ? (perp ? "perp" : "spot") : cls)} />`],
     rules: ["Rules", html`<${Rules} book=${ruleBook} now=${ruleNow} pair=${pair} market=${market} tf=${tf} coin=${crypto} />`],
     alerts: [`Alerts${waiting.length ? ` (${waiting.length})` : ""}`, html`<${Alerts} key=${market + pair} box=${box} pair=${pair} market=${market} price=${price} tf=${tf} pick=${goTo} />`],
   };
-  const seg = html`<div class="t-cls"><${Seg} label="Market" value=${cls} options=${CLASSES} onPick=${setCls} /></div>`;
 
-  return html`<main class="term">${crypto ? html`<${SymBar} v=${v} pair=${pair} perp=${perp} setPerp=${(p) => set("perp", p)} streamKey=${streamKey} fav=${fav} setFav=${flip} />` : html`<${QuoteBar} cls=${cls} pair=${pair} q=${quote} fav=${fav} setFav=${flip} />`}
+  return html`<main class="term"><div class="t-mkt"><${Tabs} label="Market" value=${cls} options=${CLASSES} onPick=${setCls}><span class="mist">${CLASSES.find(([id]) => id === cls)[2]}</span></${Tabs}></div>
+    ${crypto ? html`<${SymBar} v=${v} pair=${pair} perp=${perp} setPerp=${(p) => set("perp", p)} streamKey=${streamKey} fav=${fav} setFav=${flip} />` : html`<${QuoteBar} cls=${cls} pair=${pair} q=${quote} pic=${pic} fav=${fav} setFav=${flip} />`}
     <div class=${"t-grid" + (ui.book && crypto ? "" : " nobook") + (ui.low ? " low" : "")}>
-      ${crypto ? html`<${Watch} seg=${seg} live=${live} feedError=${feedError} sym=${sym} held=${held} named=${named} ev=${ev} mine=${ui.mine} pick=${(s) => pick(s)} />` : html`<${QuoteList} key=${cls} cls=${cls} seg=${seg} quotes=${quotes} sym=${pair} mine=${stars} pick=${(s) => goTo(s, cls)} />`}
+      ${crypto ? html`<${Watch} live=${live} feedError=${feedError} sym=${sym} held=${held} named=${named} ev=${ev} mine=${ui.mine} pick=${(s) => pick(s)} />` : html`<${QuoteList} key=${cls} cls=${cls} quotes=${quotes} sym=${pair} mine=${stars} pick=${(s) => goTo(s, cls)} />`}
       <${ChartBox} pair=${pair} market=${market} tf=${tf} setTf=${setTf} ui=${ui} set=${set} v=${v} open=${crypto ? rows.filter(own) : []} closed=${crypto ? closed.filter(own) : []} plan=${mineTab ? plan : null} alerts=${waiting.filter((a) => a.symbol === pair && a.market === market)} setPerp=${(p) => set("perp", p)} />
       ${ui.book && crypto ? html`<${Book} streamKey=${streamKey} unit=${base(pair)} error=${streamError} onPrice=${(p) => { setSide("mine"); editPlan({ entry: p }); }} />` : ""}
       <aside class="t-panel" aria-label="Trading"><${Tabs} label="Paper bot or my trade" value=${mineTab ? "mine" : side} onPick=${setSide} options=${crypto ? [["bot", "Paper bot"], ["mine", "My trade"]] : [["mine", "My trade"]]} />

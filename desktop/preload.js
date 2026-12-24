@@ -5,8 +5,9 @@ contextBridge.exposeInMainWorld("api", {
   reveal: (relPath) => ipcRenderer.invoke("open:reveal", relPath), // shows a file inside the repo in Explorer
   klines: (symbol, tf, market, before) => ipcRenderer.invoke("klines:get", symbol, tf, market, before), // public candles: Binance for coins, Yahoo for stocks and currencies; the main process fetches
   quotes: (market, extra) => ipcRenderer.invoke("quotes:get", market, extra), // last prices of the stock or currency list
+  results: (symbol) => ipcRenderer.invoke("results:get", symbol), // a company's quarterly results: SEC filings, or Yahoo's table
   alerts: { list: () => ipcRenderer.invoke("alerts:list"), add: (a) => ipcRenderer.invoke("alerts:add", a), remove: (id) => ipcRenderer.invoke("alerts:remove", id) }, // price alerts
-  watch: (symbol, tf, market) => ipcRenderer.invoke("stream:watch", symbol, tf, market), // live book, trades and candle of one coin
+  watch: (symbol, tf, market) => ipcRenderer.invoke("stream:watch", symbol, tf, market), // live book, trades and candle of one coin, or the live prices of the stock or currency list
   unwatch: () => ipcRenderer.invoke("stream:stop"),
   onStream: (cb) => { ipcRenderer.on("stream:data", (_e, m) => cb(m)); },
   bot: (name) => ipcRenderer.invoke("bot:act", name), // T01's PAPER bot: start, stop, emergency, resume; nothing else exists

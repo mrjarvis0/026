@@ -1,6 +1,8 @@
-// Live market data for the one coin on the Market screen: order book, trades, forming candle, 24 h numbers.
-// Binance's public streams only (no key, nothing about the operator is sent). One coin at a time; the page gets at most four updates a second.
-const { SYMBOL_RE, LIMITS } = require("./market-data.js");
+// Live market data for what is on the Market screen. Coins: order book, trades, forming candle and 24 h numbers of one coin from Binance's
+// public streams. Stocks and currencies: the last prices of the whole list from Yahoo's (yahoo.js). No key, nothing about the operator is
+// sent. The page gets at most four updates a second, one for a list.
+const { okSymbol, LIMITS } = require("./market-data.js");
+const yahoo = require("./yahoo.js");
 
 // Perpetuals need two addresses: the old single one delivers the order book only (checked 2026-12-23).
 const urlsFor = (pair, tf, market) => {
@@ -22,6 +24,28 @@ function apply(pic, d) {
   return true;
 }
 
+// The live prices of a whole stock or currency list, of which one symbol is on the chart. Prices outside the exchange's hours are kept apart: the candles do not hold them either.
+function listFeed(market, symbol) {
+  const quotes = {}, outside = {}, feed = { urls: [yahoo.STREAM], slow: 4, pic: { quotes } };
+  const show = (pic) => { const q = quotes[feed.symbol]; pic.price = q ? q.price : null; pic.tick = q ? { price: q.price, at: q.at } : null; pic.outside = outside[feed.symbol] || null; };
+  feed.pick = (s, pic) => { feed.symbol = s; feed.hello = yahoo.hello(market, s); show(pic); };
+  feed.read = (pic, text) => {
+    const q = yahoo.tick(text, market), into = q && (q.regular ? quotes : outside);
+    if (!q || (into[q.symbol] && into[q.symbol].at > q.at)) return false;
+    into[q.symbol] = { price: q.price, at: q.at, ...(q.regular ? { changePct: q.changePct } : {}) };
+    show(pic);
+    return q.regular || q.symbol === feed.symbol;
+  };
+  feed.pick(symbol, feed.pic);
+  return feed;
+}
+
+// Where a market's live data comes from: the addresses, what to say once connected, and how one message goes into the picture.
+function feedOf(symbol, tf, market) {
+  if (market === "stock" || market === "fx") return listFeed(market, symbol);
+  return { urls: urlsFor(symbol.replace("/", ""), tf, market), slow: 1, pic: {}, read: (pic, text) => { const d = JSON.parse(text).data; return !!d && apply(pic, d); } };
+}
+
 function makeStream({ send, WS = WebSocket, now = Date.now, everyMs = 250, quietMs = 45000, log = () => {} }) {
   let cur = null; // the coin being watched; a socket that belongs to an older one is ignored
   const close = (s) => { try { s.close(); } catch {} };
@@ -30,11 +54,11 @@ function makeStream({ send, WS = WebSocket, now = Date.now, everyMs = 250, quiet
     if (me !== cur) return;
     const ws = new WS(url);
     me.socks[i] = ws; me.heard[i] = now();
-    ws.onopen = () => { if (me === cur && me.socks[i] === ws) { me.up[i] = true; me.dirty = true; } };
+    ws.onopen = () => { if (me === cur && me.socks[i] === ws) { me.up[i] = true; me.dirty = true; if (me.feed.hello) ws.send(me.feed.hello); } };
     ws.onmessage = (m) => {
       if (me !== cur || me.socks[i] !== ws) return;
       me.heard[i] = now(); me.tries[i] = 0;
-      try { const d = JSON.parse(m.data).data; if (d && apply(me.pic, d)) { me.pic.at = now(); me.dirty = true; } } catch (e) { log("unreadable message: " + e.message); }
+      try { if (me.feed.read(me.pic, m.data)) { me.pic.at = now(); me.dirty = true; } } catch (e) { log("unreadable message: " + e.message); }
     };
     ws.onerror = () => {}; // a close always follows
     ws.onclose = () => { if (me === cur && me.socks[i] === ws) again(me, url, i); };
@@ -57,14 +81,19 @@ function makeStream({ send, WS = WebSocket, now = Date.now, everyMs = 250, quiet
     clearInterval(me.timer); me.waits.forEach(clearTimeout); me.socks.forEach((s) => s && close(s));
   }
   function watch(symbol, tf, market) {
-    if (!SYMBOL_RE.test(symbol) || !Object.hasOwn(LIMITS, tf) || !["spot", "perp"].includes(market)) throw new Error("bad coin or timeframe");
+    if (!okSymbol(market, symbol) || !Object.hasOwn(LIMITS, tf)) throw new Error("bad coin or timeframe");
     const key = `${market}:${symbol}:${tf}`;
     if (cur && cur.key === key) { cur.dirty = true; return key; }
+    if (cur && cur.market === market && cur.feed.pick) { // the line already carries the whole list: only what is on the chart changes
+      cur.key = key; cur.feed.pick(symbol, cur.pic); cur.dirty = true;
+      if (cur.up[0]) cur.socks[0].send(cur.feed.hello); // it may be one he typed, which the list does not hold
+      return key;
+    }
     stop();
-    const urls = urlsFor(symbol.replace("/", ""), tf, market);
-    const me = cur = { key, urls, socks: [], up: [], heard: [], waits: [], tries: urls.map(() => 0), dirty: true, pic: { at: null, price: null, book: null, trades: [], candle: null, ticker: null, mark: null } };
+    const feed = feedOf(symbol, tf, market), urls = feed.urls;
+    const me = cur = { key, market, feed, urls, socks: [], up: [], heard: [], waits: [], tries: urls.map(() => 0), dirty: true, pic: { at: null, price: null, book: null, trades: [], candle: null, ticker: null, mark: null, ...feed.pic } };
     urls.forEach((u, i) => connect(me, u, i));
-    me.timer = setInterval(() => beat(me), everyMs);
+    me.timer = setInterval(() => beat(me), everyMs * feed.slow);
     return key;
   }
   return { watch, stop };

@@ -3,7 +3,7 @@
 import { html, useState, useEffect } from "../vendor/htm-preact.js";
 import { Loading } from "../lib/states.js";
 import { BAR_MS } from "../lib/chart.js";
-import { fmtPct, fmtPrice } from "../lib/market.js";
+import { fmtMoney, fmtPct, fmtPrice } from "../lib/market.js";
 import { planMath } from "../lib/desk.js";
 import { CHECKED, RUNS, ladder, odds } from "../lib/plan.js";
 import { clock, tone, whenOf } from "./market-panels.js";
@@ -73,6 +73,31 @@ export function Setups({ snap, cls, pair, pick }) {
 }
 
 /* ---- price alerts ---- */
+/* ---- a company's quarterly results ---- */
+export function useResults(symbol) {
+  const [s, setS] = useState({ symbol: null });
+  useEffect(() => {
+    if (!symbol || !window.api || !window.api.results) return;
+    let alive = true;
+    window.api.results(symbol).then((r) => alive && setS({ symbol, ...r })).catch((e) => alive && setS({ symbol, ok: false, error: e.message }));
+    return () => { alive = false; };
+  }, [symbol]);
+  return s.symbol === symbol ? s : { symbol: null };
+}
+const dayOfText = (d) => whenOf(Date.parse(d)).replace(/ \S+$/, "") + " " + d.slice(0, 4);
+const against = (p) => (p === null ? html`<span class="mist">n/a</span>` : html`<span class=${tone(p)}>${fmtPct(p, 1)}</span>`);
+export function Earnings({ s, pair, name }) {
+  if (!s.symbol) return html`<p class="t-pad mist"><${Loading} />Reading the results of ${name || pair}.</p>`;
+  if (!s.ok) return html`<p class="t-pad"><span class="amber">No results for ${pair}: ${s.error}.</span></p>`;
+  const r = s.data, q = r.rows[0], old = Date.now() - Date.parse(q.end) > 200 * 864e5, money = (n) => fmtMoney(n, r.currency), moved = (what, p) => `${what} ${p >= 0 ? "up" : "down"} ${Math.abs(p).toFixed(1)}%`;
+  const said = [q.yoy.revenue !== null && moved("revenue", q.yoy.revenue), q.yoy.net !== null && moved("net profit", q.yoy.net)].filter(Boolean);
+  return html`<div class="t-pad"><b>Quarter to ${dayOfText(q.end)}:</b> ${said.length ? `${said.join(", ")} on the same quarter a year before.` : "no number for the same quarter a year before, so no comparison."}${q.net < 0 ? " It made a loss." : ""}
+      <span class="mist"> ${r.source}, in ${r.currency}${r.report ? `. Form ${r.report.form} of ${dayOfText(r.report.filed)}` : ""}. Facts about the past, not a signal. 026 does not know the date of the next results.</span>
+      ${old ? html`<div class="amber">These are old: nothing newer was found here.</div>` : ""}${r.newer ? html`<div class="amber">Newer results came out on ${dayOfText(r.newer)}. Their numbers are not in the SEC's data yet.</div>` : ""}${r.stale ? html`<div class="amber">Saved copy of ${whenOf(r.at)} UTC: ${r.note}</div>` : r.note ? html`<div class="mist">${r.note}. Yahoo's table is shown instead.</div>` : ""}</div>
+    <div class="t-row t-th c-earn"><span>Quarter to</span><span>Revenue</span><span>In a year</span><span>Net profit</span><span>In a year</span><span title="Net profit out of 100 of revenue">Margin</span><span>Per share</span><span>In a year</span></div>
+    ${r.rows.map((x) => html`<div class="t-row c-earn" key=${x.end}><b>${dayOfText(x.end)}</b><span>${money(x.revenue)}</span>${against(x.yoy.revenue)}<span class=${x.net < 0 ? "sell" : ""}>${money(x.net)}</span>${against(x.yoy.net)}<span>${x.margin === null ? "n/a" : x.margin.toFixed(1) + "%"}</span><span title=${x.about ? "Worked out: the yearly report gives no number for this quarter alone" : ""}>${x.eps === null ? "n/a" : (x.about ? "about " : "") + x.eps.toFixed(2)}</span>${against(x.yoy.eps)}</div>`)}`;
+}
+
 export function useAlerts() {
   const [s, setS] = useState({ alerts: [], problem: null }), load = async () => { if (window.api && window.api.alerts) try { setS(await window.api.alerts.list()); } catch (e) { setS((p) => ({ ...p, problem: e.message })); } };
   useEffect(() => { load(); const id = setInterval(() => { if (!document.hidden) load(); }, 5000); return () => clearInterval(id); }, []);

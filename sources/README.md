@@ -106,7 +106,7 @@ mapped to more than one access method.)*
 | S017 | Dune API | apis | onchain | PAID-LATER | A003 | 🔜 |
 | S018 | *reserved / dropped in research* | — | — | — | — | — |
 | S019 | *reserved / dropped in research* | — | — | — | — | — |
-| S020 | Yahoo Finance (`yfinance`) | apis | stock | FREE | A005 | ⬜ (the app's Market screen reads its chart API, 2026-12-23) |
+| S020 | Yahoo Finance (`yfinance`) | apis | stock | FREE | A005 | ⬜ (the app's Market screen reads its chart API and live stream, 2026-12-24) |
 | S021 | Alpha Vantage | apis | stock | FREE* | A005 | ⬜ |
 | S022 | Nasdaq Data Link | apis | stock+macro | FREE* | A006 | 🔜 |
 | S023 | ~~IEX Cloud~~ | — | stock | DEAD | — | ✖ dead (shut 2024-08-31) |
@@ -114,7 +114,7 @@ mapped to more than one access method.)*
 | S025 | Finnhub | apis | stock | FREE | A005 | ⬜ |
 | S026 | Massive | infra | — | INFRA | — (scrape tool) | 🔜 |
 | S027 | FRED | apis | macro | FREE | A006 | ⬜ |
-| S028 | SEC EDGAR | apis | stock | FREE | A006 | ⬜ |
+| S028 | SEC EDGAR | apis | stock | FREE | A006 | ⬜ (the app's Earnings tab reads data.sec.gov, 2026-12-24) |
 | S029 | Stooq | datasets | stock | FREE | A005 | ⬜ |
 | S030 | *reserved / dropped in research* | — | — | — | — | — |
 | S031 | Polygon.io | apis | stock | FREE* | A005 | ⬜ |

@@ -6,6 +6,7 @@ const yahoo = require("./yahoo.js");
 const { makeAlerts } = require("./alerts.js");
 const { makeStream } = require("./stream.js");
 const { makeT01 } = require("./t01.js");
+const { getResults } = require("./results.js");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,6 +121,7 @@ function register(ipcMain, { ROOT, prefsFile, shell, feedReader = makeFeedReader
     if (old && old.key === key && Date.now() - old.at < 20000) return { ok: true, data: old.rows };
     try { const rows = await yahoo.quotes(m, more); last[m] = { key, at: Date.now(), rows }; return { ok: true, data: rows }; } catch (e) { return { ok: false, data: old ? old.rows : null, error: e.message }; }
   });
+  ipcMain.handle("results:get", async (_e, symbol) => { try { return { ok: true, data: await getResults(ROOT, String(symbol)) }; } catch (e) { return { ok: false, error: e.message }; } });
   ipcMain.handle("alerts:list", () => alerts.list());
   ipcMain.handle("alerts:add", async (_e, x) => { try { return { ok: true, alert: await alerts.add(x) }; } catch (e) { return { ok: false, error: e.message }; } });
   ipcMain.handle("alerts:remove", (_e, id) => { alerts.remove(String(id)); return true; });

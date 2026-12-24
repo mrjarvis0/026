@@ -40,6 +40,55 @@ test("book, trades, candle, 24 h numbers and mark price land in one picture (spo
   assert.equal(st.apply(pic, { e: "somethingNew" }), false);
 });
 
+const yahooMsg = (fields) => { // the same packing Yahoo uses: field number, type, value
+  const vi = (n) => { const o = []; let v = BigInt(n); do { const b = Number(v & 127n); v >>= 7n; o.push(v ? b | 128 : b); } while (v); return o; }, out = [];
+  const f32 = (x) => { const b = Buffer.alloc(4); b.writeFloatLE(x); return [...b]; };
+  if (fields.id) out.push(10, fields.id.length, ...Buffer.from(fields.id));
+  if (fields.price !== undefined) out.push(21, ...f32(fields.price));
+  if (fields.at) out.push(24, ...vi(BigInt(fields.at) * 2n));
+  if (fields.hours) out.push(56, fields.hours);
+  if (fields.pct !== undefined) out.push(69, ...f32(fields.pct));
+  return JSON.stringify({ type: "pricing", message: Buffer.from(out).toString("base64") });
+};
+
+test("stocks and currencies: one line for the whole list, live prices by our own names, once a second", () => {
+  const { sent, s } = setup();
+  s.watch("USD/INR", "1h", "fx");
+  const ws = FakeWS.all[0], said = []; ws.send = (x) => said.push(JSON.parse(x)); ws.onopen();
+  assert.match(ws.url, /^wss:\/\/streamer\.finance\.yahoo\.com\//);
+  assert.equal(said[0].subscribe[0], "INR=X"); // the stream's own name for USD/INR
+  assert.ok(said[0].subscribe.includes("EURUSD=X") && said[0].subscribe.includes("BTC-USD"));
+  const say = (f) => ws.onmessage({ data: yahooMsg(f) });
+  say({ id: "INR=X", price: 92.7375, at: 1000, hours: 1, pct: -0.105 }); say({ id: "EURUSD=X", price: 1.06845, at: 1000, hours: 1, pct: 0.09 });
+  say({ id: "BTC-USD", price: 47000, at: 1000, hours: 1 }); ws.onmessage({ data: "{broken" }); ws.onmessage({ data: JSON.stringify({ type: "pricing", message: "CgZB" }) });
+  mock.timers.tick(1000);
+  assert.equal(sent.length, 1);
+  assert.deepEqual([sent[0].key, sent[0].live, sent[0].price, sent[0].tick], ["fx:USD/INR:1h", true, 92.738, { price: 92.738, at: 1000 }]);
+  assert.deepEqual(Object.keys(sent[0].quotes).sort(), ["EUR/USD", "USD/INR"]); // bitcoin only keeps the line awake
+  assert.equal(sent[0].quotes["EUR/USD"].price, 1.06845);
+  say({ id: "INR=X", price: 90, at: 500, hours: 1 }); mock.timers.tick(1000);
+  assert.equal(sent.length, 1); // an older price that arrives late changes nothing
+  // Another pair of the same list: the same line goes on, and its price is there at once.
+  assert.equal(s.watch("EUR/USD", "15m", "fx"), "fx:EUR/USD:15m"); mock.timers.tick(1000);
+  assert.deepEqual([FakeWS.all.length, ws.closed, sent[1].key, sent[1].price, said.length], [1, false, "fx:EUR/USD:15m", 1.06845, 2]);
+  s.watch("AAPL", "15m", "stock");
+  assert.deepEqual([FakeWS.all.length, ws.closed], [2, true]); // another list is another line
+  done(s);
+});
+
+test("a price outside the exchange's hours never touches the price or the candle", () => {
+  const { sent, s } = setup();
+  s.watch("NVDA", "1d", "stock");
+  FakeWS.all[0].send = () => {}; FakeWS.all[0].onopen();
+  FakeWS.all[0].onmessage({ data: yahooMsg({ id: "NVDA", price: 139.85, at: 2000, hours: 4 }) });
+  FakeWS.all[0].onmessage({ data: yahooMsg({ id: "MSFT", price: 460, at: 2000 }) });
+  mock.timers.tick(1000);
+  assert.deepEqual([sent[0].price, sent[0].tick, sent[0].outside, sent[0].quotes], [null, null, { price: 139.85, at: 2000 }, {}]);
+  assert.throws(() => s.watch("nvda; rm", "1d", "stock"), /bad coin/);
+  assert.throws(() => s.watch("NVDA", "1d", "bonds"), /bad coin/);
+  done(s);
+});
+
 test("a burst of trades reaches the page as one update, and 40 trades are kept", () => {
   const { sent, s } = setup();
   s.watch("SOL/USDT", "1h", "spot");

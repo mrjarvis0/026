@@ -1,4 +1,4 @@
-// Stocks and currencies for the Market screen, from Yahoo Finance's public chart data: no key, nothing private sent.
+// Stocks and currencies for the Market screen, from Yahoo Finance's public chart data and live price stream: no key, nothing private sent.
 // It is unofficial: it can be late, change or stop without notice, so every price is shown with its own time.
 const HOSTS = ["https://query2.finance.yahoo.com", "https://query1.finance.yahoo.com"];
 const SYMBOL = { stock: /^[\^A-Z0-9][A-Z0-9.&=^-]{0,19}$/, fx: /^[A-Z]{3}\/[A-Z]{3}$/ };
@@ -65,4 +65,38 @@ async function quotes(market, extra = [], { fetchImpl = fetch } = {}) {
   });
 }
 
-module.exports = { HOSTS, okSymbol, candles, quotes, others };
+// ---- live prices: the stream Yahoo's own pages use. One line carries the whole list of a market.
+const STREAM = "wss://streamer.finance.yahoo.com/?version=2", BEAT = "BTC-USD"; // bitcoin trades day and night, so silence always means a dead line, never a closed market
+const streamName = (market, symbol) => (market === "fx" ? ticker(market, symbol).replace(/^USD(?=[A-Z]{3}=X$)/, "") : symbol); // the stream calls USD/INR "INR=X"
+function symbolOf(market, id) {
+  if (market !== "fx") return id;
+  const m = /^([A-Z]{3})([A-Z]{3})?=X$/.exec(id);
+  return m && (m[2] ? `${m[1]}/${m[2]}` : `USD/${m[1]}`);
+}
+const hello = (market, symbol) => JSON.stringify({ subscribe: [...new Set([symbol, ...LISTS[market].map(([s]) => s)].map((s) => streamName(market, s)).concat(BEAT))] });
+
+// Yahoo packs a price as protobuf. Only numbers and short texts are in it, so this reads just that: field number -> value.
+function unpack(buf) {
+  const out = {}; let i = 0;
+  const varint = () => { let v = 0n, s = 0n; for (;;) { if (i >= buf.length || s > 63n) throw new Error("cut off"); const b = buf[i++]; v |= BigInt(b & 127) << s; if (!(b & 128)) return v; s += 7n; } };
+  while (i < buf.length) {
+    const key = Number(varint()), f = key >> 3, type = key & 7;
+    if (type === 0) out[f] = varint();
+    else if (type === 5) { out[f] = buf.readFloatLE(i); i += 4; }
+    else if (type === 1) { out[f] = buf.readDoubleLE(i); i += 8; }
+    else if (type === 2) { const n = Number(varint()); if (i + n > buf.length) throw new Error("cut off"); out[f] = buf.toString("utf8", i, i + n); i += n; }
+    else throw new Error("unknown field type " + type);
+  }
+  return out;
+}
+
+// One message of the stream -> { symbol, price, changePct, at, regular }, or null when it is not a price of this market. regular false: before the open, after the close or overnight.
+function tick(text, market) {
+  const m = JSON.parse(text);
+  if (m.type !== "pricing") return null;
+  const d = unpack(Buffer.from(m.message, "base64")), symbol = d[1] !== BEAT && symbolOf(market, String(d[1])), at = d[3] === undefined ? NaN : Number(d[3] >> 1n);
+  if (!symbol || !okSymbol(market, symbol) || !(d[2] > 0) || !Number.isFinite(d[2]) || !Number.isFinite(at)) return null;
+  return { symbol, price: +d[2].toFixed(digitsOf(market, d[2])), changePct: Number.isFinite(d[8]) ? d[8] : 0, at, regular: d[7] === 1n };
+}
+
+module.exports = { HOSTS, STREAM, okSymbol, candles, quotes, others, hello, tick, digitsOf };

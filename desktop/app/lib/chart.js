@@ -2,7 +2,7 @@
 import "../vendor/klinecharts.min.js";
 import { html, useState, useEffect, useRef } from "../vendor/htm-preact.js";
 import { Loading, ErrorBox } from "./states.js";
-import { decimalsOf, fixed, fmtCount } from "./market.js";
+import { decimalsOf, fixed, fmtCount, ticked } from "./market.js";
 import { macd } from "./indicators.js";
 import { keyOf, onPic } from "./stream.js";
 import { around } from "./marks.js";
@@ -130,7 +130,7 @@ function makeChart(dom, { pair, market, tf, say, onDrawn }) {
   }
 
   const newest = () => { const l = chart ? chart.getDataList() : []; return l.length ? l[l.length - 1].timestamp : 0; };
-  // Candles again: every 30 s without a live stream, and after a gap (sleep, lost line), so no candle is missing.
+  // Candles again: every 30 s without live candles (Yahoo streams a price only), and after a gap (sleep, lost line), so no candle is missing.
   async function refresh() {
     if (!chart || busy || Date.now() < notBefore) return;
     busy = true;
@@ -144,12 +144,13 @@ function makeChart(dom, { pair, market, tf, say, onDrawn }) {
   const off = onPic(keyOf(market, pair, tf), (m) => {
     if (live && !m.live) dropped = true;
     live = m.live;
-    if (!chart || !m.candle) return;
-    if ((live && dropped) || m.candle[0] - newest() > BAR_MS[tf]) return void refresh();
-    const now = String(m.candle);
-    if (now !== shown && push) { shown = now; push(bar(m.candle)); }
+    if (!chart || !(m.candle || m.tick)) return;
+    const l = chart.getDataList(), candle = m.candle || ticked(l[l.length - 1], m.tick, BAR_MS[tf]);
+    if ((live && dropped) || !candle || candle[0] - newest() > BAR_MS[tf]) return void refresh();
+    const now = String(candle);
+    if (now !== shown && push) { shown = now; push(bar(candle)); }
   });
-  const timer = setInterval(() => { if (!live) refresh(); }, RETRY);
+  const timer = setInterval(() => { if (!live || market === "stock" || market === "fx") refresh(); }, RETRY);
 
   function apply() {
     const have = chart.getIndicators().map((i) => i.name);
