@@ -34,16 +34,16 @@ taken for coming events, a coin switch resetting T01 to 15m, `start-026.vbs` sta
 ## State now
 - Paper only. Real orders locked, that code untouched.
 - T01: 4h, vote, spot paper wallet 100 USDT (90 added on 2026-12-24, trades and diary kept), futures paper wallet 100 USDT.
-  An order is 10 % of the wallet: about 10 USDT. Spot scans the 28 coins with a 1 USDT smallest order.
+  An order is 10 % of the wallet: about 10 USDT. Spot scans the 29 coins with a 1 USDT smallest order and the busy ones
+  with 5 USDT (over 5 million USDT a day; about 60 in all). Coins above 100 USDT are scanned but refused by his price rule.
 - Futures desk opened its first trades on 2026-12-24.
 
 ## Open, most important first
 1. No proven way to earn yet. After 100 closed paper trades compare the witnesses of winners and losers.
 2. Forward test, rules frozen as of 2026-12-23: W05 (three shrinking pushes, daily) and the daily trend rules.
-3. A001 takes about 20 s a block because its 1 GB database is on the hard disk F:. C: is an SSD with room (offered, not decided).
-4. At 100 USDT the spot bot could also trade coins with a 5 USDT smallest order. It still scans only the 1 USDT ones.
-5. `api.bybit.com` is reset by this network. Not worked around.
-6. Not coded for want of data: options (Deribit), on-chain values, breadth of all coins, news calendar (A006).
+3. A001's jobs finish now (three full runs on 2026-12-24, no timeout; the failures from 05:51 UTC were the laptop's internet being down), but it takes about 20 s a block because its 1 GB database is on the hard disk F:. C: is an SSD with room (offered, not decided).
+4. `api.bybit.com` is reset by this network. Not worked around.
+5. Not coded for want of data: options (Deribit), on-chain values, breadth of all coins, news calendar (A006).
 
 ## Not verified
 T01 on 4h and the futures desk over days; the sweep and rule numbers on perpetual candles (measured on spot).

@@ -104,6 +104,22 @@ def small_order_symbols(max_cost: float) -> list[str]:
                   and 0 < (m["limits"]["cost"]["min"] or 0) <= max_cost)
 
 
+def scan_symbols() -> list[str]:
+    """What the spot bot scans: every small-order coin, and the busy ones with a larger smallest order. Pegged coins (a day's
+    range under 0.5 %) and tokenized shares are left out of the second group. Without tickers only the first group is scanned."""
+    small = small_order_symbols(config.SCAN_MIN_ORDER_USDT)
+    larger = {s for s in small_order_symbols(config.SCAN_BIG_MIN_ORDER_USDT) if s.split("/")[0] not in config.SCAN_NOT_COINS} - set(small)
+    try:
+        tickers = _retry(lambda: get_exchange().fetch_tickers()) if larger else {}
+    except Exception:
+        return small
+
+    def busy(t: dict) -> bool:
+        last, high, low = t.get("last") or 0, t.get("high") or 0, t.get("low") or 0
+        return last > 0 and (t.get("quoteVolume") or 0) >= config.SCAN_BIG_MIN_VOLUME and (high - low) / last >= 0.005
+    return small + sorted(s for s in larger if busy(tickers.get(s) or {}))
+
+
 def fetch_ohlcv(symbol: str, timeframe: str = "5m", limit: int = 200) -> list[list]:
     """Fetch OHLCV candles for any symbol. Returns [[ts, o, h, l, c, v], ...]."""
     ex = get_exchange()

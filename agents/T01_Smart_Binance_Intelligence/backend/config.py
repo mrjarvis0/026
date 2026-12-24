@@ -38,6 +38,12 @@ PROVEN_AFTER_WINS = 100
 MIN_ORDER_USDT = 5.0                  # Binance rejects smaller orders, so paper does too (used when unknown)
 MIN_ORDER_MAX_PCT = 0.12              # an order may be rounded up to that minimum, but no further than this
 SCAN_MIN_ORDER_USDT = 1.0             # the spot bot also watches every USDT coin that accepts an order this small
+SCAN_BIG_MIN_ORDER_USDT = 5.0         # ... and, with the 100 USDT wallet (operator, 2026-12-24), coins with this smallest order
+# Tokenized shares, funds and gold trade like coins on Binance but are none, and the exchange list does not mark them.
+# ponytail: a name list (as in research/green_run/runup.py); a new listing needs adding here.
+SCAN_NOT_COINS = frozenset(("PAXG XAUT ANTB AVGOB BABAB BMNRB BNCB COINB CRCLB CRWVB DRAMB EWYB GOOGLB INTCB IRENB KORUB LITEB MINIMAXB MRVLB MSTRB MUB "
+                            "MUUB NBISB NVDAB QQQB SKDDB SKHYB SNDKB SNXXB SOXLB SOXSB SPCXB TQQQB TSLAB TSMB AMDB AXTIB HOODB METAB MRNAB QNTB").split())
+SCAN_BIG_MIN_VOLUME = 5_000_000.0     # ... when they trade this much USDT a day: a thin coin's spread eats the trade
 
 
 def tradeable_timeframe(tf: str) -> str:

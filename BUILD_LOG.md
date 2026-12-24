@@ -5467,3 +5467,9 @@ Committed on feat/app-v1 with the entries of nights 4 to 7.
 - Self-critique. FRAGILE: Yahoo's stream is unofficial and undocumented; it can stop any day (candles and the 30 s prices go on without it). ASSUMED: a price marked "regular" by Yahoo is one the exchange's candles hold. UNTESTED: US stocks live during New York hours (closed at the time of the test; the same code path as India), several hours of streaming, Indian results against the companies' own filings (Yahoo's table has holes).
 - The operator said yes to joining it into `feat/app-v1` (F:/026). Open question: Dhan's paid data plan, yes or no?
 - Next session: look at a US stock after 14:30 UTC; then decide which agent should own stock and forex prices.
+
+## 2026-12-24 (T01, 3) - the spot scan covers busy coins with a 5 USDT smallest order (MINOR-FIX)
+- The operator's yes, now that the wallet is 100 USDT. `collector.scan_symbols`: the 1 USDT coins as before, plus coins with a smallest order up to 5 USDT that trade over 5 million USDT a day. Left out: thin coins (512 qualify by order size, most of them thin), pegged coins, tokenized shares and gold. Without tickers it scans the old list.
+- Coins above 100 USDT (BTC, ETH, BNB ...) are read but refused by the operator's own rule "coin price below the capital".
+- Verified: T01 221 tests, 0 failures; one real `scan_once` on live prices with a throwaway database: 58 coins, 0 errors, 19 buy signals, 3 opened (LTC among them, a 5 USDT coin), 63 s. 026 was off, so the running bot has not done a scan with it yet.
+- A001's block job at its new size: three full runs today, no timeout. From 05:51 UTC it failed at once, ten times (exit 2). Cause: no internet on the laptop from about 05:24 to 08:16 UTC (`getaddrinfo failed`; A015 and A003 failed in the same hours). Not a code fault: run again at 12:40 UTC on the real database, 2 blocks, exit 0.

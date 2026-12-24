@@ -46,7 +46,7 @@ def desk(tmp_path, monkeypatch):
         p, half = coins[symbol][0], spread.get(symbol, 0.0) / 2
         return ms.MarketView(p, p * (1 - half), p * (1 + half), [], [], "rest-fallback", {})
 
-    monkeypatch.setattr(collector, "small_order_symbols", lambda max_cost: list(coins), raising=False)
+    monkeypatch.setattr(collector, "scan_symbols", lambda: list(coins), raising=False)
     monkeypatch.setattr(collector, "fetch_ohlcv", bars)
     monkeypatch.setattr(signals, "generate_signal", signal)
     monkeypatch.setattr(ms, "get_market", market)
@@ -200,6 +200,31 @@ def test_the_coin_list_is_binance_spot_usdt_with_a_small_enough_order(monkeypatc
     assert REAL_LIST(1.0) == ["PEPE/USDT"]
     monkeypatch.setattr(Exchange, "id", "kraken")            # another venue's limits are not Binance's
     assert REAL_LIST(1.0) == []
+
+
+def test_busy_coins_with_a_5_usdt_order_are_scanned_too_but_not_thin_or_pegged_ones(monkeypatch):
+    """The operator's wish of 2026-12-24, with the wallet at 100 USDT."""
+    market = lambda cost: {"spot": True, "active": True, "quote": "USDT", "limits": {"cost": {"min": cost}}}  # noqa: E731
+    ticker = lambda volume, high=2.2: {"last": 2.0, "high": high, "low": 2.0, "quoteVolume": volume}  # noqa: E731
+
+    class Exchange:
+        id = "binance"
+        down = False
+
+        def load_markets(self):
+            return {"PEPE/USDT": market(1.0), "SOL/USDT": market(5.0), "THIN/USDT": market(5.0), "USDC/USDT": market(5.0), "NEW/USDT": market(5.0), "HUGE/USDT": market(10.0), "NVDAB/USDT": market(5.0)}
+
+        def fetch_tickers(self):
+            if Exchange.down:
+                raise OSError("down")
+            return {"PEPE/USDT": ticker(1.0), "SOL/USDT": ticker(9e6), "THIN/USDT": ticker(4e5), "USDC/USDT": ticker(9e8, high=2.001), "HUGE/USDT": ticker(9e9), "NVDAB/USDT": ticker(9e9)}
+
+    monkeypatch.setattr(collector, "get_exchange", Exchange)
+    monkeypatch.setattr(collector, "small_order_symbols", REAL_LIST)
+    monkeypatch.setattr(collector, "_retry", lambda f, *a, **k: f())
+    assert collector.scan_symbols() == ["PEPE/USDT", "SOL/USDT"]
+    Exchange.down = True
+    assert collector.scan_symbols() == ["PEPE/USDT"]       # no tickers: scan what we did before, never guess the volume
 
 
 def _move_last_close(minutes_ago):

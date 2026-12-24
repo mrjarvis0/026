@@ -340,7 +340,7 @@ class TradingBot:
             return sym, signals.generate_signal(df, params), signals._safe(df.iloc[-1].get("atr"), 0.0)
 
         found, errors = [], 0
-        for sym in await asyncio.to_thread(collector.small_order_symbols, config.SCAN_MIN_ORDER_USDT):
+        for sym in await asyncio.to_thread(collector.scan_symbols):
             if sym == self.symbol:
                 continue
             try:
