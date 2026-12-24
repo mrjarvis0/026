@@ -1,0 +1,230 @@
+{
+ "market": "crypto",
+ "symbols": 171,
+ "from_day": 20081,
+ "to_day": 20809,
+ "fee_pct": 0.2,
+ "tests": 22,
+ "results": {
+  "breakout|1d": {
+   "n": 7834,
+   "weeks": 102,
+   "extra_pct": -0.02,
+   "low": -0.35,
+   "high": 0.3,
+   "after_fee_pct": -0.22,
+   "beat_pct": 40.6,
+   "passes": false
+  },
+  "breakout|7d": {
+   "n": 7792,
+   "weeks": 101,
+   "extra_pct": -0.13,
+   "low": -1.06,
+   "high": 1.29,
+   "after_fee_pct": -0.33,
+   "beat_pct": 39.6,
+   "passes": false
+  },
+  "breakdown|1d": {
+   "n": 17113,
+   "weeks": 101,
+   "extra_pct": 0.05,
+   "low": -0.06,
+   "high": 0.18,
+   "after_fee_pct": -0.15,
+   "beat_pct": 54.6,
+   "passes": false
+  },
+  "breakdown|7d": {
+   "n": 17056,
+   "weeks": 100,
+   "extra_pct": -0.12,
+   "low": -0.47,
+   "high": 0.26,
+   "after_fee_pct": -0.32,
+   "beat_pct": 57.1,
+   "passes": false
+  },
+  "bull_flag|1d": {
+   "n": 2487,
+   "weeks": 94,
+   "extra_pct": 0.1,
+   "low": -0.12,
+   "high": 0.36,
+   "after_fee_pct": -0.1,
+   "beat_pct": 44.8,
+   "passes": false
+  },
+  "bull_flag|7d": {
+   "n": 2477,
+   "weeks": 93,
+   "extra_pct": 0.28,
+   "low": -0.83,
+   "high": 1.23,
+   "after_fee_pct": 0.08,
+   "beat_pct": 42.0,
+   "passes": false
+  },
+  "bear_flag|1d": {
+   "n": 5207,
+   "weeks": 99,
+   "extra_pct": -0.01,
+   "low": -0.16,
+   "high": 0.13,
+   "after_fee_pct": -0.21,
+   "beat_pct": 56.2,
+   "passes": false
+  },
+  "bear_flag|7d": {
+   "n": 5155,
+   "weeks": 98,
+   "extra_pct": -0.07,
+   "low": -0.63,
+   "high": 0.58,
+   "after_fee_pct": -0.27,
+   "beat_pct": 58.4,
+   "passes": false
+  },
+  "reclaim|1d": {
+   "n": 6159,
+   "weeks": 102,
+   "extra_pct": 0.01,
+   "low": -0.25,
+   "high": 0.3,
+   "after_fee_pct": -0.19,
+   "beat_pct": 41.0,
+   "passes": false
+  },
+  "reclaim|7d": {
+   "n": 6066,
+   "weeks": 101,
+   "extra_pct": -0.02,
+   "low": -0.58,
+   "high": 0.51,
+   "after_fee_pct": -0.22,
+   "beat_pct": 40.0,
+   "passes": false
+  },
+  "lose|1d": {
+   "n": 6127,
+   "weeks": 102,
+   "extra_pct": -0.08,
+   "low": -0.24,
+   "high": 0.1,
+   "after_fee_pct": -0.28,
+   "beat_pct": 54.6,
+   "passes": false
+  },
+  "lose|7d": {
+   "n": 6068,
+   "weeks": 101,
+   "extra_pct": 0.04,
+   "low": -0.53,
+   "high": 0.56,
+   "after_fee_pct": -0.16,
+   "beat_pct": 58.7,
+   "passes": false
+  },
+  "oversold|1d": {
+   "n": 8152,
+   "weeks": 97,
+   "extra_pct": 0.0,
+   "low": -0.17,
+   "high": 0.18,
+   "after_fee_pct": -0.2,
+   "beat_pct": 44.8,
+   "passes": false
+  },
+  "oversold|7d": {
+   "n": 8074,
+   "weeks": 96,
+   "extra_pct": 0.28,
+   "low": -0.51,
+   "high": 1.23,
+   "after_fee_pct": 0.08,
+   "beat_pct": 42.2,
+   "passes": false
+  },
+  "overbought|1d": {
+   "n": 3123,
+   "weeks": 92,
+   "extra_pct": 0.13,
+   "low": -0.43,
+   "high": 0.75,
+   "after_fee_pct": -0.07,
+   "beat_pct": 59.6,
+   "passes": false
+  },
+  "overbought|7d": {
+   "n": 3116,
+   "weeks": 91,
+   "extra_pct": -0.27,
+   "low": -3.03,
+   "high": 1.92,
+   "after_fee_pct": -0.47,
+   "beat_pct": 58.4,
+   "passes": false
+  },
+  "bounce|1d": {
+   "n": 4188,
+   "weeks": 93,
+   "extra_pct": 0.15,
+   "low": -0.04,
+   "high": 0.41,
+   "after_fee_pct": -0.05,
+   "beat_pct": 44.5,
+   "passes": false
+  },
+  "bounce|7d": {
+   "n": 4103,
+   "weeks": 93,
+   "extra_pct": 0.23,
+   "low": -0.59,
+   "high": 1.19,
+   "after_fee_pct": 0.03,
+   "beat_pct": 41.5,
+   "passes": false
+  },
+  "fade|1d": {
+   "n": 1803,
+   "weeks": 92,
+   "extra_pct": 0.16,
+   "low": -0.53,
+   "high": 0.74,
+   "after_fee_pct": -0.04,
+   "beat_pct": 59.1,
+   "passes": false
+  },
+  "fade|7d": {
+   "n": 1800,
+   "weeks": 91,
+   "extra_pct": -0.56,
+   "low": -2.56,
+   "high": 1.38,
+   "after_fee_pct": -0.76,
+   "beat_pct": 58.9,
+   "passes": false
+  },
+  "day_range_up|end of day": {
+   "n": 89051,
+   "weeks": 105,
+   "extra_pct": -0.07,
+   "low": -0.09,
+   "high": -0.03,
+   "after_fee_pct": -0.27,
+   "beat_pct": 42.1,
+   "passes": false
+  },
+  "day_range_down|end of day": {
+   "n": 93469,
+   "weeks": 105,
+   "extra_pct": -0.04,
+   "low": -0.07,
+   "high": -0.01,
+   "after_fee_pct": -0.24,
+   "beat_pct": 54.1,
+   "passes": false
+  }
+ }
+}

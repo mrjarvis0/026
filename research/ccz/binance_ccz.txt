@@ -1,0 +1,92 @@
+#@version = 1
+strategy("CCZ", overlay=True)
+
+# NOT WORKING (checked 2026-12-23 on HOMEUSDT, 15m and 1h): the editor runs it and reports 0 trades, no error.
+# Kept as a record. Do not read 0 trades as a result for CCZ.
+
+# CCZ (Counter Candle Zone), short version for the Binance Futures backtest editor.
+# Study only: in our own tests CCZ did not make money.
+# Uptrend: 3 green candles, 1 or 2 red, then a green candle to a new high. The red candles are the zone.
+# Buy when price first comes back into the zone, sell a fixed number of candles later. Downtrend: mirrored.
+# No stop and no target here: this editor has no limit or stop orders. An order fills at the next candle's open.
+
+# Price must come back to the zone within 20 candles of the pattern.
+holdBars = 20       # close the trade after this many candles
+size = 10000        # coins per trade: about 70 USDT on HOMEUSDT. For BTCUSDT write 0.002
+
+# 1 or 0: prev() takes numbers only
+g = close > open ? 1 : 0
+r = close < open ? 1 : 0
+
+# highest high and lowest low of the 4 candles before this one (this editor's highest()/lowest() fail inside prev)
+high4 = max(max(prev(high, 1), prev(high, 2)), max(prev(high, 3), prev(high, 4)))
+low4 = min(min(prev(low, 1), prev(low, 2)), min(prev(low, 3), prev(low, 4)))
+
+# the pattern, seen on the candle that makes the new high
+up1 = g == 1 and prev(r, 1) == 1 and prev(g, 2) == 1 and prev(g, 3) == 1 and prev(g, 4) == 1 and high > high4
+up2 = g == 1 and prev(r, 1) == 1 and prev(r, 2) == 1 and prev(g, 3) == 1 and prev(g, 4) == 1 and prev(g, 5) == 1 and high > max(high4, prev(high, 5))
+dn1 = r == 1 and prev(g, 1) == 1 and prev(r, 2) == 1 and prev(r, 3) == 1 and prev(r, 4) == 1 and low < low4
+dn2 = r == 1 and prev(g, 1) == 1 and prev(g, 2) == 1 and prev(r, 3) == 1 and prev(r, 4) == 1 and prev(r, 5) == 1 and low < min(low4, prev(low, 5))
+
+# the zone of a pattern on this candle: near edge (first touched) and far edge
+upFlag = up1 or up2 ? 1 : 0
+dnFlag = dn1 or dn2 ? 1 : 0
+upNear = up2 ? max(prev(high, 1), prev(high, 2)) : prev(high, 1)
+upFar = up2 ? min(prev(low, 1), prev(low, 2)) : prev(low, 1)
+dnNear = dn2 ? min(prev(low, 1), prev(low, 2)) : prev(low, 1)
+dnFar = dn2 ? max(prev(high, 1), prev(high, 2)) : prev(high, 1)
+
+# price comes back into the zone from outside, 1 to 20 candles after the pattern, and has not closed through it.
+# Written out candle by candle: this editor silently fails on valuewhen() and on values carried inside `if`.
+b1 = prev(upFlag, 1) == 1 and prev(low, 1) > prev(upNear, 1) and low <= prev(upNear, 1) and close > prev(upFar, 1)
+b2 = prev(upFlag, 2) == 1 and prev(low, 1) > prev(upNear, 2) and low <= prev(upNear, 2) and close > prev(upFar, 2)
+b3 = prev(upFlag, 3) == 1 and prev(low, 1) > prev(upNear, 3) and low <= prev(upNear, 3) and close > prev(upFar, 3)
+b4 = prev(upFlag, 4) == 1 and prev(low, 1) > prev(upNear, 4) and low <= prev(upNear, 4) and close > prev(upFar, 4)
+b5 = prev(upFlag, 5) == 1 and prev(low, 1) > prev(upNear, 5) and low <= prev(upNear, 5) and close > prev(upFar, 5)
+b6 = prev(upFlag, 6) == 1 and prev(low, 1) > prev(upNear, 6) and low <= prev(upNear, 6) and close > prev(upFar, 6)
+b7 = prev(upFlag, 7) == 1 and prev(low, 1) > prev(upNear, 7) and low <= prev(upNear, 7) and close > prev(upFar, 7)
+b8 = prev(upFlag, 8) == 1 and prev(low, 1) > prev(upNear, 8) and low <= prev(upNear, 8) and close > prev(upFar, 8)
+b9 = prev(upFlag, 9) == 1 and prev(low, 1) > prev(upNear, 9) and low <= prev(upNear, 9) and close > prev(upFar, 9)
+b10 = prev(upFlag, 10) == 1 and prev(low, 1) > prev(upNear, 10) and low <= prev(upNear, 10) and close > prev(upFar, 10)
+b11 = prev(upFlag, 11) == 1 and prev(low, 1) > prev(upNear, 11) and low <= prev(upNear, 11) and close > prev(upFar, 11)
+b12 = prev(upFlag, 12) == 1 and prev(low, 1) > prev(upNear, 12) and low <= prev(upNear, 12) and close > prev(upFar, 12)
+b13 = prev(upFlag, 13) == 1 and prev(low, 1) > prev(upNear, 13) and low <= prev(upNear, 13) and close > prev(upFar, 13)
+b14 = prev(upFlag, 14) == 1 and prev(low, 1) > prev(upNear, 14) and low <= prev(upNear, 14) and close > prev(upFar, 14)
+b15 = prev(upFlag, 15) == 1 and prev(low, 1) > prev(upNear, 15) and low <= prev(upNear, 15) and close > prev(upFar, 15)
+b16 = prev(upFlag, 16) == 1 and prev(low, 1) > prev(upNear, 16) and low <= prev(upNear, 16) and close > prev(upFar, 16)
+b17 = prev(upFlag, 17) == 1 and prev(low, 1) > prev(upNear, 17) and low <= prev(upNear, 17) and close > prev(upFar, 17)
+b18 = prev(upFlag, 18) == 1 and prev(low, 1) > prev(upNear, 18) and low <= prev(upNear, 18) and close > prev(upFar, 18)
+b19 = prev(upFlag, 19) == 1 and prev(low, 1) > prev(upNear, 19) and low <= prev(upNear, 19) and close > prev(upFar, 19)
+b20 = prev(upFlag, 20) == 1 and prev(low, 1) > prev(upNear, 20) and low <= prev(upNear, 20) and close > prev(upFar, 20)
+
+s1 = prev(dnFlag, 1) == 1 and prev(high, 1) < prev(dnNear, 1) and high >= prev(dnNear, 1) and close < prev(dnFar, 1)
+s2 = prev(dnFlag, 2) == 1 and prev(high, 1) < prev(dnNear, 2) and high >= prev(dnNear, 2) and close < prev(dnFar, 2)
+s3 = prev(dnFlag, 3) == 1 and prev(high, 1) < prev(dnNear, 3) and high >= prev(dnNear, 3) and close < prev(dnFar, 3)
+s4 = prev(dnFlag, 4) == 1 and prev(high, 1) < prev(dnNear, 4) and high >= prev(dnNear, 4) and close < prev(dnFar, 4)
+s5 = prev(dnFlag, 5) == 1 and prev(high, 1) < prev(dnNear, 5) and high >= prev(dnNear, 5) and close < prev(dnFar, 5)
+s6 = prev(dnFlag, 6) == 1 and prev(high, 1) < prev(dnNear, 6) and high >= prev(dnNear, 6) and close < prev(dnFar, 6)
+s7 = prev(dnFlag, 7) == 1 and prev(high, 1) < prev(dnNear, 7) and high >= prev(dnNear, 7) and close < prev(dnFar, 7)
+s8 = prev(dnFlag, 8) == 1 and prev(high, 1) < prev(dnNear, 8) and high >= prev(dnNear, 8) and close < prev(dnFar, 8)
+s9 = prev(dnFlag, 9) == 1 and prev(high, 1) < prev(dnNear, 9) and high >= prev(dnNear, 9) and close < prev(dnFar, 9)
+s10 = prev(dnFlag, 10) == 1 and prev(high, 1) < prev(dnNear, 10) and high >= prev(dnNear, 10) and close < prev(dnFar, 10)
+s11 = prev(dnFlag, 11) == 1 and prev(high, 1) < prev(dnNear, 11) and high >= prev(dnNear, 11) and close < prev(dnFar, 11)
+s12 = prev(dnFlag, 12) == 1 and prev(high, 1) < prev(dnNear, 12) and high >= prev(dnNear, 12) and close < prev(dnFar, 12)
+s13 = prev(dnFlag, 13) == 1 and prev(high, 1) < prev(dnNear, 13) and high >= prev(dnNear, 13) and close < prev(dnFar, 13)
+s14 = prev(dnFlag, 14) == 1 and prev(high, 1) < prev(dnNear, 14) and high >= prev(dnNear, 14) and close < prev(dnFar, 14)
+s15 = prev(dnFlag, 15) == 1 and prev(high, 1) < prev(dnNear, 15) and high >= prev(dnNear, 15) and close < prev(dnFar, 15)
+s16 = prev(dnFlag, 16) == 1 and prev(high, 1) < prev(dnNear, 16) and high >= prev(dnNear, 16) and close < prev(dnFar, 16)
+s17 = prev(dnFlag, 17) == 1 and prev(high, 1) < prev(dnNear, 17) and high >= prev(dnNear, 17) and close < prev(dnFar, 17)
+s18 = prev(dnFlag, 18) == 1 and prev(high, 1) < prev(dnNear, 18) and high >= prev(dnNear, 18) and close < prev(dnFar, 18)
+s19 = prev(dnFlag, 19) == 1 and prev(high, 1) < prev(dnNear, 19) and high >= prev(dnNear, 19) and close < prev(dnFar, 19)
+s20 = prev(dnFlag, 20) == 1 and prev(high, 1) < prev(dnNear, 20) and high >= prev(dnNear, 20) and close < prev(dnFar, 20)
+
+buy = b1 or b2 or b3 or b4 or b5 or b6 or b7 or b8 or b9 or b10 or b11 or b12 or b13 or b14 or b15 or b16 or b17 or b18 or b19 or b20
+sell = s1 or s2 or s3 or s4 or s5 or s6 or s7 or s8 or s9 or s10 or s11 or s12 or s13 or s14 or s15 or s16 or s17 or s18 or s19 or s20
+
+bought = buy ? 1 : 0
+sold = sell ? 1 : 0
+
+strategy.order(strategy.long, size, when = buy)
+strategy.order(strategy.short, size, when = prev(bought, holdBars) == 1)
+strategy.order(strategy.short, size, when = sell)
+strategy.order(strategy.long, size, when = prev(sold, holdBars) == 1)

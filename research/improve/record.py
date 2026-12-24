@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import ctypes
 import json
 import logging
 import statistics
@@ -158,6 +159,8 @@ def main() -> None:
         print("already recording (lock held)")
         return
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    if sys.platform == "win32":  # an all-night run: no idle sleep while this process lives (a closed lid still sleeps)
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
     print(f"recording {len(COINS)} coins into {OUT} - Ctrl+C to stop", flush=True)
     try:
         asyncio.run(run())

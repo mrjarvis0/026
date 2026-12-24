@@ -1,0 +1,337 @@
+{
+ "coins": 200,
+ "weeks": 105,
+ "train_weeks": 70,
+ "his": {
+  "15m FVG": {
+   "all": {
+    "n": 138080,
+    "won": 21.8,
+    "net": -0.517,
+    "lo": -0.558,
+    "hi": -0.474,
+    "fee": 0.581,
+    "gross": 0.064,
+    "fake": -0.021,
+    "diff": 0.085,
+    "diff_lo": 0.065,
+    "diff_hi": 0.105,
+    "came": 68.2,
+    "came_fake": 66.4
+   },
+   "unseen": {
+    "n": 16146,
+    "won": 21.7,
+    "net": -0.584,
+    "lo": -0.668,
+    "hi": -0.495,
+    "fee": 0.663,
+    "gross": 0.079,
+    "fake": -0.031,
+    "diff": 0.11,
+    "diff_lo": 0.057,
+    "diff_hi": 0.164,
+    "came": 68.0,
+    "came_fake": 66.7
+   }
+  },
+  "15m RED": {
+   "all": {
+    "n": 258055,
+    "won": 29.5,
+    "net": -0.381,
+    "lo": -0.42,
+    "hi": -0.341,
+    "fee": 0.42,
+    "gross": 0.038,
+    "fake": -0.026,
+    "diff": 0.064,
+    "diff_lo": 0.052,
+    "diff_hi": 0.076,
+    "came": 70.9,
+    "came_fake": 69.2
+   },
+   "unseen": {
+    "n": 27259,
+    "won": 28.0,
+    "net": -0.516,
+    "lo": -0.582,
+    "hi": -0.445,
+    "fee": 0.546,
+    "gross": 0.031,
+    "fake": -0.032,
+    "diff": 0.062,
+    "diff_lo": 0.033,
+    "diff_hi": 0.091,
+    "came": 70.4,
+    "came_fake": 69.3
+   }
+  },
+  "15m both": {
+   "all": {
+    "n": 396135,
+    "won": 26.8,
+    "net": -0.429,
+    "lo": -0.465,
+    "hi": -0.391,
+    "fee": 0.476,
+    "gross": 0.047,
+    "fake": -0.024,
+    "diff": 0.071,
+    "diff_lo": 0.059,
+    "diff_hi": 0.084,
+    "came": 69.9,
+    "came_fake": 68.2
+   },
+   "unseen": {
+    "n": 43405,
+    "won": 25.7,
+    "net": -0.541,
+    "lo": -0.608,
+    "hi": -0.475,
+    "fee": 0.59,
+    "gross": 0.049,
+    "fake": -0.031,
+    "diff": 0.08,
+    "diff_lo": 0.051,
+    "diff_hi": 0.111,
+    "came": 69.5,
+    "came_fake": 68.3
+   }
+  },
+  "1h FVG": {
+   "all": {
+    "n": 30891,
+    "won": 20.8,
+    "net": -0.262,
+    "lo": -0.328,
+    "hi": -0.2,
+    "fee": 0.269,
+    "gross": 0.007,
+    "fake": -0.019,
+    "diff": 0.026,
+    "diff_lo": -0.002,
+    "diff_hi": 0.054,
+    "came": 69.1,
+    "came_fake": 67.8
+   },
+   "unseen": {
+    "n": 3489,
+    "won": 21.5,
+    "net": -0.24,
+    "lo": -0.38,
+    "hi": -0.092,
+    "fee": 0.326,
+    "gross": 0.086,
+    "fake": 0.005,
+    "diff": 0.081,
+    "diff_lo": 0.012,
+    "diff_hi": 0.16,
+    "came": 66.6,
+    "came_fake": 65.1
+   }
+  },
+  "1h RED": {
+   "all": {
+    "n": 71837,
+    "won": 29.5,
+    "net": -0.152,
+    "lo": -0.217,
+    "hi": -0.085,
+    "fee": 0.176,
+    "gross": 0.025,
+    "fake": -0.013,
+    "diff": 0.038,
+    "diff_lo": 0.013,
+    "diff_hi": 0.065,
+    "came": 72.0,
+    "came_fake": 70.8
+   },
+   "unseen": {
+    "n": 7760,
+    "won": 28.5,
+    "net": -0.211,
+    "lo": -0.316,
+    "hi": -0.114,
+    "fee": 0.224,
+    "gross": 0.013,
+    "fake": -0.021,
+    "diff": 0.034,
+    "diff_lo": -0.035,
+    "diff_hi": 0.103,
+    "came": 71.1,
+    "came_fake": 69.3
+   }
+  },
+  "1h both": {
+   "all": {
+    "n": 102728,
+    "won": 26.9,
+    "net": -0.185,
+    "lo": -0.247,
+    "hi": -0.122,
+    "fee": 0.204,
+    "gross": 0.02,
+    "fake": -0.015,
+    "diff": 0.034,
+    "diff_lo": 0.015,
+    "diff_hi": 0.056,
+    "came": 71.1,
+    "came_fake": 69.9
+   },
+   "unseen": {
+    "n": 11249,
+    "won": 26.3,
+    "net": -0.22,
+    "lo": -0.324,
+    "hi": -0.105,
+    "fee": 0.256,
+    "gross": 0.036,
+    "fake": -0.012,
+    "diff": 0.048,
+    "diff_lo": -0.011,
+    "diff_hi": 0.106,
+    "came": 69.6,
+    "came_fake": 68.0
+   }
+  }
+ },
+ "tuned": {
+  "FVG": {
+   "setting": "4h, N=10, K=3, nearest only, wait 50, stop 0.5 ATR, target 2R, stop at least 1 %",
+   "train": {
+    "n": 1205,
+    "won": 35.9,
+    "net": 0.012,
+    "lo": -0.146,
+    "hi": 0.169,
+    "fee": 0.062,
+    "gross": 0.074,
+    "fake": -0.042,
+    "diff": 0.116,
+    "diff_lo": 0.012,
+    "diff_hi": 0.216,
+    "came": 80.6,
+    "came_fake": 75.6
+   },
+   "unseen": {
+    "n": 301,
+    "won": 38.5,
+    "net": 0.083,
+    "lo": -0.112,
+    "hi": 0.267,
+    "fee": 0.065,
+    "gross": 0.148,
+    "fake": -0.056,
+    "diff": 0.204,
+    "diff_lo": 0.034,
+    "diff_hi": 0.365,
+    "came": 77.2,
+    "came_fake": 70.7
+   }
+  },
+  "RED": {
+   "setting": "4h, N=10, K=3, nearest only, wait 50, stop 0.5 ATR, target 1R, stop at least 1 %",
+   "train": {
+    "n": 1746,
+    "won": 49.9,
+    "net": -0.049,
+    "lo": -0.158,
+    "hi": 0.06,
+    "fee": 0.048,
+    "gross": -0.001,
+    "fake": -0.034,
+    "diff": 0.034,
+    "diff_lo": -0.04,
+    "diff_hi": 0.1,
+    "came": 80.9,
+    "came_fake": 79.2
+   },
+   "unseen": {
+    "n": 441,
+    "won": 48.5,
+    "net": -0.08,
+    "lo": -0.241,
+    "hi": 0.072,
+    "fee": 0.051,
+    "gross": -0.029,
+    "fake": -0.074,
+    "diff": 0.045,
+    "diff_lo": -0.055,
+    "diff_hi": 0.151,
+    "came": 77.2,
+    "came_fake": 75.7
+   }
+  },
+  "both": {
+   "setting": "the two above, traded side by side",
+   "train": {
+    "n": 2951,
+    "won": 44.2,
+    "net": -0.024,
+    "lo": -0.147,
+    "hi": 0.094,
+    "fee": 0.054,
+    "gross": 0.03,
+    "fake": -0.037,
+    "diff": 0.067,
+    "diff_lo": 0.007,
+    "diff_hi": 0.124
+   },
+   "unseen": {
+    "n": 742,
+    "won": 44.5,
+    "net": -0.014,
+    "lo": -0.183,
+    "hi": 0.135,
+    "fee": 0.057,
+    "gross": 0.043,
+    "fake": -0.067,
+    "diff": 0.11,
+    "diff_lo": 0.023,
+    "diff_hi": 0.195
+   }
+  }
+ },
+ "grid": {
+  "FVG": {
+   "settings": 1152,
+   "positive_train": 17,
+   "positive_unseen": 129,
+   "positive_both": 16
+  },
+  "RED": {
+   "settings": 1152,
+   "positive_train": 0,
+   "positive_unseen": 0,
+   "positive_both": 0
+  }
+ },
+ "signals_a_day": {
+  "15m N=8 K=2": 468.5,
+  "1h N=8 K=2": 133.7,
+  "4h N=8 K=2": 33.9
+ },
+ "chosen": {
+  "FVG": [
+   2,
+   2,
+   1,
+   1,
+   0,
+   1,
+   2,
+   1
+  ],
+  "RED": [
+   2,
+   2,
+   1,
+   1,
+   0,
+   1,
+   1,
+   1
+  ]
+ }
+}

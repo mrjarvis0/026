@@ -1,0 +1,161 @@
+//@version=6
+// CCZ (Counter Candle Zone), the rules of our own test. For study and paper only: in that test it made no money.
+//   Up: 3+ green candles, 1 or 2 red, then green to a new high. The red candles are the zone. Down: mirrored.
+//   Price must first move 2 ATR away. Then a limit order at the near edge of the zone, for 50 candles.
+//   Stop 0.1 ATR beyond the far edge. Target: the high (low) price made before the fill. Time exit after 100 candles.
+//   "Every pattern, wait 200" = switch the trend rule off and set the wait to 200.
+// Differences from our test: one setup or trade at a time (a newer pattern replaces a waiting one), and when a
+// candle holds both stop and target TradingView guesses which came first (our test always took the stop).
+strategy("CCZ - Counter Candle Zone", shorttitle = "CCZ", overlay = true, initial_capital = 1000,
+     default_qty_type = strategy.cash, default_qty_value = 100, pyramiding = 0,
+     commission_type = strategy.commission.percent, commission_value = 0.05)
+
+useTrend = input.bool(true, "Trade only with the swing trend")
+waitBars = input.int(50, "Candles to wait for price to come back", minval = 1)
+holdBars = input.int(100, "Close the trade after this many candles", minval = 1)
+awayAtr  = input.float(2.0, "Price must first move this many ATR away", minval = 0, step = 0.1)
+stopAtr  = input.float(0.1, "Stop beyond the far edge, in ATR", minval = 0, step = 0.1)
+doLong   = input.bool(true, "Buy side (up move)")
+doShort  = input.bool(true, "Sell side (down move)")
+
+atr = ta.sma(ta.tr(true), 14)
+green = close > open
+red = close < open
+
+// ---- swing trend: a swing high or low is confirmed 5 candles later
+leftHigh = ta.highest(high[6], 5)
+rightHigh = ta.highest(high, 5)
+leftLow = ta.lowest(low[6], 5)
+rightLow = ta.lowest(low, 5)
+var float h1 = na
+var float h2 = na
+var float l1 = na
+var float l2 = na
+if high[5] > leftHigh and high[5] >= rightHigh
+    h2 := h1
+    h1 := high[5]
+if low[5] < leftLow and low[5] <= rightLow
+    l2 := l1
+    l1 := low[5]
+trendUp = h1 > h2 and l1 > l2
+trendDown = h1 < h2 and l1 < l2
+
+// ---- the pattern. cnt: 1 or 2 counter candles seen, 3 = waiting for the new high (low)
+var int runUp = 0
+var int runDown = 0
+var float runHigh = na
+var float runLow = na
+var int upCnt = 0
+var float upTop = na
+var float upBottom = na
+var float upPrior = na
+var int downCnt = 0
+var float downTop = na
+var float downBottom = na
+var float downPrior = na
+upKnown = false
+downKnown = false
+
+if red and runUp >= 3
+    upCnt := 1
+    upTop := high
+    upBottom := low
+    upPrior := math.max(runHigh, high)
+else if red and upCnt == 1
+    upCnt := 2
+    upTop := math.max(upTop, high)
+    upBottom := math.min(upBottom, low)
+    upPrior := math.max(upPrior, high)
+else if green and upCnt > 0
+    if high > upPrior
+        upKnown := true
+        upCnt := 0
+    else
+        upCnt := 3
+else
+    upCnt := 0
+
+if green and runDown >= 3
+    downCnt := 1
+    downTop := high
+    downBottom := low
+    downPrior := math.min(runLow, low)
+else if green and downCnt == 1
+    downCnt := 2
+    downTop := math.max(downTop, high)
+    downBottom := math.min(downBottom, low)
+    downPrior := math.min(downPrior, low)
+else if red and downCnt > 0
+    if low < downPrior
+        downKnown := true
+        downCnt := 0
+    else
+        downCnt := 3
+else
+    downCnt := 0
+
+// runs of one colour, including this candle (used from the next one)
+runUp := green ? runUp + 1 : 0
+runDown := red ? runDown + 1 : 0
+runHigh := green ? (runUp == 1 ? high : math.max(runHigh, high)) : na
+runLow := red ? (runDown == 1 ? low : math.min(runLow, low)) : na
+
+// ---- the waiting setup and the open trade
+var int side = 0          // 1 buy setup, -1 sell setup, 0 none
+var float near = na       // edge of the zone price meets first: the limit price
+var float stopAt = na
+var float goal = na       // price must reach this before the limit is placed
+var float peak = na       // best price since the pattern; becomes the target
+var float target = na
+var int born = na
+var int filledAt = na
+
+filled = side != 0 and (strategy.position_size != 0 or strategy.closedtrades > strategy.closedtrades[1])
+if filled
+    target := peak        // the old peak: highs before the fill candle
+    filledAt := bar_index
+    side := 0
+else if side != 0
+    moved = side == 1 ? peak >= goal : peak <= goal
+    broke = not moved and (side == 1 ? low <= stopAt : high >= stopAt)
+    peak := side == 1 ? math.max(peak, high) : math.min(peak, low)
+    if broke or bar_index - born >= waitBars
+        strategy.cancel_all()
+        side := 0
+
+newBuy = strategy.position_size == 0 and upKnown and doLong and not na(atr) and (not useTrend or trendUp)
+newSell = strategy.position_size == 0 and downKnown and doShort and not na(atr) and (not useTrend or trendDown)
+if newBuy or newSell
+    strategy.cancel_all()
+    side := newBuy ? 1 : -1
+    near := newBuy ? upTop : downBottom
+    stopAt := newBuy ? upBottom - stopAtr * atr : downTop + stopAtr * atr
+    goal := newBuy ? upTop + awayAtr * atr : downBottom - awayAtr * atr
+    peak := newBuy ? high : low
+    born := bar_index
+
+if side != 0 and strategy.position_size == 0 and (side == 1 ? peak >= goal : peak <= goal)
+    if side == 1
+        strategy.entry("Long", strategy.long, limit = near)
+        strategy.exit("Long exit", from_entry = "Long", stop = stopAt)
+    else
+        strategy.entry("Short", strategy.short, limit = near)
+        strategy.exit("Short exit", from_entry = "Short", stop = stopAt)
+
+// the target is added only after the fill, so the fill candle itself can stop the trade but not win it
+if strategy.position_size > 0
+    strategy.exit("Long exit", from_entry = "Long", stop = stopAt, limit = target)
+    if bar_index - filledAt >= holdBars
+        strategy.close("Long", comment = "time", immediately = true)
+if strategy.position_size < 0
+    strategy.exit("Short exit", from_entry = "Short", stop = stopAt, limit = target)
+    if bar_index - filledAt >= holdBars
+        strategy.close("Short", comment = "time", immediately = true)
+
+// ---- what you see on the chart
+live = side != 0 or strategy.position_size != 0
+plot(live ? near : na, "Zone edge", color.blue, style = plot.style_linebr)
+plot(live ? stopAt : na, "Stop", color.red, style = plot.style_linebr)
+plot(strategy.position_size != 0 ? target : na, "Target", color.green, style = plot.style_linebr)
+plotshape(newBuy, "Up pattern", shape.triangleup, location.belowbar, color.teal, size = size.tiny)
+plotshape(newSell, "Down pattern", shape.triangledown, location.abovebar, color.orange, size = size.tiny)
