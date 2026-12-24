@@ -5450,3 +5450,9 @@ Committed on feat/app-v1 with the entries of nights 4 to 7.
 - Verified on the running bot: first scan opened 2 longs and 2 shorts of 10 USDT, R06 refused 4, the rules for and against are in `entry_context`. T01 220, app 152, snapshot 66 tests, 0 failures.
 - UNTESTED: whether it earns. The vote has no edge (`research/t01_study`); these trades are there to learn from.
 - Committed together: the work of several sessions of 2026-12-23 that lay uncommitted in this folder.
+
+## 2026-12-24 (T01, 2) - spot paper wallet 100 USDT; session report (MINOR-FIX / docs)
+- The operator's decision. Default and `.env.example` 100 (was 10). On the running wallet 90 USDT were added while T01 was down for a moment: cash 6.84 to 96.84, 3.16 in three open trades, together 99.99. Not a reset: trades, diary and stops stay. One line in `equity_curve` records the step, so the drawdown rule (R16) counts from 100.
+- An order is now about 10 USDT, the daily loss limit 3 USDT. The scan still covers only coins with a 1 USDT smallest order.
+- BUILD-NEW `docs/handoff/2026-12-24-session-summary.md`: the whole session of 2026-12-23 and 24 on one page.
+- Verified: T01 220 tests, 0 failures; the bot answers, paper mode, real orders locked.
