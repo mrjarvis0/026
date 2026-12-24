@@ -59,7 +59,7 @@ function setPrice(p) {
   state.lastPrice = p;
   $("last-price").textContent = fmt(p, priceDecimals(p));
 }
-function priceDecimals(p) { p = Math.abs(Number(p) || 0); return p >= 100 ? 2 : p >= 1 ? 4 : 6; }
+function priceDecimals(p) { p = Math.abs(Number(p) || 0); return p >= 100 ? 2 : p >= 1 ? 4 : p >= 0.01 ? 6 : 8; }
 
 function renderTicker(t) {
   if (!t) return;
@@ -101,11 +101,11 @@ function renderMetrics(m) {
     ["Total PnL", m.total_pnl, "pnl"], ["ROI", (m.roi_pct ?? 0) + "%", "pnl"],
     ["Win / Loss", `${m.wins}/${m.losses}`, null], ["Profit factor", m.profit_factor, 2],
     ["Expectancy", m.expectancy, 4], ["Sharpe", m.sharpe, 2],
-    ["Max DD", m.max_drawdown, 2],
+    ["Max DD", m.max_drawdown, 4],
   ];
   $("metrics").innerHTML = rows.map(([k, v, d]) => {
     let cls = "v", txt = v;
-    if (d === "pnl") { const n = Number(v); cls += n > 0 ? " up" : n < 0 ? " down" : ""; txt = fmt(v, 2); }
+    if (d === "pnl") { const n = Number(v); cls += n > 0 ? " up" : n < 0 ? " down" : ""; txt = fmt(v, Math.abs(n) < 1 ? 4 : 2); }
     else if (typeof d === "number") txt = fmt(v, d);
     return `<div class="metric"><span class="k">${k}</span><span class="${cls}">${txt}</span></div>`;
   }).join("");
@@ -118,8 +118,8 @@ function renderPositions(list) {
   list = list || [];
   $("pos-count").textContent = list.length;
   $("positions").querySelector("tbody").innerHTML = list.map(p =>
-    `<tr><td>${p.symbol}</td><td>${fmt(p.quantity, 6)}</td><td>${fmt(p.entry_price, 4)}</td>
-     <td>${fmt(p.stop_loss, 4)}</td><td>${fmt(p.take_profit, 4)}</td></tr>`
+    `<tr><td>${p.symbol}</td><td>${fmt(p.quantity, 6)}</td><td>${fmt(p.entry_price, priceDecimals(p.entry_price))}</td>
+     <td>${fmt(p.stop_loss, priceDecimals(p.entry_price))}</td><td>${fmt(p.take_profit, priceDecimals(p.entry_price))}</td></tr>`
   ).join("") || `<tr><td colspan="5" class="muted">no open positions</td></tr>`;
 }
 

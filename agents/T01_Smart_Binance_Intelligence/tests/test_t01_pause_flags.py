@@ -78,6 +78,9 @@ def test_sell_and_stop_loss_still_run_while_paused(temp_db, monkeypatch):
     assert open_symbols() == []
     cycle(monkeypatch, "hold")
     Path(config.PAUSE_FLAGS_PATH).unlink()
+    with db.get_conn() as con:                      # a rebuy waits for the next candle
+        con.execute("UPDATE trades SET closed_at='2026-12-05T00:00:00+00:00'")
+        con.commit()
     cycle(monkeypatch, "buy")
     write({FLAG: flag()})
     cycle(monkeypatch, "hold", price=1.0)          # far below any stop

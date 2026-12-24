@@ -61,10 +61,22 @@ backend/
   analysis/        indicators, signals, risk
   strategy/        decision engine + self-learning tuner
   trading/         paper_engine, real_engine (locked), performance, fees (shared round-trip math, F2)
-  safety/          circuit_breaker (emergency stop, loss limits)
+  safety/          circuit_breaker (emergency stop, loss limits), pause_flags, rule_book (docs/rules before every new entry)
 frontend/          index.html, styles.css, app.js (canvas terminal)
   landing/         index.html (product landing page at /)
 ```
+
+## The rule book at the door (2026-12-23)
+`backend/safety/rule_book.py` stands before every new entry, spot and futures. It can only refuse; exits, stops, sizes and
+the real-trading gate never see it.
+
+- **Safety rules, always enforced:** R03 no stop, R06 fees and spread over 0.10 of the risk, R07 target under 1.5 times
+  the risk, R12 three losses in a row (one hour off), R13 more than 3 % of the wallet at risk in open trades, R16 wallet
+  20 % under its best. If they cannot be checked, the entry stays out.
+- **Witnesses:** A009's rule engine is asked once per candle; the ids of the rules for and against go into the trade's
+  `entry_context.rules`, to learn from later. Only a rule that passed its exam can stop a trade.
+- Every refusal is in the activity log as `[RULES] ...`. On 15m R06 refuses most calm coins: their stop is so near that
+  the fee alone is a quarter of the risk. Switch: `RULE_BOOK_ENABLED` in `.env` (default on).
 
 ## Roadmap (v2)
 

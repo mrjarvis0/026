@@ -23,7 +23,7 @@ from pathlib import Path
 from backend import config
 from backend.analysis import indicators, risk, signals
 from backend.data import database as db
-from backend.safety import circuit_breaker, pause_flags
+from backend.safety import circuit_breaker, pause_flags, rule_book
 from backend.trading import performance
 
 log = logging.getLogger("trading.futures")
@@ -190,7 +190,7 @@ class FuturesBook:
                  "stop_loss": stop, "take_profit": target, "entry_reason": meta.get("reason", ""),
                  "entry_factor": meta.get("factor"), "entry_regime": meta.get("regime"), "entry_adx": meta.get("adx"),
                  "entry_context": json.dumps({"lev": lev, "fee_in": fee, "net": meta.get("net"),
-                                              "src": "futures_desk", "change_24h_pct": meta.get("change_24h_pct")}),
+                                              "src": "futures_desk", "change_24h_pct": meta.get("change_24h_pct"), "rules": meta.get("rules")}),
                  "opened_at": datetime.now(timezone.utc).isoformat()}
         try:
             trade["id"] = db.insert_trade(trade)
@@ -320,6 +320,7 @@ class FuturesDesk:
         db.set_state("fut_last_scan", json.dumps(scan))
         if not (allowed and self.running()):
             return
+        skipped: dict[str, int] = {}
         for c in sorted(cands, key=lambda c: -abs(c["sig"].details.get("net_score") or 0)):
             sig = c["sig"]
             if sig.action not in ("buy", "sell"):
@@ -328,10 +329,18 @@ class FuturesDesk:
                 continue                                     # learned: this bucket loses with evidence
             if pause_flags.reason(c["pair"]):
                 continue
-            meta = {"reason": sig.reason, "factor": sig.details.get("dominant_factor"), "regime": sig.details.get("regime"),
+            why = rule_book.against(c.get("rules"), sig.action) or rule_book.refusal(
+                MODE, c["price"], risk.stop_loss_price(c["price"], sig.action, c["atr"]), risk.take_profit_price(c["price"], sig.action, c["atr"]),
+                2 * (config.FUT_FEE_PCT + config.FUT_SLIP_PCT), config.FUT_RISK_PCT)
+            if why:
+                skipped[why.split(":")[0]] = skipped.get(why.split(":")[0], 0) + 1
+                continue
+            meta = {"rules": c.get("rules"), "reason": sig.reason, "factor": sig.details.get("dominant_factor"), "regime": sig.details.get("regime"),
                     "adx": sig.details.get("adx"), "net": sig.details.get("net_score"), "change_24h_pct": c["chg"]}
             if (t := self.book.open(c["pair"], sig.action, c["price"], c["atr"], meta)):
                 self._say(f"ENTRY {'LONG' if sig.action == 'buy' else 'SHORT'} {c['pair']} @ {t['entry_price']:.6g} · {sig.reason}")
+        if skipped:
+            self._say("[RULES] entries skipped: " + ", ".join(f"{n} by {rule}" for rule, n in sorted(skipped.items())))
 
     async def scan_once(self) -> dict:
         tickers = await asyncio.to_thread(_get, "ticker/24hr")
@@ -343,11 +352,14 @@ class FuturesDesk:
                 raw = await asyncio.to_thread(_get, "klines", symbol=perp, interval=config.FUT_TIMEFRAME, limit=250)
                 ohlcv = [[int(k[0]), *map(float, k[1:6])] for k in raw]
                 sig, atr = evaluate(ohlcv)
-                cands.append({"pair": to_pair(perp), "sig": sig, "atr": atr, "price": float(raw[-1][4]), "chg": chg.get(perp)})
+                cands.append({"pair": to_pair(perp), "sig": sig, "atr": atr, "price": float(raw[-1][4]), "chg": chg.get(perp), "bars": ohlcv[:-1]})
             except Exception:
                 errors += 1
         if not cands:
             raise RuntimeError(f"futures scan got no candles ({errors} errors)")
+        wanted = sorted((c for c in cands if c["sig"].action in ("buy", "sell")), key=lambda c: -abs(c["sig"].details.get("net_score") or 0))
+        for c in wanted[:2 * config.FUT_MAX_POSITIONS]:      # before the lock: the engine takes a moment, exits must not wait for it
+            c["rules"] = await asyncio.to_thread(rule_book.voices, c["bars"], config.FUT_TIMEFRAME)
         async with self.lock:
             await asyncio.to_thread(self._act, cands)
         return {"scanned": len(cands), "errors": errors}

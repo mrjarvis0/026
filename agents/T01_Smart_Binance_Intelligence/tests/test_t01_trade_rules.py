@@ -48,10 +48,10 @@ def _wins(mode: str, n: int) -> None:
         db.close_trade(tid, 1.1, 0.1, 10.0, "take_profit")
 
 
-def test_wallets_start_at_10_usdt_and_nothing_runs_under_15m():
+def test_wallets_start_at_10_and_100_usdt_and_nothing_runs_under_15m():
     got = _fresh_config("c.PAPER_START_BALANCE, c.FUT_START_BALANCE, c.DEFAULT_TIMEFRAME, c.FUT_TIMEFRAME",
                         FUT_TIMEFRAME="5m", PAPER_START_BALANCE="", FUT_START_BALANCE="")
-    assert got == "10.0 10.0 15m 15m"
+    assert got == "10.0 100.0 15m 15m"
 
 
 def test_the_bot_raises_a_short_timeframe_to_15m():
@@ -121,6 +121,16 @@ def test_futures_desk_with_10_usdt_cannot_meet_the_minimum(monkeypatch):
     assert "minimum" in book.refusal and book.balance() == 10.0
 
 
+def test_futures_desk_with_100_usdt_can_trade(monkeypatch):
+    """The operator raised the futures paper wallet on 2026-12-24 because 10 USDT could never open anything."""
+    monkeypatch.setattr(config, "FUT_START_BALANCE", 100.0)
+    monkeypatch.setattr(config, "MIN_ORDER_USDT", 5.0)
+    book = fd.FuturesBook()
+    trade = book.open("AAA/USDT", "sell", 2.0, 0.02)
+    assert trade["quantity"] * trade["entry_price"] == pytest.approx(10.0, rel=0.01)     # 10 % of the wallet
+    assert book.open("SOL/USDT", "buy", 101.0, 1.0) is None and "below the capital" in book.refusal
+
+
 def test_a_1_usdt_coin_can_be_traded_with_10_usdt_and_its_stop_sale_still_clears_the_minimum(monkeypatch):
     monkeypatch.setattr(collector, "min_order", lambda symbol: 1.0)
     engine = PaperEngine(start_balance=10.0)
@@ -147,3 +157,15 @@ def test_the_minimum_order_comes_from_the_coins_own_market(monkeypatch):
     monkeypatch.setattr(collector, "get_exchange", Exchange)
     assert REAL_MIN_ORDER("DOGE/USDT") == 1.0
     assert REAL_MIN_ORDER("NOPE/USDT") is None
+
+
+def test_choosing_a_coin_keeps_the_timeframe_in_use(monkeypatch, tmp_path):
+    """2026-12-23: every coin switch silently put the bot back on 15m, where the fee is a quarter of the risk."""
+    from backend import main
+    from backend.data import database
+
+    monkeypatch.setattr(database, "DB_PATH", tmp_path / "t.db")
+    database.init_db()
+    monkeypatch.setattr(main.bot, "timeframe", "4h")
+    assert main.select_symbol("ETH/USDT")["timeframe"] == "4h"
+    assert main.select_symbol("ETH/USDT", "1h")["timeframe"] == "1h"

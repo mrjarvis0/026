@@ -64,7 +64,7 @@ def test_exit_tick_closes_position_when_snapshot_crosses_stop(temp_db):
     closed = asyncio.run(b._exit_tick())
     assert [c["exit_reason"] for c in closed] == ["stop_loss"]
     assert [t["exit_reason"] for t in db.get_closed_trades("paper")] == ["stop_loss"]
-    assert any(e["level"] == "trade" and e["message"].startswith("EXIT BTC/USDT @ 98.5000 stop_loss")
+    assert any(e["level"] == "trade" and e["message"].startswith("EXIT BTC/USDT @ 98.49 stop_loss")
                for e in b.activity)
 
 
@@ -75,12 +75,61 @@ def test_exit_tick_ignores_stale_snapshot(temp_db):
     assert [t["symbol"] for t in db.get_open_trades("paper")] == ["BTC/USDT"]
 
 
-def test_exit_tick_does_nothing_when_stopped(temp_db):
+@pytest.mark.parametrize("emergency", [False, True])
+def test_stop_blocks_new_buys_but_an_open_trade_keeps_its_stop_loss(temp_db, emergency):
+    """Operator, 2026-12-23: Stop means no new entries, as on the futures desk; it used to leave trades unwatched."""
     b = _bot_with_position()
-    b.running = False
+    if emergency:
+        db.set_state("emergency_stop", "true")
+    b.stop()
     _snapshot(98.5)
-    assert asyncio.run(b._exit_tick()) == []
+    assert [c["exit_reason"] for c in asyncio.run(b._exit_tick())] == ["stop_loss"]
+    assert b.running is False and db.get_open_trades("paper") == []
+
+
+def _one_pass(b, monkeypatch):
+    """One turn of run_forever."""
+    class Done(BaseException):
+        pass
+
+    async def end(_):
+        raise Done
+    monkeypatch.setattr("backend.bot.asyncio.sleep", end)
+    with pytest.raises(Done):
+        asyncio.run(b.run_forever())
+
+
+def test_a_stopped_bot_checks_coins_without_a_live_snapshot_over_rest(temp_db, monkeypatch):
+    b = _bot_with_position()
+    assert b.paper.open_trade("ETH/USDT", 100.0, "t", 1.0, {})
+    b.stop()
+
+    def market(sym):
+        if sym == "BTC/USDT":
+            raise OSError("one coin is down")
+        return ms.MarketView(90.0, 90.0, 90.1, [], [], "rest-fallback", {})
+    monkeypatch.setattr(ms, "get_market", market)
+
+    async def no_cycle():
+        raise AssertionError("a stopped bot must not run a cycle")
+    monkeypatch.setattr(b, "_cycle", no_cycle)
+    _one_pass(b, monkeypatch)
     assert [t["symbol"] for t in db.get_open_trades("paper")] == ["BTC/USDT"]
+    assert b.consecutive_errors == 0
+
+
+def test_a_running_bot_leaves_the_rest_check_to_its_cycle(temp_db, monkeypatch):
+    b, seen = _bot_with_position(), []
+
+    async def cycle():
+        seen.append("cycle")
+
+    async def tick(rest=False):
+        seen.append("tick")
+    monkeypatch.setattr(b, "_cycle", cycle)
+    monkeypatch.setattr(b, "_exit_tick", tick)
+    _one_pass(b, monkeypatch)
+    assert seen == ["cycle"]
 
 
 def test_exit_tick_never_touches_real_engine(real_unlocked, monkeypatch):
@@ -123,7 +172,7 @@ def test_cycle_and_exit_tick_do_not_double_close(temp_db, monkeypatch):
     qty = db.get_closed_trades("paper")[0]["quantity"]
     from backend.trading import fees
     assert b.paper.balance == pytest.approx(
-        balance_before + fees.exit_proceeds(qty, 98.5, config.PAPER_FEE_PCT))   # credited once
+        balance_before + fees.exit_proceeds(qty, 98.49, config.PAPER_FEE_PCT))   # credited once, at the bid
 
 
 def test_exit_tick_skips_gate_check_without_open_positions(temp_db, monkeypatch):

@@ -60,6 +60,7 @@ async def lifespan(app: FastAPI):
         bot.log("ok", "Auto-start on launch")
     tasks = [asyncio.create_task(bot.run_forever()),
              asyncio.create_task(bot.exit_watch_forever()),   # per-second paper exits
+             asyncio.create_task(bot.scan_forever()),         # the other small-order coins, once per closed candle
              asyncio.create_task(bot.heartbeat_forever()),
              asyncio.create_task(bot.warm_t03())]
     if config.FUT_ENABLED:
@@ -109,6 +110,7 @@ def status():
         "real_enabled": bot.real.enabled,
         "active_mode": bot.active_mode,
         "price_source": bot.price_source,
+        "coin_scan": bot.last_scan,
     }
 
 
@@ -150,7 +152,7 @@ def symbols(quote: str = Query("USDT", max_length=10)):
 
 
 @app.post("/api/select")
-def select_symbol(symbol: str, timeframe: str = config.DEFAULT_TIMEFRAME):
+def select_symbol(symbol: str, timeframe: str | None = None):   # no timeframe named: keep the one in use
     bot.set_symbol(symbol, timeframe)
     return {"ok": True, "symbol": bot.symbol, "timeframe": bot.timeframe}
 

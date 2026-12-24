@@ -37,6 +37,7 @@ POS_CAP_PCT_PROVEN = 0.26             # ... and after this many profitable trade
 PROVEN_AFTER_WINS = 100
 MIN_ORDER_USDT = 5.0                  # Binance rejects smaller orders, so paper does too (used when unknown)
 MIN_ORDER_MAX_PCT = 0.12              # an order may be rounded up to that minimum, but no further than this
+SCAN_MIN_ORDER_USDT = 1.0             # the spot bot also watches every USDT coin that accepts an order this small
 
 
 def tradeable_timeframe(tf: str) -> str:
@@ -138,6 +139,9 @@ ENTRY_MODE = os.getenv("ENTRY_MODE", "trend").strip().lower()
 ORCHESTRATOR_PATH = Path(os.getenv("ORCHESTRATOR_PATH") or BASE_DIR.parents[1] / "data" / "orchestrator" / "assessment.json")
 ORCHESTRATOR_MAX_AGE_S = _get_float("ORCHESTRATOR_MAX_AGE_S", 1800.0)
 
+# The rule book (docs/rules) may stop a new entry; it can never open one. safety/rule_book.py
+RULE_BOOK_ENABLED = _get_bool("RULE_BOOK_ENABLED", True)
+
 PAUSE_FLAGS_ENABLED = _get_bool("PAUSE_FLAGS_ENABLED", True)
 PAUSE_FLAGS_PATH = Path(os.getenv("PAUSE_FLAGS_PATH") or BASE_DIR.parents[1] / "data" / "risk" / "pause_flags.json")
 EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check cadence; floor stops a busy-spin
@@ -146,7 +150,7 @@ EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check ca
 # Public Binance futures data only: no key, no order path. Its trades carry mode "paper_futures", so the
 # real-mode accuracy gate (which counts mode "paper" only) never sees them.
 FUT_ENABLED = _get_bool("FUT_ENABLED", True)
-FUT_START_BALANCE = _get_float("FUT_START_BALANCE", 10.0)
+FUT_START_BALANCE = _get_float("FUT_START_BALANCE", 100.0)   # operator, 2026-12-24: at 10 a 10 % order is under the exchange minimum of 5
 FUT_FEE_PCT = _get_float("FUT_FEE_PCT", 0.0005)          # USDT-M taker fee per side
 FUT_SLIP_PCT = _get_float("FUT_SLIP_PCT", 0.0002)        # every fill is a little worse than the mark
 FUT_LEVERAGE = min(5, max(1, _get_int("FUT_LEVERAGE", 1)))   # 1 = no leverage; paper cap 5

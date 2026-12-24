@@ -34,6 +34,20 @@ class MarketView:
     source: str         # "a005" | "rest-fallback"
     context: dict = field(default_factory=dict)   # A005 microstructure; {} on fallback
 
+    @property
+    def buy(self) -> float:
+        """What a market buy pays: the ask (the last price when there is no book)."""
+        return _num(self.ask) or self.price
+
+    @property
+    def sell(self) -> float:
+        """What a market sale gets: the bid (the last price when there is no book)."""
+        return _num(self.bid) or self.price
+
+    @property
+    def spread(self) -> float:
+        return max(0.0, self.buy / self.sell - 1)
+
 
 def _num(x) -> Optional[float]:
     return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) else None

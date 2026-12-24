@@ -131,11 +131,11 @@ class PaperEngine:
         if any(p["symbol"] == symbol for p in self.open_positions()):
             return None
 
-        if not risk.target_worth_it(price, atr):
+        meta = meta or {}
+        if not risk.target_worth_it(price, atr, meta.get("spread", 0.0)):
             return None
 
         self._reload_balance()
-        meta = meta or {}
         stop_mult = float(meta.get("stop_mult", 0.0) or 0.0)
         stop_mult = min(stop_mult, config.ATR_TP_MULT / config.MIN_REWARD_RISK)  # 0 stays "default"
         qty = risk.position_size(self.balance, price, mode=MODE,

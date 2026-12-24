@@ -1,4 +1,4 @@
-"""Background trading bot loop — analyzes the selected symbol and paper-trades."""
+"""Background trading bot loop — analyzes the selected symbol, scans the other small-order coins, paper-trades."""
 import asyncio
 import time
 from collections import deque
@@ -8,7 +8,7 @@ from backend import config
 from backend.analysis import indicators, risk, signals
 from backend.data import collector, database as db, market_source
 from backend.strategy import engine, reflection
-from backend.safety import circuit_breaker, orchestrator_view, pause_flags
+from backend.safety import circuit_breaker, orchestrator_view, pause_flags, rule_book
 from backend.trading.paper_engine import TREND, PaperEngine
 from backend.trading.real_engine import RealEngine
 
@@ -38,6 +38,9 @@ class TradingBot:
     # "a005" | "rest-fallback" for the last cycle's price; None until a cycle gets a price, and again
     # while get_market fails (never claims a source it did not just use). Class default so __new__-built bots work.
     price_source: str | None = None
+    last_scan: dict | None = None      # what the last scan of the other coins saw
+    _scanned: tuple | None = None      # (timeframe, candle) that scan covered
+    _said: dict = {}                   # (symbol, timeframe, candle) -> what the rule book said; one answer per candle
 
     def __init__(self):
         self.symbol = db.get_state("active_symbol", config.DEFAULT_SYMBOL)
@@ -187,14 +190,38 @@ class TradingBot:
         return float(db.get_state("real_base_equity", str(equity_now)))
 
     async def _decide(self, df, params: dict):
-        """T01's signal, then the T03 soft veto on an entry (off the event loop; a slow or
-        failing T03 means no veto)."""
-        sig = signals.generate_signal(df, params)
+        """T01's signal, then the T03 soft veto and the rule book's witnesses on an entry."""
+        return await self._rule_check(await self._t03_check(signals.generate_signal(df, params), self.symbol), self.symbol)
+
+    async def _rule_check(self, sig, symbol: str):
+        """What the rule book says about the coin goes into the trade's diary; only a rule that passed its exam can stop the entry.
+        Off the event loop and never under _trade_lock. A slow or silent engine stops nothing (the safety rules in _enter do)."""
+        if sig.action != "buy" or not config.RULE_BOOK_ENABLED:
+            return sig
+        key = (symbol, self.timeframe, int(time.time() * 1000) // _TF_MS.get(self.timeframe, _TF_MS[config.MIN_TIMEFRAME]))
+        if key not in self._said:
+            def ask():
+                return rule_book.voices(self._closed_bars(collector.fetch_ohlcv(symbol, self.timeframe, 500)), self.timeframe)
+            try:
+                said = await asyncio.wait_for(asyncio.to_thread(ask), T03_TIMEOUT_S)
+            except Exception as exc:  # includes the timeout
+                self.log("warn", f"rule book not read for {symbol} ({type(exc).__name__})")
+                said = None
+            self._said = {**{k: v for k, v in self._said.items() if k[2] == key[2]}, key: said}
+        said = self._said[key]
+        why = rule_book.against(said, "buy")
+        if why:
+            self.log("info", f"[RULES] BUY {symbol} skipped: {why}")
+            return signals.Signal(action="hold", confidence=0.0, reason=why, price=sig.price, details={**(sig.details or {}), "rules": said})
+        return signals.Signal(action=sig.action, confidence=sig.confidence, reason=sig.reason, price=sig.price, details={**(sig.details or {}), "rules": said})
+
+    async def _t03_check(self, sig, symbol: str):
+        """The T03 soft veto on an entry (off the event loop; a slow or failing T03 means no veto)."""
         if sig.action != "buy":
             return sig
         try:
             out = await asyncio.wait_for(
-                asyncio.to_thread(engine.apply_t03_veto, sig, self.symbol), T03_TIMEOUT_S)
+                asyncio.to_thread(engine.apply_t03_veto, sig, symbol), T03_TIMEOUT_S)
         except Exception as exc:  # includes the timeout
             self.log("warn", f"T03 veto not applied ({type(exc).__name__}): entry judged without it")
             return sig
@@ -222,20 +249,172 @@ class TradingBot:
         _learn_lock so the cycle and the exit loop never read-modify-write params at once."""
         if not did_close:
             return
+        await asyncio.to_thread(self.publish_watchlist)     # A005 may drop the coin that was sold
         async with self._learn_lock:
             await asyncio.to_thread(engine.self_tune)
             corrections = await asyncio.to_thread(reflection.diagnose_and_correct, mode)
         if corrections:
             self.log("info", f"[{mode.upper()}] reflection tuned: {', '.join(corrections)}")
 
+    # ---------- one entry / one exit, shared by the cycle and the coin scan ----------
+    async def _enter(self, trader, mode: str, symbol: str, view, signal, atr: float, params: dict) -> dict | None:
+        """One BUY through the pause flag and the engine's size and cost rules. Call with _trade_lock held."""
+        tag, price = mode.upper(), view.buy if mode == "paper" else view.price
+        paused = pause_flags.reason(symbol)
+        if paused:
+            self.log("info", f"[{tag}] [PAUSED] BUY {symbol} skipped: {paused}")
+            return None
+        if any(p["symbol"] == symbol for p in await asyncio.to_thread(trader.open_positions)):
+            why = f"[{tag}] BUY {symbol}: already held, one trade a coin"
+            if why not in (a["message"] for a in self.activity):      # not every 12 s
+                self.log("info", why)
+            return None
+        if mode == "paper" and await asyncio.to_thread(self._closed_this_candle, symbol):
+            why = f"[{tag}] BUY {symbol} waits: its last trade closed on this candle, next candle at the earliest"
+            if why not in (a["message"] for a in self.activity):      # not every 12 s
+                self.log("info", why)
+            return None
+        wide = min(float(params.get("atr_stop_mult", 0.0) or 0.0), config.ATR_TP_MULT / config.MIN_REWARD_RISK)  # as the paper engine places it
+        fee = config.PAPER_FEE_PCT if mode == "paper" else config.REAL_FEE_PCT
+        broken = await asyncio.to_thread(rule_book.refusal, mode, price, risk.stop_loss_price(price, "buy", atr, wide), risk.take_profit_price(price, "buy", atr),
+                                         2 * fee + (view.spread or 0.0), config.RISK_PER_TRADE_PAPER if mode == "paper" else config.RISK_PER_TRADE_REAL)
+        if broken:
+            why = f"[{tag}] [RULES] BUY {symbol} skipped: {broken}"
+            if why not in (a["message"] for a in self.activity):      # not every 12 s
+                self.log("info", why)
+            return None
+        # Tag the entry with its loss-attribution context so reflection can
+        # later say WHY it lost; stop_mult carries any reflection-widened stop.
+        meta = {
+            "factor": signal.details.get("dominant_factor"),
+            "regime": signal.details.get("regime"),
+            "adx": signal.details.get("adx"),
+            "stop_mult": params.get("atr_stop_mult", 0.0),
+            "spread": view.spread,
+            "context": {**view.context, "source": view.source, **({"rules": signal.details["rules"]} if signal.details.get("rules") else {})},
+        }
+        opened = await asyncio.to_thread(trader.open_trade, symbol, price, signal.reason, atr, meta)
+        if opened:
+            self.log("trade", f"[{tag}] ENTRY BUY {symbol} @ {price:.8g} qty {opened['quantity']:.6f}")
+            await asyncio.to_thread(self.publish_watchlist)     # A005 must cover it for the per-second exits
+        else:
+            why = (mode == "paper" and self.paper.refusal) or "limit/dup/halt/min-notional"
+            if mode == "paper" and not risk.target_worth_it(price, atr, view.spread):
+                why = "target too small to pay the fee and the spread"
+                await asyncio.to_thread(db.set_state, "last_fee_block_at", _now_iso())
+            self.log("info", f"[{tag}] BUY signal {symbol} — skipped ({why})")
+        return opened
+
+    def _closed_this_candle(self, symbol: str) -> bool:
+        """True while the candle on which the last paper trade of ``symbol`` closed is still running: the
+        signal is the same one, so buying again would only pay the costs twice (operator, 2026-12-23)."""
+        at = db.last_close("paper", symbol)
+        tf_ms = _TF_MS.get(self.timeframe, _TF_MS[config.MIN_TIMEFRAME])
+        return bool(at) and datetime.fromisoformat(at).timestamp() * 1000 // tf_ms >= time.time() * 1000 // tf_ms
+
+    async def _sell_on_signal(self, trader, mode: str, symbol: str, price: float) -> bool:
+        """Close what is held of ``symbol``. Call with _trade_lock held."""
+        did_close = False
+        for pos in await asyncio.to_thread(trader.open_positions):
+            if pos["symbol"] == symbol:
+                res = await asyncio.to_thread(trader.close_trade, pos, price, "signal_sell")
+                if not res:      # someone else closed it first
+                    continue
+                did_close = True
+                self.log("trade", f"[{mode.upper()}] EXIT SELL {symbol} @ {price:.8g} PnL {res['pnl']:+.4f}")
+        return did_close
+
+    # ---------- the other small-order coins, once per closed candle ----------
+    async def scan_once(self) -> dict | None:
+        """The vote on every small-order coin except the one on screen (the cycle has that one). Paper only.
+        Best score first until the position slots are full. None when the bot may not trade this way now."""
+        if not self.running or config.ENTRY_MODE == "trend":
+            return None
+        trader, mode = await asyncio.to_thread(self._active_engine)
+        if mode != "paper":
+            return None
+        params = await asyncio.to_thread(engine.load_params)
+
+        def look(sym):
+            df = indicators.compute_all(self._closed_bars(collector.fetch_ohlcv(sym, self.timeframe, 250)))
+            return sym, signals.generate_signal(df, params), signals._safe(df.iloc[-1].get("atr"), 0.0)
+
+        found, errors = [], 0
+        for sym in await asyncio.to_thread(collector.small_order_symbols, config.SCAN_MIN_ORDER_USDT):
+            if sym == self.symbol:
+                continue
+            try:
+                found.append(await asyncio.to_thread(look, sym))
+            except Exception:
+                errors += 1
+                if errors >= 5 and not found:      # the feed is down, not one coin
+                    break
+        if errors and not found:
+            raise RuntimeError(f"no candles ({errors} coins failed)")
+
+        did_close, opened = False, []
+        held = {p["symbol"] for p in await asyncio.to_thread(trader.open_positions)}
+        for sym, _, _ in [f for f in found if f[1].action == "sell" and f[0] in held]:
+            try:
+                view = await asyncio.to_thread(market_source.get_market, sym)
+                async with self._trade_lock:
+                    did_close = await self._sell_on_signal(trader, mode, sym, view.sell) or did_close
+            except Exception as exc:
+                self.log("warn", f"scan: could not sell {sym}: {exc}")
+
+        buys = sorted((f for f in found if f[1].action == "buy"), key=lambda f: -(f[1].details.get("net_score") or 0))
+        for sym, sig, atr in buys:
+            held = {p["symbol"] for p in await asyncio.to_thread(trader.open_positions)}
+            allowed, _ = await asyncio.to_thread(circuit_breaker.trading_allowed, "paper")
+            if not (allowed and self.running and risk.can_open_position(len(held))):
+                break
+            if sym in held:
+                continue
+            try:
+                sig = await self._rule_check(await self._t03_check(sig, sym), sym)
+                if sig.action != "buy":
+                    continue
+                view = await asyncio.to_thread(market_source.get_market, sym)
+                async with self._trade_lock:
+                    if await self._enter(trader, mode, sym, view, sig, atr, params):
+                        opened.append(sym)
+            except Exception as exc:
+                self.log("warn", f"scan: could not buy {sym}: {exc}")
+        await self._after_close("paper", did_close)
+        self.last_scan = {"ts": _now_iso(), "timeframe": self.timeframe, "scanned": len(found), "errors": errors,
+                          "buys": len(buys), "opened": opened}
+        self.log("scan", f"SCAN {self.timeframe}: {len(found)} coins, {len(buys)} buy signals, "
+                         f"opened {', '.join(opened) or 'none'}" + (f", {errors} unreadable" if errors else ""))
+        return self.last_scan
+
+    async def _scan_tick(self, now_ms: int | None = None):
+        """One scan per closed candle; one that failed or was not allowed is tried again on the next tick."""
+        tf_ms = _TF_MS.get(self.timeframe)
+        if not tf_ms:
+            return
+        now_ms = now_ms if now_ms is not None else int(time.time() * 1000)
+        candle = (self.timeframe, now_ms // tf_ms)
+        if candle == self._scanned:
+            return
+        try:
+            if await self.scan_once() is not None:
+                self._scanned = candle
+        except Exception as exc:       # never end the loop
+            self.log("warn", f"coin scan failed, trying again: {exc}")
+
+    async def scan_forever(self, every_s: float = 30.0):
+        while True:
+            await asyncio.sleep(every_s)
+            await self._scan_tick()
+
     # ---------- per-second paper exits ----------
-    async def _exit_tick(self) -> list[dict]:
-        """Check paper stops/targets on A005's fresh snapshot between 12 s cycles.
+    async def _exit_tick(self, rest: bool = False) -> list[dict]:
+        """Check paper stops/targets on A005's fresh snapshot between 12 s cycles, also while the bot is
+        stopped: Stop only blocks new entries (operator, 2026-12-23), as on the futures desk.
         Paper only: in real mode it returns [] and touches nothing on the real engine.
-        A symbol without a fresh snapshot is skipped — the cycle covers it via REST."""
+        A symbol without a fresh snapshot is skipped — the cycle covers it via REST, and while
+        no cycle runs ``rest=True`` does."""
         # Cheap checks first: the gate check (real.ready) loads the whole paper history.
-        if not self.running:
-            return []
         positions = await asyncio.to_thread(self.paper.open_positions)
         if not positions:
             return []
@@ -243,16 +422,22 @@ class TradingBot:
             return []
         mark = {}
         for sym in {p["symbol"] for p in positions}:
-            view = await asyncio.to_thread(market_source.snapshot_view, sym)
+            try:
+                view = await asyncio.to_thread(market_source.get_market if rest else market_source.snapshot_view, sym)
+            except Exception as exc:      # one unreadable coin must not leave the others unwatched
+                self.log("warn", f"exit check: no price for {sym}: {exc}")
+                continue
             if view is not None:
-                mark[sym] = view.price
+                mark[sym] = view.sell
         if not mark:
             return []
+        if rest:      # the cycle does this while it runs: the price an "app closed" booking uses
+            await asyncio.to_thread(self.paper.remember_marks, mark)
         async with self._trade_lock:
             closed = await asyncio.to_thread(self.paper.check_exits, mark)
         for c in closed:
-            self.log("trade", f"EXIT {c['symbol']} @ {mark[c['symbol']]:.4f} "
-                              f"{c['exit_reason']} PnL {c['pnl']:+.2f}")
+            self.log("trade", f"EXIT {c['symbol']} @ {mark[c['symbol']]:.8g} "
+                              f"{c['exit_reason']} PnL {c['pnl']:+.4f}")
         await self._after_close("paper", bool(closed))
         return closed
 
@@ -325,6 +510,8 @@ class TradingBot:
     async def run_forever(self):
         while True:
             try:
+                if not self.running:
+                    await self._exit_tick(rest=True)
                 if self.running or self.auto_paused:
                     await self._cycle()
                     self._note_cycle_ok()
@@ -368,11 +555,12 @@ class TradingBot:
         # enabled it, creds exist and nothing is halted — otherwise paper.
         trader, mode = self._active_engine()
         self.active_mode = mode
-        mark = {self.symbol: price}
+        sell_at = view.sell if mode == "paper" else price
+        mark = {self.symbol: sell_at}
 
-        # Mark EVERY held symbol, not just the active one. Positions are only
-        # opened on the active symbol, but the operator can switch symbols while
-        # a position stays open. Without its own mark price, check_exits() skips
+        # Mark EVERY held symbol, not just the active one: the coin scan holds others,
+        # and the operator can switch symbols while a position stays open.
+        # Without its own mark price, check_exits() skips
         # that position (price is None) and its stop-loss / take-profit never
         # fire — a stranded, unmanaged position. Pull a fresh price for each
         # other held symbol so its exits are always evaluated.
@@ -382,7 +570,8 @@ class TradingBot:
                 if sym in mark:
                     continue
                 try:
-                    mp = (await asyncio.to_thread(market_source.get_market, sym)).price
+                    held_view = await asyncio.to_thread(market_source.get_market, sym)
+                    mp = held_view.sell if mode == "paper" else held_view.price
                     if mp and float(mp) > 0:
                         mark[sym] = float(mp)
                 except Exception as exc:
@@ -426,8 +615,8 @@ class TradingBot:
             closed = []
         did_close = bool(closed)   # did any position resolve this cycle?
         for c in closed:
-            self.log("trade", f"EXIT {c['symbol']} @ {price:.4f} "
-                              f"{c['exit_reason']} PnL {c['pnl']:+.2f}")
+            self.log("trade", f"EXIT {c['symbol']} @ {mark.get(c['symbol'], 0):.8g} "
+                              f"{c['exit_reason']} PnL {c['pnl']:+.4f}")
 
         # Analyze on CLOSED bars only (the forming candle repaints).
         bars = self._closed_bars(ohlcv)
@@ -448,7 +637,6 @@ class TradingBot:
         }
 
         opened = None
-        tag = mode.upper()
         trend_mode = mode == "paper" and config.ENTRY_MODE == "trend"
         if trend_mode:
             try:
@@ -460,40 +648,12 @@ class TradingBot:
             async with self._trade_lock:
                 if trend_mode:      # the vote is still shown on the dashboard, but it places nothing
                     signal = signals.Signal("hold", signal.confidence, signal.reason, price, signal.details)
-                paused = pause_flags.reason(self.symbol) if allowed and signal.action == "buy" else None
-                if paused:
-                    self.log("info", f"[{tag}] [PAUSED] BUY {self.symbol} skipped: {paused}")
-                elif allowed and signal.action == "buy":
-                    # Tag the entry with its loss-attribution context so reflection can
-                    # later say WHY it lost; stop_mult carries any reflection-widened stop.
-                    meta = {
-                        "factor": signal.details.get("dominant_factor"),
-                        "regime": signal.details.get("regime"),
-                        "adx": signal.details.get("adx"),
-                        "stop_mult": cur_params.get("atr_stop_mult", 0.0),
-                        "context": {**view.context, "source": view.source},
-                    }
-                    opened = await asyncio.to_thread(trader.open_trade, self.symbol, price, signal.reason, atr_v, meta)
-                    if opened:
-                        self.log("trade", f"[{tag}] ENTRY BUY {self.symbol} @ {price:.4f} "
-                                          f"qty {opened['quantity']:.6f}")
-                    else:
-                        why = (mode == "paper" and self.paper.refusal) or "limit/dup/halt/min-notional"
-                        if mode == "paper" and not risk.target_worth_it(price, atr_v):
-                            why = "target too small to pay the fee"
-                            await asyncio.to_thread(db.set_state, "last_fee_block_at", _now_iso())
-                        self.log("info", f"[{tag}] BUY signal — skipped ({why})")
+                if allowed and signal.action == "buy":
+                    opened = await self._enter(trader, mode, self.symbol, view, signal, atr_v, cur_params)
                 elif signal.action == "sell":
-                    for pos in await asyncio.to_thread(trader.open_positions):
-                        if pos["symbol"] == self.symbol:
-                            res = await asyncio.to_thread(trader.close_trade, pos, price, "signal_sell")
-                            if not res:      # someone else closed it first
-                                continue
-                            did_close = True
-                            self.log("trade", f"[{tag}] EXIT SELL {self.symbol} @ {price:.4f} "
-                                              f"PnL {res['pnl']:+.2f}")
+                    did_close = await self._sell_on_signal(trader, mode, self.symbol, sell_at) or did_close
                 elif not trend_mode:
-                    self.log("scan", f"{self.symbol} {price:.4f} · {signal.reason}")
+                    self.log("scan", f"{self.symbol} {price:.8g} · {signal.reason}")
         except Exception as exc:
             self.log("error", f"order failed ({mode}): {exc}")
 

@@ -1,0 +1,70 @@
+{
+ "1h threshold 1.0 year 1": {
+  "trades": 5892,
+  "win": 33.7,
+  "before_fees_pct": 0.001,
+  "after_fees_pct": -0.199,
+  "after_fees_R": -0.11,
+  "se_R": 0.011
+ },
+ "1h threshold 1.0 year 2": {
+  "trades": 6133,
+  "win": 32.0,
+  "before_fees_pct": -0.049,
+  "after_fees_pct": -0.248,
+  "after_fees_R": -0.13,
+  "se_R": 0.01
+ },
+ "1h threshold 2.1 year 1": {
+  "trades": 2357,
+  "win": 32.9,
+  "before_fees_pct": -0.024,
+  "after_fees_pct": -0.224,
+  "after_fees_R": -0.118,
+  "se_R": 0.019
+ },
+ "1h threshold 2.1 year 2": {
+  "trades": 2643,
+  "win": 33.4,
+  "before_fees_pct": -0.012,
+  "after_fees_pct": -0.212,
+  "after_fees_R": -0.11,
+  "se_R": 0.016
+ },
+ "4h threshold 1.0 year 1": {
+  "trades": 4851,
+  "win": 36.3,
+  "before_fees_pct": -0.102,
+  "after_fees_pct": -0.301,
+  "after_fees_R": -0.076,
+  "se_R": 0.009
+ },
+ "4h threshold 1.0 year 2": {
+  "trades": 5563,
+  "win": 36.4,
+  "before_fees_pct": -0.013,
+  "after_fees_pct": -0.213,
+  "after_fees_R": -0.053,
+  "se_R": 0.008
+ },
+ "4h threshold 2.1 year 1": {
+  "trades": 1781,
+  "win": 35.9,
+  "before_fees_pct": -0.128,
+  "after_fees_pct": -0.327,
+  "after_fees_R": -0.079,
+  "se_R": 0.016
+ },
+ "4h threshold 2.1 year 2": {
+  "trades": 2351,
+  "win": 37.7,
+  "before_fees_pct": 0.094,
+  "after_fees_pct": -0.106,
+  "after_fees_R": -0.03,
+  "se_R": 0.013
+ },
+ "usual stop %": {
+  "1h": 1.97,
+  "4h": 4.11
+ }
+}

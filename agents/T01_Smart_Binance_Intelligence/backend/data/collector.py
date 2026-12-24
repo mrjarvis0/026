@@ -93,6 +93,17 @@ def min_order(symbol: str) -> float | None:
         return None
 
 
+def small_order_symbols(max_cost: float) -> list[str]:
+    """Active Binance USDT spot coins that accept an order of ``max_cost`` USDT; [] on the Kraken fallback, whose
+    limits are not Binance's. ponytail: ccxt keeps its market list until a restart, so a new coin shows up then."""
+    ex = get_exchange()
+    if ex.id != "binance":
+        return []
+    return sorted(s for s, m in ex.load_markets().items()
+                  if m.get("spot") and m.get("active") and m.get("quote") == "USDT"
+                  and 0 < (m["limits"]["cost"]["min"] or 0) <= max_cost)
+
+
 def fetch_ohlcv(symbol: str, timeframe: str = "5m", limit: int = 200) -> list[list]:
     """Fetch OHLCV candles for any symbol. Returns [[ts, o, h, l, c, v], ...]."""
     ex = get_exchange()

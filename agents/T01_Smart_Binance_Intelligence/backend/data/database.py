@@ -175,6 +175,13 @@ def get_closed_trades(mode: Optional[str] = None, limit: int = 500) -> list[dict
         return [dict(r) for r in rows]
 
 
+def last_close(mode: str, symbol: str) -> Optional[str]:
+    """When the newest closed trade of ``symbol`` was closed (ISO time), or None."""
+    with get_conn() as conn:
+        return conn.execute("SELECT MAX(closed_at) FROM trades WHERE status='closed' AND mode=? AND symbol=?",
+                            (mode, symbol)).fetchone()[0]
+
+
 def count_wins(mode: str) -> int:
     with get_conn() as conn:
         return conn.execute("SELECT COUNT(*) FROM trades WHERE status='closed' AND mode=? AND pnl>0",
@@ -212,6 +219,12 @@ def get_equity_curve(mode: str, limit: int = 500) -> list[dict]:
             (mode, limit),
         ).fetchall()
         return [dict(r) for r in reversed(rows)]
+
+
+def best_equity(mode: str) -> float:
+    """The highest equity ever recorded for this wallet (0.0 when there is none)."""
+    with get_conn() as conn:
+        return conn.execute("SELECT MAX(equity) FROM equity_curve WHERE mode=?", (mode,)).fetchone()[0] or 0.0
 
 
 # ---------------- Param-change audit trail (F3) ----------------

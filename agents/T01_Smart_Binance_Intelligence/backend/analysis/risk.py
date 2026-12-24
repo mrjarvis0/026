@@ -25,9 +25,9 @@ def _target_distance(price: float, atr: float) -> float:
     return price * config.TAKE_PROFIT_PCT
 
 
-def target_worth_it(price: float, atr: float) -> bool:
-    """False when even hitting the take-profit would barely (or not) cover the fees."""
-    round_trip = 2 * config.PAPER_FEE_PCT
+def target_worth_it(price: float, atr: float, spread: float = 0.0) -> bool:
+    """False when even hitting the take-profit would barely (or not) cover the fees and the spread."""
+    round_trip = 2 * config.PAPER_FEE_PCT + spread
     return price > 0 and _target_distance(price, atr) / price >= config.MIN_TARGET_FEE_MULT * round_trip
 
 
