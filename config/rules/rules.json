@@ -1,0 +1,513 @@
+{
+ "note": "Rules of docs/rules without code: role and reason. This file can only explain; the right to suggest a trade comes from the exam (research/rules), never from here.",
+ "not_coded": {
+  "S01": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: swing: sab rules isi par bane hain"
+  ],
+  "L01": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: Liquidity button"
+  ],
+  "L02": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: Liquidity button"
+  ],
+  "V04": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: zone ke touch ki ginti"
+  ],
+  "V05": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: round number ki line"
+  ],
+  "I08": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: ATR: har rule isi me naapta hai"
+  ],
+  "S07": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: sirf naam dene ka rule"
+  ],
+  "L13": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: PDH/PDL aur FVG pehle se dikhte hain"
+  ],
+  "Q23": [
+   "chart",
+   "Chart par A009 khud banata hai ya aap dekhte ho; ye jagah hai, signal nahi: purane din ka POC, target ke liye"
+  ],
+  "L11": [
+   "target",
+   "Target ya naap batata hai, disha nahi"
+  ],
+  "V08": [
+   "target",
+   "Target ya naap batata hai, disha nahi"
+  ],
+  "Z22": [
+   "target",
+   "Target ya naap batata hai, disha nahi"
+  ],
+  "W02": [
+   "target",
+   "Target ya naap batata hai, disha nahi"
+  ],
+  "H10": [
+   "target",
+   "Target ya naap batata hai, disha nahi"
+  ],
+  "U08": [
+   "target",
+   "Target ya naap batata hai, disha nahi"
+  ],
+  "E09": [
+   "target",
+   "Target ya naap batata hai, disha nahi"
+  ],
+  "G10": [
+   "target",
+   "Target ya naap batata hai, disha nahi: V07 aur V08 yahi karte hain"
+  ],
+  "N14": [
+   "target",
+   "Target ya naap batata hai, disha nahi: Trade test tab isi soch se bana hai"
+  ],
+  "N08": [
+   "target",
+   "Target ya naap batata hai, disha nahi: size ke liye"
+  ],
+  "R01": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me lagu: 1 %"
+  ],
+  "R02": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me lagu"
+  ],
+  "R03": [
+   "safety",
+   "Trade ki suraksha ka rule: T01: bina stop trade nahi"
+  ],
+  "R04": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me lagu: 1.5 ATR"
+  ],
+  "R05": [
+   "safety",
+   "Trade ki suraksha ka rule: aap khud dekho: Liquidity line par stop mat rakho"
+  ],
+  "R06": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me lagu, rule engine rokta hai"
+  ],
+  "R07": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me lagu, rule engine rokta hai"
+  ],
+  "R08": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 ATR wala target rakhta hai"
+  ],
+  "R09": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 nahi karta"
+  ],
+  "R10": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me 1.5 % trailing"
+  ],
+  "R11": [
+   "safety",
+   "Trade ki suraksha ka rule: abhi lagu nahi: A006 ka news calendar nahi bana"
+  ],
+  "R12": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me lagu, rule engine rokta hai"
+  ],
+  "R13": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 me lagu, rule engine rokta hai"
+  ],
+  "R14": [
+   "safety",
+   "Trade ki suraksha ka rule: 1, 2, 3, 5, 6 lagu; baaki aap"
+  ],
+  "R15": [
+   "safety",
+   "Trade ki suraksha ka rule: hisaab: koi rule pass ho tab"
+  ],
+  "R16": [
+   "safety",
+   "Trade ki suraksha ka rule: 20 % par rok lagu; 10 % par size aadha abhi nahi"
+  ],
+  "R17": [
+   "safety",
+   "Trade ki suraksha ka rule: T01: ek coin, ek trade"
+  ],
+  "R18": [
+   "safety",
+   "Trade ki suraksha ka rule: nahi lagu"
+  ],
+  "R19": [
+   "safety",
+   "Trade ki suraksha ka rule: nahi lagu"
+  ],
+  "R20": [
+   "safety",
+   "Trade ki suraksha ka rule: nahi lagu"
+  ],
+  "F07": [
+   "safety",
+   "Trade ki suraksha ka rule: T01 paper: leverage 1"
+  ],
+  "S15": [
+   "same",
+   "Doosra rule yahi kaam karta hai: P05"
+  ],
+  "W04": [
+   "same",
+   "Doosra rule yahi kaam karta hai: L12"
+  ],
+  "P20": [
+   "same",
+   "Doosra rule yahi kaam karta hai: S18 aur J18"
+  ],
+  "P21": [
+   "same",
+   "Doosra rule yahi kaam karta hai: S09"
+  ],
+  "P28": [
+   "same",
+   "Doosra rule yahi kaam karta hai: K09"
+  ],
+  "C28": [
+   "same",
+   "Doosra rule yahi kaam karta hai: C20"
+  ],
+  "V13": [
+   "same",
+   "Doosra rule yahi kaam karta hai: V01"
+  ],
+  "X04": [
+   "same",
+   "Doosra rule yahi kaam karta hai: X02"
+  ],
+  "Q24": [
+   "same",
+   "Doosra rule yahi kaam karta hai: D01"
+  ],
+  "M01": [
+   "same",
+   "Doosra rule yahi kaam karta hai: I01, daily par"
+  ],
+  "M12": [
+   "same",
+   "Doosra rule yahi kaam karta hai: Z14 aur research/green_run"
+  ],
+  "L07": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "L08": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "L14": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "Z15": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "Z21": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "V14": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "P11": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "P13": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "P15": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "P23": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "P25": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "J15": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "W06": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "W07": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "E10": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "H11": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "G07": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "G08": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "G09": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "N15": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "Z17": [
+   "judgement",
+   "Definition me itni chhoot hai ki do log alag jawab denge, isliye code nahi"
+  ],
+  "Z18": [
+   "no_data",
+   "Iska data hamare paas nahi hai: CME futures"
+  ],
+  "C26": [
+   "no_data",
+   "Iska data hamare paas nahi hai: gap crypto me nahi bante"
+  ],
+  "P18": [
+   "no_data",
+   "Iska data hamare paas nahi hai: gap crypto me nahi bante"
+  ],
+  "F02": [
+   "no_data",
+   "Iska data hamare paas nahi hai: OI ka itihaas sirf 30 din milta hai"
+  ],
+  "F03": [
+   "no_data",
+   "Iska data hamare paas nahi hai: liquidation ka itihaas nahi milta"
+  ],
+  "F04": [
+   "no_data",
+   "Iska data hamare paas nahi hai: basis ka itihaas nahi rakha"
+  ],
+  "F05": [
+   "no_data",
+   "Iska data hamare paas nahi hai: itihaas sirf 30 din"
+  ],
+  "F06": [
+   "no_data",
+   "Iska data hamare paas nahi hai: order book ka itihaas nahi"
+  ],
+  "M07": [
+   "no_data",
+   "Iska data hamare paas nahi hai: 15m se chhota chart chahiye"
+  ],
+  "D12": [
+   "no_data",
+   "Iska data hamare paas nahi hai: 1 minute ka chart chahiye"
+  ],
+  "D08": [
+   "no_data",
+   "Iska data hamare paas nahi hai: A006 ka news calendar"
+  ],
+  "Q25": [
+   "no_data",
+   "Iska data hamare paas nahi hai: order book ka itihaas nahi"
+  ],
+  "Q28": [
+   "no_data",
+   "Iska data hamare paas nahi hai: TPO chart"
+  ],
+  "N10": [
+   "no_data",
+   "Iska data hamare paas nahi hai: do taraf ke order chahiye"
+  ],
+  "U01": [
+   "no_data",
+   "Iska data hamare paas nahi hai: Deribit"
+  ],
+  "U02": [
+   "no_data",
+   "Iska data hamare paas nahi hai: Deribit"
+  ],
+  "U03": [
+   "no_data",
+   "Iska data hamare paas nahi hai: Deribit"
+  ],
+  "U04": [
+   "no_data",
+   "Iska data hamare paas nahi hai: Deribit"
+  ],
+  "U05": [
+   "no_data",
+   "Iska data hamare paas nahi hai: Deribit"
+  ],
+  "U06": [
+   "no_data",
+   "Iska data hamare paas nahi hai: Deribit"
+  ],
+  "U07": [
+   "no_data",
+   "Iska data hamare paas nahi hai: Deribit"
+  ],
+  "B01": [
+   "no_data",
+   "Iska data hamare paas nahi hai: sab coins ek saath chahiye"
+  ],
+  "B02": [
+   "no_data",
+   "Iska data hamare paas nahi hai: sab coins ek saath chahiye"
+  ],
+  "B03": [
+   "no_data",
+   "Iska data hamare paas nahi hai: sab coins ek saath chahiye"
+  ],
+  "B04": [
+   "no_data",
+   "Iska data hamare paas nahi hai: sab coins ek saath chahiye"
+  ],
+  "B06": [
+   "no_data",
+   "Iska data hamare paas nahi hai: CoinGecko"
+  ],
+  "B07": [
+   "no_data",
+   "Iska data hamare paas nahi hai: alternative.me"
+  ],
+  "B08": [
+   "no_data",
+   "Iska data hamare paas nahi hai: on-chain data"
+  ],
+  "B09": [
+   "no_data",
+   "Iska data hamare paas nahi hai: on-chain data"
+  ],
+  "B10": [
+   "no_data",
+   "Iska data hamare paas nahi hai: paid data"
+  ],
+  "B11": [
+   "no_data",
+   "Iska data hamare paas nahi hai: paid data"
+  ],
+  "B12": [
+   "no_data",
+   "Iska data hamare paas nahi hai: paid data"
+  ],
+  "B13": [
+   "no_data",
+   "Iska data hamare paas nahi hai: A001"
+  ],
+  "B14": [
+   "no_data",
+   "Iska data hamare paas nahi hai: CFTC"
+  ],
+  "B15": [
+   "no_data",
+   "Iska data hamare paas nahi hai: A006"
+  ],
+  "B16": [
+   "no_data",
+   "Iska data hamare paas nahi hai: A013"
+  ],
+  "B18": [
+   "no_data",
+   "Iska data hamare paas nahi hai: andaaza hi hota hai"
+  ],
+  "D02": [
+   "no_proof",
+   "Bharose layak saboot hi nahi, ya misaal bahut kam: 7 din me se ek hamesha achha dikhega"
+  ],
+  "D06": [
+   "no_proof",
+   "Bharose layak saboot hi nahi, ya misaal bahut kam: sirf 4 halving"
+  ],
+  "D09": [
+   "no_proof",
+   "Bharose layak saboot hi nahi, ya misaal bahut kam: 20 saal ka data chahiye"
+  ],
+  "D10": [
+   "no_proof",
+   "Bharose layak saboot hi nahi, ya misaal bahut kam: library khud kehti hai saboot nahi"
+  ],
+  "B17": [
+   "no_proof",
+   "Bharose layak saboot hi nahi, ya misaal bahut kam: 10 saal par kheenchi line"
+  ],
+  "D11": [
+   "no_proof",
+   "Bharose layak saboot hi nahi, ya misaal bahut kam: random price me bhi yahi dikhta hai"
+  ],
+  "N12": [
+   "method",
+   "Test karne ka tareeka, signal nahi"
+  ],
+  "X06": [
+   "method",
+   "Test karne ka tareeka, signal nahi: Rules tab ki ginti"
+  ],
+  "Y01": [
+   "method",
+   "Test karne ka tareeka, signal nahi: exam me lagu"
+  ],
+  "Y02": [
+   "method",
+   "Test karne ka tareeka, signal nahi: pass hone ke baad ka kadam"
+  ],
+  "Y03": [
+   "method",
+   "Test karne ka tareeka, signal nahi: exam me lagu"
+  ],
+  "Y04": [
+   "method",
+   "Test karne ka tareeka, signal nahi: exam me lagu"
+  ],
+  "Y05": [
+   "method",
+   "Test karne ka tareeka, signal nahi: exam me lagu"
+  ],
+  "Y06": [
+   "method",
+   "Test karne ka tareeka, signal nahi: exam me lagu"
+  ],
+  "Y07": [
+   "method",
+   "Test karne ka tareeka, signal nahi: exam ki kami, likhi hui"
+  ],
+  "Y08": [
+   "method",
+   "Test karne ka tareeka, signal nahi: exam me lagu"
+  ],
+  "Y09": [
+   "method",
+   "Test karne ka tareeka, signal nahi: boom detector me fail"
+  ],
+  "Y10": [
+   "method",
+   "Test karne ka tareeka, signal nahi: T04"
+  ]
+ }
+}

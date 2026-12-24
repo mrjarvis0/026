@@ -1,0 +1,860 @@
+# LuxAlgo Library ke saare 801 concepts ka hisaab
+
+Koi concept chhupaya nahi gaya. Har ek ke aage likha hai kaunsa rule use sambhalta hai. "Jaisa" ka matlab: alag rule nahi banaya, kyunki wahi cheez naapta hai.
+
+**801 concepts: 395 ka apna rule hai, baaki 406 kisi rule ke andar aate hain ya wajah likhi hai.**
+
+Credit: naam aur links [LuxAlgo Library](https://www.luxalgo.com/library/) ke hain ([licence](https://www.luxalgo.com/library/license/)).
+
+
+## Trend
+
+- [SMA](https://www.luxalgo.com/library/concept/sma/): [I01](07-indicators.md)
+- [EMA](https://www.luxalgo.com/library/concept/ema/): [I01](07-indicators.md)
+- [Adaptive-lookback MA](https://www.luxalgo.com/library/concept/adaptive-lookback-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [MA Envelope](https://www.luxalgo.com/library/concept/ma-envelope/): average ka ek aur roop: I01, J01, J03 dekho
+- [SWMA](https://www.luxalgo.com/library/concept/swma/): average ka ek aur roop: I01, J01, J03 dekho
+- [RMA](https://www.luxalgo.com/library/concept/rma/): average ka ek aur roop: I01, J01, J03 dekho
+- [HMA](https://www.luxalgo.com/library/concept/hma/): [J01](11-trend-tools.md)
+- [KAMA](https://www.luxalgo.com/library/concept/kama/): average ka ek aur roop: I01, J01, J03 dekho
+- [JMA](https://www.luxalgo.com/library/concept/jma/): average ka ek aur roop: I01, J01, J03 dekho
+- [ZLEMA](https://www.luxalgo.com/library/concept/zlema/): average ka ek aur roop: I01, J01, J03 dekho
+- [T3](https://www.luxalgo.com/library/concept/t3/): average ka ek aur roop: I01, J01, J03 dekho
+- [VIDYA](https://www.luxalgo.com/library/concept/vidya/): average ka ek aur roop: I01, J01, J03 dekho
+- [FRAMA](https://www.luxalgo.com/library/concept/frama/): average ka ek aur roop: I01, J01, J03 dekho
+- [MAMA/FAMA](https://www.luxalgo.com/library/concept/mama-fama/): average ka ek aur roop: I01, J01, J03 dekho
+- [UHL Adaptive MA](https://www.luxalgo.com/library/concept/uhl-adaptive-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [TRAMA](https://www.luxalgo.com/library/concept/trama/): average ka ek aur roop: I01, J01, J03 dekho
+- [MLMA](https://www.luxalgo.com/library/concept/mlma/): average ka ek aur roop: I01, J01, J03 dekho
+- [Triangular MA](https://www.luxalgo.com/library/concept/triangular-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [Sine-weighted MA](https://www.luxalgo.com/library/concept/sine-weighted-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [Harmonic MA](https://www.luxalgo.com/library/concept/harmonic-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [Elastic Volume-weighted MA](https://www.luxalgo.com/library/concept/elastic-volume-weighted-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [Volume-adjusted MA](https://www.luxalgo.com/library/concept/volume-adjusted-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [Coral Trend](https://www.luxalgo.com/library/concept/coral-trend/): average ka ek aur roop: I01, J01, J03 dekho
+- [Rainbow MA Stack](https://www.luxalgo.com/library/concept/rainbow-ma-stack/): average ka ek aur roop: I01, J01, J03 dekho
+- [WMA](https://www.luxalgo.com/library/concept/wma/): average ka ek aur roop: I01, J01, J03 dekho
+- [DEMA](https://www.luxalgo.com/library/concept/dema/): average ka ek aur roop: I01, J01, J03 dekho
+- [TEMA](https://www.luxalgo.com/library/concept/tema/): average ka ek aur roop: I01, J01, J03 dekho
+- [ALMA](https://www.luxalgo.com/library/concept/alma/): average ka ek aur roop: I01, J01, J03 dekho
+- [LSMA](https://www.luxalgo.com/library/concept/lsma/): average ka ek aur roop: I01, J01, J03 dekho
+- [McGinley Dynamic](https://www.luxalgo.com/library/concept/mcginley-dynamic/): average ka ek aur roop: I01, J01, J03 dekho
+- [Geometric MA](https://www.luxalgo.com/library/concept/geometric-ma/): average ka ek aur roop: I01, J01, J03 dekho
+- [VWMA](https://www.luxalgo.com/library/concept/vwma/): average ka ek aur roop: I01, J01, J03 dekho
+- [Gaussian Filter](https://www.luxalgo.com/library/concept/gaussian-filter/): average ka ek aur roop: N15 dekho
+- [Butterworth Filter](https://www.luxalgo.com/library/concept/butterworth-filter/): average ka ek aur roop: N15 dekho
+- [Chebyshev Filters](https://www.luxalgo.com/library/concept/chebyshev-filters/): average ka ek aur roop: N15 dekho
+- [Elliptic Filter](https://www.luxalgo.com/library/concept/elliptic-filter/): average ka ek aur roop: N15 dekho
+- [Bessel Filter](https://www.luxalgo.com/library/concept/bessel-filter/): average ka ek aur roop: N15 dekho
+- [Ehlers SuperSmoother](https://www.luxalgo.com/library/concept/ehlers-supersmoother/): average ka ek aur roop: N15 dekho
+- [Ehlers Instantaneous Trendline](https://www.luxalgo.com/library/concept/ehlers-instantaneous-trendline/): average ka ek aur roop: N15 dekho
+- [Ultimate Smoother](https://www.luxalgo.com/library/concept/ultimate-smoother/): average ka ek aur roop: N15 dekho
+- [Swiss Army Knife Filter](https://www.luxalgo.com/library/concept/swiss-army-knife-filter/): average ka ek aur roop: N15 dekho
+- [Windowed FIR Smoothing](https://www.luxalgo.com/library/concept/windowed-fir-smoothing/): average ka ek aur roop: N15 dekho
+- [Laguerre Filter](https://www.luxalgo.com/library/concept/laguerre-filter/): average ka ek aur roop: N15 dekho
+- [Order-statistic Filters](https://www.luxalgo.com/library/concept/order-statistic-filters/): average ka ek aur roop: N15 dekho
+- [Whittaker–Henderson Smoother](https://www.luxalgo.com/library/concept/whittaker-henderson-smoother/): average ka ek aur roop: N15 dekho
+- [Savitzky-Golay Filter](https://www.luxalgo.com/library/concept/savitzky-golay-filter/): average ka ek aur roop: N15 dekho
+- [Moving Average Crossovers](https://www.luxalgo.com/library/concept/moving-average-crossovers/): I01, I02, J02, J03, J19 dekho
+- [MA Slope Filter](https://www.luxalgo.com/library/concept/ma-slope-filter/): [J03](11-trend-tools.md)
+- [Dynamic S/R Via MA](https://www.luxalgo.com/library/concept/dynamic-s-r-via-ma/): [J19](11-trend-tools.md)
+- [MA Ribbon](https://www.luxalgo.com/library/concept/ma-ribbon/): [J02](11-trend-tools.md)
+- [Golden Cross](https://www.luxalgo.com/library/concept/golden-cross/): [I02](07-indicators.md)
+- [Death Cross](https://www.luxalgo.com/library/concept/death-cross/): I01, I02, J02, J03, J19 dekho
+- [Guppy GMMA](https://www.luxalgo.com/library/concept/guppy-gmma/): [J02](11-trend-tools.md)
+- [Displaced MA](https://www.luxalgo.com/library/concept/displaced-ma/): I01, I02, J02, J03, J19 dekho
+- [Anchored MA](https://www.luxalgo.com/library/concept/anchored-ma/): I01, I02, J02, J03, J19 dekho
+- [MA of MA](https://www.luxalgo.com/library/concept/ma-of-ma/): I01, I02, J02, J03, J19 dekho
+- [Supertrend](https://www.luxalgo.com/library/concept/supertrend/): [I09](07-indicators.md)
+- [Parabolic SAR](https://www.luxalgo.com/library/concept/parabolic-sar/): [J06](11-trend-tools.md)
+- [Chandelier Stop](https://www.luxalgo.com/library/concept/chandelier-stop/): [J10](11-trend-tools.md)
+- [Donchian Trend Rules](https://www.luxalgo.com/library/concept/donchian-trend-rules/): I09, J06, J10 jaisa
+- [ATR Trailing Regime](https://www.luxalgo.com/library/concept/atr-trailing-regime/): I09, J06, J10 jaisa
+- [Gann HiLo Activator](https://www.luxalgo.com/library/concept/gann-hilo-activator/): I09, J06, J10 jaisa
+- [Alligator](https://www.luxalgo.com/library/concept/alligator/): [J13](11-trend-tools.md)
+- [NRTR](https://www.luxalgo.com/library/concept/nrtr/): I09, J06, J10 jaisa
+- [Chande Kroll Stop](https://www.luxalgo.com/library/concept/chande-kroll-stop/): I09, J06, J10 jaisa
+- [Halftrend](https://www.luxalgo.com/library/concept/halftrend/): I09, J06, J10 jaisa
+- [Trend Magic](https://www.luxalgo.com/library/concept/trend-magic/): I09, J06, J10 jaisa
+- [Range Filter](https://www.luxalgo.com/library/concept/range-filter/): I09, J06, J10 jaisa
+- [Ichimoku System](https://www.luxalgo.com/library/concept/ichimoku-system/): [J04](11-trend-tools.md)
+- [Ichimoku Theories](https://www.luxalgo.com/library/concept/ichimoku-theories/): J04, J05 dekho
+- [Ichimoku Signals](https://www.luxalgo.com/library/concept/ichimoku-signals/): [J05](11-trend-tools.md)
+- [Trend Regime Label](https://www.luxalgo.com/library/concept/trend-regime-label/): J07, J11, N13, X07 dekho
+- [ADX / DMI System](https://www.luxalgo.com/library/concept/adx-dmi-system/): [J07](11-trend-tools.md)
+- [Aroon](https://www.luxalgo.com/library/concept/aroon/): [J08](11-trend-tools.md)
+- [Vortex](https://www.luxalgo.com/library/concept/vortex/): [J09](11-trend-tools.md)
+- [Vertical Horizontal Filter](https://www.luxalgo.com/library/concept/vertical-horizontal-filter/): J07, J11, N13, X07 dekho
+- [Trend Intensity Index](https://www.luxalgo.com/library/concept/trend-intensity-index/): J07, J11, N13, X07 dekho
+- [R-squared Trend Fit](https://www.luxalgo.com/library/concept/r-squared-trend-fit/): J07, J11, N13, X07 dekho
+- [Kaufman Efficiency Ratio](https://www.luxalgo.com/library/concept/kaufman-efficiency-ratio/): [J11](11-trend-tools.md)
+- [Correlation Trend Indicator](https://www.luxalgo.com/library/concept/correlation-trend-indicator/): J07, J11, N13, X07 dekho
+- [Random Walk Index](https://www.luxalgo.com/library/concept/random-walk-index/): J07, J11, N13, X07 dekho
+- [Trend-quality Composites](https://www.luxalgo.com/library/concept/trend-quality-composites/): J07, J11, N13, X07 dekho
+- [Higher-timeframe Trend Filter](https://www.luxalgo.com/library/concept/higher-timeframe-trend-filter/): [J20](11-trend-tools.md)
+- [Weinstein Stage Analysis](https://www.luxalgo.com/library/concept/weinstein-stage-analysis/): [J17](11-trend-tools.md)
+- [Trendline](https://www.luxalgo.com/library/concept/trendline/): [J18](11-trend-tools.md)
+- [Linear-regression Channel](https://www.luxalgo.com/library/concept/linear-regression-channel/): [J12](11-trend-tools.md)
+- [Parallel Channel](https://www.luxalgo.com/library/concept/parallel-channel/): [P24](06-chart-patterns.md)
+- [Gann Method](https://www.luxalgo.com/library/concept/gann-method/): [G07](16-harmonic-gann.md)
+- [Fan Principle](https://www.luxalgo.com/library/concept/fan-principle/): J12, J15, J18, G07 dekho
+- [Standard-error Channel](https://www.luxalgo.com/library/concept/standard-error-channel/): J12, J15, J18, G07 dekho
+- [Polynomial Regression Band](https://www.luxalgo.com/library/concept/polynomial-regression-band/): J12, J15, J18, G07 dekho
+- [Andrews' Pitchfork](https://www.luxalgo.com/library/concept/andrews-pitchfork/): [J15](11-trend-tools.md)
+- [Gann Fan & Angles](https://www.luxalgo.com/library/concept/gann-fan-and-angles/): [G07](16-harmonic-gann.md)
+- [Gann Box](https://www.luxalgo.com/library/concept/gann-box/): J12, J15, J18, G07 dekho
+- [Gann Square of 9](https://www.luxalgo.com/library/concept/gann-square-of-9/): J12, J15, J18, G07 dekho
+- [Speed Resistance Lines](https://www.luxalgo.com/library/concept/speed-resistance-lines/): J12, J15, J18, G07 dekho
+- [Breakout](https://www.luxalgo.com/library/concept/breakout/): S04, S09, S10, S14 dekho
+- [Reversal](https://www.luxalgo.com/library/concept/reversal/): S04, S09, S10, S14 dekho
+- [Retest](https://www.luxalgo.com/library/concept/retest/): S04, S09, S10, S14 dekho
+- [Trend Exhaustion](https://www.luxalgo.com/library/concept/trend-exhaustion/): [J16](11-trend-tools.md)
+- [Pullback](https://www.luxalgo.com/library/concept/pullback/): [J19](11-trend-tools.md)
+- [Continuation](https://www.luxalgo.com/library/concept/continuation/): S04, S09, S10, S14 dekho
+- [Trend Acceleration/inflection](https://www.luxalgo.com/library/concept/trend-acceleration-inflection/): S04, S09, S10, S14 dekho
+- [Climactic Moves](https://www.luxalgo.com/library/concept/climactic-moves/): S04, S09, S10, S14 dekho
+
+## Momentum & Oscillators
+
+- [RSI](https://www.luxalgo.com/library/concept/rsi/): [I03](07-indicators.md)
+- [Adaptive/dynamic RSI](https://www.luxalgo.com/library/concept/adaptive-dynamic-rsi/): I03, O07, O08, O09 jaisa
+- [Stochastic RSI](https://www.luxalgo.com/library/concept/stochastic-rsi/): [O09](12-oscillators.md)
+- [Connors RSI](https://www.luxalgo.com/library/concept/connors-rsi/): [O08](12-oscillators.md)
+- [RSI-2](https://www.luxalgo.com/library/concept/rsi-2/): [O07](12-oscillators.md)
+- [Laguerre RSI](https://www.luxalgo.com/library/concept/laguerre-rsi/): I03, O07, O08, O09 jaisa
+- [RSI Bands](https://www.luxalgo.com/library/concept/rsi-bands/): I03, O07, O08, O09 jaisa
+- [RSI of Other Sources](https://www.luxalgo.com/library/concept/rsi-of-other-sources/): I03, O07, O08, O09 jaisa
+- [RSI Range Rules](https://www.luxalgo.com/library/concept/rsi-range-rules/): [O18](12-oscillators.md)
+- [RSI Failure Swing](https://www.luxalgo.com/library/concept/rsi-failure-swing/): [O16](12-oscillators.md)
+- [Cardwell Positive/negative Reversals](https://www.luxalgo.com/library/concept/cardwell-positive-negative-reversals/): [O17](12-oscillators.md)
+- [Stochastic Oscillator](https://www.luxalgo.com/library/concept/stochastic-oscillator/): [I13](07-indicators.md)
+- [Double Stochastic](https://www.luxalgo.com/library/concept/double-stochastic/): I13, O09, O26 jaisa
+- [Stochastic Momentum Index](https://www.luxalgo.com/library/concept/stochastic-momentum-index/): I13, O09, O26 jaisa
+- [DSS Bressert](https://www.luxalgo.com/library/concept/dss-bressert/): I13, O09, O26 jaisa
+- [Adaptive Stochastic](https://www.luxalgo.com/library/concept/adaptive-stochastic/): I13, O09, O26 jaisa
+- [Premier Stochastic](https://www.luxalgo.com/library/concept/premier-stochastic/): I13, O09, O26 jaisa
+- [Stochastic Pop](https://www.luxalgo.com/library/concept/stochastic-pop/): [O19](12-oscillators.md)
+- [MACD](https://www.luxalgo.com/library/concept/macd/): [I05](07-indicators.md)
+- [PPO](https://www.luxalgo.com/library/concept/ppo/): I05, O14 jaisa
+- [APO](https://www.luxalgo.com/library/concept/apo/): I05, O14 jaisa
+- [OsMA](https://www.luxalgo.com/library/concept/osma/): I05, O14 jaisa
+- [Zero-lag MACD](https://www.luxalgo.com/library/concept/zero-lag-macd/): I05, O14 jaisa
+- [MACD-V](https://www.luxalgo.com/library/concept/macd-v/): I05, O14 jaisa
+- [Impulse MACD](https://www.luxalgo.com/library/concept/impulse-macd/): I05, O14 jaisa
+- [Volume-weighted MACD](https://www.luxalgo.com/library/concept/volume-weighted-macd/): I05, O14 jaisa
+- [Schaff Trend Cycle](https://www.luxalgo.com/library/concept/schaff-trend-cycle/): [O14](12-oscillators.md)
+- [Momentum](https://www.luxalgo.com/library/concept/momentum/): O03, O10, O23 jaisa
+- [Disparity Index](https://www.luxalgo.com/library/concept/disparity-index/): O03, O10, O23 jaisa
+- [ROC](https://www.luxalgo.com/library/concept/roc/): [O03](12-oscillators.md)
+- [ROC-of-ROC](https://www.luxalgo.com/library/concept/roc-of-roc/): O03, O10, O23 jaisa
+- [Chande Momentum Oscillator](https://www.luxalgo.com/library/concept/chande-momentum-oscillator/): [O10](12-oscillators.md)
+- [Know Sure Thing](https://www.luxalgo.com/library/concept/know-sure-thing/): [O23](12-oscillators.md)
+- [Coppock Curve](https://www.luxalgo.com/library/concept/coppock-curve/): [O24](12-oscillators.md)
+- [Detrended Price Oscillator](https://www.luxalgo.com/library/concept/detrended-price-oscillator/): O03, O10, O23 jaisa
+- [TRIX](https://www.luxalgo.com/library/concept/trix/): [O12](12-oscillators.md)
+- [Psychological Line](https://www.luxalgo.com/library/concept/psychological-line/): O03, O10, O23 jaisa
+- [Special K](https://www.luxalgo.com/library/concept/special-k/): O03, O10, O23 jaisa
+- [Bill Williams Profitunity](https://www.luxalgo.com/library/concept/bill-williams-profitunity/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Balance of Power](https://www.luxalgo.com/library/concept/balance-of-power/): [O25](12-oscillators.md)
+- [CCI](https://www.luxalgo.com/library/concept/cci/): [O01](12-oscillators.md)
+- [Williams %R](https://www.luxalgo.com/library/concept/williams-percent-r/): [O02](12-oscillators.md)
+- [Ultimate Oscillator](https://www.luxalgo.com/library/concept/ultimate-oscillator/): [O13](12-oscillators.md)
+- [True Strength Index](https://www.luxalgo.com/library/concept/true-strength-index/): [O04](12-oscillators.md)
+- [Relative Vigor Index](https://www.luxalgo.com/library/concept/relative-vigor-index/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Awesome Oscillator](https://www.luxalgo.com/library/concept/awesome-oscillator/): [O05](12-oscillators.md)
+- [Accelerator Oscillator](https://www.luxalgo.com/library/concept/accelerator-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Gator Oscillator](https://www.luxalgo.com/library/concept/gator-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Elder Ray](https://www.luxalgo.com/library/concept/elder-ray/): [O21](12-oscillators.md)
+- [Elder Impulse System](https://www.luxalgo.com/library/concept/elder-impulse-system/): [O06](12-oscillators.md)
+- [Chande Forecast Oscillator](https://www.luxalgo.com/library/concept/chande-forecast-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Qstick](https://www.luxalgo.com/library/concept/qstick/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Intraday Momentum Index](https://www.luxalgo.com/library/concept/intraday-momentum-index/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Relative Momentum Index](https://www.luxalgo.com/library/concept/relative-momentum-index/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Pretty Good Oscillator](https://www.luxalgo.com/library/concept/pretty-good-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Firefly Oscillator](https://www.luxalgo.com/library/concept/firefly-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Wave Trend Oscillator](https://www.luxalgo.com/library/concept/wave-trend-oscillator/): [O15](12-oscillators.md)
+- [QQE](https://www.luxalgo.com/library/concept/qqe/): [O22](12-oscillators.md)
+- [Ergodic Oscillator](https://www.luxalgo.com/library/concept/ergodic-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Center of Gravity](https://www.luxalgo.com/library/concept/center-of-gravity/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Cyber Cycle](https://www.luxalgo.com/library/concept/cyber-cycle/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Reflex/Trendflex](https://www.luxalgo.com/library/concept/reflex-trendflex/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Elegant Oscillator](https://www.luxalgo.com/library/concept/elegant-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Fisher Transform](https://www.luxalgo.com/library/concept/fisher-transform/): [O11](12-oscillators.md)
+- [Inverse Fisher Transform](https://www.luxalgo.com/library/concept/inverse-fisher-transform/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [5/35 Oscillator](https://www.luxalgo.com/library/concept/5-35-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Swing Index](https://www.luxalgo.com/library/concept/swing-index/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Accumulative Swing Index](https://www.luxalgo.com/library/concept/accumulative-swing-index/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Dynamic Momentum Index](https://www.luxalgo.com/library/concept/dynamic-momentum-index/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Polarized Fractal Efficiency](https://www.luxalgo.com/library/concept/polarized-fractal-efficiency/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Traders Dynamic Index](https://www.luxalgo.com/library/concept/traders-dynamic-index/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Constance Brown Studies](https://www.luxalgo.com/library/concept/constance-brown-studies/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Rahul Mohindar Oscillator](https://www.luxalgo.com/library/concept/rahul-mohindar-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Woodies CCI Conventions](https://www.luxalgo.com/library/concept/woodies-cci-conventions/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Rainbow Oscillator](https://www.luxalgo.com/library/concept/rainbow-oscillator/): O01 se O26 me jo chune wo kaafi hain: sab ek hi cheez naapte hain
+- [Regular Bullish/bearish Divergence](https://www.luxalgo.com/library/concept/regular-bullish-bearish-divergence/): I04, O16, O17, O26 dekho
+- [Overbought/oversold](https://www.luxalgo.com/library/concept/overbought-oversold/): I04, O16, O17, O26 dekho
+- [Hidden Divergence](https://www.luxalgo.com/library/concept/hidden-divergence/): [I04](07-indicators.md), [O17](12-oscillators.md)
+- [Divergence Variants & Confirmation](https://www.luxalgo.com/library/concept/divergence-variants-and-confirmation/): I04, O16, O17, O26 dekho
+- [Oscillator Swing Failure](https://www.luxalgo.com/library/concept/oscillator-swing-failure/): I04, O16, O17, O26 dekho
+- [Embedded Readings](https://www.luxalgo.com/library/concept/embedded-readings/): [O26](12-oscillators.md)
+- [Oscillator of Oscillator](https://www.luxalgo.com/library/concept/oscillator-of-oscillator/): I04, O16, O17, O26 dekho
+- [Momentum Expansion vs Contraction](https://www.luxalgo.com/library/concept/momentum-expansion-vs-contraction/): I04, O16, O17, O26 dekho
+- [Centerline Regime](https://www.luxalgo.com/library/concept/centerline-regime/): I04, O16, O17, O26 dekho
+- [Momentum Thrust](https://www.luxalgo.com/library/concept/momentum-thrust/): [O20](12-oscillators.md)
+
+## Volatility
+
+- [ATR](https://www.luxalgo.com/library/concept/atr/): [I08](07-indicators.md)
+- [ATR Bands](https://www.luxalgo.com/library/concept/atr-bands/): I08, R04, K13 dekho
+- [ATR Expansion/contraction](https://www.luxalgo.com/library/concept/atr-expansion-contraction/): I08, R04, K13 dekho
+- [ATR-based Stop Distance](https://www.luxalgo.com/library/concept/atr-based-stop-distance/): I08, R04, K13 dekho
+- [Average Daily Range](https://www.luxalgo.com/library/concept/average-daily-range/): [K13](13-volatility.md)
+- [Donchian Channels](https://www.luxalgo.com/library/concept/donchian-channels/): [I10](07-indicators.md)
+- [Envelope](https://www.luxalgo.com/library/concept/envelope/): I06, K01, K02, K03, K04 jaisa
+- [Bollinger Bands](https://www.luxalgo.com/library/concept/bollinger-bands/): [I06](07-indicators.md)
+- [%B](https://www.luxalgo.com/library/concept/percent-b/): I06, K01, K02, K03, K04 jaisa
+- [BandWidth](https://www.luxalgo.com/library/concept/bandwidth/): I06, K01, K02, K03, K04 jaisa
+- [Bollinger Squeeze](https://www.luxalgo.com/library/concept/bollinger-squeeze/): [I07](07-indicators.md)
+- [Band Walk](https://www.luxalgo.com/library/concept/band-walk/): [K03](13-volatility.md)
+- [Bollinger Band Tag Reversion](https://www.luxalgo.com/library/concept/bollinger-band-tag-reversion/): I06, K01, K02, K03, K04 jaisa
+- [Double Bollinger Zones](https://www.luxalgo.com/library/concept/double-bollinger-zones/): [K02](13-volatility.md)
+- [Fibonacci Bollinger Bands](https://www.luxalgo.com/library/concept/fibonacci-bollinger-bands/): I06, K01, K02, K03, K04 jaisa
+- [Keltner Channels](https://www.luxalgo.com/library/concept/keltner-channels/): [K01](13-volatility.md)
+- [TTM Squeeze](https://www.luxalgo.com/library/concept/ttm-squeeze/): [K04](13-volatility.md)
+- [Squeeze Release Direction](https://www.luxalgo.com/library/concept/squeeze-release-direction/): [K04](13-volatility.md)
+- [Donchian Width](https://www.luxalgo.com/library/concept/donchian-width/): I06, K01, K02, K03, K04 jaisa
+- [STARC Bands](https://www.luxalgo.com/library/concept/starc-bands/): I06, K01, K02, K03, K04 jaisa
+- [Acceleration Bands](https://www.luxalgo.com/library/concept/acceleration-bands/): I06, K01, K02, K03, K04 jaisa
+- [Projection Bands](https://www.luxalgo.com/library/concept/projection-bands/): I06, K01, K02, K03, K04 jaisa
+- [Volatility Estimators](https://www.luxalgo.com/library/concept/volatility-estimators/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Close-to-close Historical Volatility](https://www.luxalgo.com/library/concept/close-to-close-historical-volatility/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [EWMA Volatility](https://www.luxalgo.com/library/concept/ewma-volatility/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Parkinson Estimator](https://www.luxalgo.com/library/concept/parkinson-estimator/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Garman-Klass Estimator](https://www.luxalgo.com/library/concept/garman-klass-estimator/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Rogers-Satchell Estimator](https://www.luxalgo.com/library/concept/rogers-satchell-estimator/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Yang-Zhang Estimator](https://www.luxalgo.com/library/concept/yang-zhang-estimator/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Garman-Klass–Yang-Zhang Hybrid](https://www.luxalgo.com/library/concept/garman-klass-yang-zhang-hybrid/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Jump Detection](https://www.luxalgo.com/library/concept/jump-detection/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Volatility Signature Plot](https://www.luxalgo.com/library/concept/volatility-signature-plot/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Volatility of Volatility](https://www.luxalgo.com/library/concept/volatility-of-volatility/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Volatility Percentile/rank](https://www.luxalgo.com/library/concept/volatility-percentile-rank/): [K07](13-volatility.md)
+- [Volatility Cones](https://www.luxalgo.com/library/concept/volatility-cones/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Relative Volatility Index](https://www.luxalgo.com/library/concept/relative-volatility-index/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Chaikin Volatility](https://www.luxalgo.com/library/concept/chaikin-volatility/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Mass Index](https://www.luxalgo.com/library/concept/mass-index/): [K11](13-volatility.md)
+- [Ulcer Index](https://www.luxalgo.com/library/concept/ulcer-index/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Volatility Ratio](https://www.luxalgo.com/library/concept/volatility-ratio/): [K12](13-volatility.md)
+- [Standard-deviation Channel Width](https://www.luxalgo.com/library/concept/standard-deviation-channel-width/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [GARCH-family Clustering](https://www.luxalgo.com/library/concept/garch-family-clustering/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Kase Studies](https://www.luxalgo.com/library/concept/kase-studies/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [The Range Indicator](https://www.luxalgo.com/library/concept/the-range-indicator/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [SVE Bands](https://www.luxalgo.com/library/concept/sve-bands/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Realized Volatility](https://www.luxalgo.com/library/concept/realized-volatility/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Volatility Term Structure](https://www.luxalgo.com/library/concept/volatility-term-structure/): hulchul naapne ka ek aur formula: I08, K07 kaafi hain
+- [Expected Move](https://www.luxalgo.com/library/concept/expected-move/): [U08](18-options-sentiment-onchain.md)
+- [Williams VIX Fix](https://www.luxalgo.com/library/concept/williams-vix-fix/): [K10](13-volatility.md)
+- [Range Expansion/contraction](https://www.luxalgo.com/library/concept/range-expansion-contraction/): I07, K05, K06, K07, K09 dekho
+- [Choppiness Index](https://www.luxalgo.com/library/concept/choppiness-index/): [K06](13-volatility.md)
+- [NR4/NR7 Narrow-range Bars](https://www.luxalgo.com/library/concept/nr4-nr7-narrow-range-bars/): [K05](13-volatility.md)
+- [Volatility Contraction Pattern](https://www.luxalgo.com/library/concept/volatility-contraction-pattern/): [K09](13-volatility.md)
+- [Gap-volatility Relation](https://www.luxalgo.com/library/concept/gap-volatility-relation/): I07, K05, K06, K07, K09 dekho
+- [Damiani Volatmeter](https://www.luxalgo.com/library/concept/damiani-volatmeter/): I07, K05, K06, K07, K09 dekho
+- [Waddah Attar Explosion](https://www.luxalgo.com/library/concept/waddah-attar-explosion/): I07, K05, K06, K07, K09 dekho
+- [Volatility Switch](https://www.luxalgo.com/library/concept/volatility-switch/): I07, K05, K06, K07, K09 dekho
+- [Volatility Regime Classification](https://www.luxalgo.com/library/concept/volatility-regime-classification/): I07, K05, K06, K07, K09 dekho
+- [Weekend/overnight Volatility Profile](https://www.luxalgo.com/library/concept/weekend-overnight-volatility-profile/): [D05](17-statistics-and-time.md)
+- [Event-driven Volatility](https://www.luxalgo.com/library/concept/event-driven-volatility/): I07, K05, K06, K07, K09 dekho
+- [Volatility Breakout](https://www.luxalgo.com/library/concept/volatility-breakout/): [K08](13-volatility.md)
+
+## Volume & Order Flow
+
+- [Money Flow Index](https://www.luxalgo.com/library/concept/money-flow-index/): [Q05](14-volume.md)
+- [Weis Wave Volume](https://www.luxalgo.com/library/concept/weis-wave-volume/): [W06](15-wyckoff-elliott.md)
+- [OBV](https://www.luxalgo.com/library/concept/obv/): [Q01](14-volume.md)
+- [OBV Divergence](https://www.luxalgo.com/library/concept/obv-divergence/): [Q02](14-volume.md)
+- [Accumulation/Distribution Line](https://www.luxalgo.com/library/concept/accumulation-distribution-line/): [Q03](14-volume.md)
+- [Chaikin Oscillator](https://www.luxalgo.com/library/concept/chaikin-oscillator/): Q01, Q03, Q04, Q12 jaisa
+- [Chaikin Money Flow](https://www.luxalgo.com/library/concept/chaikin-money-flow/): [Q04](14-volume.md)
+- [Twiggs Money Flow](https://www.luxalgo.com/library/concept/twiggs-money-flow/): Q01, Q03, Q04, Q12 jaisa
+- [Williams A/D](https://www.luxalgo.com/library/concept/williams-a-d/): Q01, Q03, Q04, Q12 jaisa
+- [Volume Price Trend](https://www.luxalgo.com/library/concept/volume-price-trend/): Q01, Q03, Q04, Q12 jaisa
+- [Price Volume Trend](https://www.luxalgo.com/library/concept/price-volume-trend/): Q01, Q03, Q04, Q12 jaisa
+- [Negative Volume Index](https://www.luxalgo.com/library/concept/negative-volume-index/): [Q15](14-volume.md)
+- [Positive Volume Index](https://www.luxalgo.com/library/concept/positive-volume-index/): Q01, Q03, Q04, Q12 jaisa
+- [Klinger Volume Oscillator](https://www.luxalgo.com/library/concept/klinger-volume-oscillator/): [Q14](14-volume.md)
+- [Volume Zone Oscillator](https://www.luxalgo.com/library/concept/volume-zone-oscillator/): Q01, Q03, Q04, Q12 jaisa
+- [Price Zone Oscillator](https://www.luxalgo.com/library/concept/price-zone-oscillator/): Q01, Q03, Q04, Q12 jaisa
+- [Trade Volume Index](https://www.luxalgo.com/library/concept/trade-volume-index/): Q01, Q03, Q04, Q12 jaisa
+- [Demand Index](https://www.luxalgo.com/library/concept/demand-index/): Q01, Q03, Q04, Q12 jaisa
+- [Force Index](https://www.luxalgo.com/library/concept/force-index/): [Q12](14-volume.md)
+- [Ease of Movement](https://www.luxalgo.com/library/concept/ease-of-movement/): [Q13](14-volume.md)
+- [Intraday Intensity](https://www.luxalgo.com/library/concept/intraday-intensity/): Q01, Q03, Q04, Q12 jaisa
+- [Volume Flow Indicator](https://www.luxalgo.com/library/concept/volume-flow-indicator/): Q01, Q03, Q04, Q12 jaisa
+- [Smart Money Index](https://www.luxalgo.com/library/concept/smart-money-index/): Q01, Q03, Q04, Q12 jaisa
+- [Herrick Payoff Index](https://www.luxalgo.com/library/concept/herrick-payoff-index/): Q01, Q03, Q04, Q12 jaisa
+- [Relative Volume](https://www.luxalgo.com/library/concept/relative-volume/): [I11](07-indicators.md)
+- [Volume Spike](https://www.luxalgo.com/library/concept/volume-spike/): [Q09](14-volume.md)
+- [Volume at Breakout](https://www.luxalgo.com/library/concept/volume-at-breakout/): [Q11](14-volume.md)
+- [Volume Dry-up](https://www.luxalgo.com/library/concept/volume-dry-up/): [Q10](14-volume.md)
+- [Volume Oscillator](https://www.luxalgo.com/library/concept/volume-oscillator/): I11, Q09, Q10, Q11, Q17 dekho
+- [PVO](https://www.luxalgo.com/library/concept/pvo/): I11, Q09, Q10, Q11, Q17 dekho
+- [Up/down Volume Ratio](https://www.luxalgo.com/library/concept/up-down-volume-ratio/): [Q17](14-volume.md)
+- [Pocket Pivot](https://www.luxalgo.com/library/concept/pocket-pivot/): [Q16](14-volume.md)
+- [Volume Divergence](https://www.luxalgo.com/library/concept/volume-divergence/): I11, Q09, Q10, Q11, Q17 dekho
+- [Bill Williams Market Facilitation Index](https://www.luxalgo.com/library/concept/bill-williams-market-facilitation-index/): I11, Q09, Q10, Q11, Q17 dekho
+- [Better Volume Classifications](https://www.luxalgo.com/library/concept/better-volume-classifications/): I11, Q09, Q10, Q11, Q17 dekho
+- [Churn](https://www.luxalgo.com/library/concept/churn/): I11, Q09, Q10, Q11, Q17 dekho
+- [VPCI](https://www.luxalgo.com/library/concept/vpci/): I11, Q09, Q10, Q11, Q17 dekho
+- [VWAP Bands](https://www.luxalgo.com/library/concept/vwap-bands/): [Q07](14-volume.md)
+- [Anchored VWAP](https://www.luxalgo.com/library/concept/anchored-vwap/): [Q08](14-volume.md)
+- [Session VWAP](https://www.luxalgo.com/library/concept/session-vwap/): [Q06](14-volume.md)
+- [Periodic VWAPs](https://www.luxalgo.com/library/concept/periodic-vwaps/): Q06, Q07, Q08 dekho
+- [Rolling VWAP](https://www.luxalgo.com/library/concept/rolling-vwap/): Q06, Q07, Q08 dekho
+- [VWAP Mean-reversion vs Trend Regimes](https://www.luxalgo.com/library/concept/vwap-mean-reversion-vs-trend-regimes/): [Q07](14-volume.md)
+- [VWAP Pinch](https://www.luxalgo.com/library/concept/vwap-pinch/): Q06, Q07, Q08 dekho
+- [Midpoint/half-back of Session](https://www.luxalgo.com/library/concept/midpoint-half-back-of-session/): Q06, Q07, Q08 dekho
+- [Volume Profile](https://www.luxalgo.com/library/concept/volume-profile/): [V09](04-levels-and-time.md)
+- [High/low-volume Nodes](https://www.luxalgo.com/library/concept/high-low-volume-nodes/): V09, Q22, Q23 dekho
+- [Delta Profile](https://www.luxalgo.com/library/concept/delta-profile/): V09, Q22, Q23 dekho
+- [Point of Control](https://www.luxalgo.com/library/concept/point-of-control/): [V09](04-levels-and-time.md)
+- [Value Area](https://www.luxalgo.com/library/concept/value-area/): [Q22](14-volume.md)
+- [Naked POC](https://www.luxalgo.com/library/concept/naked-poc/): [Q23](14-volume.md)
+- [Profile Shape Taxonomy](https://www.luxalgo.com/library/concept/profile-shape-taxonomy/): V09, Q22, Q23 dekho
+- [Auction Market Theory](https://www.luxalgo.com/library/concept/auction-market-theory/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Initial Balance](https://www.luxalgo.com/library/concept/initial-balance/): [Q24](14-volume.md), [D01](17-statistics-and-time.md)
+- [TPO Profile](https://www.luxalgo.com/library/concept/tpo-profile/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Single Prints](https://www.luxalgo.com/library/concept/single-prints/): [Q28](14-volume.md)
+- [Poor High/poor Low](https://www.luxalgo.com/library/concept/poor-high-poor-low/): [Q28](14-volume.md)
+- [Unfinished Auction](https://www.luxalgo.com/library/concept/unfinished-auction/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Excess](https://www.luxalgo.com/library/concept/excess/): [Q28](14-volume.md)
+- [Balance vs Imbalance](https://www.luxalgo.com/library/concept/balance-vs-imbalance/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Rotation Factor](https://www.luxalgo.com/library/concept/rotation-factor/): Q22, Q24, Q28 dekho; TPO data nahi
+- [One-timeframing](https://www.luxalgo.com/library/concept/one-timeframing/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Day-type Taxonomy](https://www.luxalgo.com/library/concept/day-type-taxonomy/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Value Migration](https://www.luxalgo.com/library/concept/value-migration/): Q22, Q24, Q28 dekho; TPO data nahi
+- [80% Rule](https://www.luxalgo.com/library/concept/80-percent-rule/): [Q22](14-volume.md)
+- [Responsive vs Initiative Activity](https://www.luxalgo.com/library/concept/responsive-vs-initiative-activity/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Auction Failure](https://www.luxalgo.com/library/concept/auction-failure/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Open Types](https://www.luxalgo.com/library/concept/open-types/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Spike Rules](https://www.luxalgo.com/library/concept/spike-rules/): Q22, Q24, Q28 dekho; TPO data nahi
+- [Volume Delta](https://www.luxalgo.com/library/concept/volume-delta/): [Q27](14-volume.md)
+- [Resting Liquidity / Liquidity Heatmap](https://www.luxalgo.com/library/concept/resting-liquidity-liquidity-heatmap/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Cumulative Volume Delta](https://www.luxalgo.com/library/concept/cumulative-volume-delta/): [I12](07-indicators.md)
+- [DOM](https://www.luxalgo.com/library/concept/dom/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Delta Divergence](https://www.luxalgo.com/library/concept/delta-divergence/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Footprint Concepts](https://www.luxalgo.com/library/concept/footprint-concepts/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Bid/ask Imbalance](https://www.luxalgo.com/library/concept/bid-ask-imbalance/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Absorption & Exhaustion](https://www.luxalgo.com/library/concept/absorption-and-exhaustion/): [Q26](14-volume.md)
+- [Sweep Detection](https://www.luxalgo.com/library/concept/sweep-detection/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Unfinished Business](https://www.luxalgo.com/library/concept/unfinished-business/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Execution Algo Footprints](https://www.luxalgo.com/library/concept/execution-algo-footprints/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Iceberg Detection](https://www.luxalgo.com/library/concept/iceberg-detection/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Block Trades](https://www.luxalgo.com/library/concept/block-trades/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Tape Reading](https://www.luxalgo.com/library/concept/tape-reading/): I12, Q25, Q26, Q27, F06 dekho; order book ka itihaas nahi
+- [Order-book Imbalance](https://www.luxalgo.com/library/concept/order-book-imbalance/): [F06](08-futures.md), [Q25](14-volume.md)
+- [Manipulation Footprints](https://www.luxalgo.com/library/concept/manipulation-footprints/): [Q25](14-volume.md)
+- [Volume Spread Analysis](https://www.luxalgo.com/library/concept/volume-spread-analysis/): Q18, Q19, Q20, Q21 dekho
+- [No-demand / No-supply Bars](https://www.luxalgo.com/library/concept/no-demand-no-supply-bars/): [Q19](14-volume.md)
+- [Stopping Volume](https://www.luxalgo.com/library/concept/stopping-volume/): [Q20](14-volume.md)
+- [Climactic Action](https://www.luxalgo.com/library/concept/climactic-action/): [Q09](14-volume.md)
+- [VSA Test Bar](https://www.luxalgo.com/library/concept/vsa-test-bar/): [Q21](14-volume.md)
+- [Strength/weakness Background](https://www.luxalgo.com/library/concept/strength-weakness-background/): Q18, Q19, Q20, Q21 dekho
+
+## Market Structure
+
+- [Swing High/low](https://www.luxalgo.com/library/concept/swing-high-low/): [S01](01-structure.md), [S02](01-structure.md)
+- [Swing Structure Grammar](https://www.luxalgo.com/library/concept/swing-structure-grammar/): S01, S02, S06, S13 dekho
+- [Zigzag Structure](https://www.luxalgo.com/library/concept/zigzag-structure/): S01, S02, S06, S13 dekho
+- [Williams Fractal](https://www.luxalgo.com/library/concept/williams-fractal/): [S13](01-structure.md)
+- [Multi-timeframe Structure Alignment](https://www.luxalgo.com/library/concept/multi-timeframe-structure-alignment/): S01, S02, S06, S13 dekho
+- [Pivot Strength](https://www.luxalgo.com/library/concept/pivot-strength/): S01, S02, S06, S13 dekho
+- [Swing Magnitude Filters](https://www.luxalgo.com/library/concept/swing-magnitude-filters/): S01, S02, S06, S13 dekho
+- [Fractal Nesting](https://www.luxalgo.com/library/concept/fractal-nesting/): S01, S02, S06, S13 dekho
+- [Break of Structure](https://www.luxalgo.com/library/concept/break-of-structure/): [S03](01-structure.md), [S04](01-structure.md)
+- [Change of Character](https://www.luxalgo.com/library/concept/change-of-character/): [S05](01-structure.md)
+- [Swing Failure Pattern](https://www.luxalgo.com/library/concept/swing-failure-pattern/): [L04](02-liquidity.md)
+- [Internal vs External Structure](https://www.luxalgo.com/library/concept/internal-vs-external-structure/): [S06](01-structure.md)
+- [Strong vs Weak Swings](https://www.luxalgo.com/library/concept/strong-vs-weak-swings/): [S07](01-structure.md)
+- [Structure Invalidation](https://www.luxalgo.com/library/concept/structure-invalidation/): S04, S05, S11, S14 dekho
+- [Impulse Leg](https://www.luxalgo.com/library/concept/impulse-leg/): S04, S05, S11, S14 dekho
+- [Corrective Leg](https://www.luxalgo.com/library/concept/corrective-leg/): S04, S05, S11, S14 dekho
+- [Expansion → Retracement → Consolidation Cycle](https://www.luxalgo.com/library/concept/expansion-retracement-consolidation-cycle/): S04, S05, S11, S14 dekho
+- [Measured Move](https://www.luxalgo.com/library/concept/measured-move/): [S14](01-structure.md)
+- [Compression Into Level](https://www.luxalgo.com/library/concept/compression-into-level/): [S15](01-structure.md)
+- [1-2-3 Reversal](https://www.luxalgo.com/library/concept/1-2-3-reversal/): [S11](01-structure.md)
+- [Livermore Pivotal Point](https://www.luxalgo.com/library/concept/livermore-pivotal-point/): [S17](01-structure.md)
+- [Swing Breakout Sequence](https://www.luxalgo.com/library/concept/swing-breakout-sequence/): S04, S05, S11, S14 dekho
+- [Turtle Soup](https://www.luxalgo.com/library/concept/turtle-soup/): [L10](02-liquidity.md)
+- [Bar Counting H1/H2](https://www.luxalgo.com/library/concept/bar-counting-h1-h2/): [S16](01-structure.md)
+- [Trading Range](https://www.luxalgo.com/library/concept/trading-range/): [S08](01-structure.md)
+- [False Breakout](https://www.luxalgo.com/library/concept/false-breakout/): [S09](01-structure.md)
+- [Breakout-pullback-continuation](https://www.luxalgo.com/library/concept/breakout-pullback-continuation/): [S10](01-structure.md)
+- [Accumulation vs Distribution Ranges](https://www.luxalgo.com/library/concept/accumulation-vs-distribution-ranges/): S08, S09, L12 dekho
+- [Re-accumulation](https://www.luxalgo.com/library/concept/re-accumulation/): S08, S09, L12 dekho
+- [Re-distribution](https://www.luxalgo.com/library/concept/re-distribution/): S08, S09, L12 dekho
+- [Parabolic Phase](https://www.luxalgo.com/library/concept/parabolic-phase/): [S18](01-structure.md)
+- [Deviation Above/below Range](https://www.luxalgo.com/library/concept/deviation-above-below-range/): [S09](01-structure.md), [M04](09-setups.md)
+- [Dow Theory](https://www.luxalgo.com/library/concept/dow-theory/): S03 hi Dow Theory ka naap hai
+
+## Smart Money Concepts / ICT
+
+- [Smart Money Concepts](https://www.luxalgo.com/library/concept/smart-money-concepts/): L, Z aur S files milakar yahi hai
+- [Bullish/bearish Order Block](https://www.luxalgo.com/library/concept/bullish-bearish-order-block/): [Z06](03-zones.md)
+- [Breaker Block](https://www.luxalgo.com/library/concept/breaker-block/): [Z07](03-zones.md)
+- [Order Block Anatomy & Refinement](https://www.luxalgo.com/library/concept/order-block-anatomy-and-refinement/): Z06 se Z09, Z15, Z21 dekho
+- [Propulsion Block](https://www.luxalgo.com/library/concept/propulsion-block/): [Z15](03-zones.md)
+- [Rejection Block](https://www.luxalgo.com/library/concept/rejection-block/): [Z09](03-zones.md)
+- [Reclaimed Order Block](https://www.luxalgo.com/library/concept/reclaimed-order-block/): [Z21](03-zones.md)
+- [Mitigation Block](https://www.luxalgo.com/library/concept/mitigation-block/): [Z08](03-zones.md)
+- [Fair Value Gap](https://www.luxalgo.com/library/concept/fair-value-gap/): [Z02](03-zones.md)
+- [FVG Behavior Rules](https://www.luxalgo.com/library/concept/fvg-behavior-rules/): [Z03](03-zones.md)
+- [Inversion FVG](https://www.luxalgo.com/library/concept/inversion-fvg/): [Z04](03-zones.md)
+- [Immediate Rebalance](https://www.luxalgo.com/library/concept/immediate-rebalance/): Z02 se Z05, Z16 se Z19 dekho
+- [Balanced Price Range](https://www.luxalgo.com/library/concept/balanced-price-range/): [Z05](03-zones.md)
+- [Implied FVG](https://www.luxalgo.com/library/concept/implied-fvg/): [Z17](03-zones.md)
+- [Volume Imbalance](https://www.luxalgo.com/library/concept/volume-imbalance/): [Z16](03-zones.md)
+- [Opening Gap](https://www.luxalgo.com/library/concept/opening-gap/): Z02 se Z05, Z16 se Z19 dekho
+- [New Day Opening Gap](https://www.luxalgo.com/library/concept/new-day-opening-gap/): [Z18](03-zones.md)
+- [New Week Opening Gap](https://www.luxalgo.com/library/concept/new-week-opening-gap/): [Z18](03-zones.md)
+- [Consequent Encroachment](https://www.luxalgo.com/library/concept/consequent-encroachment/): [Z19](03-zones.md)
+- [Liquidity Sweep](https://www.luxalgo.com/library/concept/liquidity-sweep/): [L03](02-liquidity.md)
+- [Liquidity Pool](https://www.luxalgo.com/library/concept/liquidity-pool/): [L01](02-liquidity.md)
+- [Session Liquidity](https://www.luxalgo.com/library/concept/session-liquidity/): [L05](02-liquidity.md)
+- [Buy-side Liquidity](https://www.luxalgo.com/library/concept/buy-side-liquidity/): L01 se L14 dekho
+- [Sell-side Liquidity](https://www.luxalgo.com/library/concept/sell-side-liquidity/): L01 se L14 dekho
+- [Inducement](https://www.luxalgo.com/library/concept/inducement/): [L07](02-liquidity.md)
+- [Equal Highs/lows As Liquidity](https://www.luxalgo.com/library/concept/equal-highs-lows-as-liquidity/): [L02](02-liquidity.md)
+- [Trendline Liquidity](https://www.luxalgo.com/library/concept/trendline-liquidity/): [L08](02-liquidity.md)
+- [Judas Swing](https://www.luxalgo.com/library/concept/judas-swing/): [L09](02-liquidity.md)
+- [Low-resistance vs High-resistance Liquidity Runs](https://www.luxalgo.com/library/concept/low-resistance-vs-high-resistance-liquidity-runs/): [L14](02-liquidity.md)
+- [Draw on Liquidity](https://www.luxalgo.com/library/concept/draw-on-liquidity/): [L11](02-liquidity.md)
+- [Internal vs External Range Liquidity](https://www.luxalgo.com/library/concept/internal-vs-external-range-liquidity/): [L13](02-liquidity.md)
+- [PD Arrays](https://www.luxalgo.com/library/concept/pd-arrays/): Z11, Z12, Z22 dekho
+- [Standard-deviation Projections](https://www.luxalgo.com/library/concept/standard-deviation-projections/): [Z22](03-zones.md)
+- [Optimal Trade Entry](https://www.luxalgo.com/library/concept/optimal-trade-entry/): [Z12](03-zones.md)
+- [Premium & Discount](https://www.luxalgo.com/library/concept/premium-and-discount/): [Z11](03-zones.md)
+- [Accumulation-manipulation-distribution](https://www.luxalgo.com/library/concept/accumulation-manipulation-distribution/): [M08](09-setups.md)
+- [Change in State of Delivery](https://www.luxalgo.com/library/concept/change-in-state-of-delivery/): [Z13](03-zones.md)
+- [IPDA & Price Delivery Theory](https://www.luxalgo.com/library/concept/ipda-and-price-delivery-theory/): Z01, Z13, M03, M08, M11 dekho
+- [Displacement](https://www.luxalgo.com/library/concept/displacement/): [Z01](03-zones.md)
+- [Institutional Order Flow](https://www.luxalgo.com/library/concept/institutional-order-flow/): Z01, Z13, M03, M08, M11 dekho
+- [Market Maker Models](https://www.luxalgo.com/library/concept/market-maker-models/): Z01, Z13, M03, M08, M11 dekho
+- [Smart Money Technique Divergence](https://www.luxalgo.com/library/concept/smart-money-technique-divergence/): [M11](09-setups.md)
+- [Smart Money Reversal](https://www.luxalgo.com/library/concept/smart-money-reversal/): Z01, Z13, M03, M08, M11 dekho
+- [Candle Range Theory](https://www.luxalgo.com/library/concept/candle-range-theory/): [M09](09-setups.md)
+- [Silver Bullet](https://www.luxalgo.com/library/concept/silver-bullet/): [M07](09-setups.md)
+- [Unicorn](https://www.luxalgo.com/library/concept/unicorn/): [M06](09-setups.md)
+- [One-shot-one-kill](https://www.luxalgo.com/library/concept/one-shot-one-kill/): M03, M06, M07, M09 dekho
+- [Seek & Destroy Profile](https://www.luxalgo.com/library/concept/seek-and-destroy-profile/): M03, M06, M07, M09 dekho
+- [Session & Weekly Profiles](https://www.luxalgo.com/library/concept/session-and-weekly-profiles/): M03, M06, M07, M09 dekho
+- [Model 2022](https://www.luxalgo.com/library/concept/model-2022/): [M03](09-setups.md)
+- [Killzones](https://www.luxalgo.com/library/concept/killzones/): [L05](02-liquidity.md), [V10](04-levels-and-time.md)
+- [ICT Macros](https://www.luxalgo.com/library/concept/ict-macros/): [D12](17-statistics-and-time.md)
+- [ICT Time Anchors](https://www.luxalgo.com/library/concept/ict-time-anchors/): V10, L05, D12 dekho
+- [Quarterly Theory](https://www.luxalgo.com/library/concept/quarterly-theory/): [D12](17-statistics-and-time.md)
+- [ICT Session Ranges](https://www.luxalgo.com/library/concept/ict-session-ranges/): V10, L05, D12 dekho
+
+## Wyckoff
+
+- [Wyckoff Method](https://www.luxalgo.com/library/concept/wyckoff-method/): [W03](15-wyckoff-elliott.md)
+- [Cause & Effect](https://www.luxalgo.com/library/concept/cause-and-effect/): [W02](15-wyckoff-elliott.md)
+- [Effort vs Result](https://www.luxalgo.com/library/concept/effort-vs-result/): [Q18](14-volume.md)
+- [Supply & Demand](https://www.luxalgo.com/library/concept/supply-and-demand/): W02, Q18 dekho
+- [Wyckoff Accumulation Schematic](https://www.luxalgo.com/library/concept/wyckoff-accumulation-schematic/): [W01](15-wyckoff-elliott.md)
+- [Spring](https://www.luxalgo.com/library/concept/spring/): [L12](02-liquidity.md)
+- [Wyckoff Distribution Schematic](https://www.luxalgo.com/library/concept/wyckoff-distribution-schematic/): [W01](15-wyckoff-elliott.md)
+- [Upthrust](https://www.luxalgo.com/library/concept/upthrust/): W01, W04 dekho
+- [Upthrust After Distribution](https://www.luxalgo.com/library/concept/upthrust-after-distribution/): [W04](15-wyckoff-elliott.md)
+- [Markup & Markdown](https://www.luxalgo.com/library/concept/markup-and-markdown/): W01, W04 dekho
+- [Re-accumulation vs Re-distribution Diagnosis](https://www.luxalgo.com/library/concept/re-accumulation-vs-re-distribution-diagnosis/): W02, W05, W07, Q18 dekho
+- [Absorption](https://www.luxalgo.com/library/concept/absorption/): [Q18](14-volume.md)
+- [Trading-range Position](https://www.luxalgo.com/library/concept/trading-range-position/): W02, W05, W07, Q18 dekho
+- [Point & Figure Cause Counting](https://www.luxalgo.com/library/concept/point-and-figure-cause-counting/): [W02](15-wyckoff-elliott.md)
+- [Nine Buying/selling Tests](https://www.luxalgo.com/library/concept/nine-buying-selling-tests/): [W07](15-wyckoff-elliott.md)
+- [Wyckoff Wave & Volume Studies](https://www.luxalgo.com/library/concept/wyckoff-wave-and-volume-studies/): W02, W05, W07, Q18 dekho
+- [Composite Man](https://www.luxalgo.com/library/concept/composite-man/): W02, W05, W07, Q18 dekho
+- [Shortening of the Thrust](https://www.luxalgo.com/library/concept/shortening-of-the-thrust/): [W05](15-wyckoff-elliott.md)
+
+## Elliott & Harmonics
+
+- [Elliott Wave Theory](https://www.luxalgo.com/library/concept/elliott-wave-theory/): E01 dekho
+- [Motive Wave](https://www.luxalgo.com/library/concept/motive-wave/): E01 se E10 dekho
+- [Impulse](https://www.luxalgo.com/library/concept/impulse/): [E01](15-wyckoff-elliott.md)
+- [Corrective Wave](https://www.luxalgo.com/library/concept/corrective-wave/): E01 se E10 dekho
+- [Diagonals](https://www.luxalgo.com/library/concept/diagonals/): [E08](15-wyckoff-elliott.md)
+- [Wave Extension](https://www.luxalgo.com/library/concept/wave-extension/): [E09](15-wyckoff-elliott.md)
+- [Truncation](https://www.luxalgo.com/library/concept/truncation/): [E07](15-wyckoff-elliott.md)
+- [Flat](https://www.luxalgo.com/library/concept/flat/): [E05](15-wyckoff-elliott.md)
+- [Triangle](https://www.luxalgo.com/library/concept/triangle/): [E06](15-wyckoff-elliott.md)
+- [Wave Degree Hierarchy](https://www.luxalgo.com/library/concept/wave-degree-hierarchy/): [E10](15-wyckoff-elliott.md)
+- [Elliott Hard Rules](https://www.luxalgo.com/library/concept/elliott-hard-rules/): [E01](15-wyckoff-elliott.md)
+- [Elliott Guidelines](https://www.luxalgo.com/library/concept/elliott-guidelines/): [E03](15-wyckoff-elliott.md)
+- [Fib Wave Relationships](https://www.luxalgo.com/library/concept/fib-wave-relationships/): [E02](15-wyckoff-elliott.md)
+- [NeoWave Logic](https://www.luxalgo.com/library/concept/neowave-logic/): [E10](15-wyckoff-elliott.md)
+- [Zigzag](https://www.luxalgo.com/library/concept/zigzag/): [E04](15-wyckoff-elliott.md)
+- [Combination Corrections](https://www.luxalgo.com/library/concept/combination-corrections/): [E10](15-wyckoff-elliott.md)
+- [Harmonic Patterns](https://www.luxalgo.com/library/concept/harmonic-patterns/): H01 se H11 dekho
+- [ABCD](https://www.luxalgo.com/library/concept/abcd/): [H01](16-harmonic-gann.md)
+- [Three Drives](https://www.luxalgo.com/library/concept/three-drives/): [H09](16-harmonic-gann.md)
+- [Gartley](https://www.luxalgo.com/library/concept/gartley/): [H02](16-harmonic-gann.md)
+- [Bat](https://www.luxalgo.com/library/concept/bat/): [H03](16-harmonic-gann.md)
+- [Butterfly](https://www.luxalgo.com/library/concept/butterfly/): [H04](16-harmonic-gann.md)
+- [Shark](https://www.luxalgo.com/library/concept/shark/): [H06](16-harmonic-gann.md)
+- [Cypher](https://www.luxalgo.com/library/concept/cypher/): [H07](16-harmonic-gann.md)
+- [5-0](https://www.luxalgo.com/library/concept/5-0/): [H08](16-harmonic-gann.md)
+- [Anti-patterns](https://www.luxalgo.com/library/concept/anti-patterns/): H01 se H11 dekho
+- [Exotic Harmonics](https://www.luxalgo.com/library/concept/exotic-harmonics/): [H11](16-harmonic-gann.md)
+- [Potential Reversal Zone](https://www.luxalgo.com/library/concept/potential-reversal-zone/): [H10](16-harmonic-gann.md)
+- [BAMM](https://www.luxalgo.com/library/concept/bamm/): H01 se H11 dekho
+- [RSI BAMM](https://www.luxalgo.com/library/concept/rsi-bamm/): [H11](16-harmonic-gann.md)
+- [PRZ Execution](https://www.luxalgo.com/library/concept/prz-execution/): [H10](16-harmonic-gann.md)
+- [Crab](https://www.luxalgo.com/library/concept/crab/): [H05](16-harmonic-gann.md)
+- [Harmonic & Fib Ratio Set](https://www.luxalgo.com/library/concept/harmonic-and-fib-ratio-set/): H01 se H09 me yahi ratio hain
+
+## Chart & Candlestick Patterns
+
+- [Head & Shoulders](https://www.luxalgo.com/library/concept/head-and-shoulders/): [P01](06-chart-patterns.md)
+- [Inverse Head & Shoulders](https://www.luxalgo.com/library/concept/inverse-head-and-shoulders/): [P02](06-chart-patterns.md)
+- [Double Top/bottom](https://www.luxalgo.com/library/concept/double-top-bottom/): [P03](06-chart-patterns.md)
+- [Rounding Top/bottom](https://www.luxalgo.com/library/concept/rounding-top-bottom/): [P11](06-chart-patterns.md)
+- [V-top/V-bottom](https://www.luxalgo.com/library/concept/v-top-v-bottom/): [P17](06-chart-patterns.md)
+- [Diamond Top/bottom](https://www.luxalgo.com/library/concept/diamond-top-bottom/): [P13](06-chart-patterns.md)
+- [Island Reversal](https://www.luxalgo.com/library/concept/island-reversal/): [P18](06-chart-patterns.md)
+- [Key Reversal](https://www.luxalgo.com/library/concept/key-reversal/): [C37](05-candles.md)
+- [Wolfe Waves](https://www.luxalgo.com/library/concept/wolfe-waves/): [P19](06-chart-patterns.md)
+- [Bart Pattern](https://www.luxalgo.com/library/concept/bart-pattern/): [P15](06-chart-patterns.md)
+- [Rare Reversal Patterns](https://www.luxalgo.com/library/concept/rare-reversal-patterns/): P01 se P28 dekho
+- [Complex H&S](https://www.luxalgo.com/library/concept/complex-h-and-s/): P01 se P28 dekho
+- [Triple Top/bottom](https://www.luxalgo.com/library/concept/triple-top-bottom/): [P04](06-chart-patterns.md)
+- [Bump-and-run Reversal](https://www.luxalgo.com/library/concept/bump-and-run-reversal/): [P20](06-chart-patterns.md)
+- [Final Flag](https://www.luxalgo.com/library/concept/final-flag/): [P21](06-chart-patterns.md)
+- [Three Rising Valleys/falling Peaks](https://www.luxalgo.com/library/concept/three-rising-valleys-falling-peaks/): [P22](06-chart-patterns.md)
+- [Rising/falling Wedge](https://www.luxalgo.com/library/concept/rising-falling-wedge/): [P06](06-chart-patterns.md)
+- [Bull/bear Flag](https://www.luxalgo.com/library/concept/bull-bear-flag/): [P07](06-chart-patterns.md)
+- [Pennant](https://www.luxalgo.com/library/concept/pennant/): [P08](06-chart-patterns.md)
+- [Rectangle](https://www.luxalgo.com/library/concept/rectangle/): [P09](06-chart-patterns.md)
+- [Channel Continuation](https://www.luxalgo.com/library/concept/channel-continuation/): [P24](06-chart-patterns.md)
+- [Cup & Handle](https://www.luxalgo.com/library/concept/cup-and-handle/): [P10](06-chart-patterns.md)
+- [Scallop](https://www.luxalgo.com/library/concept/scallop/): [P23](06-chart-patterns.md)
+- [Measured-move Up/down](https://www.luxalgo.com/library/concept/measured-move-up-down/): P05 se P10, P24 dekho
+- [Ascending/descending/symmetrical Triangle](https://www.luxalgo.com/library/concept/ascending-descending-symmetrical-triangle/): [P05](06-chart-patterns.md)
+- [High Tight Flag](https://www.luxalgo.com/library/concept/high-tight-flag/): [P14](06-chart-patterns.md)
+- [Broadening Formation](https://www.luxalgo.com/library/concept/broadening-formation/): [P12](06-chart-patterns.md)
+- [Dead-cat Bounce](https://www.luxalgo.com/library/concept/dead-cat-bounce/): [P16](06-chart-patterns.md)
+- [Spike and Channel](https://www.luxalgo.com/library/concept/spike-and-channel/): [P25](06-chart-patterns.md)
+- [Flat Base](https://www.luxalgo.com/library/concept/flat-base/): [P26](06-chart-patterns.md)
+- [Double-bottom Base](https://www.luxalgo.com/library/concept/double-bottom-base/): [P27](06-chart-patterns.md)
+- [Ascending Base](https://www.luxalgo.com/library/concept/ascending-base/): [P28](06-chart-patterns.md)
+- [IPO Base](https://www.luxalgo.com/library/concept/ipo-base/): P10, P26, P27, P28 dekho
+- [O'Neil Base Analysis](https://www.luxalgo.com/library/concept/oneil-base-analysis/): [P28](06-chart-patterns.md)
+- [Cup-with-handle Base](https://www.luxalgo.com/library/concept/cup-with-handle-base/): P10, P26, P27, P28 dekho
+- [Volume Signature per Pattern](https://www.luxalgo.com/library/concept/volume-signature-per-pattern/): S10, Q11, P01 (target) dekho
+- [Breakout Confirmation](https://www.luxalgo.com/library/concept/breakout-confirmation/): S10, Q11, P01 (target) dekho
+- [Measure Rule](https://www.luxalgo.com/library/concept/measure-rule/): S10, Q11, P01 (target) dekho
+- [Gap Fill](https://www.luxalgo.com/library/concept/gap-fill/): crypto me gap nahi bante: Z18, C26
+- [Common Gap](https://www.luxalgo.com/library/concept/common-gap/): crypto me gap nahi bante: Z18, C26
+- [Breakaway Gap](https://www.luxalgo.com/library/concept/breakaway-gap/): crypto me gap nahi bante: Z18, C26
+- [Runaway Gap](https://www.luxalgo.com/library/concept/runaway-gap/): crypto me gap nahi bante: Z18, C26
+- [Exhaustion Gap](https://www.luxalgo.com/library/concept/exhaustion-gap/): crypto me gap nahi bante: Z18, C26
+- [Gap-and-go](https://www.luxalgo.com/library/concept/gap-and-go/): crypto me gap nahi bante: Z18, C26
+- [Weekend Gap](https://www.luxalgo.com/library/concept/weekend-gap/): [Z18](03-zones.md)
+- [Two-bar Reversal](https://www.luxalgo.com/library/concept/two-bar-reversal/): [C32](05-candles.md)
+- [Three-bar Reversal](https://www.luxalgo.com/library/concept/three-bar-reversal/): [C33](05-candles.md)
+- [Pin Bar](https://www.luxalgo.com/library/concept/pin-bar/): [C10](05-candles.md)
+- [Inside Bar](https://www.luxalgo.com/library/concept/inside-bar/): [C18](05-candles.md)
+- [Engulfing Bar](https://www.luxalgo.com/library/concept/engulfing-bar/): C10, C18, C32 se C37 dekho
+- [Exhaustion Bar](https://www.luxalgo.com/library/concept/exhaustion-bar/): [C35](05-candles.md)
+- [Hikkake](https://www.luxalgo.com/library/concept/hikkake/): [C34](05-candles.md)
+- [Classic Bar Setups](https://www.luxalgo.com/library/concept/classic-bar-setups/): C10, C18, C32 se C37 dekho
+- [Wide-range Bar](https://www.luxalgo.com/library/concept/wide-range-bar/): [C21](05-candles.md)
+- [The Strat](https://www.luxalgo.com/library/concept/the-strat/): [C36](05-candles.md)
+- [Outside Bar](https://www.luxalgo.com/library/concept/outside-bar/): [C19](05-candles.md)
+- [Hammer](https://www.luxalgo.com/library/concept/hammer/): [C01](05-candles.md)
+- [Bullish/bearish Engulfing](https://www.luxalgo.com/library/concept/bullish-bearish-engulfing/): [C05](05-candles.md)
+- [Shooting Star](https://www.luxalgo.com/library/concept/shooting-star/): [C03](05-candles.md)
+- [Doji](https://www.luxalgo.com/library/concept/doji/): [C07](05-candles.md)
+- [Gravestone Doji](https://www.luxalgo.com/library/concept/gravestone-doji/): [C22](05-candles.md)
+- [Dragonfly Doji](https://www.luxalgo.com/library/concept/dragonfly-doji/): [C22](05-candles.md)
+- [Spinning Top](https://www.luxalgo.com/library/concept/spinning-top/): [C08](05-candles.md)
+- [Marubozu](https://www.luxalgo.com/library/concept/marubozu/): [C09](05-candles.md)
+- [Hanging Man](https://www.luxalgo.com/library/concept/hanging-man/): [C04](05-candles.md)
+- [Inverted Hammer](https://www.luxalgo.com/library/concept/inverted-hammer/): [C02](05-candles.md)
+- [Harami](https://www.luxalgo.com/library/concept/harami/): [C06](05-candles.md)
+- [Piercing Line](https://www.luxalgo.com/library/concept/piercing-line/): [C13](05-candles.md)
+- [Dark Cloud Cover](https://www.luxalgo.com/library/concept/dark-cloud-cover/): [C13](05-candles.md)
+- [Morning Star](https://www.luxalgo.com/library/concept/morning-star/): [C11](05-candles.md)
+- [Evening Star](https://www.luxalgo.com/library/concept/evening-star/): [C12](05-candles.md)
+- [Tweezer Top/bottom](https://www.luxalgo.com/library/concept/tweezer-top-bottom/): [C17](05-candles.md)
+- [Three Black Crows](https://www.luxalgo.com/library/concept/three-black-crows/): [C14](05-candles.md)
+- [Three Inside Up/down](https://www.luxalgo.com/library/concept/three-inside-up-down/): [C15](05-candles.md)
+- [Rising/falling Three Methods](https://www.luxalgo.com/library/concept/rising-falling-three-methods/): [C20](05-candles.md)
+- [Upside/downside Tasuki Gap](https://www.luxalgo.com/library/concept/upside-downside-tasuki-gap/): [C26](05-candles.md)
+- [On-neck / In-neck / Thrusting](https://www.luxalgo.com/library/concept/on-neck-in-neck-thrusting/): [C30](05-candles.md)
+- [Matching Low/high](https://www.luxalgo.com/library/concept/matching-low-high/): [C31](05-candles.md)
+- [Belt Hold](https://www.luxalgo.com/library/concept/belt-hold/): [C23](05-candles.md)
+- [Tri-star](https://www.luxalgo.com/library/concept/tri-star/): [C24](05-candles.md)
+- [High-wave Candle](https://www.luxalgo.com/library/concept/high-wave-candle/): [C25](05-candles.md)
+- [Rare Candlestick Formations](https://www.luxalgo.com/library/concept/rare-candlestick-formations/): C01 se C37 dekho
+- [Candlestick Patterns](https://www.luxalgo.com/library/concept/candlestick-patterns/): C01 se C37 dekho
+- [Abandoned Baby](https://www.luxalgo.com/library/concept/abandoned-baby/): [C26](05-candles.md)
+- [Three White Soldiers](https://www.luxalgo.com/library/concept/three-white-soldiers/): [C14](05-candles.md)
+- [Three Outside Up/down](https://www.luxalgo.com/library/concept/three-outside-up-down/): [C16](05-candles.md)
+- [Mat Hold](https://www.luxalgo.com/library/concept/mat-hold/): [C28](05-candles.md)
+- [Kicking](https://www.luxalgo.com/library/concept/kicking/): [C27](05-candles.md)
+
+## Support/Resistance & Levels
+
+- [Pivot Points](https://www.luxalgo.com/library/concept/pivot-points/): G01 se G06 dekho
+- [Floor Pivots](https://www.luxalgo.com/library/concept/floor-pivots/): [G01](16-harmonic-gann.md)
+- [Camarilla](https://www.luxalgo.com/library/concept/camarilla/): [G02](16-harmonic-gann.md), [G03](16-harmonic-gann.md)
+- [Woodie Pivots](https://www.luxalgo.com/library/concept/woodie-pivots/): [G04](16-harmonic-gann.md)
+- [Fibonacci Pivots](https://www.luxalgo.com/library/concept/fibonacci-pivots/): [G05](16-harmonic-gann.md)
+- [Central Pivot Range](https://www.luxalgo.com/library/concept/central-pivot-range/): [G06](16-harmonic-gann.md)
+- [Fib Retracement](https://www.luxalgo.com/library/concept/fib-retracement/): V07, V08, V14 dekho
+- [Fib Extension](https://www.luxalgo.com/library/concept/fib-extension/): [V08](04-levels-and-time.md)
+- [Fib Geometry Tools](https://www.luxalgo.com/library/concept/fib-geometry-tools/): V07, V08, V14 dekho
+- [Fib Projection](https://www.luxalgo.com/library/concept/fib-projection/): V07, V08, V14 dekho
+- [Fib Time Tools](https://www.luxalgo.com/library/concept/fib-time-tools/): V07, V08, V14 dekho
+- [Fib Clusters](https://www.luxalgo.com/library/concept/fib-clusters/): [V14](04-levels-and-time.md)
+- [Golden Pocket](https://www.luxalgo.com/library/concept/golden-pocket/): [V07](04-levels-and-time.md)
+- [S/R Zone](https://www.luxalgo.com/library/concept/s-r-zone/): [V01](04-levels-and-time.md)
+- [Level Interaction Rules](https://www.luxalgo.com/library/concept/level-interaction-rules/): [V03](04-levels-and-time.md)
+- [Level Clustering Algorithms](https://www.luxalgo.com/library/concept/level-clustering-algorithms/): V01 se V05 dekho
+- [Support Level](https://www.luxalgo.com/library/concept/support-level/): V01 se V05 dekho
+- [Resistance Level](https://www.luxalgo.com/library/concept/resistance-level/): V01 se V05 dekho
+- [Level Freshness & Decay](https://www.luxalgo.com/library/concept/level-freshness-and-decay/): [V04](04-levels-and-time.md)
+- [Round Numbers](https://www.luxalgo.com/library/concept/round-numbers/): [V05](04-levels-and-time.md)
+- [Role Reversal](https://www.luxalgo.com/library/concept/role-reversal/): [V02](04-levels-and-time.md)
+- [Malaysian SnR](https://www.luxalgo.com/library/concept/malaysian-snr/): [V13](04-levels-and-time.md)
+- [Supply & Demand Zones](https://www.luxalgo.com/library/concept/supply-and-demand-zones/): [Z10](03-zones.md)
+- [Zone Scoring & Refinement](https://www.luxalgo.com/library/concept/zone-scoring-and-refinement/): Z10 dekho
+- [Curve Position](https://www.luxalgo.com/library/concept/curve-position/): Z10 dekho
+- [Prior Period Levels](https://www.luxalgo.com/library/concept/prior-period-levels/): [L06](02-liquidity.md)
+- [All-time & 52-week Extremes](https://www.luxalgo.com/library/concept/all-time-and-52-week-extremes/): [V12](04-levels-and-time.md)
+- [Period Opens](https://www.luxalgo.com/library/concept/period-opens/): [V11](04-levels-and-time.md)
+- [Monday Range](https://www.luxalgo.com/library/concept/monday-range/): [V06](04-levels-and-time.md)
+- [Overnight & ETH Levels](https://www.luxalgo.com/library/concept/overnight-and-eth-levels/): L06, V06, V11, V12, Q08 dekho
+- [Anchored VWAP As Level](https://www.luxalgo.com/library/concept/anchored-vwap-as-level/): L06, V06, V11, V12, Q08 dekho
+- [Naked POC As Level](https://www.luxalgo.com/library/concept/naked-poc-as-level/): L06, V06, V11, V12, Q08 dekho
+- [Max Pain Level](https://www.luxalgo.com/library/concept/max-pain-level/): L06, V06, V11, V12, Q08 dekho
+- [Option Strike Walls](https://www.luxalgo.com/library/concept/option-strike-walls/): [U07](18-options-sentiment-onchain.md)
+- [Wickless Candle Levels](https://www.luxalgo.com/library/concept/wickless-candle-levels/): [Z20](03-zones.md)
+- [Murrey Math Levels](https://www.luxalgo.com/library/concept/murrey-math-levels/): [G09](16-harmonic-gann.md)
+- [Gann Square-of-9 Levels](https://www.luxalgo.com/library/concept/gann-square-of-9-levels/): [G08](16-harmonic-gann.md)
+- [DiNapoli Levels](https://www.luxalgo.com/library/concept/dinapoli-levels/): [G10](16-harmonic-gann.md)
+- [Tirone Levels](https://www.luxalgo.com/library/concept/tirone-levels/): G08, G09, G10 dekho
+
+## Statistics
+
+- [Distribution-of-returns Profiling](https://www.luxalgo.com/library/concept/distribution-of-returns-profiling/): N01, N02, N03, N11, N12 dekho
+- [Percentile Rank](https://www.luxalgo.com/library/concept/percentile-rank/): [N02](17-statistics-and-time.md)
+- [Min-max Scaling](https://www.luxalgo.com/library/concept/min-max-scaling/): N01, N02, N03, N11, N12 dekho
+- [Sigmoid/softmax Transforms](https://www.luxalgo.com/library/concept/sigmoid-softmax-transforms/): N01, N02, N03, N11, N12 dekho
+- [Standard Deviation](https://www.luxalgo.com/library/concept/standard-deviation/): N01, N02, N03, N11, N12 dekho
+- [Z-score](https://www.luxalgo.com/library/concept/z-score/): [N01](17-statistics-and-time.md)
+- [Distribution Moments](https://www.luxalgo.com/library/concept/distribution-moments/): [N12](17-statistics-and-time.md)
+- [Outlier Detection](https://www.luxalgo.com/library/concept/outlier-detection/): [N11](17-statistics-and-time.md)
+- [Streak Analysis](https://www.luxalgo.com/library/concept/streak-analysis/): [N03](17-statistics-and-time.md)
+- [Correlation](https://www.luxalgo.com/library/concept/correlation/): [N07](17-statistics-and-time.md)
+- [Autocorrelation](https://www.luxalgo.com/library/concept/autocorrelation/): [N04](17-statistics-and-time.md)
+- [Lead-lag Detection](https://www.luxalgo.com/library/concept/lead-lag-detection/): [N09](17-statistics-and-time.md)
+- [Cointegration](https://www.luxalgo.com/library/concept/cointegration/): [N10](17-statistics-and-time.md)
+- [Beta](https://www.luxalgo.com/library/concept/beta/): [N08](17-statistics-and-time.md)
+- [Pairs Trading Stack](https://www.luxalgo.com/library/concept/pairs-trading-stack/): [N10](17-statistics-and-time.md)
+- [Stationarity & Efficiency Tests](https://www.luxalgo.com/library/concept/stationarity-and-efficiency-tests/): [N05](17-statistics-and-time.md)
+- [Hurst Exponent](https://www.luxalgo.com/library/concept/hurst-exponent/): [N05](17-statistics-and-time.md)
+- [Fractal Dimension](https://www.luxalgo.com/library/concept/fractal-dimension/): N05, N06, N15 dekho
+- [Entropy Measures](https://www.luxalgo.com/library/concept/entropy-measures/): [N15](17-statistics-and-time.md)
+- [Change-point Detection](https://www.luxalgo.com/library/concept/change-point-detection/): [N06](17-statistics-and-time.md)
+- [Market Efficiency & Regime Persistence Measures](https://www.luxalgo.com/library/concept/market-efficiency-and-regime-persistence-measures/): N05, N06, N15 dekho
+- [Linear Regression](https://www.luxalgo.com/library/concept/linear-regression/): [N13](17-statistics-and-time.md)
+- [Polynomial Regression](https://www.luxalgo.com/library/concept/polynomial-regression/): N13, J12, N15 dekho
+- [Quantile Regression](https://www.luxalgo.com/library/concept/quantile-regression/): N13, J12, N15 dekho
+- [Kalman Filter](https://www.luxalgo.com/library/concept/kalman-filter/): [N15](17-statistics-and-time.md)
+- [Hodrick-Prescott Filter](https://www.luxalgo.com/library/concept/hodrick-prescott-filter/): N13, J12, N15 dekho
+- [Wavelet Decomposition](https://www.luxalgo.com/library/concept/wavelet-decomposition/): N13, J12, N15 dekho
+- [FFT/spectral Analysis](https://www.luxalgo.com/library/concept/fft-spectral-analysis/): [N15](17-statistics-and-time.md)
+- [Maximum-entropy Spectrum](https://www.luxalgo.com/library/concept/maximum-entropy-spectrum/): N13, J12, N15 dekho
+- [Hilbert Transform](https://www.luxalgo.com/library/concept/hilbert-transform/): N13, J12, N15 dekho
+- [Exponential Smoothing Forecasts](https://www.luxalgo.com/library/concept/exponential-smoothing-forecasts/): N13, J12, N15 dekho
+- [LOESS Smoothing](https://www.luxalgo.com/library/concept/loess-smoothing/): N13, J12, N15 dekho
+- [Signal Decomposition](https://www.luxalgo.com/library/concept/signal-decomposition/): N13, J12, N15 dekho
+- [ARIMA Forecasts](https://www.luxalgo.com/library/concept/arima-forecasts/): N13, J12, N15 dekho
+- [Dominant Cycle Measurement](https://www.luxalgo.com/library/concept/dominant-cycle-measurement/): [N15](17-statistics-and-time.md)
+- [Sinewave Indicator](https://www.luxalgo.com/library/concept/sinewave-indicator/): N15 dekho
+- [Ehlers Bandpass Filter](https://www.luxalgo.com/library/concept/ehlers-bandpass-filter/): N15 dekho
+- [Roofing Filter](https://www.luxalgo.com/library/concept/roofing-filter/): N15 dekho
+- [Decycler](https://www.luxalgo.com/library/concept/decycler/): N15 dekho
+- [Even-better Sinewave](https://www.luxalgo.com/library/concept/even-better-sinewave/): N15 dekho
+- [Adaptive-parameter Technique](https://www.luxalgo.com/library/concept/adaptive-parameter-technique/): N15 dekho
+- [Autocorrelation Periodogram](https://www.luxalgo.com/library/concept/autocorrelation-periodogram/): N15 dekho
+- [Monte Carlo Price Paths](https://www.luxalgo.com/library/concept/monte-carlo-price-paths/): [N14](17-statistics-and-time.md)
+- [Probability Cones](https://www.luxalgo.com/library/concept/probability-cones/): [N14](17-statistics-and-time.md)
+- [Resampling Tests](https://www.luxalgo.com/library/concept/resampling-tests/): [Y03](19-charts-ml-testing.md), [Y05](19-charts-ml-testing.md)
+
+## Machine Learning
+
+- [Kernel Regression](https://www.luxalgo.com/library/concept/kernel-regression/): Y09 dekho
+- [Gaussian Process Regression](https://www.luxalgo.com/library/concept/gaussian-process-regression/): Y09 dekho
+- [Kernel Density Estimation](https://www.luxalgo.com/library/concept/kernel-density-estimation/): Y09 dekho
+- [Support Vector Machines](https://www.luxalgo.com/library/concept/support-vector-machines/): Y09 dekho
+- [Decision Trees](https://www.luxalgo.com/library/concept/decision-trees/): Y09 dekho
+- [Gradient Boosting](https://www.luxalgo.com/library/concept/gradient-boosting/): Y09 dekho
+- [Random Forest](https://www.luxalgo.com/library/concept/random-forest/): Y09 dekho
+- [Neural Networks](https://www.luxalgo.com/library/concept/neural-networks/): [Y09](19-charts-ml-testing.md)
+- [LSTM / Recurrent Networks](https://www.luxalgo.com/library/concept/lstm-recurrent-networks/): Y09 dekho
+- [Bayesian Classifiers](https://www.luxalgo.com/library/concept/bayesian-classifiers/): Y09 dekho
+- [Self-organizing Maps](https://www.luxalgo.com/library/concept/self-organizing-maps/): Y09 dekho
+- [Reinforcement-learning Policies](https://www.luxalgo.com/library/concept/reinforcement-learning-policies/): [Y10](19-charts-ml-testing.md)
+- [Online/incremental Learning](https://www.luxalgo.com/library/concept/online-incremental-learning/): Y09 dekho
+- [Logistic Signal Calibration](https://www.luxalgo.com/library/concept/logistic-signal-calibration/): Y09 dekho
+- [PCA](https://www.luxalgo.com/library/concept/pca/): Y09 dekho
+- [K-means Regime Clustering](https://www.luxalgo.com/library/concept/k-means-regime-clustering/): [Y09](19-charts-ml-testing.md)
+- [Gaussian Mixture Models](https://www.luxalgo.com/library/concept/gaussian-mixture-models/): Y09, X07 dekho
+- [Hidden Markov / Markov-switching Regimes](https://www.luxalgo.com/library/concept/hidden-markov-markov-switching-regimes/): [Y09](19-charts-ml-testing.md)
+- [Spectral Clustering](https://www.luxalgo.com/library/concept/spectral-clustering/): Y09, X07 dekho
+- [kNN Analog Forecasting](https://www.luxalgo.com/library/concept/knn-analog-forecasting/): [Y09](19-charts-ml-testing.md)
+- [Dynamic Time Warping Similarity](https://www.luxalgo.com/library/concept/dynamic-time-warping-similarity/): Y09 dekho
+- [Matrix Profile](https://www.luxalgo.com/library/concept/matrix-profile/): Y09 dekho
+- [Ensemble Voting of Signals](https://www.luxalgo.com/library/concept/ensemble-voting-of-signals/): [X06](19-charts-ml-testing.md)
+- [Model Stacking](https://www.luxalgo.com/library/concept/model-stacking/): X06, Y09 dekho
+- [Bagging](https://www.luxalgo.com/library/concept/bagging/): X06, Y09 dekho
+
+## Time, Sessions & Seasonality
+
+- [Trading Sessions](https://www.luxalgo.com/library/concept/trading-sessions/): L05, V10, D01, D04, D05, D07, D11 dekho
+- [Intraday Time-of-day Effects](https://www.luxalgo.com/library/concept/intraday-time-of-day-effects/): [D04](17-statistics-and-time.md)
+- [Session High/low Statistics](https://www.luxalgo.com/library/concept/session-high-low-statistics/): [D11](17-statistics-and-time.md)
+- [Session Open/close Behaviors](https://www.luxalgo.com/library/concept/session-open-close-behaviors/): L05, V10, D01, D04, D05, D07, D11 dekho
+- [RTH vs ETH](https://www.luxalgo.com/library/concept/rth-vs-eth/): L05, V10, D01, D04, D05, D07, D11 dekho
+- [Futures Roll Dates](https://www.luxalgo.com/library/concept/futures-roll-dates/): L05, V10, D01, D04, D05, D07, D11 dekho
+- [Expiration Effects](https://www.luxalgo.com/library/concept/expiration-effects/): [D07](17-statistics-and-time.md)
+- [Overnight vs Intraday Returns](https://www.luxalgo.com/library/concept/overnight-vs-intraday-returns/): [D04](17-statistics-and-time.md)
+- [Opening Range & ORB](https://www.luxalgo.com/library/concept/opening-range-and-orb/): [D01](17-statistics-and-time.md)
+- [Defining Range](https://www.luxalgo.com/library/concept/defining-range/): D01, Q24 dekho
+- [Gap Rules Interaction](https://www.luxalgo.com/library/concept/gap-rules-interaction/): D01, Q24 dekho
+- [ACD Method](https://www.luxalgo.com/library/concept/acd-method/): D01, Q24 dekho
+- [Day-of-week Effects](https://www.luxalgo.com/library/concept/day-of-week-effects/): [D02](17-statistics-and-time.md)
+- [Month-of-year Seasonality](https://www.luxalgo.com/library/concept/month-of-year-seasonality/): [D09](17-statistics-and-time.md)
+- [Turn-of-month Effects](https://www.luxalgo.com/library/concept/turn-of-month-effects/): [D03](17-statistics-and-time.md)
+- [January Effect](https://www.luxalgo.com/library/concept/january-effect/): D02, D03, D08, D09 dekho
+- [Buyback Blackout Windows](https://www.luxalgo.com/library/concept/buyback-blackout-windows/): D02, D03, D08, D09 dekho
+- [Macro Event Days](https://www.luxalgo.com/library/concept/macro-event-days/): [D08](17-statistics-and-time.md)
+- [Pre-holiday Drift](https://www.luxalgo.com/library/concept/pre-holiday-drift/): D02, D03, D08, D09 dekho
+- [Santa Claus Rally](https://www.luxalgo.com/library/concept/santa-claus-rally/): [D09](17-statistics-and-time.md)
+- [sell-in-May](https://www.luxalgo.com/library/concept/sell-in-may/): D02, D03, D08, D09 dekho
+- [Tax-loss Selling Season](https://www.luxalgo.com/library/concept/tax-loss-selling-season/): D02, D03, D08, D09 dekho
+- [Fixed Time Cycles](https://www.luxalgo.com/library/concept/fixed-time-cycles/): [D10](17-statistics-and-time.md)
+- [Dominant-cycle Detection](https://www.luxalgo.com/library/concept/dominant-cycle-detection/): D06, D10 dekho
+- [Long-horizon Calendar Cycles](https://www.luxalgo.com/library/concept/long-horizon-calendar-cycles/): D06, D10 dekho
+- [Astro Cycles](https://www.luxalgo.com/library/concept/astro-cycles/): [D10](17-statistics-and-time.md)
+- [Hurst Cycle Analysis](https://www.luxalgo.com/library/concept/hurst-cycle-analysis/): D06, D10 dekho
+- [Gann Time Cycles/anniversaries](https://www.luxalgo.com/library/concept/gann-time-cycles-anniversaries/): [D10](17-statistics-and-time.md)
+- [Crypto Halving Cycle](https://www.luxalgo.com/library/concept/crypto-halving-cycle/): [D06](17-statistics-and-time.md)
+- [Delta Phenomenon](https://www.luxalgo.com/library/concept/delta-phenomenon/): D06, D10 dekho
+- [Seasonality Tooling](https://www.luxalgo.com/library/concept/seasonality-tooling/): D02, D09 dekho
+- [Asset-class Seasonality](https://www.luxalgo.com/library/concept/asset-class-seasonality/): D02, D09 dekho
+
+## Breadth, Sentiment & External Data
+
+- [Advance/decline Internals](https://www.luxalgo.com/library/concept/advance-decline-internals/): [B02](18-options-sentiment-onchain.md)
+- [Up/down Volume](https://www.luxalgo.com/library/concept/up-down-volume/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [TICK Index](https://www.luxalgo.com/library/concept/tick-index/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [% Stocks Above 20/50/200-day MA](https://www.luxalgo.com/library/concept/percent-stocks-above-20-50-200-day-ma/): [B01](18-options-sentiment-onchain.md)
+- [New Highs − New Lows](https://www.luxalgo.com/library/concept/new-highs-new-lows/): [B03](18-options-sentiment-onchain.md)
+- [Participation Divergence at Index Highs](https://www.luxalgo.com/library/concept/participation-divergence-at-index-highs/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [TRIN](https://www.luxalgo.com/library/concept/trin/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [McClellan Oscillator](https://www.luxalgo.com/library/concept/mcclellan-oscillator/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [Breadth Thrusts](https://www.luxalgo.com/library/concept/breadth-thrusts/): [B04](18-options-sentiment-onchain.md)
+- [Equal-weight vs Cap-weight Ratio](https://www.luxalgo.com/library/concept/equal-weight-vs-cap-weight-ratio/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [Sector Breadth](https://www.luxalgo.com/library/concept/sector-breadth/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [Breadth Omens](https://www.luxalgo.com/library/concept/breadth-omens/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [Bullish Percent Index](https://www.luxalgo.com/library/concept/bullish-percent-index/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [Distribution Days](https://www.luxalgo.com/library/concept/distribution-days/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [Follow-through Day](https://www.luxalgo.com/library/concept/follow-through-day/): B01 se B04 dekho; sab coins ka data ek saath chahiye
+- [Relative Strength Comparative](https://www.luxalgo.com/library/concept/relative-strength-comparative/): [B05](18-options-sentiment-onchain.md)
+- [Ratio Charts](https://www.luxalgo.com/library/concept/ratio-charts/): B05 dekho
+- [Relative Rotation Graphs](https://www.luxalgo.com/library/concept/relative-rotation-graphs/): B05 dekho
+- [Currency Strength Meter](https://www.luxalgo.com/library/concept/currency-strength-meter/): B05 dekho
+- [Sector Rotation Model](https://www.luxalgo.com/library/concept/sector-rotation-model/): B05 dekho
+- [Put/call Ratio](https://www.luxalgo.com/library/concept/put-call-ratio/): [U02](18-options-sentiment-onchain.md)
+- [Implied Volatility](https://www.luxalgo.com/library/concept/implied-volatility/): [U03](18-options-sentiment-onchain.md)
+- [VIX](https://www.luxalgo.com/library/concept/vix/): U01 se U08 dekho; Deribit ka data chahiye
+- [VIX Term Structure](https://www.luxalgo.com/library/concept/vix-term-structure/): [U04](18-options-sentiment-onchain.md)
+- [VVIX](https://www.luxalgo.com/library/concept/vvix/): U01 se U08 dekho; Deribit ka data chahiye
+- [SKEW Index](https://www.luxalgo.com/library/concept/skew-index/): [U05](18-options-sentiment-onchain.md)
+- [Gamma Exposure](https://www.luxalgo.com/library/concept/gamma-exposure/): [U06](18-options-sentiment-onchain.md)
+- [Max Pain](https://www.luxalgo.com/library/concept/max-pain/): [U01](18-options-sentiment-onchain.md)
+- [Strike Walls](https://www.luxalgo.com/library/concept/strike-walls/): U01 se U08 dekho; Deribit ka data chahiye
+- [0DTE Flow Effects](https://www.luxalgo.com/library/concept/0dte-flow-effects/): U01 se U08 dekho; Deribit ka data chahiye
+- [Risk Reversals](https://www.luxalgo.com/library/concept/risk-reversals/): [U05](18-options-sentiment-onchain.md)
+- [Vanna/charm Flows](https://www.luxalgo.com/library/concept/vanna-charm-flows/): U01 se U08 dekho; Deribit ka data chahiye
+- [COT Analysis](https://www.luxalgo.com/library/concept/cot-analysis/): [B14](18-options-sentiment-onchain.md)
+- [Dark Pool Prints](https://www.luxalgo.com/library/concept/dark-pool-prints/): B14 dekho; shares ka data
+- [Fear & Greed Index](https://www.luxalgo.com/library/concept/fear-and-greed-index/): [B07](18-options-sentiment-onchain.md)
+- [Liquidation Clusters](https://www.luxalgo.com/library/concept/liquidation-clusters/): [B18](18-options-sentiment-onchain.md)
+- [Open Interest](https://www.luxalgo.com/library/concept/open-interest/): [F02](08-futures.md)
+- [On-chain Valuation Suite](https://www.luxalgo.com/library/concept/on-chain-valuation-suite/): F01 se F06, B08 se B18 dekho
+- [Crypto Cycle Models](https://www.luxalgo.com/library/concept/crypto-cycle-models/): F01 se F06, B08 se B18 dekho
+- [Exchange & Stablecoin Flows](https://www.luxalgo.com/library/concept/exchange-and-stablecoin-flows/): [B08](18-options-sentiment-onchain.md), [B09](18-options-sentiment-onchain.md)
+- [Power-law Growth Curves](https://www.luxalgo.com/library/concept/power-law-growth-curves/): [B17](18-options-sentiment-onchain.md)
+- [Whale-wallet Tracking](https://www.luxalgo.com/library/concept/whale-wallet-tracking/): [B13](18-options-sentiment-onchain.md)
+- [Funding Rate](https://www.luxalgo.com/library/concept/funding-rate/): [F01](08-futures.md)
+- [Futures Basis](https://www.luxalgo.com/library/concept/futures-basis/): F01 se F06, B08 se B18 dekho
+- [Long/short Account Ratio](https://www.luxalgo.com/library/concept/long-short-account-ratio/): F01 se F06, B08 se B18 dekho
+- [NVT Ratio](https://www.luxalgo.com/library/concept/nvt-ratio/): [B11](18-options-sentiment-onchain.md)
+- [MVRV](https://www.luxalgo.com/library/concept/mvrv/): [B10](18-options-sentiment-onchain.md)
+- [SOPR](https://www.luxalgo.com/library/concept/sopr/): [B12](18-options-sentiment-onchain.md)
+- [Cross-exchange Price Spread](https://www.luxalgo.com/library/concept/cross-exchange-price-spread/): [B16](18-options-sentiment-onchain.md)
+- [Crypto Dominance](https://www.luxalgo.com/library/concept/crypto-dominance/): [B06](18-options-sentiment-onchain.md)
+- [Intermarket Analysis](https://www.luxalgo.com/library/concept/intermarket-analysis/): B15 dekho; A006 ka kaam
+- [Yield Curve](https://www.luxalgo.com/library/concept/yield-curve/): B15 dekho; A006 ka kaam
+- [Credit Spreads](https://www.luxalgo.com/library/concept/credit-spreads/): B15 dekho; A006 ka kaam
+- [Real Yields](https://www.luxalgo.com/library/concept/real-yields/): B15 dekho; A006 ka kaam
+- [DXY Correlation Regimes](https://www.luxalgo.com/library/concept/dxy-correlation-regimes/): [B15](18-options-sentiment-onchain.md)
+- [ES Fair-value Basis](https://www.luxalgo.com/library/concept/es-fair-value-basis/): B15 dekho; A006 ka kaam
+
+## Risk & Exits
+
+- [Structure Stop](https://www.luxalgo.com/library/concept/structure-stop/): [R03](10-risk-and-exit.md)
+- [Volatility Stop](https://www.luxalgo.com/library/concept/volatility-stop/): [R04](10-risk-and-exit.md)
+- [Fixed Stops](https://www.luxalgo.com/library/concept/fixed-stops/): [R11](10-risk-and-exit.md)
+- [Stop Placement vs Liquidity Pools](https://www.luxalgo.com/library/concept/stop-placement-vs-liquidity-pools/): [R05](10-risk-and-exit.md)
+- [Elder SafeZone Stop](https://www.luxalgo.com/library/concept/elder-safezone-stop/): [R18](10-risk-and-exit.md)
+- [Pattern-invalidation Stop](https://www.luxalgo.com/library/concept/pattern-invalidation-stop/): [R20](10-risk-and-exit.md)
+- [Breakeven Move Rules](https://www.luxalgo.com/library/concept/breakeven-move-rules/): [R09](10-risk-and-exit.md)
+- [Trailing Method Taxonomy](https://www.luxalgo.com/library/concept/trailing-method-taxonomy/): [R10](10-risk-and-exit.md)
+- [Profit Target Taxonomy](https://www.luxalgo.com/library/concept/profit-target-taxonomy/): [R08](10-risk-and-exit.md)
+- [Stop-and-reverse](https://www.luxalgo.com/library/concept/stop-and-reverse/): [R19](10-risk-and-exit.md)
+- [R-multiple Framework](https://www.luxalgo.com/library/concept/r-multiple-framework/): [R01](10-risk-and-exit.md), [R15](10-risk-and-exit.md)
+
+## Meta & Composition
+
+- [Top-down Analysis](https://www.luxalgo.com/library/concept/top-down-analysis/): [S12](01-structure.md)
+- [MTF Alignment & Confluence Scoring](https://www.luxalgo.com/library/concept/mtf-alignment-and-confluence-scoring/): [X05](19-charts-ml-testing.md)
+- [HTF-level Proximity Filters](https://www.luxalgo.com/library/concept/htf-level-proximity-filters/): S12, J20, X05 dekho
+- [HTF Candle Overlay](https://www.luxalgo.com/library/concept/htf-candle-overlay/): S12, J20, X05 dekho
+- [Composite Oscillators](https://www.luxalgo.com/library/concept/composite-oscillators/): X06 dekho
+- [Confluence & Scoring Systems](https://www.luxalgo.com/library/concept/confluence-and-scoring-systems/): [X06](19-charts-ml-testing.md)
+- [Adaptive Parameterization](https://www.luxalgo.com/library/concept/adaptive-parameterization/): X07, K07 dekho
+- [Trend/range Classifiers](https://www.luxalgo.com/library/concept/trend-range-classifiers/): [X07](19-charts-ml-testing.md)
+- [Volatility Regime Switches](https://www.luxalgo.com/library/concept/volatility-regime-switches/): X07, K07 dekho
+- [Renko](https://www.luxalgo.com/library/concept/renko/): [X01](19-charts-ml-testing.md)
+- [Kagi](https://www.luxalgo.com/library/concept/kagi/): [X04](19-charts-ml-testing.md)
+- [Point & Figure](https://www.luxalgo.com/library/concept/point-and-figure/): [X02](19-charts-ml-testing.md)
+- [Line Break](https://www.luxalgo.com/library/concept/line-break/): [X03](19-charts-ml-testing.md)
+- [Alternative Bar Types](https://www.luxalgo.com/library/concept/alternative-bar-types/): X01 se X04, J14 dekho
+- [Custom Indices/baskets](https://www.luxalgo.com/library/concept/custom-indices-baskets/): X01 se X04, J14 dekho
+- [Chart Scales](https://www.luxalgo.com/library/concept/chart-scales/): X01 se X04, J14 dekho
+- [Volume-adjusted Time](https://www.luxalgo.com/library/concept/volume-adjusted-time/): X01 se X04, J14 dekho
+- [EquiVolume](https://www.luxalgo.com/library/concept/equivolume/): X01 se X04, J14 dekho
+- [Heikin Ashi](https://www.luxalgo.com/library/concept/heikin-ashi/): [J14](11-trend-tools.md)
+- [Ratio/spread Charts](https://www.luxalgo.com/library/concept/ratio-spread-charts/): X01 se X04, J14 dekho
+- [Cross-instrument Composition](https://www.luxalgo.com/library/concept/cross-instrument-composition/): N09, N10 dekho
+- [Lead-lag Instrument Triggers](https://www.luxalgo.com/library/concept/lead-lag-instrument-triggers/): [N09](17-statistics-and-time.md)
+- [Currency-adjusted Charting](https://www.luxalgo.com/library/concept/currency-adjusted-charting/): N09, N10 dekho
+
+## Backtesting & Validation
+
+- [In-sample / Out-of-sample Split](https://www.luxalgo.com/library/concept/in-sample-out-of-sample-split/): [Y01](19-charts-ml-testing.md)
+- [Parameter Stability](https://www.luxalgo.com/library/concept/parameter-stability/): [Y02](19-charts-ml-testing.md)

@@ -128,6 +128,28 @@ def test_latest_uses_only_finished_candles():
     assert "symbol=BTCUSDT&interval=1h" in seen[0] and out["trend"] == "sideways"
 
 
+def test_latest_reads_the_perpetual_from_the_futures_host_and_says_so():
+    hour = 3_600_000
+    rows = [[i * hour, "10", "11", "9", "10", "5", (i + 1) * hour - 1] for i in range(30)]
+    seen = []
+    out = cli.latest("1000PEPEUSDT", "1h", get=lambda url: seen.append(url) or rows, now_ms=31 * hour, market="perp")
+    assert seen[0] == "https://fapi.binance.com/fapi/v1/klines?symbol=1000PEPEUSDT&interval=1h&limit=301" and all("/fapi.binance.com/" in x for x in seen)
+    assert out["market"] == "perp"
+    assert cli.latest("BTCUSDT", "1h", get=lambda url: rows, now_ms=31 * hour)["market"] == "spot"
+
+
+def test_a_coin_with_a_name_in_another_script_is_asked_for_in_a_plain_address():
+    hour, seen = 3_600_000, []
+    rows = [[i * hour, "10", "11", "9", "10", "5", (i + 1) * hour - 1] for i in range(30)]
+    out = cli.latest("币安人生USDT", "1h", get=lambda url: seen.append(url) or rows, now_ms=31 * hour)
+    assert out["symbol"] == "币安人生USDT" and all(url.isascii() for url in seen)
+
+
+def test_latest_refuses_an_unknown_market():
+    with pytest.raises(ValueError):
+        cli.latest("BTCUSDT", "1h", get=lambda url: [], market="stock")
+
+
 def test_latest_refuses_an_odd_coin_or_timeframe():
     for bad in (("BTC/USDT&x=1", "1h"), ("BTCUSDT", "2h")):
         with pytest.raises(ValueError):

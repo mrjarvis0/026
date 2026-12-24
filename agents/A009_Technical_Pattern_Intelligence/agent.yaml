@@ -9,7 +9,10 @@ status: partial              # flow view and structure marks built (2026-12-22);
 role: >
   Fleet-wide, read-only market-structure service. Built so far: the flow view — where Binance's taker money moved across
   the top 200 coins (1 h to 7 d, finished hourly candles only) and what Binance's top traders hold on the perpetuals (a proxy).
-  Structure marks on any coin and timeframe: fair value gaps, swing trend, breakouts, Fibonacci of the last leg.
+  Structure marks on any coin and timeframe: fair value gaps, swing trend, breakouts, Fibonacci of the last leg, and
+  liquidity levels with their sweeps (yesterday's and last week's high and low, equal highs and lows, swings).
+  Rule engine (rulebook/): 252 of the 379 rules in docs/rules as code; a rule may only suggest a paper trade where it
+  passed the exam in research/rules.
   Reports measured dollars and shares with their basis, never advice, never a trade.
 
 model:
