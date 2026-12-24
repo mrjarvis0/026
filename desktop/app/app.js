@@ -49,7 +49,7 @@ function useFeed() {
 
 function Bar({ route, feed }) {
   const kind = feed.kind === "live" ? "live" : feed.kind === "none" ? "none" : "stale";
-  return html`<header class="bar">
+  return html`<header class=${"bar" + (route === "market" ? " slim" : "")}>
     <a class="logo" href="#/home" aria-label="026 home"><${Mark026} /></a>
     <nav aria-label="Screens">${ROUTES.map(([id, name]) => html`<a href=${"#/" + id} class=${id === route ? "on" : ""} aria-current=${id === route ? "page" : null}><${DotIcon} name=${id} />${name}</a>`)}</nav>
     <div class=${"strip " + kind} role="status"><${Wave} kind=${kind} /><span>${feed.text}</span></div>

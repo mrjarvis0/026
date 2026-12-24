@@ -1,13 +1,14 @@
 // 026 desktop shell: show the boot screen and, behind it, start T01, A005, A013 and the supervisor one at a time.
 // The boot screen stays until the operator presses Skip; then the app (desktop/app/index.html).
 // Close = hide to tray (fleet keeps running). Tray > Quit stops everything we started.
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell } = require("electron");
+const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, shell } = require("electron");
 const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
 const net = require("net");
 const path = require("path");
 const { restartDelayMs } = require("./restart-policy");
 const ipc = require("./ipc");
+const { said } = require("./alerts.js");
 const { giveUp } = require("./hand-over");
 const { startInOrder, fedSince } = require("./start-order");
 const binanceMap = require("./binance-map");
@@ -23,7 +24,7 @@ if (process.env.USER_DATA_DIR) app.setPath("userData", process.env.USER_DATA_DIR
 // [name, port to probe (null = supervisor guards itself with a lock), cmd, args, cwd]
 const SERVICES = [
   ["supervisor", null, "python", ["live/supervisor.py"], ROOT],
-  ["T01", 8000, "python", ["-m", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", "8000"],
+  ["T01", 8000, "python", ["-m", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log"],
     path.join(ROOT, "agents", "T01_Smart_Binance_Intelligence")],
   ["A013", null, "python", ["-m", "agents.A013_Arbitrage_Detection_Intelligence.cli", "run"], ROOT], // refuses a 2nd instance ("already running", exit 0)
   ["A005", null, "python", ["-m", "agents.A005_Market_Data_Intelligence.cli", "run"], ROOT], // refuses a 2nd instance ("already running", exit 0)
@@ -180,6 +181,17 @@ function createTray() {
   tray.on("click", () => { win.show(); win.focus(); });
 }
 
+// A price alert the operator set himself: a Windows notification, a beep and a flashing taskbar button.
+function ringAlert(a) {
+  const { title, body } = said(a), n = new Notification({ title, body, icon: ICON });
+  n.on("click", () => { win.show(); win.focus(); });
+  n.on("show", () => fs.writeSync(LOG, "[alert] Windows showed it\n"));
+  n.on("failed", (_e, err) => fs.writeSync(LOG, `[alert] Windows did not show it: ${err}\n`));
+  n.show(); shell.beep();
+  if (win && !win.isDestroyed() && !win.isFocused()) win.flashFrame(true);
+  fs.writeSync(LOG, `[alert] ${title}. ${body}\n`);
+}
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.exit(SMOKE ? 2 : 0); // a second launch must not start services; exit 2 = smoke can't run
 app.on("second-instance", () => { if (win) { win.show(); win.focus(); } });
@@ -188,10 +200,11 @@ app.on("window-all-closed", () => {}); // stay alive in the tray
 
 app.whenReady().then(async () => {
   if (!gotLock) return;
-  ipc.register(ipcMain, { ROOT, shell, prefsFile: path.join(app.getPath("userData"), "prefs.json") });
+  const { alerts } = ipc.register(ipcMain, { ROOT, shell, prefsFile: path.join(app.getPath("userData"), "prefs.json"), ring: ringAlert });
   ipcMain.handle("boot:skip", () => showApp()); // the Skip button on the boot screen
   createWindow();
   createTray();
+  if (!SMOKE) alerts.start();
   if (SMOKE || process.env.APP_SHOT) { showApp(); return; } // UI checks: no services, straight to the app
   bootStatus(); setInterval(bootStatus, 2000); // the window already shows boot.html
   if (process.env.NO_SERVICES) return; // UI check of the boot page only (with BOOT_SHOT)

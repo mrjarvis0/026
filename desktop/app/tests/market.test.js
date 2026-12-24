@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fmtPrice, fmtUsd, fmtPct, coinView, coinList, TURB_LEVELS } from "../lib/market.js";
+import { fmtPrice, fmtUsd, fmtPct, coinView, coinList, TURB_LEVELS, decimalsOf, fixed, typedPair, perpOf } from "../lib/market.js";
 
 test("prices keep sensible decimals at every size", () => {
   assert.equal(fmtPrice(45083.333), "45,083.33");
@@ -8,8 +8,25 @@ test("prices keep sensible decimals at every size", () => {
   assert.equal(fmtPrice(57.35), "57.35");
   assert.equal(fmtPrice(1.23456), "1.2346");
   assert.equal(fmtPrice(0.7519), "0.7519");
-  assert.equal(fmtPrice(0.00752), "0.00752");
+  assert.deepEqual([0.00752, 0.12, 0.00000386].map(fmtPrice), ["0.007520", "0.1200", "0.00000386"]); // four digits always, so a price list does not jump about
   assert.equal(fmtPrice(null), "n/a");
+  assert.equal(fmtPrice(3e-7), "0.0000003"); // regression: was "3e-7"
+  assert.equal(fmtPrice(0), "0");
+});
+
+test("a coin's own decimals: neighbouring book levels stay different", () => {
+  assert.equal(decimalsOf([66.24, 66.241, 66]), 3);
+  assert.equal(decimalsOf([4e-7, 0.000012]), 7);
+  assert.deepEqual([fixed(66.24, 3), fixed(47313.1, 2), fixed(null, 2)], ["66.240", "47,313.10", "n/a"]);
+});
+
+test("typed coin names become pairs; anything else is refused", () => {
+  assert.deepEqual(["sol", " sol/usdt ", "SOLUSDT", "1000pepe", "a b", "x", "../etc", ""].map(typedPair), ["SOL/USDT", "SOL/USDT", "SOL/USDT", "1000PEPE/USDT", "AB/USDT", null, null, null]);
+});
+
+test("the perpetual's own name is used (PEPE trades as 1000PEPE)", () => {
+  const l = { futures: { symbols: { "PEPE/USDT": { contract: "1000PEPEUSDT" } } } };
+  assert.deepEqual([perpOf(l, "PEPE/USDT"), perpOf(l, "X/USDT"), perpOf(null, "X/USDT")], ["1000PEPE/USDT", null, null]);
 });
 
 test("money is short: $4.17B, $634M, $49.9M, $135K, $17.5K, $630", () => {
@@ -80,4 +97,9 @@ test("turbulence with a level the screen does not know is shown as unknown, not 
   const odd = structuredClone(live);
   odd.symbols["ETH/USDT"].turbulence.level = "extreme";
   assert.equal(coinView(odd, "ETH/USDT").turb.index, -1);
+});
+
+test("a coin named in another script can be typed", () => {
+  assert.equal(typedPair("币安人生"), "币安人生/USDT"); // T01 traded it and the app could not open it (2026-12-23)
+  assert.equal(typedPair("a&b"), null);
 });

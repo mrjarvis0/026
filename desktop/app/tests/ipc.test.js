@@ -95,8 +95,12 @@ test("the page cannot smuggle arguments: only 24/168/720 hours and a true/false 
   assert.deepEqual(ipc.cleanArgs("events", { windowH: 99999, includeUs: "yes", rm: "-rf" }), { windowH: 24, includeUs: false });
   assert.deepEqual(ipc.cleanArgs("events", { windowH: 168, includeUs: true }), { windowH: 168, includeUs: true });
   assert.equal(ipc.cleanArgs("agents", { windowH: 168 }), undefined);
-  assert.deepEqual(ipc.cleanArgs("marks", { symbol: "ETH/USDT", tf: "1h", x: 1 }), { symbol: "ETH/USDT", tf: "1h" });
+  assert.deepEqual(ipc.cleanArgs("marks", { symbol: "ETH/USDT", tf: "1h", x: 1 }), { symbol: "ETH/USDT", tf: "1h", market: "spot" });
+  assert.equal(ipc.cleanArgs("marks", { symbol: "ETH/USDT", tf: "1h", market: "perp" }).market, "perp");
+  assert.equal(ipc.cleanArgs("marks", { symbol: "ETH/USDT", tf: "1h", market: "stock; rm" }).market, "spot");
   assert.equal(ipc.cleanArgs("marks", { symbol: "ETH/USDT; rm", tf: "1h" }), undefined);
+  assert.deepEqual(ipc.cleanArgs("rules", { symbol: "ETH/USDT", tf: "4h", market: "perp", file: "../x" }), { symbol: "ETH/USDT", tf: "4h", market: "perp" });
+  assert.equal(ipc.cleanArgs("rules", { symbol: "../../x", tf: "4h" }), undefined);
   assert.equal(ipc.cleanArgs("marks", { symbol: "ETH/USDT", tf: "7y" }), undefined);
 });
 
@@ -140,4 +144,37 @@ test("snapshot runner: clear() makes the next read run Python again", async () =
   run.clear("journal");
   await run("journal");
   assert.equal(n, 2);
+});
+
+// A stand-in for Electron: handlers by name, and a page that can go away.
+const wired = (over = {}) => {
+  const h = {}, on = {}, got = [], log = [];
+  const page = { isDestroyed: () => false, send: (ch, m) => got.push([ch, m]), on: (ev, f) => { (on[ev] = on[ev] || []).push(f); } };
+  let push;
+  const streamOf = ({ send }) => { push = send; return { watch: (...a) => { log.push(a); return a.join("|"); }, stop: () => log.push("stop") }; };
+  const t01 = { desk: async () => ({ ok: true, data: "desk" }), act: async (n) => ({ ok: true, n }) };
+  ipc.register({ handle: (n, f) => { h[n] = f; } }, { ROOT: ".", prefsFile: "x", shell: null, t01, streamOf, ...over });
+  return { h, on, got, log, page, push: (m) => push(m) };
+};
+
+test("live stream: goes to the page that asked, and stops when that page reloads, crashes or closes", async () => {
+  const w = wired();
+  w.push({ key: "early" }); // nobody asked yet
+  assert.deepEqual(await w.h["stream:watch"]({ sender: w.page }, "SOL/USDT", "1h", "perp"), { ok: true, key: "SOL/USDT|1h|perp" });
+  await w.h["stream:watch"]({ sender: w.page }, "BTC/USDT", "1h", "spot");
+  w.push({ key: "k" });
+  assert.deepEqual(w.got, [["stream:data", { key: "k" }]]);
+  for (const ev of ["did-start-loading", "render-process-gone", "destroyed"]) { assert.equal(w.on[ev].length, 1); w.on[ev][0](); assert.equal(w.log.at(-1), "stop"); }
+});
+
+test("the paper bot's data and buttons have their own channels, and a bad coin is an answer, not a crash", async () => {
+  const w = wired({ streamOf: undefined });
+  assert.equal((await w.h["data:get"]({}, "desk")).data, "desk");
+  assert.deepEqual(await w.h["bot:act"]({}, "stop"), { ok: true, n: "stop" });
+  assert.match((await w.h["stream:watch"]({ sender: w.page }, "nope", "1h", "spot")).error, /bad coin/);
+  assert.match((await w.h["klines:get"]({}, "ETH/USDT", "1h", "spot", "1;x")).error, /bad time/);
+});
+
+test("rules of the bot: only four numbers reach the command line", () => {
+  assert.deepEqual(ipc.cleanArgs("t01rules", { spot: 10, spotWins: "3", futures: -1, futuresWins: NaN, x: 1 }), { spot: 10, spotWins: 0, futures: 0, futuresWins: 0 });
 });

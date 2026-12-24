@@ -27,7 +27,7 @@ def _verdicts(root: Path) -> dict:
 def _book(con, mode: str, verdict) -> dict:
     closed = con.execute("SELECT COUNT(*), COALESCE(SUM(pnl > 0), 0), COALESCE(SUM(pnl), 0) FROM trades WHERE mode = ? AND status = 'closed'", (mode,)).fetchone()
     open_n = con.execute("SELECT COUNT(*) FROM trades WHERE mode = ? AND status = 'open'", (mode,)).fetchone()[0]
-    return {"closed": closed[0], "won": int(closed[1]), "open": open_n, "pnl": round(closed[2], 2), "verdict": verdict}
+    return {"closed": closed[0], "won": int(closed[1]), "open": open_n, "pnl": round(closed[2], 4), "verdict": verdict}
 
 
 def _futures_extras(con, book: dict) -> None:

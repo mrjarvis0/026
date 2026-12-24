@@ -32,6 +32,17 @@ def main(argv: list[str]) -> int:
             sys.path.insert(0, str(ROOT))  # A009 lives under agents/
             from . import marks
             out = marks.snapshot(ROOT, json.loads(argv[2]))
+        elif name in ("rules", "rulebook"):
+            sys.path.insert(0, str(ROOT))
+            from . import rules
+            out = rules.now(json.loads(argv[2])) if name == "rules" else rules.book(ROOT)
+        elif name == "setups":
+            sys.path.insert(0, str(ROOT))  # the rules live in research/setups, where they were measured
+            from . import setups
+            out = setups.snapshot(ROOT, json.loads(argv[2])["market"], time.time())
+        elif name == "t01rules":
+            from . import t01rules
+            out = t01rules.snapshot(ROOT, json.loads(argv[2]))
         else:
             out = {"error": f"unknown snapshot {name!r}"}
     except Exception as exc:  # noqa: BLE001 - the caller needs a message, never a traceback

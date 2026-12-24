@@ -1,206 +1,174 @@
-import { html, useState, useEffect } from "../vendor/htm-preact.js";
-import { DotIcon } from "../lib/dots.js";
-import { ageText, feedState } from "../lib/age.js";
-import { Loading, ErrorBox, view } from "../lib/states.js";
-import { useSnapshot, useLive, useWidth } from "../lib/useData.js";
+// The Market terminal: watchlist, live chart, order book, the paper bot and the operator's own trade on one screen, for coins, stocks and currencies.
+// Coins: chart, book and trades straight from Binance (main process), the list, funding and coin data from A005, the bot from T01.
+// Stocks and currencies: list and chart from Yahoo. It has no order book and no stream, and no 026 agent follows their price yet.
+import { html, useState, useEffect, useMemo, useRef } from "../vendor/htm-preact.js";
+import { Loading } from "../lib/states.js";
+import { useSnapshot, useLive, useDesk, useQuotes } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
-import { layout } from "../lib/candles.js";
-import { placeMarks, spread } from "../lib/marks.js";
-import { coinList, coinView, fmtPrice, fmtUsd, fmtPct, TURB_LEVELS } from "../lib/market.js";
+import { KChart, INDICATORS, TOOLS, BAR_MS } from "../lib/chart.js";
+import { alertsLayer, placeMarks, marksLayer, levelsLayer, levelsNote, tradesLayer, planLayer, wallsLayer } from "../lib/marks.js";
+import { keyOf, useLivePic, useWatch } from "../lib/stream.js";
+import { base, capitals, closedRows, openRows } from "../lib/desk.js";
+import { coinList, coinView, decimalsOf, fixed, fmtPct, fmtPrice, fmtUsd, perpOf, typedPair, typedSymbol } from "../lib/market.js";
+import { COST, marketOf, unitOf } from "../lib/plan.js";
+import { Book, BotPanel, Bottom, Foot, MyTrade, Seg, Tabs, clock, tone, whenOf } from "./market-panels.js";
+import { Alerts, Setups, TradeTest, useAlerts } from "./market-tools.js";
+import { Rules } from "./market-rules.js";
 
-const TFS = [["15m", "15 m", "15 minute", 96, 0.25], ["1h", "1 h", "1 hour", 96, 1], ["4h", "4 h", "4 hour", 90, 4], ["1d", "1 d", "1 day", 90, 24]];
+const TFS = [["15m", "15 minute"], ["1h", "1 hour"], ["4h", "4 hour"], ["1d", "1 day"]];
 const NAMES = { BTC: "Bitcoin", ETH: "Ethereum|Ether", SOL: "Solana", XRP: "Ripple", DOGE: "Dogecoin", BNB: "Binance Coin", ADA: "Cardano", TRX: "Tron", AVAX: "Avalanche", LINK: "Chainlink" };
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const p2 = (n) => String(n).padStart(2, "0");
-const utc = (ms, withTime = true) => { const d = new Date(ms); return `${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}${withTime ? " " + p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()) : ""}`; };
-const whenOf = (iso) => { const d = new Date(iso); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} UTC`; };
-const open = (source) => { if (window.api && window.api.reveal) window.api.reveal(source); };
-
-// Candles for one coin and timeframe; asked again every 30 s. A coin or timeframe change drops the old picture at once.
-function useKlines(sym, tf) {
-  const [s, setS] = useState({ state: "loading" });
-  useEffect(() => {
-    let alive = true;
-    setS({ state: "loading" });
-    const load = async () => {
-      try {
-        const r = await window.api.klines(sym, tf);
-        if (!alive) return;
-        if (r.ok) setS({ state: r.data.stale ? "stale" : "fresh", ...r.data });
-        else setS((p) => (p.candles ? { ...p, state: "stale", error: r.error } : { state: "error", error: r.error }));
-      } catch (e) { if (alive) setS((p) => (p.candles ? { ...p, state: "stale", error: e.message } : { state: "error", error: e.message })); }
-    };
-    load();
-    const id = setInterval(load, 30000);
-    return () => { alive = false; clearInterval(id); };
-  }, [sym, tf]);
-  return s;
-}
-
+const CLASSES = [["crypto", "Crypto"], ["stock", "Stocks"], ["fx", "Forex"]];
+const UI = { cls: "crypto", stock: "AAPL", fx: "EUR/USD", stars: { stock: [], fx: [] }, perp: true, book: true, trades: true, liq: true, walls: false, inds: ["VOL"], mine: [], bot: "spot" };
+const PLAN = { side: "long", entry: "", stop: "", target: "", size: "", style: "intraday", signal: "", why: "" };
 const TREND = { up: ["UP", "higher highs and higher lows", "buy"], down: ["DOWN", "lower highs and lower lows", "sell"], sideways: ["SIDEWAYS", "highs and lows disagree", "mist"] };
 
-// A009's gaps, swings, breakouts and fib lines, drawn behind (zones) and over (lines, letters) the candles.
-function zonesOf(m, L, right) {
-  return m.zones.map((z) => html`<rect x=${L.bars[z.at].x} y=${L.y(z.top)} width=${Math.max(0, right - L.bars[z.at].x)} height=${Math.max(2, L.y(z.bottom) - L.y(z.top))} class=${"gap " + (z.dir > 0 ? "up" : "down")}>
-    <title>${z.dir > 0 ? "Gap left by a move up" : "Gap left by a move down"}: ${fmtPrice(z.bottom)} to ${fmtPrice(z.top)}, ${z.state}</title></rect>`);
-}
-function linesOf(m, L, right) {
-  return html`${m.breakouts.map((b) => html`<g><line x1=${L.bars[b.from].x} x2=${L.bars[b.to].x} y1=${L.y(b.level)} y2=${L.y(b.level)} class="bo" /><text x=${L.bars[b.to].x + 2} y=${L.y(b.level) + (b.dir > 0 ? -3 : 11)} class="sw bold">BO</text></g>`)}
-    ${m.swings.map((s) => html`<text x=${L.bars[s.at].x} y=${L.y(s.price) + (s.kind === "H" ? -5 : 13)} text-anchor="middle" class="sw">${s.label}</text>`)}
-    ${m.fib ? [m.fib.r50, m.fib.r618].map((p) => html`<line x1=${L.bars[m.fib.at].x} x2=${right} y1=${L.y(p)} y2=${L.y(p)} class="fibline" />`) : ""}`;
-}
-function labelsOf(m, L, live) {
-  const out = [];
-  if (m) {
-    for (const z of m.zones) out.push({ y: (L.y(z.top) + L.y(z.bottom)) / 2, cls: z.dir > 0 ? "buy" : "sell", text: `${z.dir > 0 ? "▲" : "▼"} ${fmtPrice(z.bottom)}-${fmtPrice(z.top)} ${z.state}` });
-    if (m.fib) for (const [p, name] of [[m.fib.r50, "fib 50"], [m.fib.r618, "fib 61.8"]]) out.push({ y: L.y(p), cls: "amb", text: `${name} ${fmtPrice(p)}` });
-  }
-  if (live != null && L.inRange(live)) out.push({ y: L.y(live), live: true, text: fmtPrice(live) });
-  return spread(out, 14);
+// Agent records about one coin, matched on the ticker or the coin's name (short tickers must match in capitals).
+const nameRe = (b) => new RegExp(`\\b(${b}${NAMES[b] ? "|" + NAMES[b] : ""})\\b`, b.length < 3 ? "" : "i");
+const records = (data) => (data ? [...data.upcoming, ...data.validated, ...data.unvalidated] : []);
+
+function SymBar({ v, pair, perp, setPerp, streamKey, fav, setFav }) {
+  const pic = useLivePic(streamKey), tk = pic && pic.ticker, mark = pic && pic.mark, now = Date.now();
+  const price = pic && pic.price != null ? pic.price : perp ? null : v && v.price, change = tk ? tk.changePct : perp || !v ? null : v.changePct;
+  const high = tk ? tk.high : perp || !v ? null : v.high, low = tk ? tk.low : perp || !v ? null : v.low, d = decimalsOf([price, high, low, ...(pic && pic.book ? [...pic.book.bids, ...pic.book.asks].map((r) => r[0]) : [])]), left = mark ? Math.max(0, mark.nextFundingMs - now) : 0;
+  const stat = (name, value, cls, title) => html`<div class="t-stat" title=${title}><span>${name}</span><b class=${cls || ""}>${value}</b></div>`;
+  const oi = v && v.oiUsd;
+  return html`<div class="t-sym"><${Star} on=${fav} flip=${setFav} /><h1>${pair}</h1>
+    <div class="t-seg" role="group" aria-label="Spot or perpetual"><button class=${perp ? "" : "on"} aria-pressed=${!perp} onClick=${() => setPerp(false)}>Spot</button><button class=${perp ? "on" : ""} aria-pressed=${perp} onClick=${() => setPerp(true)}>Perp</button></div>
+    <div class=${"t-last " + tone(change)}><b>${fixed(price, d)}</b><span>${change == null ? "" : fmtPct(change)}</span></div>
+    ${perp ? html`${stat("Mark", mark ? fixed(mark.price, d) : "n/a")}${stat("Funding", mark ? `${(mark.funding * 100).toFixed(4)}% in ${Math.floor(left / 36e5)}:${String(Math.floor((left % 36e5) / 6e4)).padStart(2, "0")}` : "n/a", mark ? "amber" : "", "Plus: longs pay shorts. The time is hours and minutes to the next payment.")}` : ""}
+    ${stat("24h high", fixed(high, d))}${stat("24h low", fixed(low, d))}${stat("24h volume", fmtUsd(tk ? tk.volumeUsd : perp || !v ? null : v.volumeUsd))}${perp && oi ? stat("Open interest", fmtUsd(oi)) : ""}
+    <div class="t-stat t-age" role="status"><span>Data</span><b class=${pic && pic.live ? "" : "amber"}>${pic && pic.at ? `${pic.live ? "live" : "line lost"} ${clock(pic.at)} UTC` : "connecting"}</b></div></div>`;
 }
 
-function Chart({ k, v, tf, m }) {
-  const [ref, w] = useWidth();
-  const H = m ? 420 : 340, VOL = 64, AX = 18, PADR = m ? 160 : 78, L = layout(k.candles, { w, h: H, volH: VOL, padL: 64, padR: PADR, padT: 10 }), right = w - PADR;
-  const labelEvery = Math.max(1, Math.round(k.candles.length / 5));
-  const live = v.price;
-  return html`<div ref=${ref} class="chartwrap"><svg width=${w} height=${H + AX} role="img" aria-label=${v.sym + " candles"}>
-    ${L.ticks.map((t) => html`<g><line x1="64" x2=${right} y1=${t.y} y2=${t.y} class="grid" /><text x="58" y=${t.y + 4} text-anchor="end" class="axis">${fmtPrice(t.price)}</text></g>`)}
-    ${m ? zonesOf(m, L, right) : ""}
-    ${L.bars.map((b) => html`<g><line x1=${b.x} x2=${b.x} y1=${b.wickTop} y2=${b.wickBot} class=${b.up ? "cu" : "cd"} /><rect x=${b.x - b.w / 2} y=${b.bodyTop} width=${b.w} height=${b.bodyH} class=${b.up ? "fu" : "fd"} />
-      <rect x=${b.x - b.w / 2} y=${b.volTop} width=${b.w} height=${b.volH} class=${b.up ? "vu" : "vd"} /></g>`)}
-    ${m ? linesOf(m, L, right) : ""}
-    ${v.depth.filter((d) => L.inRange(d.price)).map((d) => html`<line x1="64" x2=${right} y1=${L.y(d.price)} y2=${L.y(d.price)} class=${"rest " + d.side}><title>${d.side === "ask" ? "Resting sell orders" : "Resting buy orders"} ${fmtUsd(d.usd)} at ${fmtPrice(d.price)}</title></line>`)}
-    ${live != null && L.inRange(live) ? html`<line x1="64" x2=${right} y1=${L.y(live)} y2=${L.y(live)} class="now" />` : ""}
-    ${labelsOf(m, L, live).map((l) => (l.live ? html`<g><rect x=${right + 2} y=${l.at - 10} width="74" height="20" rx="4" class="nowbox" /><text x=${right + 39} y=${l.at + 4} text-anchor="middle" class="nowtxt">${l.text}</text></g>`
-      : html`<text x=${right + 4} y=${l.at + 4} class=${"mk " + l.cls}>${l.text}</text>`))}
-    ${k.candles.map((c, i) => (i % labelEvery === 0 ? html`<text x=${L.bars[i].x} y=${H + 13} text-anchor="middle" class="axis">${utc(c[0], tf !== "1d")}</text>` : ""))}
-  </svg></div>`;
+const Star = ({ on, flip }) => html`<button class=${"t-star" + (on ? " on" : "")} aria-pressed=${on} aria-label=${on ? "Remove from Mine" : "Add to Mine"} title=${on ? "Remove from Mine" : "Add to Mine"} onClick=${flip}>${on ? "★" : "☆"}</button>`;
+
+/* ---- stocks and currencies ---- */
+const quoted = (cls, p) => (p == null ? "n/a" : p.toLocaleString("en-US", { minimumFractionDigits: cls === "fx" ? 3 : 2, maximumFractionDigits: 5 }));
+function QuoteBar({ cls, pair, q, fav, setFav }) {
+  const old = q && q.at && Date.now() - q.at > 1200000; // no trade for 20 minutes: closed, or Yahoo is late
+  return html`<div class="t-sym"><${Star} on=${fav} flip=${setFav} /><h1>${pair}</h1>${q && q.name ? html`<span class="mist">${q.name}</span>` : ""}
+    <div class=${"t-last " + tone(q && q.changePct)}><b>${quoted(cls, q && q.price)}</b><span>${q && q.changePct != null ? `${fmtPct(q.changePct)} since the last close` : ""}</span></div>
+    ${cls === "stock" ? html`<div class="t-stat"><span>Priced in</span><b>${unitOf(cls, pair)}</b></div>` : ""}
+    <div class="t-stat t-age" role="status"><span>Yahoo, not live</span><b class=${old ? "amber" : ""}>${q && q.at ? `last price ${whenOf(q.at)} UTC` : "no price"}</b></div></div>`;
+}
+function QuoteList({ cls, seg, quotes, sym, mine, pick }) {
+  const [q, setQ] = useState(""), [tab, setTab] = useState("all"), typed = q.trim().toUpperCase(), other = typed ? typedSymbol(cls, q) : null, tight = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const rows = quotes.rows.filter((r) => (typed ? tight(r.symbol).includes(tight(typed)) || r.name.toUpperCase().includes(typed) : tab === "all" || mine.includes(r.symbol))), go = (s) => { setQ(""); pick(s); }, best = rows.find((r) => r.symbol === other) || (cls === "fx" && !rows.length ? null : rows[0]);
+  return html`<section class="t-watch" aria-label=${cls === "stock" ? "Stocks" : "Currencies"}>${seg}<input class="finput t-search" type="search" value=${q} placeholder=${cls === "stock" ? "Like Apple or TCS.NS" : "Like EURUSD"} aria-label="Search" onInput=${(e) => setQ(e.target.value)} onKeyDown=${(e) => { if (e.key === "Enter" && (best || other)) go(best ? best.symbol : other); if (e.key === "Escape") setQ(""); }} />
+    <${Tabs} label="List" value=${tab} onPick=${setTab} options=${[["all", "All"], ["mine", "★ Mine"]]} />
+    <div class="t-w t-th"><span>${cls === "stock" ? "Stock" : "Pair"}</span><span>Price</span><span>Day</span></div>
+    <div class="t-list">${rows.map((r) => html`<button key=${r.symbol} class=${"t-w" + (r.symbol === sym ? " on" : "")} title=${r.name} aria-pressed=${r.symbol === sym} onClick=${() => go(r.symbol)}><b>${r.symbol}</b><span>${quoted(cls, r.price)}</span><span class=${tone(r.changePct)}>${r.changePct == null ? "" : fmtPct(r.changePct, 1)}</span></button>`)}
+      ${other && !rows.some((r) => r.symbol === other) ? html`<button class="t-w wide" onClick=${() => go(other)}><b>Open ${other}</b></button>` : ""}
+      ${quotes.error ? html`<p class="t-pad amber">Prices could not be refreshed: ${quotes.error}</p>` : !quotes.rows.length ? html`<div class="t-pad"><${Loading} /></div>` : !rows.length && !typed ? html`<p class="t-pad mist">Press the star beside a name to keep it here.</p>` : ""}</div></section>`;
+}
+
+function Watch({ seg, live, feedError, sym, held, named, ev, mine, pick }) {
+  const [q, setQ] = useState(""), [tab, setTab] = useState("all"), typed = q.trim().toUpperCase();
+  const all = coinList(live), extra = mine.filter((s) => !all.includes(s)), pool = tab === "mine" ? mine : tab === "ev" ? all.filter((s) => named.has(base(s))) : [...extra, ...all];
+  const rows = typed ? [...extra, ...all].filter((s) => s.includes(typed.replace(/[\s/-]/g, "").replace(/(.)USDT$/, "$1"))) : pool, other = typedPair(q);
+  const go = (s) => { setQ(""); pick(s); };
+  return html`<section class="t-watch" aria-label="Coins">${seg}<input class="finput t-search" type="search" value=${q} placeholder="Search any Binance coin" aria-label="Search coin" onInput=${(e) => setQ(e.target.value)} onKeyDown=${(e) => { if (e.key === "Enter" && (rows[0] || other)) go(rows.find((s) => base(s) === typed) || rows[0] || other); if (e.key === "Escape") setQ(""); }} />
+    <${Tabs} label="Coin list" value=${tab} onPick=${setTab} options=${[["all", "All"], ["mine", "★ Mine"], ["ev", "With events"]]} />
+    <div class="t-w t-th"><span>Coin</span><span>Price</span><span>24h</span></div>
+    <div class="t-list">${rows.map((s) => { const v = coinView(live, s); return html`<button key=${s} class=${"t-w" + (s === sym ? " on" : "")} aria-pressed=${s === sym} onClick=${() => go(s)}><b>${base(s)}${held.has(s) || held.has(perpOf(live, s)) ? html`<i class="t-dot" title="The bot holds a paper trade"></i>` : ""}</b><span>${v ? fmtPrice(v.price) : "n/a"}</span><span class=${v ? tone(v.changePct) : "mist"}>${v ? fmtPct(v.changePct, 1) : ""}</span></button>`; })}
+      ${typed && other && !rows.includes(other) ? html`<button class="t-w wide" onClick=${() => go(other)}><b>Open ${other}</b></button>` : ""}
+      ${!rows.length && !typed ? html`<p class="t-pad mist">${feedError ? html`<span class="amber">A005's list cannot be read (${feedError}). Type a coin name above.</span>` : tab === "mine" ? "Press the star beside a coin's name to keep it here." : tab === "ev" ? (ev.data ? "No agent record names a coin of this list in the last 7 days." : ev.state === "error" ? "The agents' findings could not be read." : html`<${Loading} />Reading the agents' findings.`) : html`<${Loading} />`}</p>` : ""}</div></section>`;
 }
 
 // What was measured for this timeframe, said next to the marks so a zone is not read as a signal.
 const signed = (x) => (x > 0 ? "+" : "") + x.toFixed(2);
-function Measured({ e, tfName }) {
-  if (!e || !e.gap) return html`<p class="amber small">No test results are saved for this timeframe, so treat the marks as unproven.</p>`;
-  const g = e.gap, t = e.trade;
-  return html`<p class="amber small">Tested on 14 coins over 2 years, ${tfName} candles: price came back to a gap within 10 candles ${g.touch10.real}% of the time, and to a fake zone with no gap ${g.touch10.fake}%. After touching it, ${g.bounce.real}% turned away (fake ${g.bounce.fake}%).${t ? ` Trading every gap (entry at the gap, stop beyond it, target 2R) averaged ${signed(t.net_real)} R a trade after fees, ${signed(t.gross_real)} R before them.` : ""} The marks are a map, not a signal.</p>`;
+const measured = (e, tf) => (!e || !e.gap ? "No test results are saved for this timeframe, so treat the marks as unproven."
+  : `Tested on 14 coins over 2 years, ${tf} candles: price came back to a gap within 10 candles ${e.gap.touch10.real}% of the time, and to a fake zone with no gap ${e.gap.touch10.fake}%. After touching it, ${e.gap.bounce.real}% turned away (fake ${e.gap.bounce.fake}%).${e.trade ? ` Trading every gap averaged ${signed(e.trade.net_real)} R a trade after fees, ${signed(e.trade.gross_real)} R before them.` : ""}`);
+
+const sweepsMeasured = (e, tf) => (!e || !e.sweep ? "No test results are saved for this timeframe, so treat the sweeps as unproven."
+  : `Tested on ${e.sweep.coins} coins over 2 years, ${tf} candles, ${e.sweep.n.toLocaleString("en-US")} sweeps: entering at the close that confirms a sweep, target twice the risk, averaged ${signed(e.sweep.net)} R a trade after fees. The same trade on a candle with the same wick but no level: ${signed(e.sweep.gross_fake)} R before fees, against ${signed(e.sweep.gross)} R at a level.`);
+
+function Menu({ id, name, count, children }) {
+  return html`<button class="t-tool" popovertarget=${id}>${name}${count ? ` (${count})` : ""} ▾</button><div id=${id} popover="auto" class="t-menu">${children}</div>`;
 }
 
-function Candles({ v, tf, tfRow, on, toggle }) {
-  const k = useKlines(v.sym, tf), now = Date.now();
-  const snap = useSnapshot("marks", 60000, { symbol: v.sym, tf });
-  const m = on && k.candles ? placeMarks(snap.data, k.candles, v.sym, tf) : null;
-  if (k.state === "loading") return html`<${Loading} />`;
-  if (k.state === "error") return html`<${ErrorBox} what=${"No candles for " + v.sym + "."} source="Binance public klines (data-api.binance.vision), no saved copy" next=${k.error + ". It tries again every 30 s."} />`;
-  const last = k.candles[k.candles.length - 1][0];
-  const depth = v.depth.filter((d) => d.price > 0);
-  const fmt = (side) => depth.filter((d) => d.side === side).map((d) => `${fmtPrice(d.price)} ${fmtUsd(d.usd)}`).join(", ");
-  return html`${k.state === "stale" ? html`<div class="stale amber">Candles are a saved copy from ${ageText(now - k.fetchedAt)} ago (${k.error}).</div>` : ""}
-    <p class="mist small cap">${v.sym}, ${tfRow[2]} candles, last ${k.candles.length}; the newest opened ${utc(last)} UTC and is still forming.</p>
-    <p class="small cap"><button class=${"fchip" + (on ? " on" : "")} aria-pressed=${on} onClick=${toggle} title="Fair value gaps, trend, breakouts and Fibonacci">FVG</button>
-      ${!on ? "" : m ? html` <b class=${TREND[m.trend][2]}>Trend ${TREND[m.trend][0]}</b> <span class="mist">${TREND[m.trend][1]} · ${m.zones.length} gaps still open · ${m.filled} filled, hidden · BO means a candle closed beyond a swing</span>`
-        : snap.error ? html` <span class="amber">Marks unavailable: ${snap.error}</span>` : html` <span class="mist">Marking the chart…</span>`}</p>
-    <${Chart} k=${k} v=${v} tf=${tf} m=${m} />
-    ${m ? html`<${Measured} e=${m.evidence} tfName=${tfRow[2]} />` : ""}
-    ${depth.length ? html`<p class="mist small">Dashed lines: the biggest resting orders now. ${fmt("ask") ? "Asks " + fmt("ask") + ". " : ""}${fmt("bid") ? "Bids " + fmt("bid") + "." : ""}</p><p class="amber small">They can be cancelled at any moment, so they are not support or resistance.</p>`
-      : html`<p class="mist small">No resting-order lines: they exist only for coins A005 streams in full.</p>`}`;
+function ChartBox({ pair, market, tf, setTf, ui, set, v, open, closed, plan, alerts, setPerp }) {
+  const [tool, setTool] = useState(null), handle = useRef(null), spot = market === "spot", coin = spot || market === "perp";
+  const snap = useSnapshot((ui.marks || ui.liq) && coin ? "marks" : null, 60000, { symbol: pair, tf, market });
+  const m = (ui.marks || ui.liq) && coin ? placeMarks(snap.data, pair, tf, market) : null, walls = spot && v ? v.depth : [], lv = m && ui.liq ? levelsNote(m.levels, m.count) : null;
+  const parts = [m && ui.liq && levelsLayer(m.levels), m && ui.marks && marksLayer(m), ui.trades && (open.length || closed.length) && tradesLayer(open, closed, BAR_MS[tf]), ui.walls && walls.length && wallsLayer(walls), plan && planLayer(plan), alerts.length && alertsLayer(alerts)].filter(Boolean);
+  const layer = { zones: parts.flatMap((p) => p.zones || []), lines: parts.flatMap((p) => p.lines || []), tags: parts.flatMap((p) => p.tags || []) };
+  const toggle = (k, name, off, title) => html`<button class=${"t-tool pill" + (ui[k] && !off ? " on" : "")} aria-pressed=${!!ui[k]} disabled=${!!off} title=${off || title} onClick=${() => set(k, !ui[k])}>${name}</button>`;
+  const ind = (n) => set("inds", ui.inds.includes(n) ? ui.inds.filter((x) => x !== n) : [...ui.inds, n]);
+  return html`<section class="t-chart" aria-label="Chart"><div class="t-tools"><div class="t-tf" role="group" aria-label="Timeframe">${TFS.map(([id, name]) => html`<button class=${tf === id ? "on" : ""} aria-pressed=${tf === id} aria-label=${name} onClick=${() => setTf(id)}>${id}</button>`)}</div>
+      <${Menu} id="m-ind" name="Indicators" count=${ui.inds.length}>${Object.entries(INDICATORS).map(([n, i]) => html`<label><input type="checkbox" checked=${ui.inds.includes(n)} onChange=${() => ind(n)} />${i.title}</label>`)}</${Menu}>
+      <${Menu} id="m-draw" name="Draw">${Object.entries(TOOLS).map(([n, t]) => html`<button popovertarget="m-draw" onClick=${() => setTool(n)}>${t}</button>`)}<button class="sell" popovertarget="m-draw" onClick=${() => { setTool(null); handle.current.clear(); }}>Delete all drawings</button><p class="mist">Right-click a drawing to delete it. Esc drops the tool.</p></${Menu}>
+      ${!coin ? "" : html`${toggle("marks", "FVG", null, "Fair value gaps, trend, breakouts and Fibonacci, from A009")}${toggle("liq", "Liquidity", null, "Where stops usually rest: yesterday's and last week's high and low, equal highs and lows, untouched swings (faint), and sweeps of them, from A009")}${toggle("trades", "Bot trades", null, "The paper bot's entries, stops, targets and results")}
+      ${toggle("walls", "Walls", spot ? (walls.length ? null : "Starts about a minute after you pick the coin") : "A005 measures walls on spot only: switch to Spot", "The biggest resting orders now. They can be cancelled at any moment, so they are not support or resistance.")}${toggle("book", "Book", null, "Show or hide the order book")}`}
+      <button class="t-tool" title="Go to the newest candle" onClick=${() => handle.current.toNow()}>Now ›</button></div>
+    ${ui.marks && coin ? html`<div class="t-note">${m ? html`<b class=${TREND[m.trend][2]}>Trend ${TREND[m.trend][0]}</b> <span class="mist">${TREND[m.trend][1]}, ${m.zones.length} gaps open, ${m.filled} filled and hidden.</span> <span class="amber" tabindex="0" title=${measured(m.evidence, tf) + (spot ? "" : " Measured on spot candles, not on perpetuals.")}>A map, not a signal: what was tested ⓘ</span>` : snap.error ? html`<span class="amber">Marks unavailable: ${snap.error}</span>` : html`<span class="mist">Marking the chart</span>`}</div>` : ""}
+    ${lv ? html`<div class="t-note"><b>Liquidity</b> <span class="mist">${lv.above} untouched above, ${lv.below} below.</span> ${lv.testing ? html`<b>${lv.testing} just passed: the next candle decides.</b>` : lv.last ? html`Last sweep: ${lv.last.name}, ${lv.last.ago ? `${lv.last.ago} candle${lv.last.ago > 1 ? "s" : ""} ago` : "on the last candle"} <span class=${lv.last.dir > 0 ? "buy" : "sell"}>${lv.last.dir > 0 ? "▲" : "▼"}</span>.` : html`<span class="mist">No sweep on this chart.</span>`} <span class="amber" tabindex="0" title=${sweepsMeasured(m.evidence, tf) + (spot ? "" : " Measured on spot candles, not on perpetuals.")}>What was tested ⓘ</span>${m.levelsNote ? html` <span class="amber">${m.levelsNote}</span>` : ""}</div>` : ui.liq && !ui.marks && coin && snap.error ? html`<div class="t-note amber">Marks unavailable: ${snap.error}</div>` : ""}
+    <${KChart} pair=${pair} market=${market} tf=${tf} inds=${market === "fx" ? ui.inds.filter((n) => n !== "VOL") : ui.inds} layer=${layer} tool=${tool} onTool=${setTool} handle=${handle} onSpot=${() => setPerp(false)} /></section>`;
 }
 
-// Findings about this coin, read from the Events data (same numbers, same maturity), matched on the ticker or the coin's name.
-const mentions = (row, base) => new RegExp(`\\b(${base}${NAMES[base] ? "|" + NAMES[base] : ""})\\b`, base.length < 3 ? "" : "i").test(row.title);
-function Agents({ base }) {
-  const snap = useSnapshot("events", 30000, { windowH: 168, includeUs: false });
-  const state = snap.state === "loading-more" ? "fresh" : snap.state;
-  const d = snap.data;
-  const body = view(state, {
-    loading: html`<${Loading} />`,
-    error: html`<div class="slot err">Could not read the agents' findings (${snap.error}).</div>`,
-    fresh: d && rows(d), stale: d && rows(d),
-  });
-  function rows(data) {
-    const hits = [...data.validated, ...data.unvalidated].filter((r) => mentions(r, base)).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 6);
-    const read = Object.entries(data.coverage).filter(([, c]) => c.ok).map(([a]) => a).join(", ");
-    if (!hits.length) return html`<div class="slot">No agent record mentions ${base} in the last 7 days. Read: ${read || "nothing"}.</div>`;
-    return hits.map((r) => html`<button class="erow m" onClick=${() => open(r.source)} title=${"Show the source in Explorer: " + r.source}><span class="achip">${r.agent}</span>
-      <span class="emain"><b>${r.title}</b><span class="mist">${whenOf(r.t)} · ${r.basis}</span></span><span class=${"chip " + (r.validated ? "buy" : "amber")}>${r.validated ? "validated" : "unvalidated"}</span></button>`);
-  }
-  return html`<section><h2 class="sech">What the agents say about ${base}</h2>${body}</section>`;
-}
-
-function Book({ v }) {
-  if (!v.full) return html`<div class="slot dash"><b class="mist">Order book, spot</b><p class="mist">Starts when A005 streams this coin in full.</p></div>`;
-  const row = (r, side) => html`<div class=${"brow " + side}><span>${fmtPrice(r.p)}</span><span class="bq" style=${`--w:${(r.share * 100).toFixed(1)}%`}>${r.q.toFixed(r.q >= 100 ? 1 : 4)}</span></div>`;
-  const im = v.imbalance;
-  const f = (x) => (x == null ? "n/a" : (x > 0 ? "+" : "") + x.toFixed(2));
-  return html`<div><div class="rhead"><h2 class="sech">Order book, spot</h2><span class="chip">spread ${v.spreadBps == null ? "n/a" : v.spreadBps.toFixed(2)} bps</span></div>
-    <div class="book">${[...v.asks].reverse().map((r) => row(r, "ask"))}<hr />${v.bids.map((r) => row(r, "bid"))}</div>
-    <p class="mist small">Size in ${v.base}. Top 10 levels, bids minus asks over both (-1 to 1): spot ${f(im.spot)}, futures ${f(im.futures)}.</p></div>`;
-}
-
-const Futures = ({ v }) => html`<div><h2 class="sech">Futures, ${v.base}USDT</h2>${v.futures ? html`<div class="ftable">${v.futures.map(([k, x]) => html`<div class="frow"><span class="mist">${k}</span><b>${x}</b></div>`)}</div>
-  ${v.liqLowerBound ? html`<p class="mist small">Liquidations are a lower bound: only what the feed saw in the last 300 s.</p>` : ""}` : html`<div class="slot dash mist">No perpetual contract for this coin in the feed.</div>`}</div>`;
-
-function Flow({ v }) {
-  if (!v.flow) return html`<div class="slot dash"><b class="mist">Flow</b><p class="mist">Starts when A005 streams this coin in full.</p></div>`;
-  const f = v.flow, big = (t, side) => (t ? `${side} ${fmtUsd(t.usd)} at ${fmtPrice(t.price)}` : `no ${side} that size`);
-  return html`<div><h2 class="sech">Flow, last ${f.observedS} s</h2>
-    <p><b>Taker buys, last 10 s: ${f.takerBuyPct == null ? "n/a" : f.takerBuyPct + "%"}</b></p>
-    <p class="mist small">Net taker flow: 1 min ${fmtUsd(f.net1m)}${f.net5m != null ? ", 5 min " + fmtUsd(f.net5m) : ""}. Largest: ${big(f.bigBuy, "buy")}, ${big(f.bigSell, "sell")}.</p></div>`;
-}
-
-function Turbulence({ v }) {
-  if (!v.turb) return html`<div class="slot dash"><b class="mist">Turbulence meter</b><p class="mist">Starts when A005 streams this coin in full.</p></div>`;
-  const t = v.turb;
-  return html`<div><div class="rhead"><h2 class="sech">Turbulence meter</h2><span class="mist small">size of move, never a direction</span></div>
-    <div class="meter" role="img" aria-label=${"turbulence " + t.level}>${TURB_LEVELS.map((l, i) => html`<i class=${i === t.index ? "on" : ""}></i>`)}</div>
-    <div class="mlabels mist">${TURB_LEVELS.map((l, i) => html`<span class=${i === t.index ? "now" : ""}>${l}</span>`)}</div>
-    <p class="amber small"><${DotIcon} name="hour" size=${1.5} color="var(--amb)" /> ${t.index < 0 ? "Level " + t.level + " is not on the scale this screen knows." : `24 h range ${t.range24h.toFixed(1)}%.`}${t.followedPct != null ? ` A ${t.movePct}% move came within ${t.aheadH} h in ${t.followedPct}% of hours at this level, and in ${t.anyHourPct}% of all hours.` : " Too few days at this level to give a frequency."}</p></div>`;
-}
-
-function Header({ v, tf, setTf }) {
-  const up = v.changePct != null && v.changePct >= 0;
-  return html`<div class="mhead"><h1>${v.sym}</h1><span class="price">${fmtPrice(v.price)}</span>
-    <div class=${"chg " + (v.changePct == null ? "mist" : up ? "buy" : "sell")}><b>${v.changePct == null ? "n/a" : fmtPct(v.changePct) + " in 24 h"}</b><span class="mist small">${v.low != null ? `range ${fmtPrice(v.low)} to ${fmtPrice(v.high)}` : ""}</span></div>
-    <div><div class="mist small">Spot volume 24 h</div><b class="big2">${fmtUsd(v.volumeUsd)}</b></div>
-    <div><div class="mist small">Spread</div><b class="big2">${v.spreadBps == null ? "n/a" : v.spreadBps.toFixed(2) + " bps"}</b></div>
-    <div class="seg tfseg" role="group" aria-label="Timeframe">${TFS.map(([id, t]) => html`<button class=${tf === id ? "on" : ""} aria-pressed=${tf === id} onClick=${() => setTf(id)}>${t}</button>`)}</div></div>`;
-}
-
-function Loaded({ live, init, feedAt }) {
-  const coins = coinList(live), shown = coins.slice(0, 14), rest = coins.slice(14);
-  const [sym, setSym] = useState(coins.includes(init.sym) ? init.sym : coins[0]);
-  const [tf, setTfS] = useState(init.tf);
-  const [marksOn, setMarksOn] = useState(init.marks);
-  const toggleMarks = () => { setMarksOn(!marksOn); setPref("market.marks", !marksOn); };
-  const [note, setNote] = useState(null);
-  const chipSyms = rest.includes(sym) ? [...shown, sym] : shown;
-  const v = coinView(live, sym);
-  const pick = async (s) => {
-    setSym(s); setPref("market.coin", s); setNote(null);
-    const cv = coinView(live, s);
-    if (cv && !cv.full && window.api && window.api.selectCoin) { const r = await window.api.selectCoin(s); setNote(r.ok ? r.note : r.note || "could not ask A005"); }
-  };
+function Terminal({ live, feedError, init }) {
+  const [sym, setSym] = useState(init.sym), [tf, setTfS] = useState(init.tf), [ui, setUi] = useState(init.ui), [side, setSide] = useState("bot"), [plan, setPlan] = useState(PLAN), [tab, setTab] = useState("open"), [risk, setRiskS] = useState(init.risk);
+  const set = (k, val) => { const n = { ...ui, ...(typeof k === "object" ? k : { [k]: val }) }; setUi(n); setPref("market.ui", n); };
+  const setRisk = (r) => { setRiskS(r); setPref("market.risk", r); };
   const setTf = (t) => { setTfS(t); setPref("market.tf", t); };
-  const fs = feedState(feedAt);
-  if (!v) return html`<div class="slot">No coin in the feed.</div>`;
-  const tfRow = TFS.find((t) => t[0] === tf) || TFS[1];
-  return html`<div class="mcoins"><div class="chips" role="group" aria-label="Coin">${chipSyms.map((s) => html`<button class=${"fchip" + (s === sym ? " on" : "")} aria-pressed=${s === sym} onClick=${() => pick(s)}>${s.split("/")[0]}</button>`)}
-        ${rest.length ? html`<select class="fchip more" aria-label="More coins" value="" onChange=${(e) => e.target.value && pick(e.target.value)}><option value="">More coins (${rest.length})</option>${rest.map((s) => html`<option value=${s}>${s.split("/")[0]}</option>`)}</select>` : ""}</div>
-      <div class=${"newest " + (fs.kind === "live" ? "mist" : "amber")}>${fs.kind === "live" ? "Snapshot " + whenOf(feedAt) + ", " + ageText(fs.ageMs) + " old" : html`<${DotIcon} name="hour" size=${1.6} color="var(--amb)" /> Snapshot ${feedAt ? whenOf(feedAt) : "unknown"}, ${fs.text}`}</div></div>
-    ${note ? html`<p class="amber small">${v.base}: ${note}.</p>` : v.full ? "" : html`<p class="amber small">${v.base} has light data only (price, change, volume, futures basics). Full data starts in about a minute after you pick it.</p>`}
-    <${Header} v=${v} tf=${tf} setTf=${setTf} />
-    <div class="esplit mk"><div class="emain-col"><${Candles} v=${v} tf=${tf} tfRow=${tfRow} on=${marksOn} toggle=${toggleMarks} /><${Agents} base=${v.base} />
-      <div class="slot dash"><b class="mist">Order blocks and liquidity levels</b><p class="mist">Not built. The gaps, swings and breakouts on the chart come from A009; no order block is drawn.</p></div></div>
-      <aside class="eside"><${Book} v=${v} /><${Futures} v=${v} /><${Flow} v=${v} /><${Turbulence} v=${v} /></aside></div>`;
+  const cls = ui.cls, crypto = cls === "crypto", perp = ui.perp, market = marketOf(cls, perp), pair = !crypto ? ui[cls] : perp ? perpOf(live, sym) || sym : sym, streamKey = keyOf(market, pair, tf), coin = crypto ? base(sym) : pair, mineTab = side === "mine" || !crypto;
+  const streamError = useWatch(crypto ? market : null, pair, tf), pic = useLivePic(crypto && mineTab ? streamKey : null);
+  const stars = crypto ? ui.mine : ui.stars[cls] || [], quotes = useQuotes(crypto ? null : cls, crypto ? [] : [...new Set([pair, ...stars])]), quote = quotes.rows.find((r) => r.symbol === pair) || null, box = useAlerts();
+  const blank = () => setPlan((p) => ({ ...p, entry: "", stop: "", target: "" }));
+  const v = coinView(live, sym), desk = useDesk(), d = desk.data;
+
+  const pick = (s, book) => {
+    const fut = live && live.futures && live.futures.symbols, known = fut && !fut[s] ? Object.keys(fut).find((k) => perpOf(live, k) === s) : null, next = known || s; // 1000PEPE is the perpetual of PEPE
+    if (next !== sym) { setSym(next); setPref("market.coin", next); blank(); const cv = coinView(live, next); if (cv && !cv.full && window.api.selectCoin) window.api.selectCoin(next); }
+    if (book) set({ perp: book === "futures", bot: book });
+  };
+  const setCls = (c) => { if (c !== cls) { blank(); set("cls", c); } };
+  const goTo = (s, m) => { // from an alert or a setup, whatever market it is in
+    if (m === "stock" || m === "fx") { if (m !== cls || s !== ui[m]) { blank(); set({ cls: m, [m]: s }); } return; }
+    if (!crypto) blank();
+    pick(s); set({ cls: "crypto", perp: m === "perp" });
+  };
+  const priceOf = (s, book) => {
+    const fut = (live && live.futures && live.futures.symbols) || {}, f = fut[s] || Object.values(fut).find((x) => x.contract === s.replace("/", ""));
+    const cv = book === "futures" ? null : coinView(live, s);
+    return book === "futures" ? (f ? f.mark_price : null) : cv ? cv.price : null;
+  };
+  const rows = d ? openRows(d, priceOf) : [], bookName = perp ? "futures" : "spot", cap = d ? capitals(d) : null;
+  const rules = useSnapshot(cap && cap.spot != null && cap.futures != null && d.spotStats ? "t01rules" : null, 600000, cap && { spot: cap.spot, spotWins: d.spotStats ? d.spotStats.wins : 0, futures: cap.futures, futuresWins: d.futures ? d.futures.metrics.wins : 0 }).data;
+  const ev = useSnapshot("events", 30000, { windowH: 168, includeUs: cls === "stock" }), all = records(ev.data);
+  const hits = useMemo(() => { const re = nameRe(coin); return all.filter((r) => r.base === coin || re.test(r.title)).sort((a, b) => b.t.localeCompare(a.t)); }, [ev.data, coin]);
+  const list = coinList(live).join(), named = useMemo(() => new Set(list.split(",").map(base).filter((b) => { const re = nameRe(b); return b && all.some((r) => r.base === b || re.test(r.title)); })), [ev.data, list]);
+  const held = new Set(rows.map((r) => r.symbol)), fav = stars.includes(crypto ? sym : pair), closed = d ? closedRows(d) : [], own = (r) => r.symbol === pair && r.book === bookName;
+  const editPlan = (p) => setPlan((x) => ({ ...x, ...p }));
+  const flip = () => { const s = crypto ? sym : pair, next = fav ? stars.filter((x) => x !== s) : [...stars, s]; set(crypto ? { mine: next } : { stars: { ...ui.stars, [cls]: next } }); };
+  const price = !crypto ? (quote ? quote.price : null) : pic ? pic.price : v && !perp ? v.price : null, cost = Number({ ...COST, ...risk.cost }[market]) || 0;
+  const setups = useSnapshot(tab === "setups" ? "setups" : null, 1800000, { market: cls }), waiting = box.alerts.filter((a) => !a.rang);
+  const ruleBook = useSnapshot(tab === "rules" ? "rulebook" : null, 3600000), ruleNow = useSnapshot(tab === "rules" && crypto ? "rules" : null, 60000, { symbol: pair, tf, market });
+  const tools = {
+    test: ["Trade test", html`<${TradeTest} plan=${plan} cls=${cls} pair=${pair} market=${market} cost=${cost} price=${price} setTarget=${(target) => editPlan({ target })} />`],
+    setups: ["Setups", html`<${Setups} snap=${setups} cls=${cls} pair=${pair} pick=${(s) => goTo(s, crypto ? (perp ? "perp" : "spot") : cls)} />`],
+    rules: ["Rules", html`<${Rules} book=${ruleBook} now=${ruleNow} pair=${pair} market=${market} tf=${tf} coin=${crypto} />`],
+    alerts: [`Alerts${waiting.length ? ` (${waiting.length})` : ""}`, html`<${Alerts} key=${market + pair} box=${box} pair=${pair} market=${market} price=${price} tf=${tf} pick=${goTo} />`],
+  };
+  const seg = html`<div class="t-cls"><${Seg} label="Market" value=${cls} options=${CLASSES} onPick=${setCls} /></div>`;
+
+  return html`<main class="term">${crypto ? html`<${SymBar} v=${v} pair=${pair} perp=${perp} setPerp=${(p) => set("perp", p)} streamKey=${streamKey} fav=${fav} setFav=${flip} />` : html`<${QuoteBar} cls=${cls} pair=${pair} q=${quote} fav=${fav} setFav=${flip} />`}
+    <div class=${"t-grid" + (ui.book && crypto ? "" : " nobook") + (ui.low ? " low" : "")}>
+      ${crypto ? html`<${Watch} seg=${seg} live=${live} feedError=${feedError} sym=${sym} held=${held} named=${named} ev=${ev} mine=${ui.mine} pick=${(s) => pick(s)} />` : html`<${QuoteList} key=${cls} cls=${cls} seg=${seg} quotes=${quotes} sym=${pair} mine=${stars} pick=${(s) => goTo(s, cls)} />`}
+      <${ChartBox} pair=${pair} market=${market} tf=${tf} setTf=${setTf} ui=${ui} set=${set} v=${v} open=${crypto ? rows.filter(own) : []} closed=${crypto ? closed.filter(own) : []} plan=${mineTab ? plan : null} alerts=${waiting.filter((a) => a.symbol === pair && a.market === market)} setPerp=${(p) => set("perp", p)} />
+      ${ui.book && crypto ? html`<${Book} streamKey=${streamKey} unit=${base(pair)} error=${streamError} onPrice=${(p) => { setSide("mine"); editPlan({ entry: p }); }} />` : ""}
+      <aside class="t-panel" aria-label="Trading"><${Tabs} label="Paper bot or my trade" value=${mineTab ? "mine" : side} onPick=${setSide} options=${crypto ? [["bot", "Paper bot"], ["mine", "My trade"]] : [["mine", "My trade"]]} />
+        <div class="t-body">${!mineTab ? html`<${BotPanel} desk=${desk} rules=${rules} open=${rows} pair=${pair} book=${ui.bot} setBook=${(b) => set("bot", b)} />`
+          : html`<${MyTrade} f=${plan} set=${editPlan} cls=${cls} pair=${pair} market=${market} price=${price} risk=${risk} setRisk=${setRisk} onTest=${() => { setTab("test"); set("low", false); }} onSaved=${() => setPlan({ ...PLAN, side: plan.side, style: plan.style })} />`}</div></aside>
+      <${Bottom} desk=${desk} rules=${rules} rows=${rows} pair=${pair} coin=${coin} v=${v} ev=${ev} hits=${hits} book=${ui.bot} priceOf=${priceOf} pick=${pick} low=${!!ui.low} setLow=${(x) => set("low", x)} tab=${tab} setTab=${setTab} tools=${tools} bot=${crypto} /></div>
+    <${Foot} desk=${desk} ev=${ev} live=${live} /></main>`;
 }
 
 export function MarketScreen() {
   const [init, setInit] = useState(null);
-  useEffect(() => { Promise.all([getPref("market.coin", "ETH/USDT"), getPref("market.tf", "1h"), getPref("market.marks", true)]).then(([sym, tf, marks]) => setInit({ sym, tf, marks })); }, []);
-  const feed = useLive();
-  let body;
-  if (!init || feed.state === "loading") body = html`<${Loading} />`;
-  else if (feed.state === "error") body = html`<${ErrorBox} what="Could not read the market feed." source="data/market/live.json (A005)" next=${(feed.error || "") + " It tries again every 2 s."} />`;
-  else body = html`<${Loaded} live=${feed.data} init=${init} feedAt=${feed.data.as_of} />`;
-  return html`<main class="screen market">${body}</main>`;
+  useEffect(() => { Promise.all([getPref("market.coin", "BTC/USDT"), getPref("market.tf", "1h"), getPref("market.marks", false), getPref("market.ui", {}), getPref("market.risk", {})])
+    .then(([sym, tf, marks, ui, risk]) => setInit({ risk, sym: typedPair(sym) || "BTC/USDT", tf: BAR_MS[tf] ? tf : "1h", ui: { ...UI, marks, ...ui } })); }, []);
+  const feed = useLive(); // the list needs it; the chart does not, so a broken feed never blanks the screen
+  if (!init || feed.state === "loading") return html`<main class="term"><div class="t-pad"><${Loading} /></div></main>`;
+  return html`<${Terminal} live=${feed.data || null} feedError=${feed.error} init=${init} />`;
 }

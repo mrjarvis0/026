@@ -8,8 +8,9 @@ import sqlite3
 import time
 from pathlib import Path
 
-COIN_RE = re.compile(r"^[A-Z0-9]{2,15}/[A-Z0-9]{2,10}$")  # same shape A005 accepts
-CHOICES = {"market": ("spot", "futures"), "style": ("intraday", "swing", "position"), "side": ("long", "short")}
+COIN = (re.compile(r"^[^\W_a-z]{2,15}/[A-Z0-9]{2,10}$"), "coin must look like ETH/USDT")  # same shape A005 accepts
+NAMES = {"stock": (re.compile(r"^[\^A-Z0-9][A-Z0-9.&=^-]{0,19}$"), "stock must look like AAPL or TCS.NS"), "forex": (re.compile(r"^[A-Z]{3}/[A-Z]{3}$"), "pair must look like EUR/USD")}  # as desktop/yahoo.js
+CHOICES = {"market": ("spot", "futures", "stock", "forex"), "style": ("intraday", "swing", "position"), "side": ("long", "short")}
 SCHEMA = """CREATE TABLE IF NOT EXISTS trades (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at REAL NOT NULL, coin TEXT NOT NULL, market TEXT NOT NULL,
 style TEXT NOT NULL, side TEXT NOT NULL, entry REAL, size REAL, stop REAL, target REAL, signal TEXT NOT NULL, why TEXT NOT NULL DEFAULT '')"""
 
@@ -36,8 +37,9 @@ def _clean(trade: dict) -> dict:
     coin = str(trade.get("coin") or "").strip().upper()
     if not coin:
         raise ValueError("coin is required")
-    if not COIN_RE.fullmatch(coin):
-        raise ValueError("coin must look like ETH/USDT")
+    shape, wrong = NAMES.get(str(trade.get("market") or "").strip().lower(), COIN)
+    if not shape.fullmatch(coin):
+        raise ValueError(wrong)
     out["coin"] = coin
     for field, allowed in CHOICES.items():
         v = str(trade.get(field) or "").strip().lower()

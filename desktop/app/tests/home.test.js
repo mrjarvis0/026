@@ -34,6 +34,10 @@ test("leverage lists only coins that have open interest, BTC first", () => {
   assert.deepEqual(homeView(live).leverage, [{ base: "BTC", oiUsd: 9.1e9, funding: 5.7e-05 }, { base: "ETH", oiUsd: 4.2e9, funding: 1.4e-05 }]);
 });
 
+test("regression: a feed that has no prices yet shows no breadth, not 'null of 0'", () => {
+  assert.equal(homeView({ overview: { priced: 0, beating_btc_24h: null } }).breadth, null);
+});
+
 test("a feed without these parts gives empty lists and null breadth, never a crash", () => {
   const v = homeView({});
   assert.equal(v.breadth, null);
