@@ -78,6 +78,18 @@ def test_a_failed_source_raises_instead_of_looking_empty(monkeypatch):
     assert items == [] and set(errors) == {"binance", "okx", "kucoin", "bitget"}
 
 
+def test_bitget_is_read_in_its_new_and_its_old_shape(monkeypatch):
+    """2026-12-23: data became {"list": [...], "cursor": ...} and cTime became createdTime; 8 hours of announcements were missed."""
+    row = {"annId": "7", "annTitle": "Notice of Delisting 4 Spot Trading Pairs on December 25, 2026", "annUrl": "u"}
+    new = {"data": {"list": [{**row, "createdTime": "1797912029000"}], "cursor": "6"}}
+    old = {"data": [{**row, "cTime": "1797912029000"}]}
+    for answer, cursor in ((new, "6"), (old, "7")):
+        monkeypatch.setattr(ann, "get_json", lambda url, _a=answer, **_: _a)
+        (item,) = ann.fetch("bitget", "delisting")
+        assert (item["id"], item["announced_at"][:10]) == ("7", "2026-12-22")
+        assert ann.bitget_page(answer, "delisting")[1] == cursor
+
+
 def test_a_changed_response_shape_is_a_failure(monkeypatch):
     monkeypatch.setattr(ann, "get_json", lambda url, **_: {"code": "000000", "data": {}})
     with pytest.raises(ValueError):

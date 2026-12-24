@@ -61,8 +61,10 @@ def _swarm() -> dict:
     from agents.T02_Swarm_Trading_Intelligence.skills.simulate import init_and_simulate
 
     snap = json.loads(Path(A005_SNAPSHOT).read_text(encoding="utf-8"))
-    price = float(snap["symbols"]["BTC/USDT"]["price"])
-    change = float(snap["light"]["BTC/USDT"]["change_24h_pct"]) / 100
+    price, change = snap["symbols"]["BTC/USDT"]["price"], snap["light"]["BTC/USDT"]["change_24h_pct"]
+    if price is None or change is None:  # A005 just started, or the network is down: unknown, not zero
+        raise ValueError(f"A005 has no BTC price right now (as of {snap.get('as_of')})")
+    price, change = float(price), float(change) / 100
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         out = init_and_simulate(str(Path(tmp) / "swarm.db"), price, change)
     return {"kind": "simulation", "evidence": "none: the swarm applies its own rules, it observes nothing",

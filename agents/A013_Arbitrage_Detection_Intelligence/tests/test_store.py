@@ -118,3 +118,13 @@ def test_top_coins_by_hits(store):
     store.bump_coin_hits(["A"], 2.0)
     assert store.top_coins(1) == ["A"]
     assert store.top_coins(5) == ["A", "B"]
+
+
+def test_the_questions_of_every_cycle_never_read_the_whole_table(store):
+    """2026-12-23: without these indexes the recorder read 137 GB of a 7 MB file in an hour (each row carries 6 KB of order books)."""
+    plan = lambda sql, *args: " ".join(r[3] for r in store._db.execute("EXPLAIN QUERY PLAN " + sql, args))  # noqa: E731
+    assert "ix_episodes_route" in plan("SELECT MAX(closed_at) FROM episodes WHERE coin=? AND buy=? AND sell=?", "a", "b", "c")
+    assert "ix_episodes_unconfirmed" in plan("SELECT id, signal_books FROM episodes WHERE confirmed_at IS NULL AND opened_at <= ? ORDER BY id", 1.0)
+    assert "ix_episodes_open" in plan("SELECT id, signal_books FROM episodes WHERE closed_at IS NULL ORDER BY id")
+    assert "COVERING INDEX ix_episodes_lane" in plan("SELECT coin, MIN(buy, sell) AS a, MAX(buy, sell) AS b, COUNT(*), SUM(COALESCE(confirm_pnl_usdt, 0)) AS pnl "
+                                                     "FROM episodes WHERE opened_at >= ? GROUP BY coin, a, b", 1.0)

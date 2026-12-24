@@ -49,6 +49,8 @@ _DATE_RES = (
 )
 _TIME_RE = re.compile(r"\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b\d{1,2}:\d{2}\b", re.I)
 _WEEKDAY_RE = re.compile(r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.I)
+# "Shares rose 12 % on Thursday" is the past; only a sentence that looks ahead makes a bare weekday the coming one.
+_AHEAD_RE = re.compile(r"\b(will|expected|scheduled|upcoming|slated|set to|due|next|coming|plans? to|to (?:vote|meet|launch|begin|start|decide|announce))\b", re.I)
 _WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
@@ -118,7 +120,7 @@ def extract_events(
             dm = rex.search(sentence)
             if dm:
                 candidates.append((dm.group(0), _combine(dm.group(0), time_str, now)))
-        if not candidates:
+        if not candidates and _AHEAD_RE.search(sentence):
             wd = _weekday_to_dt(sentence, time_str, now)
             if wd:
                 candidates.append((_WEEKDAY_RE.search(sentence).group(0), wd))

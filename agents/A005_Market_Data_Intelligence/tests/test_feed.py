@@ -353,3 +353,20 @@ def test_default_endpoints_and_handshake_timeout():
     assert SPOT_ENDPOINTS[0].startswith("wss://data-stream.binance.vision/")
     assert SPOT_ENDPOINTS[1].startswith("wss://stream.binance.com:443/")
     assert feed.CONNECT.keywords["open_timeout"] >= 20  # measured: 13 s handshake on this network
+
+
+def test_a_message_for_a_coin_just_dropped_is_no_error():
+    """2026-12-23: every change of the watched coins logged "bad feed message dropped: KeyError"."""
+    state = MarketState()
+    state.set_symbols(["BTC/USDT", "MEME/USDT"])
+    state.set_symbols(["BTC/USDT"])
+    apply = spot_apply(state)
+    for kind in ("miniTicker", "aggTrade", "kline_1s", "depth20@100ms"):
+        apply(f"memeusdt@{kind}", {}, 1)
+    for stream in ("neverseenusdt@kline_1s", "btcusdt@nonsense"):
+        try:
+            apply(stream, {}, 1)
+        except (KeyError, ValueError):
+            continue
+        raise AssertionError(f"{stream} was accepted")
+

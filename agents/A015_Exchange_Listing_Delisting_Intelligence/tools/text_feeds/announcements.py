@@ -241,10 +241,18 @@ def _kucoin(kind: str) -> list[dict]:
                   body=d.get("annDesc")) for d in _require_list(rows, "kucoin")]
 
 
+def bitget_page(answer: dict, kind: str) -> tuple[list[dict], str | None]:
+    """(items, cursor of the next page). On 2026-12-23 Bitget moved the list into data.list and cTime to createdTime; both are read."""
+    data = answer.get("data")
+    rows = data.get("list") if isinstance(data, dict) else data
+    items = [_item("bitget", kind, d.get("annId"), d.get("annTitle"), d.get("annUrl"), d.get("createdTime") or d.get("cTime"))
+             for d in rows or []]
+    return items, (data.get("cursor") if isinstance(data, dict) else None) or (items[-1]["id"] if items else None)
+
+
 def _bitget(kind: str) -> list[dict]:
-    rows = get_json(_BITGET.format("coin_listings" if kind == "listing" else "symbol_delisting")).get("data")
-    return [_item("bitget", kind, d.get("annId"), d.get("annTitle"), d.get("annUrl"), d.get("cTime"))
-            for d in _require_list(rows, "bitget")]
+    items, _ = bitget_page(get_json(_BITGET.format("coin_listings" if kind == "listing" else "symbol_delisting")), kind)
+    return _require_list(items, "bitget")
 
 
 SOURCES = {"listing": {"binance": _binance, "okx": _okx, "kucoin": _kucoin, "bitget": _bitget},

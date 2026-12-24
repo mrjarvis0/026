@@ -10,6 +10,7 @@ import asyncio
 import json
 import logging
 import time
+import urllib.parse
 import urllib.request
 from collections import deque
 from typing import Callable, Iterable
@@ -56,7 +57,7 @@ def fetch_perps() -> set[str]:
 
 def fetch_stats(contract: str) -> dict:
     """Open interest (contract units) and the global account long/short ratio; each None if unavailable."""
-    out = {"open_interest": None, "long_short_ratio": None}
+    out, contract = {"open_interest": None, "long_short_ratio": None}, urllib.parse.quote(contract)
     for key, path, read in (
         ("open_interest", f"/fapi/v1/openInterest?symbol={contract}", lambda d: d["openInterest"]),
         ("long_short_ratio", f"/futures/data/globalLongShortAccountRatio?symbol={contract}&period=5m&limit=1",

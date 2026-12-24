@@ -34,6 +34,14 @@ def test_t02_reports_all_one_thousand_bots_and_an_unwritten_database(tmp_path, m
     assert list(tmp_path.glob("*.db")) == []                      # nothing persisted: the file lived in a temp dir
 
 
+def test_t02_names_the_missing_price_while_a005_is_reconnecting(tmp_path, monkeypatch):
+    path = tmp_path / "live.json"
+    path.write_text(json.dumps({"as_of": "2026-12-23T14:30:00+00:00", "symbols": {"BTC/USDT": {"price": None}}, "light": {"BTC/USDT": {"change_24h_pct": None}}}))
+    monkeypatch.setattr(readers, "A005_SNAPSHOT", path)
+    r = Conductor(build_bus()).roll_call({"T02": "swarm"})["T02"]
+    assert "A005 has no BTC price" in json.dumps(r, default=str)
+
+
 def test_t02_without_market_data_says_so_instead_of_guessing(tmp_path, monkeypatch):
     monkeypatch.setattr(readers, "A005_SNAPSHOT", tmp_path / "missing.json")
     r = Conductor(build_bus()).roll_call({"T02": "swarm"})["T02"]

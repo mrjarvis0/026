@@ -128,6 +128,7 @@ class MarketState:
         self.symbols: dict[str, SymbolState] = {}  # full tier
         self.light: dict[str, LightState] = {}
         self.pairs: dict[str, str] = {}  # "btcusdt" -> "BTC/USDT", for routing stream messages
+        self.dropped: set[str] = set()  # once routed, no longer watched: their last messages are late, not wrong
         self.feed_state: str = "down"  # live | reconnecting | down
         self.feed_since: str | None = None
         self.bad_messages: int = 0  # malformed feed messages dropped
@@ -140,7 +141,8 @@ class MarketState:
         return self.symbols[name]
 
     def _index(self) -> None:
-        self.pairs = {pair(n): n for n in (*self.symbols, *self.light)}
+        before, self.pairs = self.pairs, {pair(n): n for n in (*self.symbols, *self.light)}
+        self.dropped = (self.dropped | set(before)) - set(self.pairs)
 
     def set_symbols(self, names: list[str]) -> None:
         """The full tier. A newly selected symbol appears at once, with every value unknown."""

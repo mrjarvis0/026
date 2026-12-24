@@ -31,7 +31,11 @@ def spot_apply(state: MarketState) -> Callable[[str, dict, int], None]:
     def apply(stream: str, data: dict, now_ms: int) -> None:
         """Route one stream message into the state. Raises on anything malformed or unknown."""
         name, _, kind = stream.partition("@")
-        sym = state.pairs[name]
+        sym = state.pairs.get(name)
+        if sym is None:
+            if name in state.dropped:
+                return  # a straggler for a coin just dropped from both tiers; the unsubscribe is on its way
+            raise KeyError(name)
         if kind == "miniTicker":
             target, handle = state.light.get(sym), lambda s: s.on_ticker(data, now_ms)
         elif kind == "aggTrade":

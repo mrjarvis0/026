@@ -125,6 +125,10 @@ class Database:
         if self._path != MEMORY:
             connection.execute("PRAGMA journal_mode = WAL")
             connection.execute("PRAGMA synchronous = NORMAL")
+            # Every transaction touches five indexes at random places. With the
+            # default 2 MB of cache the same pages were read from a hard disk
+            # again and again (2026-12-23); 32 MB holds a run's worth of them.
+            connection.execute("PRAGMA cache_size = -32768")
 
         self._connection = connection
 

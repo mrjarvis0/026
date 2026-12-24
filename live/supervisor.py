@@ -46,9 +46,9 @@ A002_EVERY_MIN = 120
 # RPC key, so the live loop fetches headers+transactions only (fast: ~30 blocks/80s).
 # Exchange flows (token-based) then refresh only when you run a token ingest by hand.
 # With a paid RPC key you can raise A001_BLOCKS and set A001_TOKENS = True.
-# ponytail: free-key ceiling — 60 blocks/cycle won't fully keep pace with Ethereum's
-# head (~150 blocks/30min); raise blocks or add RPC quota to close the gap.
-A001_BLOCKS = 40   # ~13 s per block on the free RPC tier: 60 overran the 900 s job limit
+# ponytail: 25 blocks a cycle are a sample of the chain's ~150, not all of it. The network gives 40 in 80 s;
+# moving data/a001.db to the SSD would let this go up.
+A001_BLOCKS = 25   # ~20 s per block: 2 s of network, the rest is writing a 1 GB file on a hard disk (measured 2026-12-23); 40 overran the 900 s job limit
 A001_TOKENS = False
 EVENT_SCANS = 2                 # scans per detected event
 EVENT_GAP_MIN = 5              # minutes between those scans
@@ -135,7 +135,6 @@ def a001_ingest() -> bool:
         args.append("--tokens")
     ok = run(args, "A001 ingest", cwd=A001_DIR)
     a001_flows()   # even after a timeout: whatever was stored is rolled up (the ingest stores block by block)
-    refresh_onchain_cache()   # even after a failed/timed-out ingest: it may have stored part of a window
     return ok
 
 
@@ -152,21 +151,6 @@ def a001_flows() -> None:
     if head:
         run(["cli.main", "flows", "--db", A001_DB, "--from-height", str(head - 299), "--rollup"],
             "A001 flows", cwd=A001_DIR)
-
-
-def refresh_onchain_cache() -> None:
-    """Fire and forget: the /onchain snapshot takes ~13 min on the F: disk, far longer than a lane may block.
-    The script skips itself while the file is fresh or another build runs; below-normal priority keeps the UI smooth."""
-    try:
-        out = REPO / "data" / "dashboard"
-        out.mkdir(parents=True, exist_ok=True)
-        with open(out / "onchain_cache.log", "a", encoding="utf-8") as logf:
-            subprocess.Popen(
-                [PY, "-m", "dashboard.backend.onchain_cache"], cwd=REPO, stdin=subprocess.DEVNULL, stdout=logf, stderr=logf,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0),
-            )
-    except Exception as exc:  # noqa: BLE001 - never let a lane die
-        log(f"  onchain cache not started: {type(exc).__name__}: {exc}")
 
 
 def a002_scan() -> bool:

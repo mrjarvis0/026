@@ -36,12 +36,10 @@ def _okx(pages: int) -> list[dict]:
 def _bitget(pages: int) -> list[dict]:
     items, cursor = [], None
     for _ in range(pages):
-        rows = get_json(_BITGET + (f"&cursor={cursor}" if cursor else "")).get("data") or []
-        if not rows:
+        page, cursor = feeds.bitget_page(get_json(_BITGET + (f"&cursor={cursor}" if cursor else "")), "delisting")
+        if not page:
             break
-        items += [feeds._item("bitget", "delisting", r.get("annId"), r.get("annTitle"), r.get("annUrl"), r.get("cTime"))
-                  for r in rows]
-        cursor = rows[-1].get("annId")
+        items += page
         time.sleep(PACE_S)
     return items
 

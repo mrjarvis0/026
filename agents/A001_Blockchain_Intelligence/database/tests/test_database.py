@@ -557,3 +557,19 @@ def test_writer_health_reports_both_stages(repo):
     health = writer.health()
     assert health["writer"]["written"] == 1
     assert health["normalizer"]["accepted"] == 1
+
+
+def test_a_height_range_is_read_from_its_blocks_not_from_the_whole_chain(db, repo):
+    """2026-12-23: SQLite walked all 925,000 transactions for 53 blocks, and the hourly flow job timed out for days."""
+    from database import SqliteAnalyticsRepository
+
+    for number in range(1, 6):
+        repo.save(block_at(number, transactions=(transaction_at(number, 1), transaction_at(number, 0))))
+    seen = []
+    db.connection.set_trace_callback(seen.append)
+    rows, capped = SqliteAnalyticsRepository(db).transfers_by_height("ethereum", from_height=2, to_height=4)
+    db.connection.set_trace_callback(None)
+    assert [r.height for r in rows] == [2, 2, 3, 3, 4, 4] and not capped
+    sql = next(q for q in seen if "FROM blocks b" in q)
+    plan = " | ".join(r[3] for r in db.connection.execute("EXPLAIN QUERY PLAN " + sql))
+    assert "idx_blocks_chain_number" in plan and "idx_tx_block" in plan and "idx_tx_value" not in plan

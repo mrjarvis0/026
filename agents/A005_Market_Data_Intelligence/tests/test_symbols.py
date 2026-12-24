@@ -77,3 +77,14 @@ def test_read_watchlist_rejects_malformed_shapes_and_entries(tmp_path):
     assert rd(["BTC/USDT"]) == []
     assert rd({"symbols": ["btc/usdt", "BTCUSDT", "DOGE/USDT", 5, None, "A/USDT", "BTC/USDT; rm", "BTC/USDT\n"]}) == ["DOGE/USDT"]
     assert rd({"symbols": ["DOGE/USDT", "1000SATS/USDT"]}) == ["DOGE/USDT", "1000SATS/USDT"]
+
+
+def test_a_coin_with_a_name_in_another_script_is_a_coin(tmp_path):
+    """2026-12-23: T01 held 币安人生/USDT and A005 dropped it from the watchlist, so its stop had no live price."""
+    from agents.A005_Market_Data_Intelligence.core import symbols as sy
+
+    path = tmp_path / "w.json"
+    path.write_text(json.dumps({"symbols": ["币安人生/USDT", "BTC/USDT", "btc/usdt", "A&B/USDT", "../X/USDT", "BTC/USDT?x=1"]}), encoding="utf-8")
+    assert sy.read_watchlist(path) == ["币安人生/USDT", "BTC/USDT"]
+    url = sy.stream_url(sy.spot_streams(["币安人生/USDT"], []))
+    assert url.isascii() and "usdt@kline_1s/" in url

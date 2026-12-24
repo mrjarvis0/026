@@ -18,6 +18,10 @@ CREATE TABLE IF NOT EXISTS episodes(
   opened_at REAL NOT NULL, signal_pnl_usdt REAL NOT NULL, signal_books TEXT NOT NULL,
   confirmed_at REAL, confirm_pnl_usdt REAL, confirm_books TEXT, closed_at REAL);
 CREATE INDEX IF NOT EXISTS ix_episodes_opened ON episodes(opened_at);
+CREATE INDEX IF NOT EXISTS ix_episodes_route ON episodes(coin, buy, sell, closed_at);
+CREATE INDEX IF NOT EXISTS ix_episodes_unconfirmed ON episodes(id) WHERE confirmed_at IS NULL;
+CREATE INDEX IF NOT EXISTS ix_episodes_open ON episodes(id) WHERE closed_at IS NULL;
+CREATE INDEX IF NOT EXISTS ix_episodes_lane ON episodes(opened_at, coin, buy, sell, confirm_pnl_usdt);
 CREATE TABLE IF NOT EXISTS rejections(ts REAL NOT NULL, reason TEXT NOT NULL, n INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS coverage(ts REAL NOT NULL, answered TEXT NOT NULL, failed TEXT NOT NULL, skipped INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS coin_hits(coin TEXT PRIMARY KEY, hits INTEGER NOT NULL, last_ts REAL NOT NULL);

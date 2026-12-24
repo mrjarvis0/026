@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
+from urllib.parse import quote
 from pathlib import Path
 from typing import Callable
 
@@ -21,7 +22,7 @@ BENCHMARK = "BTC/USDT"
 SPOT_ENDPOINTS = ("wss://data-stream.binance.vision/stream?streams=",
                   "wss://stream.binance.com:443/stream?streams=")
 
-_SYMBOL_RE = re.compile(r"^[A-Z0-9]{2,15}/[A-Z0-9]{2,10}$")
+_SYMBOL_RE = re.compile(r"^[^\W_a-z]{2,15}/[A-Z0-9]{2,10}$")  # letters of any script: Binance lists 币安人生/USDT, and T01 trades it
 _PEGGED_BASES = {"USDC", "FDUSD", "TUSD", "USDP", "DAI", "EUR", "AEUR", "USD1", "RLUSD", "USDE", "PYUSD", "USDS"}
 _PEG_BAND = 0.005  # a 24 h high-low band under 0.5 % of price is a peg, not a market
 
@@ -92,4 +93,4 @@ def spot_streams(full: list[str], light: list[str]) -> list[str]:
 
 
 def stream_url(streams: list[str], base: str = SPOT_ENDPOINTS[0]) -> str:
-    return base + "/".join(streams)
+    return base + "/".join(quote(s, safe="@") for s in streams)

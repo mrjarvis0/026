@@ -19,7 +19,6 @@ def test_ingest_takes_the_newest_blocks_then_rolls_up_the_last_hour(tmp_path, mo
     calls = []
     monkeypatch.setattr(sup, "A001_DIR", tmp_path)
     monkeypatch.setattr(sup, "run", lambda args, label, **kw: calls.append(args) or True)
-    monkeypatch.setattr(sup, "refresh_onchain_cache", lambda: None)
     assert sup.a001_ingest() is True
     ingest, flows = calls
     assert "--backfill" in ingest and "--start" not in ingest        # newest window, not the checkpoint
@@ -30,7 +29,6 @@ def test_a_failed_ingest_still_counts_as_failed_and_no_database_means_no_rollup(
     calls = []
     monkeypatch.setattr(sup, "A001_DIR", tmp_path)
     monkeypatch.setattr(sup, "run", lambda args, label, **kw: calls.append(args) or False)
-    monkeypatch.setattr(sup, "refresh_onchain_cache", lambda: None)
     assert sup.a001_ingest() is False and len(calls) == 1
 
 
@@ -46,7 +44,6 @@ def test_flows_are_rolled_up_even_when_the_ingest_ran_out_of_time(tmp_path, monk
     calls = []
     monkeypatch.setattr(sup, "A001_DIR", tmp_path)
     monkeypatch.setattr(sup, "run", lambda args, label, **kw: calls.append(args) or False)
-    monkeypatch.setattr(sup, "refresh_onchain_cache", lambda: None)
     assert sup.a001_ingest() is False                       # still reported as failed (retried with backoff)
     assert [a[1] for a in calls] == ["ingest", "flows"]
 

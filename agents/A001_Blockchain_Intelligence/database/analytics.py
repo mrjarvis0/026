@@ -486,25 +486,27 @@ class SqliteAnalyticsRepository:
         if limit <= 0:
             raise ValueError("limit must be > 0")
 
+        # CROSS JOIN fixes the order: the blocks of the range first, then their
+        # transactions. Left to itself SQLite walked the chain's 925,000
+        # transactions one by one (2026-12-23), and the hourly job never finished.
         sql = [
             """
             SELECT t.tx_hash, t.block_number, t.from_address, t.to_address,
                    t.value, t.value_decimals, b.timestamp
-              FROM transactions t
-              JOIN blocks b ON b.key = t.block_key
-             WHERE t.chain = ? AND b.canonical = 1
+              FROM blocks b CROSS JOIN transactions t
+             WHERE t.block_key = b.key AND b.chain = ? AND b.canonical = 1
             """
         ]
         params: list[Any] = [chain]
 
         if from_height is not None:
-            sql.append(" AND t.block_number >= ?")
+            sql.append(" AND b.number >= ?")
             params.append(from_height)
         if to_height is not None:
-            sql.append(" AND t.block_number <= ?")
+            sql.append(" AND b.number <= ?")
             params.append(to_height)
 
-        sql.append(" ORDER BY t.block_number ASC, t.tx_index ASC LIMIT ?")
+        sql.append(" ORDER BY b.number ASC, t.tx_index ASC LIMIT ?")
         params.append(limit + 1)
 
         rows = self._db.connection.execute("".join(sql), params).fetchall()

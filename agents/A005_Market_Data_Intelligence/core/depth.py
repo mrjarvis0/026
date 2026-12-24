@@ -7,6 +7,7 @@ import asyncio
 import json
 import logging
 import time
+import urllib.parse
 import urllib.request
 from typing import Callable
 
@@ -23,7 +24,7 @@ LARGEST = 3
 
 
 def fetch_depth(symbol: str) -> dict:
-    with urllib.request.urlopen(DEPTH_URL.format(symbol), timeout=20) as r:
+    with urllib.request.urlopen(DEPTH_URL.format(urllib.parse.quote(symbol)), timeout=20) as r:
         return json.loads(r.read().decode("utf-8"))
 
 

@@ -74,3 +74,14 @@ if __name__ == "__main__":
     run()
     print(f"RESULT: {PASS} passed, {FAIL} failed")
     sys.exit(1 if FAIL else 0)
+
+
+def test_a_weekday_in_a_report_of_the_past_is_no_coming_event():
+    """2026-12-23: the supervisor waited for "Nvidia shares rose nearly 12% on Thursday" and ran both agents for it."""
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    past = ("Nvidia shares rose nearly 12% on Thursday after the listing decision.", "The bill passed the House by voice vote on Monday.")
+    ahead = ("The House is expected to vote on the bill on Thursday.", "The upgrade will go live on Monday.")
+    assert [extract_events("", s, now=now) for s in past] == [[], []]
+    assert [e.when.date().isoformat() for s in ahead for e in extract_events("", s, now=now)] == ["2026-12-24", "2026-12-28"]

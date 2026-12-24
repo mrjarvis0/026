@@ -9,6 +9,7 @@ import asyncio
 import json
 import logging
 import time
+import urllib.parse
 import urllib.request
 from bisect import bisect_left
 from typing import Callable, Sequence
@@ -114,7 +115,7 @@ def read(c: Sequence[Candle], now_ms: int, move_pct: float) -> dict | None:
 
 
 def fetch_klines(symbol: str, start_ms: int) -> list:
-    with urllib.request.urlopen(URL.format(symbol, start_ms), timeout=30) as r:
+    with urllib.request.urlopen(URL.format(urllib.parse.quote(symbol), start_ms), timeout=30) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
