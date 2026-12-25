@@ -3,7 +3,7 @@
 Operator wants these adopted as A003's sources. IDs D001-D145 are A003-local; global S0xx IDs (from S122) assigned when merged into `sources/`. Tiers: P1 first, P2 next, P3 later/context, PAID not now. Rule: one row = one source + one access method. Raw first (`data/raw/` with source_id + fetched_at). Keys only in `.env`. Verify each row (⬜->🔜->✅) before building a connector.
 
 Cross-check rule: 2 independent sources per metric; disagreement is recorded, not resolved.
-News/sentiment (D126-D135) belongs to A002/A004: take via bus, no duplicate connector.
+News/sentiment (D126-D135) belongs to A002: take via bus, no duplicate connector.
 
 ## Rows (ID | Source | Access | Auth | Cost | Tier)
 
@@ -100,7 +100,7 @@ D118 Honeypot.is P3 · D119 RugCheck P3 · D120 Chainabuse P3
 ### 11 Governance/Tokenomics/Dev D121-D125
 D121 Snapshot P2 · D122 Tally P3 · D123 Governance forums (Discourse) P2 · D124 Tokenomist P3 · D125 GitHub API P3
 
-### 12 News/Sentiment D126-D135 (context only; via A002/A004 bus)
+### 12 News/Sentiment D126-D135 (context only; via A002 bus)
 D126 The Defiant · D127 Bankless · D128 Blockworks · D129 DL News · D130 CoinDesk · D131 Cointelegraph · D132 Reddit · D133 Santiment · D134 LunarCrush: all P3. D135 X/Twitter+Telegram: PAID.
 
 ### 13 Macro/Network D136-D138

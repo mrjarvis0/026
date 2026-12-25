@@ -20,7 +20,7 @@ K = key needed (declare name in manifest) · V = verify before use
 | 2 | D013 L2Beat, D014 Growthepie, D064 Circle, D065 Tether | V | MIGRATE/STABLE cross-check |
 | 2 | D103 CoinGecko, D106 Chainlink, D107 Pyth | D103 K optional; official limits unverified | price cross-check, independent median |
 | 3 | rest of P2/P3: protocols, bridges, perps, security D111-D120, governance D121-D125 | per-row checklist | on demand |
-| bus only | D126-D135 news/sentiment (A002/A004), D109 Binance (A005) | none | no new connector |
+| bus only | D126-D135 news/sentiment (A002), D109 Binance (A005) | none | no new connector |
 | deferred | D020 Nansen, D021 Allium, D135 X/Twitter (PAID); D084 Alchemy (free tier rejects large `eth_getLogs` ranges) | K, paid | not now |
 
 ## 2. Corrections to the operator draft (+ live probe 2026-11-08)

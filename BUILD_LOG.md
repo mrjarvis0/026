@@ -5473,3 +5473,11 @@ Committed on feat/app-v1 with the entries of nights 4 to 7.
 - Coins above 100 USDT (BTC, ETH, BNB ...) are read but refused by the operator's own rule "coin price below the capital".
 - Verified: T01 221 tests, 0 failures; one real `scan_once` on live prices with a throwaway database: 58 coins, 0 errors, 19 buy signals, 3 opened (LTC among them, a 5 USDT coin), 63 s. 026 was off, so the running bot has not done a scan with it yet.
 - A001's block job at its new size: three full runs today, no timeout. From 05:51 UTC it failed at once, ten times (exit 2). Cause: no internet on the laptop from about 05:24 to 08:16 UTC (`getaddrinfo failed`; A015 and A003 failed in the same hours). Not a code fault: run again at 12:40 UTC on the real database, 2 blocks, exit 0.
+
+## 2026-12-25 (fleet) - A004 Social Sentiment dropped before it was built; the slot is free (REFACTOR / docs)
+- The operator's decision, after reading the research and the plan: this agent is not needed, something else will take its place later. ID `A004` stays reserved and empty.
+- Removed: `agents/A004_Social_Sentiment_Intelligence/` (one README, no code, never registered, not on the bus). The plan and test script of the same day were never committed.
+- Freed: `AGENTS.md`, `README.md`, registry comment, manual, teams, and `sources/` (S043 to S046 and S050 have no consumer now; S051 Fear & Greed is read by T03). Dated snapshots (inventory, gap register, research notes, mockups, this log) keep the old name.
+- Worth keeping from the research: StockTwits answers without a key, but its terms forbid automated extraction without written permission. In a quick look on BTC 2018 to 2026, Fear & Greed and Wikipedia attention said nothing about the next week in the second half; Fear & Greed mostly repeats the past 30 days (correlation 0.71).
+- Verified: sentinel, architecture and app snapshot 115, bootstrap (wire, orchestrate, A003 and A007 adapters) 36, A003 72, A007 78 tests, 0 failures. Sentinel scan: every agent PASS except T03's older HOLD (no detectors). 21 agent folders are left.
+- Open question for the operator: what goes into A004?

@@ -181,5 +181,5 @@ agents:
     origin: "Merged from F:\\my-agents\\$trategy-master 2026-10-27; 3 bugs fixed; 6 new components (MTF, predictor, fuser, scalper, sentiment, futures-testnet-broker), T01 bridge, 18-case test suite"
 
 # Reserved / planned fleet members (AGENTS.md §3) — not yet built:
-#   A003 DeFi Flow · A004 Sentiment · A005 Market Data
-#   (A003–A005, A008–A014, A016–A018 now have empty README/spec scaffolds under agents/, still unregistered)
+#   A004 is a free slot (Social Sentiment dropped 2026-12-25, never built)
+#   (A008, A010–A012, A014, A016–A018 have empty README/spec scaffolds under agents/, still unregistered)

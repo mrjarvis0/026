@@ -38,7 +38,7 @@ Confidence is **withheld** until a labelled backtest measures each detector's er
 |---|---|---|
 | A001 | Address / transaction level (whales, wallet flows) | A003 does protocol/pool aggregates; correlation happens in the orchestrator, never by import |
 | A005 | Binance spot prices | A003 may take token price as a bus input only |
-| A002 / A004 | News / sentiment | Consumed via the bus; no duplicate connector |
+| A002 | News / sentiment | Consumed via the bus; no duplicate connector |
 
 Source-ownership conflict (DeFiLlama S075, DexScreener S102, GeckoTerminal S103, Jupiter S104 are assigned to A001 in `sources/README.md`) is **open — see BUILD_LOG**. Default: A003 owns protocol/pool-level use; A003 gets its own thin `http.get` client and does not import A001 code.
 

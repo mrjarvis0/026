@@ -31,7 +31,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 | | `A016` Protocol/Infra Event | README-only (detailed spec) | manifest + `produces` |
 | | `A018` Token Unlock/Vesting | README-only (detailed spec) | DefiLlama free-vs-Pro sawal (README me open) |
 | **News / social** | `A002` News | substantial; narratives + learning loop | bus relay (Slice 3, narrative ka natural key pehle) |
-| | `A004` Social Sentiment | README-only | borderline — niche dekho |
+| | `A004` *(khaali slot)* | — | Social Sentiment 2026-12-25 ko hataya |
 | **Market / exchange** | `A005` Market Data | built (partial) | spot + USDT perpetuals, `/market` page |
 | | `A015` Listing/Delisting | partial; bus par producer (11 event types); outcomes measure karta hai | sirf DELISTING_ANNOUNCED (Binance) validated; Telegram, Bybit announcements, Bitstamp network se unreachable |
 | | `A017` Derivatives/Leverage | README-only | borderline — niche dekho |
@@ -49,7 +49,6 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 
 ## 4. Borderline agents (operator ke sawal)
 
-- **`A004` Social Sentiment:** [AGENTS.md](../../AGENTS.md) §3 me domain "Social/market sentiment **fusion**" likha hai. Agar wo sirf social platforms se raw data leta hai → A. Agar A002/A005 ke output ko fuse karta hai → R ban jata hai. README ke hisaab se A (social data); wording `fusion` hata dena behtar.
 - **`A017` Derivatives/Leverage:** funding, open interest, liquidation exchanges se aate hain (raw, A). "Cascade risk" jaisa derived signal R ka kaam ho sakta hai. Salah: A017 sirf raw funding/OI/liquidation events de; cascade-risk R me jaye jab R banega.
 - **`A002` ka internal cross-asset correlation:** news ke baad ke asset-reaction ke liye A002 ke andar rahe; general, always-on correlation `R05` ka. README me pehle se likha hai ki redundant nikla to A014 wapas A002 me fold ho sakta hai.
 

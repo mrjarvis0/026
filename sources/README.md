@@ -57,7 +57,7 @@ an *access method* instead of a per-minute limit).
 **Status:** ⬜ known (limits unverified) · 🔜 web-verified 2026-09-05 · ✅ live (a connector lands a raw, cited record) · `TBV` inside a cell = that value still to be verified
 
 **Consuming agents:** `A001` Blockchain · `A002` News · `A003` DeFi *(reserved)* ·
-`A004` Sentiment *(reserved)* · `A005` Market Data · `A006` Macro/Econ · `A007` Public-Record
+`A005` Market Data · `A006` Macro/Econ · `A007` Public-Record
 *(scaffolded)* · `T01` Smart Binance · `librarian` (Platform) · `orchestrator` (MCP).
 *A005 and A006 are `planned` fleet agents in [`AGENTS.md`](../AGENTS.md) §3, promoted 2026-09-06 (see [`ADR-0004`](../docs/adr/ADR-0004-sources-by-access-type-and-stable-ids.md)). `A007` scaffolded 2026-09-15 — see `docs/manual/06-agents.md` §6.*
 
@@ -129,15 +129,15 @@ mapped to more than one access method.)*
 | S040 | Google Cloud Marketplace — datasets | links | mixed | FREE* | — (discovery) | ⬜ |
 | S041 | AWS Open Data Registry | links | mixed | FREE | — (discovery) | ⬜ |
 | S042 | HuggingFace — finance datasets (search) | links | sentiment | FREE | — (discovery) | ⬜ |
-| S043 | Kaggle — Financial news sentiment | datasets | sentiment | FREE | A004 | ⬜ |
-| S044 | HuggingFace — bitcoin tweets sentiment | datasets | sentiment | FREE | A004 | ⬜ |
-| S045 | Kaggle — Reddit crypto sentiment | datasets | sentiment | FREE | A004 | ⬜ |
-| S046 | FinBERT (ProsusAI) | models | sentiment | MODEL | A004 | 🔜 |
+| S043 | Kaggle — Financial news sentiment | datasets | sentiment | FREE | — | ⬜ |
+| S044 | HuggingFace — bitcoin tweets sentiment | datasets | sentiment | FREE | — | ⬜ |
+| S045 | Kaggle — Reddit crypto sentiment | datasets | sentiment | FREE | — | ⬜ |
+| S046 | FinBERT (ProsusAI) | models | sentiment | MODEL | — | 🔜 |
 | S047 | GDELT Project | apis | news | FREE | A002 | ⬜ |
 | S048 | CCXT | infra | crypto | FREE | A001 / A005 | ⬜ |
 | S049 | Frankfurter | apis | forex | FREE | A006 | ⬜ |
-| S050 | Reddit API | apis | sentiment | FREE* | A004 | ⬜ |
-| S051 | Fear & Greed Index (alternative.me) | apis | sentiment | FREE | A004 | ⬜ |
+| S050 | Reddit API | apis | sentiment | FREE* | — | ⬜ |
+| S051 | Fear & Greed Index (alternative.me) | apis | sentiment | FREE | T03 | ⬜ |
 | S052 | BscScan | apis | onchain | FREE* | A001 | ⬜ |
 | S053 | PolygonScan | apis | onchain | FREE* | A001 | ⬜ |
 | S054 | Arbiscan | apis | onchain | FREE* | A001 | ⬜ |
@@ -205,7 +205,7 @@ mapped to more than one access method.)*
 | S116 | Cielo | apis | onchain | FREE* | A001 | ⬜ |
 | S117 | igorbarinov/awesome-bitcoin | links | onchain | FREE | — (discovery) | ⬜ |
 | S118 | best-of-crypto | links | mixed | FREE | — (discovery) | ⬜ |
-| S119 | LuxAlgo MCP (hosted) | mcp | mixed | FREE | A007/A004/A005/A006/T01/librarian | ⬜ |
+| S119 | LuxAlgo MCP (hosted) | mcp | mixed | FREE | A007/A005/A006/T01/librarian | ⬜ |
 | S120 | LuxAlgo Whale Options (local MCP) | mcp | mixed | FREE | A005 | ⬜ |
 | S121 | LuxAlgo Broker SDK | infra | mixed | FREE | — (open question) | ⬜ |
 | S122 | TradingAgents (tauricresearch) | infra | mixed | FREE | A012 / T02 / orchestrator | ⬜ |

@@ -26,7 +26,7 @@ What changed, compared with what the market expected, how could that change cent
 
 **Explicitly out of scope (routed elsewhere — do not duplicate):**
 - Congressional trades, insider Forms 3/4/5, 13F, lobbying, patents, clinical trials, FDA → `A007` Public-Record
-- Wikipedia pageviews → `A004` Sentiment (attention/interest proxy, not a filing)
+- Wikipedia pageviews → no owner yet (attention/interest proxy, not a filing)
 
 ## Core Intelligence Pipeline
 

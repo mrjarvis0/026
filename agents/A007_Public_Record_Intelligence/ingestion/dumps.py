@@ -35,7 +35,7 @@ SOURCE_ID = "S119"
 UA = "026-A007/0.1 (read-only public-record research)"
 
 # Only these datasets may be fetched. A007's scope is the insider / smart-money / public-record
-# subset; COT, Fed communications, bills and wiki pageviews belong to A006/A004 (see README).
+# subset; COT, Fed communications, and bills belong to A006; wiki pageviews have no owner yet (see README).
 DATASETS = {
     "congress-trades": "congress/trades",
     "insider-transactions": "insider/transactions",

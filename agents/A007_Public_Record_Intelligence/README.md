@@ -84,7 +84,7 @@ and **FINRA short-sale volume** — and **`committee-assignments`**, the join be
 and what their committee oversees, which is the most valuable unbuilt piece.
 
 **Out of scope (routed elsewhere — do not duplicate):** futures positioning (COT) → `A006`;
-Fed communications → `A006`; federal legislation → `A006`; Wikipedia pageviews → `A004`.
+Fed communications → `A006`; federal legislation → `A006`; Wikipedia pageviews → no owner yet.
 
 ## What this agent will never do
 

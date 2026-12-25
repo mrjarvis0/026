@@ -101,7 +101,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A001` | Blockchain Intelligence   | substantial | On-chain: whales, flows, anomaly  |
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
 | `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, live-polled on real data, hourly via supervisor |
-| `A004` | *(reserved)* Sentiment    | planned   | Social/market sentiment fusion    |
+| `A004` | *(reserved)* free slot    | planned   | Nothing assigned; Social Sentiment dropped 2026-12-25, never built |
 | `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades + insider Forms 3/4/5 live-fetched from the CC0 dumps and kernel-wired; 2 muted detectors; 13F, lobbying, patents, clinical trials, FDA, hearings in scope but not built |
@@ -369,7 +369,7 @@ matter how good the code looks.
 - [ ] Cross-agent correlation layer + the entity ledger
 - [ ] Sentinel: trust enforcement + live execution-gate surface scan (no order bypasses the gate)
 - [ ] Dashboard: chat, traces, coverage, cost, health across the fleet
-- [ ] A003 / A004 / A005 / A006 / A007 as later agents once the pattern is proven
+- [ ] A003 / A005 / A006 / A007 as later agents once the pattern is proven
 
 ---
 

@@ -22,7 +22,7 @@
 
 | Layer | Series | Can it act on the world? | Trust (§6 of `AGENTS.md`) | Members today |
 |---|---|---|---|---|
-| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes *(A005 is the exception: trust 1 in its manifest and the registry)* | A001, A002, A003, A005, A007, A013 *(A006 scaffolded; A004 reserved)* |
+| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes *(A005 is the exception: trust 1 in its manifest and the registry)* | A001, A002, A003, A005, A007, A013 *(A006 scaffolded; A004 free slot)* |
 | **Execution** | `T0N` | Yes — but **gated** (ADR-0002): paper-trade proof required before real orders, real orders must pass the sentinel gate. | not yet assigned — see [§4](#4-open-item-t01-is-not-yet-onboarded) | T01; T02 *(simulation only — never places an order, so by the one-line test below it is really intelligence‑flavoured; numbering is an open call, see §2)* |
 | **Platform** | actor | Runs the fleet itself — not a domain question-answerer. | 3 — human-adjacent | `orchestrator`, `sentinel`, `librarian`, `operator-io` |
 
@@ -61,7 +61,7 @@ branch gave it; renumbering it into the `A`-series (e.g. a Market/Consensus slot
 is a decision left to the operator. Unlike T01, T02 **is** registered in the fleet
 contract and passes the sentinel scan.
 
-*(Reserved, not yet built: `A004` Sentiment. `A003` DeFi Flow is built (2026-11-08; see `agents/A003_DeFi_Flow_Intelligence/README.md`). `A005` Market Data was built 2026-11-04
+*(`A004` is a free slot: Social Sentiment was dropped 2026-12-25, never built. `A003` DeFi Flow is built (2026-11-08; see `agents/A003_DeFi_Flow_Intelligence/README.md`). `A005` Market Data was built 2026-11-04
 — `AGENTS.md` §3. `A006` Macro/Econ is **scaffolded** — manifest + README,
 `enabled: false`, no pipeline yet.)*
 
@@ -135,9 +135,9 @@ server) and `S120` (Whale Options, a separate local MCP); the Broker SDK is
 
 | LuxAlgo tool family | Target | Change | Why |
 |---|---|---|---|
-| `trackers_*` — 10 of 18 datasets (Congress trades, insider Forms 3/4/5, 13F, lobbying, campaign finance, PAC, patents, clinical trials, FDA, hearings) | **`A007`** *(new, scaffolded)* | New agent | Doesn't fit `A004`/`A006` without blurring both — see [`agents/A007_Public_Record_Intelligence/README.md`](../../agents/A007_Public_Record_Intelligence/README.md) |
+| `trackers_*` — 10 of 18 datasets (Congress trades, insider Forms 3/4/5, 13F, lobbying, campaign finance, PAC, patents, clinical trials, FDA, hearings) | **`A007`** *(new, scaffolded)* | New agent | Doesn't fit `A006` without blurring it — see [`agents/A007_Public_Record_Intelligence/README.md`](../../agents/A007_Public_Record_Intelligence/README.md) |
 | `trackers_*` — COT, Fed communications, legislation | `A006` Macro/Econ *(reserved)* | Upgrade — first real source | Matches `A006`'s existing domain (rates, indicators, filings) |
-| `trackers_*` — Wikipedia pageviews | `A004` Sentiment *(reserved)* | Upgrade — first real source | Attention/interest proxy, not a filing |
+| `trackers_*` — Wikipedia pageviews | *(no owner yet)* | Not assigned | Attention/interest proxy, not a filing |
 | `edge_*` (Edge Stats — historical win-rate, N + 95% CI) | `A005` Market Data *(built 2026-11-04 on Binance public data; this source still unbuilt)* | Upgrade — first real source | Matches `A005`'s domain (OHLCV/quotes/orderbook) |
 | Whale Options (16 local tools — options prints, net GEX) | `A005` Market Data *(built 2026-11-04; this source still unbuilt)* | Upgrade | Same domain as Edge Stats — market microstructure |
 | `library_*` (850+ trading concepts + Pine source) | `librarian` → `brain/global/` (Platform) | Upgrade | Shared reference, not agent-specific — any agent can cite it |
