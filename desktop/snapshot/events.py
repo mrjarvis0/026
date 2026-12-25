@@ -134,9 +134,17 @@ def _aftermath(root: Path, vmap) -> dict | None:
 
 def _a005(root, now, since):
     items, newest = _read_log(root / A005 / "memory" / "event_log", since)
-    rows = []
+    rows, seen = [], set()
     for ts, name, e in items:
+        if e.get("event_id") in seen:  # a restarted A005 may write the same jump again
+            continue
+        if e.get("event_id"):
+            seen.add(e["event_id"])
         m = e.get("measured") if isinstance(e.get("measured"), dict) else {}
+        if e.get("event_type") == "OPEN_INTEREST_JUMP" and isinstance(m.get("oi_change_24h_pct"), (int, float)):
+            rows.append(row(parse(e.get("observed_at")) or ts, "A005", "OPEN_INTEREST_JUMP", f"{e.get('symbol', '?')}: open interest {m['oi_change_24h_pct']:+.1f}% in 24 h, unusual for this coin",
+                            "a bigger day than usual followed in 47 of 100 such cases, against 38 after any hour; no direction", f"{A005}/memory/event_log/{name}"))
+            continue
         first = next(iter(m.items()), None)
         basis = (f"{first[0]} = {first[1]:.1f}" if first and isinstance(first[1], (int, float)) else "no measurement recorded") + (f", window {e['observed_window_s']} s" if e.get("observed_window_s") else "")
         rows.append(row(parse(e.get("observed_at")) or ts, "A005", e.get("event_type", "?"), f"{str(e.get('symbol', '?'))}: {str(e.get('event_type', '?')).replace('_', ' ').lower()}", basis, f"{A005}/memory/event_log/{name}"))
@@ -172,8 +180,24 @@ def _a003(root, now, since):
     con = _ro(root, DBS["A003"])
     qs = con.execute("SELECT detector, subject, first_seen, text FROM shadow WHERE first_seen >= ? ORDER BY first_seen DESC", (since,)).fetchall()
     newest = con.execute("SELECT MAX(first_seen) FROM shadow").fetchone()[0]
+    try:
+        hacks = con.execute("SELECT key, name, day, usd, method, coin, first_seen, source, alert_ms FROM incident WHERE news = 1 AND first_seen >= ? "
+                            "ORDER BY source DESC, first_seen", (since,)).fetchall()
+    except sqlite3.OperationalError:  # a store from before the hack lists (2026-12-25)
+        hacks = []
     con.close()
-    return [row(t, "A003", d, f"{d}: {str(text).split('. ')[0][:160]}", f"shadow ledger, the detector is not validated; subject {s}", DBS["A003"]) for d, s, t, text in qs], newest
+    reports, told = [], set()
+    for k, name, day, usd, method, coin, t, source, alert in hacks:
+        if k in told:  # both lists have it; SlowMist, read first, carries the text and the time
+            continue
+        told.add(k)
+        late = f", {(t - alert / 1000) / 3600:.0f} h after the alert" if alert and t >= alert / 1000 else ""
+        r = row(t, "A003", "HACK_REPORTED", f"{name} hacked: {f'${usd / 1e6:.1f}M' if usd and usd >= 1e6 else f'${usd / 1e3:.0f}k' if usd else 'loss not stated'}" + (f" (coin {coin})" if coin else ""),
+                f"reported by {'SlowMist' if source == 'slowmist' else 'DefiLlama'} for {day}{late}{', ' + method if method else ''}; not checked on chain", DBS["A003"])
+        r["base"] = coin
+        reports.append(r)
+    newest = max((x for x in (newest, *(h[6] for h in hacks)) if x), default=None)
+    return reports + [row(t, "A003", d, f"{d}: {str(text).split('. ')[0][:160]}", f"shadow ledger, the detector is not validated; subject {s}", DBS["A003"]) for d, s, t, text in qs], newest
 
 
 def _a001(root, now, since):

@@ -5,6 +5,7 @@
     python -m agents.A003_DeFi_Flow_Intelligence.cli seed --n 20          # top protocols by TVL -> config/seed.yaml
     python -m agents.A003_DeFi_Flow_Intelligence.cli poll [--protocols a b] [--pools 30] [-v]
     python -m agents.A003_DeFi_Flow_Intelligence.cli backtest             # real-data walk-forward evaluation
+    python -m agents.A003_DeFi_Flow_Intelligence.cli incidents [--days 14] [--show]   # hack lists: read them, or only print the store
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from agents.A003_DeFi_Flow_Intelligence.detectors import run_all
 from agents.A003_DeFi_Flow_Intelligence.detectors.coverage import stale_sources
 from agents.A003_DeFi_Flow_Intelligence.store.db import Store
 
-EXPECTED = {"DET-DEFI-FLOW-01", "DET-DEFI-DRAIN-02", "DET-DEFI-STABLE-05"}
+EXPECTED = {"DET-DEFI-FLOW-01", "DET-DEFI-DRAIN-02", "DET-DEFI-STABLE-05", "DET-DEFI-INCIDENT-06"}
 SEED = Path(__file__).resolve().parent / "config" / "seed.yaml"
 POOL_CHAINS = {"Ethereum", "Base", "Arbitrum", "Solana"}
 
@@ -225,6 +226,18 @@ def shadow(label: list[str] | None = None) -> int:
     return 0
 
 
+def incidents(days: int, show: bool) -> int:
+    """Read the two hack lists (unless --show) and print what the store knows of the last `days` days."""
+    from agents.A003_DeFi_Flow_Intelligence import incidents as feed
+    store, now = Store(), int(time.time())
+    code = 0 if show else feed.poll(store, now)
+    for i in store.incidents(now - days * 86400):
+        usd = max(i["usd_by_source"].values(), default=None)
+        print(f"  {i['day']} {'NEW ' if i['news'] else '    '}{i['name'][:40]:40} {f'${usd:,.0f}' if usd else 'loss not stated':>16}  "
+              f"coin {i['coin'] or '-':8} {'+'.join(i['sources'])}")
+    return code
+
+
 def backtest() -> int:
     from agents.A003_DeFi_Flow_Intelligence.evaluation import backtest as bt
     return bt.main()
@@ -236,6 +249,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor")
     sub.add_parser("demo")
     sub.add_parser("backtest")
+    ic = sub.add_parser("incidents", help="hack lists of SlowMist and DefiLlama: read them and print the last days")
+    ic.add_argument("--days", type=int, default=14)
+    ic.add_argument("--show", action="store_true", help="print the store only, no request")
     sub.add_parser("supply", help="stablecoin supply (D003) -> data/home/stablecoin.json for the app")
     sh = sub.add_parser("shadow")
     sh.add_argument("--label", nargs="+", default=None)
@@ -253,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "seed":
         return seed(a.n)
+    if a.cmd == "incidents":
+        return incidents(a.days, a.show)
     if a.cmd == "shadow":
         return shadow(a.label)
     if a.cmd == "watch":

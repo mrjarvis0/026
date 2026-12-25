@@ -76,13 +76,14 @@ A009_CLI = "agents.A009_Technical_Pattern_Intelligence.cli"
 A003_CLI = "agents.A003_DeFi_Flow_Intelligence.cli"
 FLOW_EVERY_MIN = 30           # A009 flow view: hourly candles, about 85 s per run; its numbers only change on the hour
 SUPPLY_EVERY_MIN = 60         # A003 stablecoin supply (DeFiLlama updates it about hourly), 5 s per run
+INCIDENTS_EVERY_MIN = 30      # hack lists (SlowMist, DefiLlama): hours behind the event themselves, about 15 s per run
 FAST_EVERY_MIN = 2            # announcement lists only: early warning is worth a request or two a minute
-JOB_NAMES = ("a001", "a002", "a003", "a015", "a015watch", "a015fast", "a015listen", "a015outcomes", "bus", "prune", "a009flow", "a003supply")
+JOB_NAMES = ("a001", "a002", "a003", "a015", "a015watch", "a015fast", "a015listen", "a015outcomes", "bus", "prune", "a009flow", "a003supply", "a003incidents")
 # Two lanes run in parallel threads: a long A001 ingest (up to RUN_TIMEOUT_SEC) must not delay the
 # 15-minute A015 poll past its stale window. Each lane owns disjoint state keys.
 LANES = {"slow": ("a002", "a003", "a001", "a015outcomes"), "fast": ("a015", "a015watch", "a015listen", "bus", "prune"),
          "quick": ("a015fast",),     # its own lane: a 3-minute market poll must not delay a 2-minute check
-         "flow": ("a009flow", "a003supply")}   # public-data collectors for the app's Home: 85 s of requests must not delay A015 or wait behind A001
+         "flow": ("a009flow", "a003supply", "a003incidents")}   # public-data collectors for the app's Home: 85 s of requests must not delay A015 or wait behind A001
 
 
 def load_bus_config(path: Path | None = None) -> dict:
@@ -214,6 +215,10 @@ def a009_flow() -> bool:
 
 def a003_supply() -> bool:
     return run([A003_CLI, "supply"], "A003 supply")
+
+
+def a003_incidents() -> bool:
+    return run(["bootstrap.relays.a003", "--incidents"], "A003 incidents")
 
 
 def bus_prune() -> bool:
@@ -418,6 +423,7 @@ def tick(state: dict, now: datetime, clock=lambda: datetime.now(UTC), lane: str 
             ("a015outcomes", OUTCOMES_EVERY_MIN, lambda: a015_outcomes()),
             ("a009flow", FLOW_EVERY_MIN, lambda: a009_flow()),
             ("a003supply", SUPPLY_EVERY_MIN, lambda: a003_supply()),
+            ("a003incidents", INCIDENTS_EVERY_MIN, lambda: a003_incidents()),
             ("bus", BUS_EVERY_MIN, lambda: bus_cycle()),
             ("prune", PRUNE_EVERY_MIN, lambda: bus_prune()))
     if lane:

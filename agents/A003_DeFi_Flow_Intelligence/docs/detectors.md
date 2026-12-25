@@ -36,6 +36,12 @@ Pool liquidity change robust z + top-N share / HHI. Filters: min liquidity and m
 
 Peg deviation in bps on >= 2 independent venues + duration + pool composition imbalance (3pool-style one-sided withdrawal). Cross-check issuer transparency (D064/D065). No "failure" label. Stablecoin supply/chain shift from DeFiLlama stablecoins endpoints.
 
+## DET-DEFI-INCIDENT-06 (v1) — a newly reported hack
+
+It repeats a report, it does not detect a hack. Fires when an entry of SlowMist (D146) or DefiLlama (D007) was not in that list
+before, the loss is 1 million USD or more or the target has a coin on Binance (same name only), for 7 days after the first
+sighting. `first_seen` less `alert_ms` measures how late it is. Muted, confidence withheld; status `reported`, never `deviation`.
+
 ## DET-DEFI-MIGRATE-03 (v2, not built)
 
 Bridge locked vs destination minted. Needs coverage proof for both chains and D006 free-status verified.

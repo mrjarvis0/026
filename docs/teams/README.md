@@ -71,17 +71,14 @@ Misaal: `sentinel` rule **enforce** karta hai; `X04 Rulesmith` rule **design/ver
 |---|---|---|---|---|
 | `A001` | Blockchain Intelligence | A | on-chain | substantial; read-only bus adapter |
 | `A003` | DeFi Flow | A | on-chain | partial |
-| `A016` | Protocol/Infrastructure Event | A | on-chain | README-only |
 | `A018` | Token Unlock/Vesting | A | on-chain | README-only |
 | `A002` | News Intelligence | A | news / social | substantial; adapter + brain view; bus relay nahi |
 | `A004` | *(khaali slot)* | A | — | Social Sentiment 2026-12-25 ko hataya, kabhi bana nahi |
 | `A005` | Market Data | A | market / exchange | built (partial) — spot + futures feed; R team ko history abhi chahiye |
 | `A015` | Exchange Listing/Delisting | A | market / exchange | partial; bus par pehla producer |
-| `A017` | Derivatives/Leverage | A | market / exchange | README-only; borderline (derived signals) |
 | `A006` | Macro/Econ | A | macro / public | manifest-only, code nahi |
 | `A007` | Public-Record | A | macro / public | partial; ingestion MOCK-only |
 | `R01` ← `A009` | Technical Pattern | R | analysis | README-only; folder abhi `A009_*` |
-| `R02` ← `A010` | Volatility Regime | R | analysis | README-only; folder abhi `A010_*` |
 | `R04` ← `A013` | Arbitrage Detection | R | analysis | README-only; folder abhi `A013_*` |
 | `T01` | Smart Binance Intelligence | T | spot trading | substantial; triple-gated real path; kernel-wired nahi |
 | `T02` | Swarm Trading Intelligence | T | decision-support | partial; kabhi trade nahi |
@@ -91,7 +88,9 @@ Misaal: `sentinel` rule **enforce** karta hai; `X04 Rulesmith` rule **design/ver
 
 Platform actors (`orchestrator`, `sentinel`, `librarian`, `operator-io`) isse bahar hain — upar §3.
 
-**Code ki sachchai:** 18 A-slots me sirf 4 me code hai (A001, A002, A007, A015); A006 ka sirf manifest hai; baaki 13 sirf README hain. Isliye ye docs ek **structure aur contract** tay karte hain, bani hui team ka description nahi.
+**2026-12-25:** A008, A010, A011, A012, A014, A016 aur A017 hata diye gaye. A017 ka kaam A005 me, A016 ka A003 me; A010 ki jagah T03 ka daily rule.
+
+**Code ki sachchai (2026-10-28 ki):** 18 A-slots me sirf 4 me code hai (A001, A002, A007, A015); A006 ka sirf manifest hai; baaki 13 sirf README hain. Isliye ye docs ek **structure aur contract** tay karte hain, bani hui team ka description nahi.
 
 ## 5. Team Topologies se mapping, aur Conway ka kaanoon
 

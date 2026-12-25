@@ -9,6 +9,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .crowding import fetch_history, run_crowding
 from .depth import fetch_depth, run_depth
 from .events import EVENT_LOG_DIR, EventDetector, append_events, load_config
 from .feed import CONNECT, _pause, run_feed, spot_apply
@@ -39,13 +40,14 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
                      refresh=None, config: dict | None = None,
                      watchlist_path: Path = WATCHLIST_PATH, monotonic=time.monotonic,
                      sleep=asyncio.sleep, selected_path: Path | None = None, perps=None,
-                     stats=fetch_stats, depth=None, candles=None) -> None:
+                     stats=fetch_stats, depth=None, candles=None, history=None) -> None:
     """`symbols` pins a fixed list, all full (no REST, no watchlist). Otherwise: light = `refresh()`
     (Top-N by 24 h quote volume) and full = BTC + the operator's selection + the watchlist, capped at
     `full_max`. `selected_path` defaults to selected.json beside the watchlist.
     Futures run when `perps` (lists the perpetual contracts) is given, or on a real Top-N run with
     `futures: true` in the config. The deep order-book poll runs when `depth` is given, or on a real
     Top-N run. The turbulence meter (hourly candles) likewise: when `candles` is given, or on a real run.
+    Crowding (every perpetual against its own past, hourly) runs beside the futures when `history` is given, or on a real run.
 
     Ticks run on absolute deadlines `start + n * interval_s` of `monotonic` (work time does not
     accumulate as drift); `as_of` and event times still come from the wall `clock`. A tick that
@@ -61,10 +63,13 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
         depth = fetch_depth
     if candles is None and real_run:
         candles = fetch_klines
+    if history is None and real_run:
+        history = fetch_history
     depth_task: asyncio.Task | None = None
     meter_task: asyncio.Task | None = None
     fut = FuturesState() if perps is not None else None
     fut_task: asyncio.Task | None = None
+    crowd_task: asyncio.Task | None = None
     det = EventDetector(cooldown_s=cfg["cooldown_s"], burst_z=cfg["burst_z"],
                         thin_multiple=cfg["thin_spread_multiple"], min_samples=cfg["thin_min_samples"],
                         min_spread_bps=cfg["thin_min_spread_bps"])
@@ -136,6 +141,8 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
                 continue  # no fresh data = nothing to detect on (and no false 'samples')
             found = guard(f"detect {sym}", now, det.detect, sym, row, at)  # one bad row loses only itself
             pending.extend(found or [])
+        for sym, row in snap.get("futures", {}).get("symbols", {}).items():
+            pending.extend(guard(f"crowding {sym}", now, det.crowding, sym, row["crowding"], at) or [])
 
     def flush(at: datetime, now: float) -> None:
         if len(pending) > MAX_PENDING:
@@ -180,6 +187,10 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
                     log_once(f"futures task crashed, restarting: {fut_task.exception()!r}", now)
                 fut_task = asyncio.create_task(
                     run_futures(fut, stop, connect=connect, clock=clock, perps=perps, stats=stats))
+            if fut is not None and history is not None and (crowd_task is None or crowd_task.done()):
+                if crowd_task is not None and not crowd_task.cancelled() and crowd_task.exception():
+                    log_once(f"crowding task crashed, restarting: {crowd_task.exception()!r}", now)
+                crowd_task = asyncio.create_task(run_crowding(fut, stop, fetch=history, clock=clock))
             if depth is not None and (depth_task is None or depth_task.done()):
                 if depth_task is not None and not depth_task.cancelled() and depth_task.exception():
                     log_once(f"depth task crashed, restarting: {depth_task.exception()!r}", now)
@@ -197,7 +208,7 @@ async def run_daemon(stop: asyncio.Event, *, symbols: list[str] | None = None,
             await _pause(stop, max(0.0, start + n * interval_s - monotonic()), sleep)
     finally:
         stop.set()
-        for t in (feed_task, refresh_task, fut_task, depth_task, meter_task):
+        for t in (feed_task, refresh_task, fut_task, depth_task, meter_task, crowd_task):
             if t is not None:
                 t.cancel()
         # the feeds mark themselves 'down' on the way out

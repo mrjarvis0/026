@@ -10,7 +10,9 @@ K = key needed (declare name in manifest) · V = verify before use
 |---|---|---|---|
 | 1 | D001 TVL, D003 Stablecoins (+prices), D004 DEX volume, D005 Fees, D008 Coins/prices | keyless; throttle + backoff; probe free limit (V) | FLOW-01, STABLE-05 |
 | 1 | D022 DexScreener | keyless; **snapshot only, no history** | DRAIN-02 |
-| 1 | D007 Hacks | V (free vs Pro unconfirmed) | annotation + backtest labels only |
+| 1 | D007 Hacks | keyless, free (2026-11-08, 2026-12-25); lists a hack 1 to 3 days late | labels, INCIDENT-06 |
+| 1 | D146 SlowMist Hacked (hacked.slowmist.io) | keyless page, no API, no robots.txt, no terms found (2026-12-25); one page per half hour | INCIDENT-06 |
+| 1 | D147 Binance coin names (www.binance.com, undocumented list) and symbols | keyless; once a week | naming the coin behind a hack |
 | 1 | D083 PublicNode | keyless; limits unverified (V) | chain verification, small block windows |
 | 1b | D091 Blockscout | K `BLOCKSCOUT_API_KEY` (free: 5 RPS, 100K credits/day) | corroboration; preferred explorer |
 | 2 | D006 Bridges, D002 Yields | V (free?) | MIGRATE-03 |

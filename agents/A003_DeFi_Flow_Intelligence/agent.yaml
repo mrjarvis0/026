@@ -53,6 +53,7 @@ evidence:
     - { id: DET-DEFI-FLOW-01,    maturity: implemented, ceiling: 0.60, note: "v1; quantity-based flow F/TVL(t-1), price effect separated" }
     - { id: DET-DEFI-DRAIN-02,   maturity: implemented, ceiling: 0.60, note: "v1; pool liquidity drop + concentration (top-N/HHI)" }
     - { id: DET-DEFI-STABLE-05,  maturity: implemented, ceiling: 0.60, note: "v1; peg deviation bps + duration + composition imbalance" }
+    - { id: DET-DEFI-INCIDENT-06, maturity: implemented, ceiling: 0.60, note: "v1; repeats a hack report of SlowMist or DefiLlama, not a detection of its own; how late the lists are is measured from 2026-12-25 on" }
     # DET-DEFI-MIGRATE-03 and DET-DEFI-UTIL-04 are NOT built (their data is paid, HTTP 402): declare them only once code exists.
   # ceiling is a policy cap. Confidence is WITHHELD until a labelled backtest measures error rate.
   coverage_required_for_absence: true   # no snapshot / stale source -> "cannot be determined"
@@ -61,6 +62,7 @@ produces:
   - {type: a003.flow.deviation,        schema_version: 1}
   - {type: a003.pool.drain,            schema_version: 1}
   - {type: a003.stable.peg_deviation,  schema_version: 1}
+  - {type: a003.incident.reported,     schema_version: 1}
 
 charter: |
   - Never fabricate a source. Cite every claim (source_id, endpoint, fetched_at, response hash).

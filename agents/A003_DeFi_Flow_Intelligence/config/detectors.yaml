@@ -47,6 +47,12 @@ detectors:
     metric: "peg deviation bps across >=2 venues + duration + pool composition imbalance"
     peg_bps_alert: 50
     min_duration_min: 15
+  DET-DEFI-INCIDENT-06:
+    version: v1
+    maturity: implemented
+    metric: "a hack reported by SlowMist or DefiLlama that was not in the list before"
+    min_usd: 1000000           # smaller ones are stored, and reported only when the target has a coin on Binance
+    report_days: 7             # after its first sighting here
   DET-DEFI-MIGRATE-03:
     version: v2
     maturity: planned

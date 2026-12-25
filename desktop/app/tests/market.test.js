@@ -83,6 +83,14 @@ test("a light coin keeps price, change and the four futures rows, and says the r
   assert.equal(v.changePct, -4.9);
 });
 
+test("crowding: the rank against the coin's own past, only for what was measured", () => {
+  const with_ = structuredClone(live);
+  with_.futures.symbols["SOL/USDT"].crowding = { as_of_ms: 1, funding: { value: -0.0123, above_pct: 2.1, state: "low", days: 90 }, oi_change: null, long_short: { value: 1.3987, above_pct: 60, state: "usual", days: 30 } };
+  const got = coinView(with_, "SOL/USDT").crowd;
+  assert.deepEqual(got.map((r) => [r.key, r.value, r.abovePct, r.state]), [["funding", "-0.0123% per 8 h", 2.1, "low"], ["long_short", "1.40", 60, "usual"]]);
+  assert.equal(coinView(live, "ETH/USDT").crowd, null); // an older feed without the field
+});
+
 test("a coin nobody follows returns null, not a half-empty page", () => {
   assert.equal(coinView(live, "DOGE/USDT"), null);
   assert.equal(coinView(null, "ETH/USDT"), null);

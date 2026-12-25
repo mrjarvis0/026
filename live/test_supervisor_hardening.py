@@ -28,6 +28,14 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(sup, "a015_fast", lambda: True)                 # network
     monkeypatch.setattr(sup, "a009_flow", lambda: True)                 # network, about 85 s
     monkeypatch.setattr(sup, "a003_supply", lambda: True)               # network
+    monkeypatch.setattr(sup, "a003_incidents", lambda: True)            # network
+    real = sup._run_code
+
+    def no_real_job(args, *a, **k):
+        # regression: a job added later (a003incidents, 2026-12-25) ran for real, against the internet and A003's own store
+        assert not args[0].startswith(("agents.", "bootstrap.")), f"a test started the real job {args[0]}: stub it here"
+        return real(args, *a, **k)
+    monkeypatch.setattr(sup, "_run_code", no_real_job)
 
 
 @pytest.fixture

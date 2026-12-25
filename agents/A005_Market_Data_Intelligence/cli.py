@@ -166,6 +166,10 @@ def snapshot() -> int:
             if r.get("full"):
                 print(f"  {name:14} mark={r.get('mark_price')}  funding={r.get('funding_rate')}  "
                       f"oi_usd={r.get('open_interest_usd')}")
+        for name, r in fut.get("symbols", {}).items():  # every perpetual that is far from its own usual, never a direction
+            for key, v in (r.get("crowding") or {}).items():
+                if isinstance(v, dict) and v["state"] != "usual":
+                    print(f"  {name:14} {key} {v['value']}: {v['state']} for this coin (above {v['above_pct']}% of its last {v['days']} days)")
     return 0
 
 

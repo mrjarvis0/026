@@ -37,12 +37,23 @@ Size of movement only, never a direction.
   other coins in the Top-50 were not checked.
 - It is the plain rule no model in `research/` beat. It raises no event and nothing acts on it.
 
+### Crowding (every perpetual, field `crowding`)
+How unusual three values are **for this coin**: funding (last 90 days), the 24 h change of open interest and the long/short
+ratio of all accounts (last 30 days). `above_pct` = share of the coin's own past below the present value; `high` / `low` = at
+least 95 % of it below / above. Read once an hour from Binance's public lists, no key.
+- **Measured** (`research/positioning/REPORT.md`, 24 coins, two years): only a jump of open interest has a sequel. The next
+  day is bigger than usual in 47 of 100 cases, against 38 after any hour. No state says up or down.
+- So only that one is an event; the others are shown and claim nothing.
+- From the dropped agent A017 (its plan is in git before 2026-12-25). Not built: a "cascade risk" flag (no free history of
+  liquidations to measure it with), other exchanges (`api.bybit.com` is not reachable here).
+
 `overview` summarises the Top-50: coins up / down over the last minute, median 24 h change, how many
 do better than BTC, biggest movers.
 
-Two derived events, recorded on state **entry** only, full-tier coins only:
-- `a005.market.volume_burst` (`DET-MKT-BURST-01`)
-- `a005.market.liquidity_thin` (`DET-MKT-THIN-01`)
+Three derived events, recorded on state **entry** only:
+- `a005.market.volume_burst` (`DET-MKT-BURST-01`), full-tier coins
+- `a005.market.liquidity_thin` (`DET-MKT-THIN-01`), full-tier coins
+- `a005.market.open_interest_jump` (`DET-MKT-OIJUMP-01`), every perpetual; about 3 per coin and month
 
 Each carries the numbers it was built from (`measured`) and `observed_window_s`.
 
@@ -53,7 +64,9 @@ A value is `null` rather than old or guessed:
 - light prices are unknown while the feed is down, or after 60 s of silence (Binance pushes the ticker
   only on change);
 - liquidations are reported with `observed_s` and `lower_bound` (Binance pushes at most one per second);
-- a coin with no USDT perpetual has no futures row.
+- a coin with no USDT perpetual has no futures row;
+- `crowding` is `null` until its first hourly reading and after 3 h without one; each part is `null` with less than 20 days
+  of past (funding: 30).
 
 ## Run
 ```

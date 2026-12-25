@@ -137,3 +137,25 @@ def test_us_records_only_when_asked(tree):
     assert "A007" not in snap(tree)["coverage"]
     s = snap(tree, include_us=True)
     assert any(r["agent"] == "A007" for r in s["unvalidated"])
+
+
+def test_a_hack_report_shows_once_with_its_coin_and_never_as_validated(tree):
+    con = sqlite3.connect(tree / "agents/A003_DeFi_Flow_Intelligence/memory/a003.db")
+    con.execute("CREATE TABLE incident (source TEXT, key TEXT, day TEXT, name TEXT, usd REAL, method TEXT, coin TEXT, alert_ms INT, first_seen INT, news INT)")
+    con.executemany("INSERT INTO incident VALUES (?,?,?,?,?,?,?,?,?,?)", [
+        ("defillama", "onyx", "d", "Onyx", 12e6, None, "XCN", None, int(NOW - H), 1),
+        ("slowmist", "onyx", "d", "Onyx L1", 17e6, "Contract", "XCN", int((NOW - 4 * H) * 1000), int(NOW - 2 * H), 1),
+        ("slowmist", "old", "d", "Old", 9e6, None, None, None, int(NOW - 2 * H), 0)])
+    con.commit()
+    con.close()
+    got = [r for r in snap(tree)["unvalidated"] if r["kind"] == "HACK_REPORTED"]
+    assert [(r["title"], r["base"]) for r in got] == [("Onyx L1 hacked: $17.0M (coin XCN)", "XCN")]
+    assert "2 h after the alert" in got[0]["basis"]
+
+
+def test_a_jump_of_open_interest_is_one_row_even_when_written_twice(tree):
+    e = {"event_type": "OPEN_INTEREST_JUMP", "symbol": "NEAR/USDT", "event_id": "evt_1", "measured": {"oi_change_24h_pct": 31.2, "samples": 340}}
+    for i in (1, 2):
+        log(tree, A005, NOW - i * 600, [{**e, "observed_at": iso(NOW - i * 600)}], f"jump{i}")
+    got = [r["title"] for r in snap(tree)["unvalidated"] if r["kind"] == "OPEN_INTEREST_JUMP"]
+    assert got == ["NEAR/USDT: open interest +31.2% in 24 h, unusual for this coin"]

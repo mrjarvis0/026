@@ -54,3 +54,53 @@ def test_scheduler_wrapper_polls_then_relays_each_cycle(monkeypatch, tmp_path):
     monkeypatch.setattr(cli.time, "sleep", lambda s: None)
     assert relay.main(["--cycles", "2"]) == 0
     assert calls == ["poll", "relay", "poll", "relay"]
+
+
+def _incident_store(path, now):
+    from agents.A003_DeFi_Flow_Intelligence.core.models import Provenance
+    prov = Provenance("D146", "u", "2026-12-25T12:00:00+00:00", "h" * 64, "slowmist")
+    r = {"name": "Old", "day": "2026-12-01", "usd": 5e6, "method": None, "text": "", "url": None, "alert_ms": None, "bridge": False}
+    s = Store(path)
+    s.add_incidents("slowmist", [r], now - 86400, prov, {})
+    s.add_incidents("slowmist", [{**r, "name": "Onyx L1", "day": "2026-12-24", "usd": 17e6}], now, prov, {"onyx": "XCN"})
+    return s
+
+
+def test_a_hack_report_is_one_event_however_often_it_is_read_again(tmp_path):
+    from bootstrap.relays.a003 import relay_incidents
+    bus = build_store(tmp_path / "bus.db")
+    now = int(bus.now().timestamp())
+    _incident_store(tmp_path / "a.db", now)
+    first = relay_incidents(bus, db_path=tmp_path / "a.db")
+    assert (first.published, first.rejected) == (1, [])
+    a = Store(tmp_path / "a.db")
+    a.db.execute("UPDATE incident SET usd=12e6, fetched_at='2026-12-27T00:00:00+00:00'")   # corrected two days later
+    a.db.commit()
+    again = relay_incidents(bus, db_path=tmp_path / "a.db")
+    assert (again.published, again.duplicates, again.rejected) == (0, 1, [])
+
+
+def test_lists_that_were_not_read_are_bad_health_not_a_quiet_day(tmp_path):
+    from bootstrap.relays.a003 import relay_incidents
+    bus = build_store(tmp_path / "bus.db")
+    s = _incident_store(tmp_path / "a.db", int(bus.now().timestamp()))
+    relay_incidents(bus, db_path=tmp_path / "a.db")
+    health = lambda: bus.health("A003:incidents")  # noqa: E731
+    assert "not read" in str(health())
+    for d in ("D146", "D007"):
+        s.mark_observed(d, "incidents", int(bus.now().timestamp()))
+    relay_incidents(bus, db_path=tmp_path / "a.db")
+    assert "not read" not in str(health())
+
+
+def test_the_librarian_keeps_what_a003_reports(tmp_path):
+    """Defect guarded (found 2026-12-25): A003 published for weeks, and nothing of it reached the brain."""
+    from bootstrap.consumers.librarian import run_once
+    from bootstrap.relays.a003 import relay_incidents
+    from brain.store import Brain
+    bus, brain = build_store(tmp_path / "bus.db"), Brain(str(tmp_path / "brain.db"))
+    _incident_store(tmp_path / "a.db", int(bus.now().timestamp()))
+    relay_incidents(bus, db_path=tmp_path / "a.db")
+    assert run_once(bus, brain).delivered == 1
+    [event] = bus.read()
+    assert brain.read("defi", f"event:{event['event_id']}", by="test")["data"]["metrics"]["coin"] == "XCN"

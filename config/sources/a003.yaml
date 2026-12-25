@@ -9,7 +9,9 @@ verified: false
 
 phase_1:
   defillama:      { ids: [D001, D003, D004, D005, D008], base: "https://api.llama.fi", auth: none, status: unverified, family: defillama, note: "probe free rate limit + ToS first" }
-  defillama_hacks: { ids: [D007], auth: none, status: unverified, note: "free vs Pro unconfirmed; annotation + backtest labels only" }
+  defillama_hacks: { ids: [D007], auth: none, status: verified, note: "free, probed 2026-11-08 and 2026-12-25; labels and INCIDENT-06" }
+  slowmist_hacked: { ids: [D146], base: "https://hacked.slowmist.io", auth: none, status: verified, family: slowmist, note: "page, no API; no robots.txt and no terms found 2026-12-25; internal use, one page per 30 min" }
+  binance_names:   { ids: [D147], auth: none, status: verified, family: binance, note: "undocumented list of Binance's own site + official symbol list; weekly" }
   dexscreener:    { ids: [D022], auth: none, status: unverified, note: "snapshot only, no history" }
   publicnode:     { ids: [D083], auth: none, status: unverified, note: "small block windows for eth_getLogs" }
 phase_1b:

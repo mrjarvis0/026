@@ -81,3 +81,7 @@
 - USDT-solana re-verified on tether.to/en/supported-protocols (+ CoinGecko) and restored in canonical stables.
 - The one shadow deviation (DRAIN-02, 2026-12-07, morpho-blue Base GROVE-STEAKUSDC, $295M -> $168M, still ~$147M on 12-16): gradual vault withdrawal over ~10 days, no sign of an exploit in the data. Not labelled: labels are the operator's (`cli shadow --label`).
 - Not done (needs paid data / operator): MIGRATE-03, UTIL-04, `ex_looped`, more label sources, widening beyond 15 protocols, DeFiLlama consent for any external use.
+
+## 2026-12-25 - hack reports (BUILD-NEW), from the dropped agent A016
+- DET-DEFI-INCIDENT-06: SlowMist (D146) and DefiLlama (D007) every 30 min, `incident` table, relay and app rows. Muted, a report and not a detection. Study: `research/incidents/REPORT.md`. Root BUILD_LOG 2026-12-25 (fleet, 2).
+- Fixed on the way: the librarian now records `a003.*` in brain namespace `defi`; before, no A003 event reached the brain.

@@ -58,11 +58,12 @@ def test_envelope_validates_against_schema_and_manifest(store, kind):
     assert env["type"] == EVENT_TYPES[kind] and env["source"] == "A005"
     assert env["subject"] == "market:binance:BTC/USDT"
     assert env["confidence"] is None and env["untrusted"] is True
-    assert env["detector"]["id"] == ("DET-MKT-THIN-01" if kind == "LIQUIDITY_THIN" else "DET-MKT-BURST-01")
+    assert env["detector"]["id"] == {"LIQUIDITY_THIN": "DET-MKT-THIN-01", "OPEN_INTEREST_JUMP": "DET-MKT-OIJUMP-01"}.get(kind, "DET-MKT-BURST-01")
     assert env["detector"]["maturity"] == "implemented" and env["detector"]["ceiling"] is None
-    assert env["evidence"][0] == {"source": "binance.ws:kline_1s+depth20", "locator": "symbol:BTC/USDT",
-                                  "retrieved_at": OBSERVED}
-    assert env["coverage"] == {"complete": True, "as_of": OBSERVED, "lag_s": None, "note": "live 1 s feed"}
+    if kind != "OPEN_INTEREST_JUMP":  # that one comes from a list, see below
+        assert env["evidence"][0] == {"source": "binance.ws:kline_1s+depth20", "locator": "symbol:BTC/USDT",
+                                      "retrieved_at": OBSERVED}
+        assert env["coverage"] == {"complete": True, "as_of": OBSERVED, "lag_s": None, "note": "live 1 s feed"}
     assert env["data"] == {"symbol": "BTC/USDT", "measured": report(kind)["measured"],
                            "observed_window_s": 300}                           # nothing invented
 
@@ -80,6 +81,14 @@ def test_old_event_files_still_relay_under_their_old_type():
     env = to_envelope(old, {})
     assert env["type"] == "a005.market.volatility_burst" and env["coverage"]["complete"] is False
     assert to_envelope(report(), {})["type"] == "a005.market.volume_burst"
+
+
+def test_a_jump_of_open_interest_names_its_own_source_and_coverage():
+    """It comes from a 30-day list, not from the live feed: 'observed window not recorded' would be wrong."""
+    full = to_envelope(report("OPEN_INTEREST_JUMP", measured={"oi_change_24h_pct": 29.5, "samples": 340}), {})
+    assert full["type"] == "a005.market.open_interest_jump" and full["coverage"]["complete"] is True
+    assert full["evidence"][0]["source"] == "binance.rest:openInterestHist"
+    assert to_envelope(report("OPEN_INTEREST_JUMP", measured={"samples": 12}), {})["coverage"]["complete"] is False
 
 
 def test_detector_maturity_comes_from_the_manifest_map():
@@ -100,7 +109,7 @@ def test_unknown_event_type_is_rejected():
 
 
 def test_manifest_maturity_is_read_from_the_a005_manifest():
-    assert set(relay_a005.manifest_detector_maturity()) == {"DET-MKT-BURST-01", "DET-MKT-THIN-01"}
+    assert set(relay_a005.manifest_detector_maturity()) == {"DET-MKT-BURST-01", "DET-MKT-THIN-01", "DET-MKT-OIJUMP-01"}
 
 
 # ---- relay_once -------------------------------------------------------------------------------

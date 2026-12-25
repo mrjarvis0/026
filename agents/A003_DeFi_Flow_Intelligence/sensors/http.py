@@ -22,6 +22,7 @@ Fetcher = Callable[[str], bytes]
 UA = "026-A003/0.1 (read-only research)"
 ALLOWED_HOSTS = frozenset({"api.llama.fi", "stablecoins.llama.fi", "yields.llama.fi", "api.dexscreener.com",
                            "api.binance.com",    # public klines, HISTORY for evaluation only (live prices belong to A005)
+                           "hacked.slowmist.io", "www.binance.com",   # incident list; Binance's public list of coin names
                            "raw.githubusercontent.com"})   # evaluation labels only: DeFiHackLabs README (Apache-2.0), fixed paths
 MAX_BYTES = 64 * 1024 * 1024          # aave-v3 /protocol is ~31 MB; anything beyond 64 MB is refused
 TIMEOUT_S = 60

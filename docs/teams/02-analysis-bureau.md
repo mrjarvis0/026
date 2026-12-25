@@ -31,10 +31,9 @@ Isliye rules alag hain, aur inhe ek hi team me rakhne se collector standard ([01
 | Naya ID | Abhi folder | Kaam (README se) | Inputs (kahan se) | Output (kis ko) | Overlap jo tay karna hai |
 |---|---|---|---|---|---|
 | `R01` | `A009_Technical_Pattern_Intelligence` | chart patterns, TA | **A005** OHLCV | T01/T03 ko advisory | T03 scanner (8 strategies) + T01 ke `signals.py` — **teen TA engines** |
-| `R02` | `A010_Volatility_Regime_Intelligence` | volatility regime (calm/trending/choppy) | **A005**, A017 | R03, T01/T03 (regime gate) | T01 ka ATR/ADX regime gate, T03 MTF chop-detect |
 | `R04` | `A013_Arbitrage_Detection_Intelligence` | cross-exchange spread, triangular FX | A005 (multi-exchange) | T Desk (alag gated arb job) | — |
 
-**2026-12-25:** `R03` (A012 Risk) aur `R05` (A014 Correlation) operator ne hata diye, kabhi bane nahi. Risk T01 (`safety/rule_book.py`, `analysis/risk.py`) aur T03 (`core/live/risk.py`) me hai; correlation A002 me. A009 aur A013 ab bane hue hain.
+**2026-12-25:** `R02` (A010 Regime), `R03` (A012 Risk) aur `R05` (A014 Correlation) operator ne hata diye, kabhi bane nahi. Trend ka shared jawab T03 ka daily rule hai (`research/regime/REPORT.md`). Risk T01 (`safety/rule_book.py`, `analysis/risk.py`) aur T03 (`core/live/risk.py`) me hai; correlation A002 me. A009 aur A013 ab bane hue hain.
 
 ## 4. Critical path: R team ko A005 se history chahiye
 
@@ -49,7 +48,6 @@ Alag risk agent nahi hai. T01 aur T03 apni limits khud lagate hain, aur `data/ri
 | Abhi | Baad me | Kya chhoona padega |
 |---|---|---|
 | `A009_…` | `R01_…` | folder naam, docs ke references, `sources/` ke "consumed by" columns |
-| `A010_…` | `R02_…` | wahi |
 | `A013_…` | `R04_…` | wahi |
 
 **Blind substring replace nahi:** hamesha word-boundary (`\bA009\b`) + `A009_` prefix se (pehle `A01→A001` rename me hex addresses me `A01` ghus gaya tha).

@@ -1,4 +1,5 @@
 // What Home can show from A005's live.json today. Pure, so it is tested without a window.
+import { crowdRows } from "./market.js";
 const base = (s) => s.split("/")[0];
 
 export function homeView(live) {
@@ -13,6 +14,7 @@ export function homeView(live) {
     pressure: Object.entries(live.symbols || {}).filter(([, v]) => typeof v.taker_buy_ratio_10s === "number").sort((a, b) => rank(a[0]) - rank(b[0])).map(([s, v]) => ({ base: base(s), pct: Math.round(v.taker_buy_ratio_10s * 100) })),
     gainers: byChange.slice(0, 3).map(mover),
     losers: byChange.slice(-3).reverse().map(mover),
+    crowded: Object.entries((live.futures && live.futures.symbols) || {}).flatMap(([s, v]) => (crowdRows(v) || []).filter((r) => r.state !== "usual").map((r) => ({ base: base(s), ...r }))),
     leverage: Object.entries((live.futures && live.futures.symbols) || {}).filter(([, v]) => v.open_interest_usd != null).sort((a, b) => rank(a[0]) - rank(b[0])).map(([s, v]) => ({ base: base(s), oiUsd: v.open_interest_usd, funding: v.funding_rate })),
   };
 }

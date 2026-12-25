@@ -7,25 +7,31 @@ Honest by construction: confidence is always None (unmeasured), maturity is copi
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from bootstrap.relays.a015 import RelayResult
 from orchestrator.event_bus.envelope import ContractError, EnvelopeError, make_event_id
 from orchestrator.event_bus.store import EventStore
 
+INCIDENTS_FRESH_S = 3 * 3600     # the lists are read every half hour
 TYPES = {"DET-DEFI-FLOW-01": "a003.flow.deviation", "DET-DEFI-DRAIN-02": "a003.pool.drain",
-         "DET-DEFI-STABLE-05": "a003.stable.peg_deviation"}
-__all__ = ["TYPES", "RelayResult", "to_envelope", "relay_once"]
+         "DET-DEFI-STABLE-05": "a003.stable.peg_deviation", "DET-DEFI-INCIDENT-06": "a003.incident.reported"}
+__all__ = ["TYPES", "RelayResult", "to_envelope", "relay_once", "relay_incidents"]
 
 
 def to_envelope(f: dict, now: datetime) -> dict:
-    """Pure mapping of one finding dict (dataclasses.asdict of Finding). Raises EnvelopeError if not a deviation."""
-    if f.get("status") != "deviation" or f.get("detector") not in TYPES:
-        raise EnvelopeError("only deviation findings of known detectors are relayed")
+    """Pure mapping of one finding dict (dataclasses.asdict of Finding). Raises EnvelopeError unless it is a deviation, or a
+    hack report of the incident lists."""
+    wanted = "reported" if f.get("detector") == "DET-DEFI-INCIDENT-06" else "deviation"
+    if f.get("status") != wanted or f.get("detector") not in TYPES:
+        raise EnvelopeError("only deviation findings and incident reports of known detectors are relayed")
     provs = f.get("provenance") or []
     observed = max((p["fetched_at"] for p in provs), default=now.isoformat())
-    day = observed[:10]
+    if wanted == "reported":     # one event per hack, however often it is read again: its subject holds the day of the hack
+        observed, day = datetime.fromtimestamp(f["metrics"]["first_seen"], timezone.utc).isoformat(), "once"
+    else:
+        day = observed[:10]
     event_id = make_event_id("a003", f["detector"], f["subject"], day)
     return {
         "event_id": event_id, "type": TYPES[f["detector"]], "schema_version": 1, "source": "A003",
@@ -79,6 +85,35 @@ def relay_once(store: EventStore, *, db_path=None) -> RelayResult:
     return result
 
 
+def relay_incidents(store: EventStore, *, db_path=None) -> RelayResult:
+    """Only the hack reports: a read of one small table, so it can follow each half-hourly look at the lists. The other
+    detectors take a minute over the whole store and stay with the hourly poll."""
+    import dataclasses
+
+    from agents.A003_DeFi_Flow_Intelligence.detectors import incident
+    from agents.A003_DeFi_Flow_Intelligence.store.db import DEFAULT_DB, Store
+
+    result, now, a003 = RelayResult(), store.now(), Store(db_path or DEFAULT_DB)
+    seen = [a003.last_observed(s, "incidents") for s in ("D146", "D007")]
+    fresh = [t is not None and now.timestamp() - t <= INCIDENTS_FRESH_S for t in seen]
+    store.record_health("A003:incidents", ok=all(fresh), detail=f"SlowMist {'read' if fresh[0] else 'not read'}, "
+                        f"DefiLlama {'read' if fresh[1] else 'not read'} in the last {INCIDENTS_FRESH_S // 3600} h", at=now)
+    result.health_updated += 1
+    envelopes = []
+    for f in map(dataclasses.asdict, incident.run(a003, int(now.timestamp()))):
+        try:
+            e = to_envelope(f, now)
+            store.validate(e)
+        except (ContractError, EnvelopeError) as exc:
+            result.rejected.append(f"{f.get('detector')}/{f.get('subject')}: {exc}")
+            continue
+        envelopes.append(e)
+    for _, dup in store.publish_many(envelopes):
+        result.duplicates += dup
+        result.published += not dup
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     """`python -m bootstrap.relays.a003 --every 3600`: A003's scheduled poll, then publish deviations to the bus each cycle.
     The agent itself never imports the platform; this wrapper (platform side) joins them."""
@@ -91,7 +126,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--every", type=int, default=3600)
     ap.add_argument("--cycles", type=int, default=None)
     ap.add_argument("--pools", type=int, default=0)
+    ap.add_argument("--incidents", action="store_true", help="only the hack lists: read them once, then publish what is new")
     a = ap.parse_args(argv)
+    if a.incidents:
+        from agents.A003_DeFi_Flow_Intelligence import incidents
+        from agents.A003_DeFi_Flow_Intelligence.store.db import Store
+        code = incidents.poll(Store())
+        r = relay_incidents(build_store())
+        print(f"[A003] incidents relay: published {r.published}, duplicates {r.duplicates}, rejected {len(r.rejected)}")
+        return code or int(bool(r.rejected))
     protos = cli.cfg.protocols_cfg().get("protocols", {}).get("phase_1_seed") or []
 
     def poll_and_relay(p, n):

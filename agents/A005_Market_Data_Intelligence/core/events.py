@@ -17,6 +17,7 @@ import yaml
 EVENT_LOG_DIR = Path(__file__).resolve().parents[1] / "memory" / "event_log"
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "a005.yaml"
 BUCKET_S = 300
+JUMP_NEWS_MS = 12 * 3_600_000  # its measured sequel is the 24 h after it began: a laptop switched on later than half of that is too late
 BURST_WINDOW_S = 300  # the history volume_burst_z is computed over
 
 
@@ -48,6 +49,7 @@ class EventDetector:
         self.min_spread_bps = min_spread_bps
         self._active: dict[tuple[str, str], bool] = {}
         self._last_fired: dict[tuple[str, str], datetime] = {}
+        self._jumps: dict[str, int] = {}  # symbol -> when the last reported jump of open interest began
 
     def _edge(self, symbol: str, kind: str, holds: bool, now: datetime) -> bool:
         key = (symbol, kind)
@@ -88,6 +90,19 @@ class EventDetector:
             emit("LIQUIDITY_THIN", {"spread_bps": spread, "spread_bps_median_15m": median,
                                     "spread_samples": samples}, samples)
         return out
+
+
+    def crowding(self, symbol: str, reading: dict | None, now: datetime) -> list[dict]:
+        """OPEN_INTEREST_JUMP: once per jump, within half a day of its beginning. The id holds the hour it began, so a restart repeats nothing."""
+        oi = (reading or {}).get("oi_change") or {}
+        began = oi.get("entered_ms")
+        if began is None or now.timestamp() * 1000 - began > JUMP_NEWS_MS or self._jumps.get(symbol) == began:
+            return []
+        self._jumps[symbol] = began
+        digest = hashlib.sha1(f"{symbol}|OPEN_INTEREST_JUMP|{began}".encode("utf-8")).hexdigest()[:16]
+        return [{"event_type": "OPEN_INTEREST_JUMP", "symbol": symbol, "observed_at": now.isoformat(), "event_id": "evt_" + digest,
+                 "measured": {"oi_change_24h_pct": oi["value"], "above_pct_of_own_30_days": oi["above_pct"], "samples": oi["samples"],
+                              "began": datetime.fromtimestamp(began / 1000, timezone.utc).isoformat()}}]
 
 
 def append_events(reports: list[dict], log_dir: Path = EVENT_LOG_DIR,

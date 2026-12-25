@@ -55,6 +55,15 @@ function futuresRows(f, base) {
   return rows;
 }
 
+// How unusual funding, open interest and the long/short ratio are for this coin (A005 crowding.py). A rank, never a direction.
+const CROWD = [["funding", "Funding", (x) => signed(x, 4) + "% per 8 h"], ["oi_change", "Open interest, 24 h", (x) => signed(x, 1) + "%"], ["long_short", "Long/short ratio", (x) => x.toFixed(2)]];
+export function crowdRows(f) {
+  const c = f && f.crowding;
+  if (!c) return null;
+  const rows = CROWD.filter(([k]) => c[k]).map(([k, name, show]) => ({ key: k, name, value: show(c[k].value), abovePct: c[k].above_pct, state: c[k].state, days: c[k].days }));
+  return rows.length ? rows : null;
+}
+
 export function coinView(live, sym) {
   if (!live) return null;
   const full = live.symbols && live.symbols[sym], light = (live.light && live.light[sym]) || null, fut = (live.futures && live.futures.symbols && live.futures.symbols[sym]) || null;
@@ -72,7 +81,7 @@ export function coinView(live, sym) {
     price: full ? full.price : light && light.price, changePct: light ? light.change_24h_pct : null, high: light ? light.high_24h : null, low: light ? light.low_24h : null,
     volumeUsd: light ? light.quote_volume_24h : null, spreadBps: full ? full.spread_bps : null,
     asks, bids, imbalance: full ? { spot: full.imbalance_10 ?? null, futures: fut && fut.imbalance_10 != null ? fut.imbalance_10 : null } : null,
-    futures: futuresRows(fut, base), oiUsd: (fut && fut.open_interest_usd) || null,
+    futures: futuresRows(fut, base), crowd: crowdRows(fut), oiUsd: (fut && fut.open_interest_usd) || null,
     liqLowerBound: !!(fut && fut.liquidations_5m && fut.liquidations_5m.lower_bound),
     flow: full && full.flow ? { observedS: full.flow.observed_s, takerBuyPct: full.taker_buy_ratio_10s == null ? null : Math.round(full.taker_buy_ratio_10s * 100), net1m: full.flow.delta_1m_usd, net5m: full.flow.observed_s >= 300 ? full.flow.delta_5m_usd : null, bigBuy: big("buy"), bigSell: big("sell") } : null,
     depth: dp ? [...(dp.largest_bids || []).map((d) => ({ side: "bid", price: d.price, usd: d.usd })), ...(dp.largest_asks || []).map((d) => ({ side: "ask", price: d.price, usd: d.usd }))] : [],

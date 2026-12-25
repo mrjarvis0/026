@@ -16,6 +16,7 @@ from collections import deque
 from typing import Callable, Iterable
 
 from . import features as f
+from .crowding import READING_STALE_MS
 from .feed import CONNECT, _pause, run_feed
 
 log = logging.getLogger("a005.futures")
@@ -82,6 +83,7 @@ class PerpState:
         self.mark = self.index = self.funding_rate = self.next_funding_ms = self.mark_ms = None
         self.clear_full()
         self.full = False
+        self.crowding: dict | None = None  # against the coin's own past, hourly (crowding.py)
 
     def clear_full(self) -> None:
         self.bids: list = []
@@ -186,6 +188,7 @@ class FuturesState:
             "basis_bps": (mark - index) / index * 1e4 if mark and index else None,
             "funding_rate": r.funding_rate if mark_live else None,
             "next_funding_ms": r.next_funding_ms if mark_live else None,
+            "crowding": r.crowding if r.crowding and now_ms - r.crowding["as_of_ms"] <= READING_STALE_MS else None,
         }
         if not r.full:
             return out

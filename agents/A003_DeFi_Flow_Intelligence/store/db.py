@@ -8,13 +8,16 @@ from pathlib import Path
 
 from agents.A003_DeFi_Flow_Intelligence.core.models import (
     PegObservation, PoolSnapshot, ProtocolSnapshot, Provenance)
+from agents.A003_DeFi_Flow_Intelligence.normalization.incidents import key
 
+SAME_DAYS = 5     # the lists date the same hack by the day it happened, was noticed, or was reported
 DEFAULT_DB = Path(__file__).resolve().parents[1] / "memory" / "a003.db"
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS proto(protocol TEXT, ts INT, tokens TEXT, source_id TEXT, fetched_at TEXT, hash TEXT, flags TEXT DEFAULT '', PRIMARY KEY(protocol, ts));
 CREATE TABLE IF NOT EXISTS pool(pool_id TEXT, ts INT, liquidity REAL, source_id TEXT, fetched_at TEXT, hash TEXT, PRIMARY KEY(pool_id, ts));
 CREATE TABLE IF NOT EXISTS peg(asset TEXT, ts INT, venue TEXT, price REAL, source_id TEXT, fetched_at TEXT, hash TEXT, PRIMARY KEY(asset, ts, venue));
 CREATE TABLE IF NOT EXISTS observed(source TEXT, subject TEXT, ts INT, PRIMARY KEY(source, subject));
+CREATE TABLE IF NOT EXISTS incident(source TEXT, key TEXT, day TEXT, name TEXT, usd REAL, method TEXT, text TEXT, url TEXT, alert_ms INT, bridge INT, coin TEXT, first_seen INT, news INT, fetched_at TEXT, hash TEXT, PRIMARY KEY(source, key, day));
 CREATE TABLE IF NOT EXISTS shadow(detector TEXT, subject TEXT, day TEXT, first_seen INT, text TEXT, outcome TEXT, note TEXT, labelled_at INT, PRIMARY KEY(detector, subject, day));
 """
 
@@ -105,6 +108,46 @@ class Store:
                                      (f.detector, f.subject, day, now, f.text)).rowcount
         self.db.commit()
         return n
+
+    def add_incidents(self, source: str, rows: list[dict], now: int, prov: Provenance, coins: dict[str, str]) -> int:
+        """Rows of one hack list (normalization.incidents), `coins` = {key: ticker}. Returns how many are news: not seen before,
+        and not from the first look at that list. A later poll may correct loss, method and coin, never the first sighting."""
+        first_look = not self.db.execute("SELECT 1 FROM incident WHERE source=? LIMIT 1", (source,)).fetchone()
+        n = 0
+        for r in rows:
+            k = key(r["name"]) or r["name"].lower()
+            n += self.db.execute(
+                "INSERT OR IGNORE INTO incident VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (source, k, r["day"], r["name"], r["usd"], r["method"], r["text"], r["url"], r["alert_ms"], int(r["bridge"]),
+                 coins.get(k), now, int(not first_look), prov.fetched_at, prov.response_hash)).rowcount and not first_look
+            self.db.execute("UPDATE incident SET usd=COALESCE(?, usd), method=COALESCE(?, method), coin=COALESCE(?, coin) "
+                            "WHERE source=? AND key=? AND day=?", (r["usd"], r["method"], coins.get(k), source, k, r["day"]))
+        self.db.commit()
+        return n
+
+    def incidents(self, since: int) -> list[dict]:
+        """Incidents dated `since` or later, newest first. The same target within SAME_DAYS days in both lists is one incident:
+        the earliest sighting counts, and each list keeps its own number."""
+        day = datetime.fromtimestamp(since, timezone.utc).date().isoformat()
+        cur = self.db.execute("SELECT source, key, day, name, usd, method, text, url, alert_ms, bridge, coin, first_seen, news, fetched_at, hash "
+                              "FROM incident WHERE day>=? ORDER BY first_seen, source DESC", (day,))
+        out: list[dict] = []
+        for source, k, d, name, usd, method, text, url, alert, bridge, coin, seen, news, at, h in cur.fetchall():
+            same = next((i for i in out if i["key"] == k and source not in i["sources"]
+                         and abs((datetime.fromisoformat(i["day"]) - datetime.fromisoformat(d)).days) <= SAME_DAYS), None)
+            if same is None:
+                same = {"key": k, "day": d, "name": name, "method": method, "text": text, "url": url, "alert_ms": alert, "bridge": bool(bridge),
+                        "coin": coin, "first_seen": seen, "news": True, "sources": [], "usd_by_source": {}, "prov": []}
+                out.append(same)
+            same["sources"].append(source)
+            same["news"] = same["news"] and bool(news)      # known to one list from the start = history
+            same["bridge"] = same["bridge"] or bool(bridge)
+            for field, value in (("method", method), ("text", text), ("url", url), ("alert_ms", alert), ("coin", coin)):
+                same[field] = same[field] or value
+            if usd is not None:
+                same["usd_by_source"][source] = usd
+            same["prov"].append((source, at, h))
+        return sorted(out, key=lambda i: (i["day"], i["first_seen"]), reverse=True)
 
     def label_shadow(self, detector: str, subject: str, day: str, outcome: str, note: str, now: int) -> bool:
         if outcome not in ("confirmed", "false_alarm", "unclear"):

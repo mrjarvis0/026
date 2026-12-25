@@ -34,6 +34,13 @@ test("leverage lists only coins that have open interest, BTC first", () => {
   assert.deepEqual(homeView(live).leverage, [{ base: "BTC", oiUsd: 9.1e9, funding: 5.7e-05 }, { base: "ETH", oiUsd: 4.2e9, funding: 1.4e-05 }]);
 });
 
+test("coins far from their own usual are listed, whichever way, and nothing is said without a reading", () => {
+  const c = (above, state) => ({ funding: { value: 0.01, above_pct: 50, state: "usual", days: 90 }, oi_change: { value: 31.24, above_pct: above, state, days: 29 }, long_short: null });
+  const v = homeView({ futures: { symbols: { "NEAR/USDT": { crowding: c(99.1, "high") }, "BTC/USDT": { crowding: c(40, "usual") }, "SOL/USDT": {} } } });
+  assert.deepEqual(v.crowded.map((r) => [r.base, r.key, r.value, r.state]), [["NEAR", "oi_change", "+31.2%", "high"]]);
+  assert.deepEqual(homeView(live).crowded, []);
+});
+
 test("regression: a feed that has no prices yet shows no breadth, not 'null of 0'", () => {
   assert.equal(homeView({ overview: { priced: 0, beating_btc_24h: null } }).breadth, null);
 });

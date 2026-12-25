@@ -2,13 +2,13 @@
 
 > **Status: spec scaffold** — folder + this spec only. No code / manifest / registry
 > entry yet. A-series (read-only intelligence). `execution_enabled: false` (hard-coded,
-> never trades — same posture as A001/A002/A015/A016/A017). Build deferred ("baaki kaam baad me").
+> never trades — same posture as A001/A002/A015). Build deferred ("baaki kaam baad me").
 > Rewritten to 026 conventions from the operator's research spec.
 
 **Series:** A-series (read-only) · **Trust (target):** 1 · **Markets:** crypto (token supply)
 **Reuse:** built fresh in 026 (no cross-agent code copy — CIE-OS convention); reuses A001's
 canonical-fact / deviation-report format. **A001's narrower/sharper cousin**; complementary to
-A017 (both supply/positioning-side risk) and A013 (Arbitrage).
+A005's crowding (both supply/positioning-side risk) and A013 (Arbitrage).
 
 ---
 
@@ -30,8 +30,8 @@ reports the scheduled event + wallet activity as facts, with history attached on
 | A001 Blockchain | *Generic* whale/exchange flow | Watches *any* large move without knowing *whose* wallet or *why*. A018 is sharper: tracks known team/VC/treasury/vesting wallets **and** a calendar-known unlock schedule — it flags the unlock date weeks ahead; A001 could only stumble onto the sale after as an anomaly |
 | A007 Public-Record | Congress/insider/13F | Crypto vesting has no mandatory filing regime — public *contracts/schedules*, not regulatory *filings* |
 | A015 Listing/Delisting | Exchange status changes | A token can be fully listed + stable, then hit by an unlock with zero exchange-status change |
-| A016 Protocol/Infra | Forks/governance/exploits | Unlocks are tokenomics-scheduled, not protocol-technical |
-| A017 Derivatives/Leverage | Funding/OI/positioning | A017 = leveraged *derivatives*; A018 = *spot supply* mechanics — complementary (unlock + crowded longs = compounding risk) |
+| A003 hack reports | Hacks and exploits | Unlocks are tokenomics-scheduled, not protocol-technical |
+| A005 crowding | Funding/OI/positioning | A005 = leveraged *derivatives*; A018 = *spot supply* mechanics — complementary (unlock + crowded longs = compounding risk) |
 
 Token unlocks are calendar-predictable well in advance and deserve their own schedule-aware
 detector rather than being left to A001's general anomaly detection.
@@ -47,7 +47,7 @@ on a **scheduled future date**, not react on the day, or it misses most of the d
 
 **3.2 What sets magnitude — converging multi-factor framework.**
 - **Size vs circulating / volume:** unlocks **> 2.4× average daily volume** flagged as the
-  liquidity-strain tipping point — a concrete threshold (contrast A017, where no fixed threshold
+  liquidity-strain tipping point — a concrete threshold (contrast A005's crowding, where no fixed threshold
   exists; unlocks are a pure supply mechanic, not sentiment).
 - **Cliff vs linear:** cliff = sharp shock; linear = absorbed far more easily (*the* key
   structural distinction, more than raw size).
@@ -72,17 +72,17 @@ an address *is* a team/VC/treasury wallet is a labeling problem free tools only 
 
 **3.5 What this justifies — and where it's thinner.** Schedule side (§6.1–6.3) ships with real
 large-N backing; wallet side (§6.4) ships as a narrower, case-evidenced (Pi/Pump.fun) but not
-statistically-validated feature — same depth-vs-breadth honesty as A015/A016/A017.
+statistically-validated feature — same depth-vs-breadth honesty as A015.
 
 ---
 
 ## 4. Data sources (free — one key boundary to verify)
 | Source | Covers | Method | Caveat |
 |---|---|---|---|
-| **DefiLlama emissions (free)** | Vesting/unlock schedules for ~300–326+ projects (date, amount, % supply, cliff/linear, category) | `defillama.com/unlocks/{protocol}` + underlying free emissions dataset | **Free vs Pro boundary needs a direct check** — A016 found "token unlocks" listed among DefiLlama Pro's ($300/mo) endpoints, while community tools pull ~300–326 projects keyless. Likely: basic schedule free, richer analytics Pro. See §7-Q1 |
+| **DefiLlama emissions (free)** | Vesting/unlock schedules for ~300–326+ projects (date, amount, % supply, cliff/linear, category) | `defillama.com/unlocks/{protocol}` + underlying free emissions dataset | **Free vs Pro boundary needs a direct check** — an earlier look found "token unlocks" listed among DefiLlama Pro's ($300/mo) endpoints, while community tools pull ~300–326 projects keyless. Likely: basic schedule free, richer analytics Pro. See §7-Q1 |
 | **Etherscan / chain explorers (free tier)** | Raw tx/address data — confirms an unlock moved on-chain, or a wallet transferred out | Etherscan API free tier (rate-limited) | gives raw data, **not entity labels** — can't tell you a wallet *is* "the team wallet" without a known label |
-| **Project's own vesting-contract / tokenomics disclosure** | Authoritative team/investor/treasury addresses | per-project blog/docs/verified contract at TGE | free but **not uniform/structured** (same "no clean API" shape as A016's exploit trackers) |
-| **Nansen (free tier exists; labeling paid)** | Wallet entity labels, Smart-Money | `api.nansen.ai/api/v1` | free tier exists, but the **wallet-labeling** core (what §6.4 needs most) is paid (Standard ~$99/mo) — A018's equivalent of A017's Coinglass gap |
+| **Project's own vesting-contract / tokenomics disclosure** | Authoritative team/investor/treasury addresses | per-project blog/docs/verified contract at TGE | free but **not uniform/structured** (same "no clean API" shape as the exploit trackers) |
+| **Nansen (free tier exists; labeling paid)** | Wallet entity labels, Smart-Money | `api.nansen.ai/api/v1` | free tier exists, but the **wallet-labeling** core (what §6.4 needs most) is paid (Standard ~$99/mo) — the same kind of gap as Coinglass for liquidations |
 
 **4.1 Schedule side (6.1–6.3):** free + reachable — multiple independent keyless community tools
 already scrape DefiLlama's unlock pages into structured calendars (~300–326 projects), confirming
@@ -105,7 +105,7 @@ could not fetch it live.
 - **Phase 3 — `TREASURY_WALLET_ACTIVITY`**: last — narrower seed-watchlist mechanism (§4.2),
   case-evidenced (§3.4), not statistically validated.
 - **Deferred:** paid Nansen-level auto wallet-classification — build Phase 3 on the free
-  self-disclosed-address approach instead (free-first, same posture A017 took on Coinglass).
+  self-disclosed-address approach instead (free-first, as for Coinglass).
 
 ---
 
@@ -115,7 +115,7 @@ could not fetch it live.
   estimated_value_usd, pct_of_circulating_supply, days_until_unlock. Annotation: Keyrock base rate
   (90% negative, ~30-day lead) — a base rate, **not** a per-token guarantee (see Wormhole counter-case).
 - **`UNLOCK_SEVERITY`** (P2) — §3.2 factors. Fields: unlock_to_avg_daily_volume_ratio (flags the
-  2.4× threshold), ambient_market_condition (bull|bear|sideways — links to A010), severity_flag
+  2.4× threshold), ambient_market_condition (bull|bear|sideways — from T03's daily rule on the bus), severity_flag
   (elevated|not) — **no** single "expected drop %" (evidence gives a 10–40% range + counter-cases).
 - **`UNLOCK_CLASSIFICATION`** (P2) — Fields: vesting_type (cliff|linear|mixed), recipient_category
   (team|investors|ecosystem|treasury/DAO|mixed), is_rescheduled_or_paused (Pi Network case — a
@@ -131,12 +131,12 @@ could not fetch it live.
 Starting **trust 1**; 6.1–6.3 cite real large-N evidence from day one; 6.4 ships case-evidence
 only (Pi/Pump.fun) with **no fabricated %** until self-accumulated. Builds via (1) N≈10 observed
 unlocks — cleaner internal feedback than peers, since the 30-day-lead lets A018 validate its own
-lead-time vs realized price; (2) cross-validation vs A017 (unlock + POSITIONING_EXTREME/cascade
+lead-time vs realized price; (2) cross-validation vs A005 (unlock + crowding/cascade
 risk = compounding-risk joint signal) and A001 (TREASURY_WALLET_ACTIVITY ↔ EXCHANGE-01 inflow
 anomaly = confirmation). `execution_enabled: false`, hard-coded.
 
 ## 8. Fleet relationships
-→ **A017**: the most natural pairing — an unlock landing on a token A017 flags as crowded-long is
+→ **A005**: the most natural pairing — an unlock landing on a token A005 shows as crowded-long is
 a compounding-risk joint report. → **A001**: `TREASURY_WALLET_ACTIVITY` is a schedule-aware special
 case of A001's whale detectors — cross-validation partner, not a duplicate. → **A013**: a large
 unlock is a candidate driver of cross-exchange dislocation (flag, not asserted). → **A007**: no

@@ -4,6 +4,7 @@
 > This file describes what *is* â€” not what is planned. Planned work lives in the
 > roadmaps in `README.md`, `ROADMAP.md`, and `AGENTS.md`.
 
+- **Seven empty agents are gone, two of them live on (2026-12-25, branch `feat/fleet-merge`; needs a 026 restart once joined)** - A017 became A005's crowding (how unusual funding, open interest, long/short are for each coin; only a jump of open interest has a measured sequel: a wider next day, no side). A016 became A003's hack reports (SlowMist, DefiLlama, every 30 min; the fall is mostly over at the alert). A010: no trend label knows the next day, T03's daily rule stays the shared one. A008, A011, A012, A014 dropped. 14 agent folders left; unbuilt: A006, A018. Reports: `research/{positioning,incidents,regime}/REPORT.md`, BUILD_LOG 2026-12-25 (fleet, 2).
 - **A004 is a free slot (2026-12-25)** - Social Sentiment was dropped by the operator before it was built; folder removed, ID kept for a later idea. BUILD_LOG 2026-12-25 (fleet).
 - **Market screen is a trading terminal (2026-12-23, branch `feat/app-v1`, not committed; needs a 026 restart)** - live Binance candles, trades and order book, spot and perpetual, indicators, drawings, the T01 paper bot's trades and buttons, a risk form that saves to the Journal. Never places a real order. Open: the futures paper book cannot trade with 10 USDT. `docs/manual/08-app.md`, BUILD_LOG 2026-12-23 (app).
 - **Market has three sub-tabs, all with live prices, and an Earnings tab (2026-12-24, `feat/three-markets` joined into `feat/app-v1`; needs a 026 restart)** - Crypto (Binance), Stocks (India and US) and Forex (Yahoo's stream, unofficial, no key). Earnings: US from SEC filings, India from Yahoo with holes. Dhan is not connected: its data plan costs 499 INR plus tax a month and its key runs out every 24 hours. BUILD_LOG 2026-12-24 (app).
@@ -75,7 +76,7 @@
   would repair them.
 - **Fleet teams (2026-10-28, ADR-0006, docs only)** - the fleet is divided into four teams:
   **A** Intelligence Team (collectors), **R** Analysis Bureau (analysts; reserved R01-R05 = today's
-  A009/A010/A012/A013/A014 README scaffolds), **T** Trading Desk (T01-T03), **X** Control Tower
+  A009 and A013; A010, A012, A014 were dropped 2026-12-25), **T** Trading Desk (T01-T03), **X** Control Tower
   (stewards; X01-X07 proposed, nothing built). Platform actors stay as they are. Design, 41-row
   gap register and research: `docs/teams/` (start at `README.md`). **No code, registry, manifest or
   folder changed**; ADR-0006 is `proposed` (names and the letter `R` provisional). Before an R/X

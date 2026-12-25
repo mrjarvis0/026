@@ -11,12 +11,13 @@ Honest by construction: an empty store returns ``count: 0``; every finding keeps
 from __future__ import annotations
 
 import dataclasses
+import time
 from collections.abc import Callable
 from pathlib import Path
 
 import yaml
 
-from agents.A003_DeFi_Flow_Intelligence.detectors import run_all
+from agents.A003_DeFi_Flow_Intelligence.detectors import incident, run_all
 from agents.A003_DeFi_Flow_Intelligence.store.db import DEFAULT_DB, Store
 from brain.access import AgentBrainView
 from brain.store import Brain
@@ -57,7 +58,16 @@ def _read_store_stats(payload: dict) -> dict:
     return {"protocols": len(store.protocols()), "pools": len(store.pool_ids()), "peg_assets": len(store.peg_assets())}
 
 
-_INTENTS: dict[str, Reader] = {"latest_findings": _read_latest_findings, "store_stats": _read_store_stats}
+def _read_incidents(payload: dict) -> dict:
+    """Hack reports first seen in the last week (one small table, no detector run)."""
+    db = Path(payload.get("db_path") or DEFAULT_DB)
+    if str(db) != ":memory:" and not db.exists():
+        return {"count": 0, "findings": []}
+    found = [dataclasses.asdict(f) for f in incident.run(Store(db), int(payload.get("now") or time.time()))]
+    return {"count": len(found), "findings": found[: int(payload.get("limit", 20))]}
+
+
+_INTENTS: dict[str, Reader] = {"latest_findings": _read_latest_findings, "store_stats": _read_store_stats, "incidents": _read_incidents}
 
 
 def build_handler(brain_view: AgentBrainView | None = None,

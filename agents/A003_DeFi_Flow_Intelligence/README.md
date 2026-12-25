@@ -16,6 +16,7 @@ Observe liquidity movement across DeFi protocols and report **measured deviation
 | TVL flow | Change in locked value split into price effect, flow effect and cross term (per token quantity) |
 | Pool liquidity | Sudden drops and concentration (top-N share / HHI) |
 | Stablecoins | Supply by chain, peg deviation (bps) across two venues, pool composition |
+| Hacks (2026-12-25) | New reports of SlowMist and DefiLlama, every 30 min: target, loss, coin on Binance if the name is the same, hours after the alert |
 | Migration (v2) | Net liquidity shift between protocols/chains, bridge locked vs minted |
 | Lending stress (v2) | Utilisation vs the market's *current* kink |
 
@@ -31,6 +32,16 @@ Observe liquidity movement across DeFi protocols and report **measured deviation
 Each finding states: the observed change, the baseline it is compared with, the coverage of the window, and the **alternative explanations that this data cannot separate** (e.g. looping, incentive-driven TVL, adapter revision, flash-loan one-block spike, stale price). A finding is a hypothesis for the orchestrator to fuse; it is not a verdict, and a trade decision is never A003's (that is the Trading Desk, through the sentinel gate).
 
 Confidence is **withheld** until a labelled backtest measures each detector's error rate. The manifest `ceiling: 0.60` is a policy cap, not a measured value.
+
+## Hack reports
+
+`cli incidents` (or `python -m bootstrap.relays.a003 --incidents`, the supervisor's job) reads two public lists. An entry that was
+not there before is news; the first look at a list is history. SlowMist is ahead of DefiLlama by a day or more, DefiLlama knows
+some that SlowMist lacks. The same target within 5 days in both is one incident, and each list keeps its own loss.
+**Measured** (`research/incidents/REPORT.md`): 49 hacks of coins on Binance, 2021 to 2026. The coin had already lost 4.6 % on
+average when the alert came; what follows is not proven to be a fall. It is information, never a signal.
+From the dropped agent A016 (its plan is in git before 2026-12-25). Not built: governance votes (its own plan found no effect on
+prices) and hard forks (a calendar, better placed with A006 or A015).
 
 ## Boundary with A001 and A005
 

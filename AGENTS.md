@@ -100,9 +100,9 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | ----- | ------------------------- | --------- | --------------------------------- |
 | `A001` | Blockchain Intelligence   | substantial | On-chain: whales, flows, anomaly  |
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
-| `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, live-polled on real data, hourly via supervisor |
+| `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, live-polled on real data, hourly via supervisor; hack reports of SlowMist and DefiLlama every 30 min (measured 2026-12-25: the fall is mostly over at the alert, no signal) |
 | `A004` | *(reserved)* free slot    | planned   | Nothing assigned; Social Sentiment dropped 2026-12-25, never built |
-| `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); equities/FX not built |
+| `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); for every perpetual how unusual funding, OI change and long/short are against its own past (measured 2026-12-25: only an OI jump has a sequel, a wider next day, no side); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades + insider Forms 3/4/5 live-fetched from the CC0 dumps and kernel-wired; 2 muted detectors; 13F, lobbying, patents, clinical trials, FDA, hearings in scope but not built |
 | `A009` | Technical Pattern Intelligence | partial | Flow view only: top-200 Binance taker flow (1 h to 7 d) and top-trader long share for the app's Home; fair value gap / trend / breakout marks on the app's Market chart and by CLI (measured 2026-12-22: gaps no different from fake zones, trading them loses after fees) and liquidity levels / sweeps (measured 2026-12-23: trading sweeps loses after fees); rule engine: 252 of the 379 rules in `docs/rules` as code, examined 2026-12-23 on 200 coins, none passed, so none may suggest a trade; read-only, no detectors, nothing may alert; order-block zones not built |
@@ -191,7 +191,7 @@ manifest, code or folder has changed.
 | Team | Series | Role |
 | ---- | ------ | ---- |
 | Intelligence Team | A | collects raw facts from external sources; read-only, deviation-only |
-| Analysis Bureau | R (reserved: R01-R05 = today's A009, A010, A012, A013, A014 scaffolds) | derives conclusions from other agents' output; read-only, advisory |
+| Analysis Bureau | R (proposed for today's A009 and A013; A010, A012, A014 were dropped 2026-12-25) | derives conclusions from other agents' output; read-only, advisory |
 | Trading Desk | T | consumes A and R, decides and acts; every order through the sentinel gate |
 | Control Tower | X (reserved: X01-X07 proposed) | stewards the platform and the fleet: orchestration design, pipeline, communication and handoff, rules, failure handling, self-improvement, registry |
 

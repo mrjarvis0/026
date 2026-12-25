@@ -48,3 +48,18 @@ def test_a003_brain_write_is_scoped_to_defi(tmp_path):
     assert view.read("defi", "latest_deviations") is not None
     with pytest.raises(NamespaceDenied):
         view.write("trading", "x", {"n": 1})
+
+
+def test_the_bus_can_ask_for_hack_reports_without_running_the_heavy_detectors(tmp_path, monkeypatch):
+    from agents.A003_DeFi_Flow_Intelligence.core.models import Provenance
+    db, prov = tmp_path / "a.db", Provenance("D146", "u", "2026-12-25T12:00:00+00:00", "h" * 64, "slowmist")
+    r = {"name": "Old", "day": "2026-12-01", "usd": 5e6, "method": None, "text": "", "url": None, "alert_ms": None, "bridge": False}
+    s = Store(db)
+    s.add_incidents("slowmist", [r], 1_798_100_000, prov, {})
+    s.add_incidents("slowmist", [{**r, "name": "Onyx L1", "day": "2026-12-24"}], 1_798_200_000, prov, {})
+    s.db.close()
+    monkeypatch.setattr(a003, "run_all", lambda store: pytest.fail("ran every detector"))
+    bus = MessageBus()
+    a003.register(bus, manifest=a003.load_manifest())
+    res = bus.send(Message(to="A003", type="task.query", payload={"intent": "incidents", "db_path": str(db), "now": 1_798_200_000}))
+    assert res.ok and [f["metrics"]["name"] for f in res.payload["findings"]] == ["Onyx L1"]

@@ -27,10 +27,11 @@ FUTURE_TOLERANCE_S = 5.0   # same rule as A005's own snapshot staleness
 FRESH_S = 10.0          # a live feed rewrites live.json every second; 10 s old is a stall
 # VOLATILITY_BURST was the old name of VOLUME_BURST: files written before the rename keep their type
 EVENT_TYPES = {"VOLUME_BURST": "a005.market.volume_burst", "VOLATILITY_BURST": "a005.market.volatility_burst",
-               "LIQUIDITY_THIN": "a005.market.liquidity_thin"}
+               "LIQUIDITY_THIN": "a005.market.liquidity_thin", "OPEN_INTEREST_JUMP": "a005.market.open_interest_jump"}
 DETECTOR_IDS = {"VOLUME_BURST": "DET-MKT-BURST-01", "VOLATILITY_BURST": "DET-MKT-BURST-01",
-                "LIQUIDITY_THIN": "DET-MKT-THIN-01"}
-FULL_WINDOW_S = 300     # seconds of unbroken data both detectors need
+                "LIQUIDITY_THIN": "DET-MKT-THIN-01", "OPEN_INTEREST_JUMP": "DET-MKT-OIJUMP-01"}
+FULL_WINDOW_S = 300     # seconds of unbroken data the two live-feed detectors need
+JUMP_SAMPLES = 220      # of the 2-hourly list behind a jump of open interest: 20 days
 
 __all__ = ["EVENT_TYPES", "RelayResult", "to_envelope", "manifest_detector_maturity", "relay_once"]
 
@@ -54,6 +55,10 @@ def to_envelope(report: dict, detector_maturity: dict[str, str]) -> dict:
     if window is not None:
         data["observed_window_s"] = window
     complete = isinstance(window, int) and window >= FULL_WINDOW_S
+    note, source = "live 1 s feed" if window is not None else "observed window not recorded", "binance.ws:kline_1s+depth20"
+    if kind == "OPEN_INTEREST_JUMP":
+        complete = isinstance(measured, dict) and (measured.get("samples") or 0) >= JUMP_SAMPLES
+        note, source = "Binance's 30-day list, one value every 2 h", "binance.rest:openInterestHist"
     return {
         "event_id": event_id,
         "type": EVENT_TYPES[kind],
@@ -70,8 +75,8 @@ def to_envelope(report: dict, detector_maturity: dict[str, str]) -> dict:
                      "ceiling": None},
         "confidence": None,                                # unmeasured thresholds: cannot be determined
         "coverage": {"complete": complete, "as_of": observed_at, "lag_s": None,
-                     "note": "live 1 s feed" if window is not None else "observed window not recorded"},
-        "evidence": [{"source": "binance.ws:kline_1s+depth20", "locator": f"symbol:{symbol}",
+                     "note": note},
+        "evidence": [{"source": source, "locator": f"symbol:{symbol}",
                       "retrieved_at": observed_at}],
         "untrusted": True,                                 # the symbol string comes from the exchange
         "data": data,

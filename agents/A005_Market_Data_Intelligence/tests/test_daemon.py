@@ -397,3 +397,25 @@ def test_full_coins_get_a_turbulence_meter_in_the_snapshot(tmp_path):
 
     _run(driver, symbols=["BTC/USDT"], connect=Connector([_depth()]), snapshot_path=snap,
          log_dir=tmp_path / "events", interval_s=0.02, candles=klines)
+
+
+def test_every_perpetual_gets_its_crowding_in_the_snapshot(tmp_path):
+    snap, hour = tmp_path / "live.json", 3_600_000
+    now = int(time.time() * 1000) // (2 * hour) * (2 * hour)
+
+    def history(contract):
+        two_hourly = [now - i * 2 * hour for i in range(359, -1, -1)]
+        return {"funding": [(now - i * 8 * hour, 0.0001) for i in range(269, -1, -1)],
+                "oi": [(t, 1000.0 if t < now else 1500.0) for t in two_hourly], "long_short": [(t, 1.0) for t in two_hourly]}
+
+    def ready():
+        rows = json.loads(snap.read_text(encoding="utf-8")).get("futures", {}).get("symbols", {}) if snap.exists() else {}
+        return rows.get("BTC/USDT", {}).get("crowding")
+
+    async def driver(stop):
+        await _until(ready)
+        assert ready()["oi_change"]["state"] == "high" and ready()["funding"]["state"] == "usual"
+
+    _run(driver, refresh=lambda: ["BTC/USDT"], connect=Connector([_depth()]), snapshot_path=snap, log_dir=tmp_path / "events",
+         interval_s=0.02, perps=lambda: {"BTCUSDT"}, stats=lambda c: {"open_interest": None, "long_short_ratio": None},
+         history=history, watchlist_path=tmp_path / "watchlist.json")
