@@ -37,8 +37,6 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 | | `A017` Derivatives/Leverage | README-only | borderline — niche dekho |
 | **Macro / public** | `A006` Macro/Econ | manifest-only | pehla real source (LuxAlgo COT/Fed) |
 | | `A007` Public-Record | partial; MOCK-only | live MCP fetch + CLI |
-| | `A008` Earnings Calendar | README-only | manifest |
-| **TBD** | `A011` Reserved | README-only | domain tay karo ya free chhodo |
 
 ## 3. Build ki priority (meri salah)
 
@@ -50,7 +48,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 ## 4. Borderline agents (operator ke sawal)
 
 - **`A017` Derivatives/Leverage:** funding, open interest, liquidation exchanges se aate hain (raw, A). "Cascade risk" jaisa derived signal R ka kaam ho sakta hai. Salah: A017 sirf raw funding/OI/liquidation events de; cascade-risk R me jaye jab R banega.
-- **`A002` ka internal cross-asset correlation:** news ke baad ke asset-reaction ke liye A002 ke andar rahe; general, always-on correlation `R05` ka. README me pehle se likha hai ki redundant nikla to A014 wapas A002 me fold ho sakta hai.
+- **`A002` ka internal cross-asset correlation:** news ke baad ke asset-reaction ke liye A002 ke andar rahe; alag correlation agent (A014) 2026-12-25 ko hataya gaya, kyunki use koi padhta nahi tha.
 
 ## 5. Intelligence Team ko X se kya milta hai
 

@@ -182,4 +182,5 @@ agents:
 
 # Reserved / planned fleet members (AGENTS.md §3) — not yet built:
 #   A004 is a free slot (Social Sentiment dropped 2026-12-25, never built)
-#   (A008, A010–A012, A014, A016–A018 have empty README/spec scaffolds under agents/, still unregistered)
+#   (A010, A016–A018 have empty README/spec scaffolds under agents/, still unregistered)
+#   Dropped 2026-12-25, never built: A008 Earnings (the app's Earnings tab does it), A011, A012 Risk (T01, T03), A014 Correlation (A002)

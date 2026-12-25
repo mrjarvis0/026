@@ -47,11 +47,10 @@ Naam mat dekho. Manifest ke `execution_enabled` aur inputs dekho.
 | Misaal | Jawab | Kyun |
 |---|---|---|
 | A015 (CCXT poll-diff) | A | exchange se raw fetch, read-only |
-| A012 Risk (advisory) | R | agents ke output + market data se derive; order nahi |
 | T02 swarm simulator | T | kabhi trade nahi karta, par ek trade event ka reaction decide karne me madad karta hai — decision-support, Desk ke andar |
 | T03 | T | scanner (analysis) + scalper (execution) ek hi hub me; execution flag ki wajah se Desk |
 | `live/supervisor.py` | machinery, X ka steward-target | timer par jobs chalata hai; uski design/monitoring X03/X05 ka kaam |
-| A002 ka internal cross-asset correlation | A ke andar | news se bandha; general correlation R05 ka kaam, overlap flag hai ([02](02-analysis-bureau.md)) |
+| A002 ka internal cross-asset correlation | A ke andar | news se bandha; alag correlation agent nahi banega (2026-12-25) |
 
 ## 3. Steward vs machinery
 
@@ -81,13 +80,9 @@ Misaal: `sentinel` rule **enforce** karta hai; `X04 Rulesmith` rule **design/ver
 | `A017` | Derivatives/Leverage | A | market / exchange | README-only; borderline (derived signals) |
 | `A006` | Macro/Econ | A | macro / public | manifest-only, code nahi |
 | `A007` | Public-Record | A | macro / public | partial; ingestion MOCK-only |
-| `A008` | Earnings Calendar | A | macro / public | README-only |
-| `A011` | Reserved | A | TBD | README-only, domain tay nahi |
 | `R01` ← `A009` | Technical Pattern | R | analysis | README-only; folder abhi `A009_*` |
 | `R02` ← `A010` | Volatility Regime | R | analysis | README-only; folder abhi `A010_*` |
-| `R03` ← `A012` | Risk Assessment (advisory) | R | analysis | README-only; folder abhi `A012_*` |
 | `R04` ← `A013` | Arbitrage Detection | R | analysis | README-only; folder abhi `A013_*` |
-| `R05` ← `A014` | Correlation | R | analysis | README-only; folder abhi `A014_*` |
 | `T01` | Smart Binance Intelligence | T | spot trading | substantial; triple-gated real path; kernel-wired nahi |
 | `T02` | Swarm Trading Intelligence | T | decision-support | partial; kabhi trade nahi |
 | `T03` | Strategy Intelligence Hub | T | strategy + futures testnet | partial; testnet-only |

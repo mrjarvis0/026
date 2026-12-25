@@ -208,7 +208,7 @@ mapped to more than one access method.)*
 | S119 | LuxAlgo MCP (hosted) | mcp | mixed | FREE | A007/A005/A006/T01/librarian | ⬜ |
 | S120 | LuxAlgo Whale Options (local MCP) | mcp | mixed | FREE | A005 | ⬜ |
 | S121 | LuxAlgo Broker SDK | infra | mixed | FREE | — (open question) | ⬜ |
-| S122 | TradingAgents (tauricresearch) | infra | mixed | FREE | A012 / T02 / orchestrator | ⬜ |
+| S122 | TradingAgents (tauricresearch) | infra | mixed | FREE | T02 / orchestrator | ⬜ |
 | S123 | React Three Fiber (+Three.js) | infra | — (frontend) | FREE | dashboard | ⬜ |
 | S124 | React Flow / xyflow | infra | — (frontend) | FREE | dashboard | ⬜ |
 | S125 | TradingView Lightweight Charts | infra | — (frontend) | FREE | dashboard | ⬜ |

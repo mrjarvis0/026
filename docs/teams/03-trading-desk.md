@@ -10,7 +10,7 @@
 |---|---|---|
 | 1 | **Har action ka licensing evidence record.** Kaunsa signal, kin events (id + maturity + ceiling) ne license kiya, kaun-se veto laga, gate ne kya kaha, mode (paper/testnet/real). | [AGENTS.md](../../AGENTS.md) §0: *"No order is silent; each traces to its licensing evidence."* |
 | 2 | **Paper by default.** Real sirf gate se, aur gate operator ka faisla hai. | [ADR-0002](../adr/ADR-0002-gated-execution-charter.md) |
-| 3 | **Ek risk authority:** R03 advisory → sentinel gate. Local breakers last-resort backstop. | [02](02-analysis-bureau.md) §5 |
+| 3 | **Risk:** alag risk agent nahi (2026-12-25). T01 aur T03 apni limits lagate hain; sentinel gate upar. | [02](02-analysis-bureau.md) §5 |
 | 4 | **Sirf declared `consumes` se input.** Hard-stop facts (A015 halt/delisting) naye entry pause karte hain — auto-trade kabhi nahi. Par maturity gate lagta hai: A015 ke events abhi `implemented` hain, isliye content-based pause tab tak nahi jab tak validated ya plain-fact ka faisla na ho ([05 §3](05-handoffs-and-contracts.md)); *source-stale* pause (platform event) chal sakta hai. | [README](README.md) §6 rule 3 |
 | 5 | **Outcomes X ko wapas** (prediction → result) — calibration ledger (X06) ke liye. | [04](04-control-tower.md) |
 | 6 | **Stand aside:** "cannot be determined" ya chop → koi trade nahi. | T03 charter |
@@ -43,8 +43,8 @@ Problem: [`06-agents.md`](../manual/06-agents.md) §4 pehle se kehta hai ki trus
 | Kaam | Kahan-kahan | Salah |
 |---|---|---|
 | **TA signal** | R01 (planned), T03 scanner (8 strategies, backtested), T01 `signals.py` | Desk ke andar execution-time signal rahe; R01 sirf tab bane jab wo *shared* aur backtested ho. **Chautha engine mat banao.** |
-| **Risk** | R03 (planned), T03 `core/live/risk.py:50` `RiskEngine`, T01 `safety/circuit_breaker.py` | R03 authority (advisory) → gate; baaki backstop. |
-| **Correlation** | R05 (planned), A002 internal, T03 `core/research` / `fuse.py` local | R05 shared; A002 news-linked; T03 fuse sirf local scalper ke liye. |
+| **Risk** | T03 `core/live/risk.py:50` `RiskEngine`, T01 `safety/circuit_breaker.py` | Alag risk agent nahi (A012 2026-12-25 ko hataya); har ek apni limits lagata hai. |
+| **Correlation** | A002 internal, T03 `core/research` / `fuse.py` local | Alag agent nahi (A014 2026-12-25 ko hataya); A002 news-linked; T03 fuse sirf local scalper ke liye. |
 
 ## 5. Licensing-evidence record (proposal)
 
