@@ -73,6 +73,28 @@ def test_only_listed_hosts_over_https():
             s.get(url)
 
 
+def test_a_line_that_breaks_once_is_asked_again_a_refusal_is_not(monkeypatch):
+    import io
+    import urllib.error
+    calls = []
+
+    class Opener:
+        def open(self, req, timeout):
+            calls.append(req.full_url)
+            if "refused" in req.full_url:
+                raise urllib.error.HTTPError(req.full_url, 403, "no", {}, None)
+            if len(calls) == 1:
+                raise ConnectionResetError("reset")
+            return io.BytesIO(b"fine")
+    monkeypatch.setattr(s.urllib.request, "build_opener", lambda *a: Opener())
+    monkeypatch.setattr(s.time, "sleep", lambda x: None)
+    assert s.get("https://www.bea.gov/x") == "fine" and len(calls) == 2
+    calls.clear()
+    with pytest.raises(urllib.error.HTTPError):
+        s.get("https://www.bea.gov/refused")
+    assert len(calls) == 1
+
+
 def test_numbers():
     assert s.number("228K") == (228.0, "K") and s.number("-0.1%") == (-.1, "%") and s.number("7.74M") == (7.74, "M")
     assert s.number("") is None and s.number(None) is None and s.number("5.25-5.50%") is None

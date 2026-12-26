@@ -4,6 +4,7 @@ from datetime import timedelta
 
 import pytest
 
+from agents.A006_Macro_Econ_Intelligence.agenda import alone
 from bootstrap.adapters import readers
 from bootstrap.relays import a006 as relay
 from bootstrap.wire import build_bus, build_store
@@ -18,7 +19,7 @@ def world(tmp_path):
 
     def rel(key, at, quiet=None, **f):
         fig = {"forecast": "0.3%", "previous": "0.2%", "actual": None, **f}
-        return {"id": key, "group": key.split(":")[0], "day": key.split(":")[1], "at": at, "timed": True, "title": "US consumer prices (CPI)", "quiet": quiet, "note": None, "figures": {"Core CPI m/m": fig}}
+        return {"id": key, "group": key.split(":")[0], "day": key.split(":")[1], "at": at, "timed": True, "title": "US consumer prices (CPI)", "quiet": quiet, "moves": {"crypto": 2.1}, "note": None, "figures": {"Core CPI m/m": fig}}
     out = dict(actual="0.4%", surprise=.1, read_at=iso(hours=-1), result_from="https://api.bls.gov/publicAPI/v1/timeseries/data/")
     path = tmp_path / "calendar.json"
     state = {"schema": 1, "as_of": iso(minutes=-5), "sources": {"fed": {"error": None}}, "events": [
@@ -71,15 +72,42 @@ def test_the_bus_answers_what_comes_next_and_whether_it_is_quiet(world, monkeypa
     assert "error" in ask().payload or not ask().ok
 
 
-def test_one_run_looks_and_publishes_and_says_what_failed(world, monkeypatch, capsys):
+def test_one_run_looks_publishes_and_says_what_failed(world, monkeypatch, capsys, tmp_path):
     import bootstrap.wire as wire
     bus, path, _ = world
     real = relay.relay_once
     looked = {"changes": [], "failed": ["week: ValueError: changed"], "alive": True}
-    monkeypatch.setattr(relay.agenda, "poll", lambda: looked)
+    monkeypatch.setattr(relay.agenda, "FILE", tmp_path / "x" / "calendar.json")
+    monkeypatch.setattr(relay.agenda, "alone", lambda: alone(path))
+    monkeypatch.setattr(relay.agenda, "follow", lambda: iter([looked]))
+    monkeypatch.setattr(relay.context, "refresh", lambda: ["boe: OSError: no line"])
     monkeypatch.setattr(wire, "build_store", lambda: bus)
     monkeypatch.setattr(relay, "relay_once", lambda store: real(store, path))
     assert relay.main() == 0, "one dead list must not put the whole job into backoff"
-    assert "FAILED week" in (said := capsys.readouterr().out) and "published 1" in said
+    said = capsys.readouterr().out
+    assert "FAILED week" in said and "published 1" in said and "FAILED boe" in said
     looked["alive"] = False
     assert relay.main() == 1
+    with alone(path):
+        assert relay.main() == 0
+    assert "another look is running" in capsys.readouterr().out
+
+
+def test_a_result_is_on_the_bus_before_the_wait_is_over(world, monkeypatch, capsys):
+    """The run may stay for minutes; what it reads must not wait for its end."""
+    import bootstrap.wire as wire
+    bus, path, state = world
+    real, seen = relay.relay_once, []
+    result = {"kind": "result", "id": "cpi:2026-12-10", "figures": {"Core CPI m/m": {**state["events"][1]["figures"]["Core CPI m/m"], "seconds_after": 52}}}
+
+    def looks():
+        yield {"changes": [result], "failed": [], "alive": True}
+        seen.append(len(bus.read()))
+        yield {"changes": [], "failed": [], "alive": True}
+    monkeypatch.setattr(relay.agenda, "alone", lambda: alone(path))
+    monkeypatch.setattr(relay.agenda, "follow", looks)
+    monkeypatch.setattr(relay.context, "refresh", lambda: [])
+    monkeypatch.setattr(wire, "build_store", lambda: bus)
+    monkeypatch.setattr(relay, "relay_once", lambda store: real(store, path))
+    assert relay.main() == 0 and seen == [1]
+    assert capsys.readouterr().out.strip().splitlines()[-1] == "[A006] RESULT cpi:2026-12-10 52 s after the release: Core CPI m/m 0.4% (expected 0.3%)", "the supervisor's log keeps the last line"

@@ -1,6 +1,6 @@
-# Official dates that no machine-readable feed gives, typed from the page named with each list (read 2026-12-26).
-# The day is the day in the publisher's own zone; the clock is in groups.py. Once a year: add the next year's lists.
-# This week's list (Forex Factory) is compared with these dates on every poll, so a moved release is noticed.
+# The last resort, not the calendar. Nobody has to renew this file: every date below is also read from its publisher or from a copy of the
+# agencies' schedules (agenda.py, LAYERS in poll), and those win. These lists only count while such a source does not answer.
+# Official dates of 2027, typed on 2026-12-26 from the page named with each list. The day is the day in the publisher's own zone.
 - group: cpi
   source: White House, Schedule of Principal Federal Economic Indicators for 2027
   url: https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf
@@ -29,7 +29,7 @@
   source: Bank of Japan, monetary policy meetings 2027
   url: https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm
   days: [2027-01-22, 2027-03-18, 2027-04-28, 2027-06-11, 2027-07-22, 2027-09-22, 2027-10-29, 2027-12-17]
-- group: rbi     # the bank publishes April to March; the next list is due in March 2027
+- group: rbi
   source: Reserve Bank of India, MPC schedule 2026-27
   url: https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62422
   days: [2027-02-05]

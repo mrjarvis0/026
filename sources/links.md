@@ -55,3 +55,13 @@ Public pages and files, no key. Hosts are fixed in `agents/A006_Macro_Econ_Intel
 | S138 | [Census indicators](https://www.census.gov/economic-indicators/) | retail sales result | US government, public |
 | S139 | [Schedule of Principal Federal Economic Indicators](https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf) | next year's release days | typed by hand, once a year |
 | S140 | [Forex Factory weekly file](https://nfs.faireconomy.media/ff_calendar_thisweek.json) | forecast, last value, hour | unofficial, no published terms for programs; read hourly, internal use, may end any day |
+| S141 | [New York Fed](https://www.newyorkfed.org/research/calendars/nationalecon_cal) | release days of this month; the Fed's target range | public |
+| S142 | [US economic release calendar](https://huggingface.co/datasets/XOOMAR/us-economic-release-calendar) | the agencies' release days, more than a year ahead | a third party's copy of public-domain schedules |
+| S143 | [Kalshi](https://api.elections.kalshi.com/trade-api/v2/markets) | what people pay on CPI, jobs, the Fed, GDP, PCE | open market data, read only, internal use |
+| S144 | [Cleveland Fed](https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting) | daily nowcast of CPI and PCE | public |
+| S145 | [US Treasury](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve) | yields of 2 and 10 years | US government, public |
+| S146 | [ECB](https://data.ecb.europa.eu/) | meeting days, deposit rate, daily currency fixing | free with the source named |
+| S147 | [Bank of England](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) | meeting days, Bank Rate | public |
+| S148 | [Bank of Japan](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) | meeting days, guideline rate | public |
+| S149 | [Reserve Bank of India](https://www.rbi.org.in/Scripts/Annualpolicy.aspx) | repo rate, next meeting, bond yields, rupee | public; its new website refuses programs and is not read |
+| S150 | [MoSPI](https://api.mospi.gov.in/) | India's CPI, industrial production, GDP | government open data |

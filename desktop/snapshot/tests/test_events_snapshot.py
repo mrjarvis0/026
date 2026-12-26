@@ -164,7 +164,7 @@ def test_a_jump_of_open_interest_is_one_row_even_when_written_twice(tree):
 
 
 def macro_file(tree, as_of=NOW, **sources):
-    rel = lambda i, t, **f: {"id": i, "group": i.split(":")[0], "day": "d", "at": iso(t), "timed": True, "country": "US", "title": i, "move": 2.1, "quiet": [iso(t - 1800), iso(t + 3600)],  # noqa: E731
+    rel = lambda i, t, **f: {"id": i, "group": i.split(":")[0], "day": "d", "at": iso(t), "timed": True, "country": "US", "title": i, "moves": {"crypto": 2.1, "forex": 3.0}, "quiet": [iso(t - 1800), iso(t + 3600)],  # noqa: E731
                              "source": "s", "note": None, "figures": {"Core CPI m/m": {"forecast": "0.3%", "previous": "0.2%", "actual": None, **f}}}
     p = tree / "data/macro/calendar.json"
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -176,7 +176,10 @@ def test_the_macro_calendar_shows_what_is_out_and_what_comes(tree):
     macro_file(tree, fed={"error": "OSError: no line"}, bea={"error": None})
     m = snap(tree)["macro"]
     assert ([e["id"] for e in m["next"]], [e["id"] for e in m["past"]]) == (["cpi:next"], ["cpi:out"])
-    assert m["past"][0]["figures"] == [{"name": "Core CPI m/m", "forecast": "0.3%", "previous": "0.2%", "actual": "0.4%", "surprise": .1}]
+    assert m["past"][0]["figures"] == [{"name": "Core CPI m/m", "forecast": "0.3%", "forecast_from": None, "expected": None, "previous": "0.2%", "actual": "0.4%", "surprise": .1}]
+    assert m["next"][0]["moves"] == {"crypto": 2.1, "forex": 3.0} and m["context"] is None
+    (tree / "data/macro/context.json").write_text(json.dumps({"schema": 1, "parts": {"fed": {"read_at": iso(NOW), "tried_at": iso(NOW), "error": None, "data": {"rate": 4.25}}}}))
+    assert snap(tree)["macro"]["context"] == {"fed": {"data": {"rate": 4.25}, "readAt": iso(NOW), "error": None}}
     assert (m["ok"], m["stale"], m["failed"]) == (True, False, ["fed"]) and snap(tree)["coverage"]["A006"]["ok"]
 
 

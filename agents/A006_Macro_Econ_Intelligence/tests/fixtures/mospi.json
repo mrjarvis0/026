@@ -1,0 +1,280 @@
+{
+"in_cpi": {
+"data": [
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Rural",
+"division": "CPI (General)",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": null,
+"index": "111.18",
+"inflation": "6.74",
+"imputation": null
+},
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Urban",
+"division": "CPI (General)",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": null,
+"index": "109.50",
+"inflation": "5.46",
+"imputation": null
+},
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Combined",
+"division": "CPI (General)",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": null,
+"index": "110.43",
+"inflation": "6.17",
+"imputation": null
+},
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Rural",
+"division": "Food and beverages",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": "01",
+"index": "113.55",
+"inflation": "8.83",
+"imputation": null
+},
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Urban",
+"division": "Food and beverages",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": "01",
+"index": "113.25",
+"inflation": "8.31",
+"imputation": null
+},
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Combined",
+"division": "Food and beverages",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": "01",
+"index": "113.44",
+"inflation": "8.64",
+"imputation": null
+},
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Rural",
+"division": "Paan, tobacco and intoxicants",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": "02",
+"index": "109.20",
+"inflation": "4.92",
+"imputation": null
+},
+{
+"base_year": "2024",
+"series": "Current",
+"year": "2026",
+"month": "November",
+"state": "All India",
+"sector": "Urban",
+"division": "Paan, tobacco and intoxicants",
+"group": null,
+"class": null,
+"sub_class": null,
+"item": null,
+"code": "02",
+"index": "109.66",
+"inflation": "5.68",
+"imputation": null
+}
+],
+"meta_data": {
+"page": 1,
+"totalRecords": 68804,
+"totalPages": 6881,
+"recordPerPage": 10
+},
+"msg": "Data fetched successfully",
+"statusCode": true
+},
+"in_iip": {
+"data": [
+{
+"base_year": "2022-23",
+"year": 2026,
+"month": "October",
+"type": "General",
+"category": "General",
+"sub_category": "",
+"index": "126.3",
+"growth_rate": "13.2"
+}
+],
+"meta_data": {
+"page": 1,
+"totalRecords": 1,
+"totalPages": 1,
+"recordPerPage": 10
+},
+"msg": "Data fetched successfully",
+"statusCode": true
+},
+"in_gdp": {
+"data": [
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2026-27",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q1",
+"current_price": "10.3",
+"constant_price": "7.8",
+"unit": "%"
+},
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2026-27",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q2",
+"current_price": "12.5",
+"constant_price": "7.9",
+"unit": "%"
+},
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2025-26",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q1",
+"current_price": "8.1",
+"constant_price": "6.9",
+"unit": "%"
+},
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2025-26",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q2",
+"current_price": "8.4",
+"constant_price": "8.1",
+"unit": "%"
+},
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2025-26",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q3",
+"current_price": "8.7",
+"constant_price": "7.7",
+"unit": "%"
+},
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2025-26",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q4",
+"current_price": "9.2",
+"constant_price": "8.6",
+"unit": "%"
+},
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2024-25",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q1",
+"current_price": "10.4",
+"constant_price": "7.5",
+"unit": "%"
+},
+{
+"base_year": "2022-23",
+"series": "Current",
+"year": "2024-25",
+"indicator": "GDP Growth Rate",
+"frequency": "Quarterly",
+"revision": null,
+"quarter": "Q2",
+"current_price": "9.0",
+"constant_price": "7.3",
+"unit": "%"
+}
+],
+"meta_data": {
+"page": 1,
+"totalRecords": 14,
+"totalPages": 1,
+"recordPerPage": 60
+},
+"msg": "Data fetched successfully",
+"statusCode": true
+}
+}

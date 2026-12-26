@@ -42,7 +42,7 @@ def _releases() -> dict:
     if now - datetime.fromisoformat(data["as_of"]) > timedelta(days=1):
         raise ValueError(f"A006's calendar is from {data['as_of']}")
     ahead = [e for e in data["events"] if datetime.fromisoformat(e["at"]) > now]
-    pick = lambda e: {k: e[k] for k in ("id", "title", "at", "timed", "quiet", "note")}  # noqa: E731
+    pick = lambda e: {k: e[k] for k in ("id", "title", "at", "timed", "quiet", "moves", "note")}  # noqa: E731
     return {"as_of": data["as_of"], "next": [pick(e) for e in ahead[:5]], "next_that_moves_prices": next((pick(e) for e in ahead if e["quiet"]), None),
             "quiet_now": next((pick(e) for e in data["events"] if e["quiet"] and datetime.fromisoformat(e["quiet"][0]) <= now < datetime.fromisoformat(e["quiet"][1])), None)}
 

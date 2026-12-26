@@ -56,8 +56,13 @@ A001 ingest can no longer delay the A015 poll.
 
 ## Macro calendar (A006, 2026-12-26)
 
-Every 10 minutes in the **flow** lane: `python -m bootstrap.relays.a006`. A006 decides itself whom to ask: dates twice a day, forecasts hourly,
-results from one minute after a release; most runs ask nobody. Output: `data/macro/calendar.json`, results as `a006.macro.release` on the bus.
+Every 10 minutes in the **macro** lane, its own: `python -m bootstrap.relays.a006`. A006 decides itself whom to ask: dates twice a day, forecasts hourly; most runs ask
+nobody. A run that starts within 12 minutes of a release stays (up to 20 minutes after it), keeps the laptop awake and publishes the result as `a006.macro.release` the moment it
+is read; the log then ends with `RESULT ... s after the release`. Output: `data/macro/calendar.json`, `context.json`, `log.jsonl`.
+
+026 closed or the laptop asleep? `.\live\install-macro-task.ps1` makes the Windows task "026 macro news": it starts the same run nine minutes before each such release of the
+next 60 days. `-Show` only lists the times, `-Remove` takes it away. Two runs at once are no problem: the second one leaves. Windows wakes a laptop on battery only if its power
+plan allows wake timers there; on the charger it does by default.
 
 ## Reliability (hardened 2026-10-28)
 

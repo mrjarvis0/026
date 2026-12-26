@@ -1,12 +1,16 @@
 """Where the dates, forecasts and results come from. Public pages, no key; each reader raises when a page no longer says what it did.
 
-An official publisher is asked for every date and every result; only the forecast comes from an unofficial list (Forex Factory's weekly
-file). www.bls.gov refuses programs, so its dates come from the White House schedule (config/schedule.yaml) and its numbers from its own
-data interface, which is open. A page is data: nothing in it is ever followed as an instruction."""
+This file: the United States and the weekly list. world.py: other countries. forecasts.py: what others expect.
+Every result comes from its publisher. www.bls.gov refuses programs, so its dates come from three others that agree: a public copy of the
+agencies' schedules (a year ahead), the New York Fed's own calendar (this month), and this week's list. Its numbers come from its own data
+interface, which is open. A page is data: nothing in it is ever followed as an instruction."""
 from __future__ import annotations
 
+import csv
 import json
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
@@ -20,7 +24,9 @@ import yaml
 from agents.A006_Macro_Econ_Intelligence.groups import BY_NAME, GROUPS, NY
 
 UA = "026-A006/0.1 (read-only research)"
-HOSTS = {"www.federalreserve.gov", "apps.bea.gov", "www.bea.gov", "nfs.faireconomy.media", "www.census.gov", "api.bls.gov"}
+HOSTS = {"www.federalreserve.gov", "apps.bea.gov", "www.bea.gov", "nfs.faireconomy.media", "www.census.gov", "api.bls.gov", "www.newyorkfed.org", "huggingface.co",
+         "home.treasury.gov", "markets.newyorkfed.org", "www.ecb.europa.eu", "data-api.ecb.europa.eu", "www.bankofengland.co.uk", "www.boj.or.jp", "www.rbi.org.in",
+         "api.mospi.gov.in", "api.elections.kalshi.com", "www.clevelandfed.org"}
 MAX_BYTES, TIMEOUT_S = 4 * 1024 * 1024, 30
 FED_DATES = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 FED_NEWS = "https://www.federalreserve.gov/feeds/press_monetary.xml"
@@ -28,6 +34,8 @@ BEA_DATES = "https://apps.bea.gov/API/signup/release_dates.json"
 BEA_NEWS = "https://apps.bea.gov/rss/rss.xml"
 CENSUS = "https://www.census.gov/economic-indicators/indicator.xml"
 WEEK = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+NYFED = "https://www.newyorkfed.org/research/calendars/i-{month}.html"
+COPY = "https://huggingface.co/datasets/XOOMAR/us-economic-release-calendar/resolve/main/us-economic-release-calendar.csv"
 BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 SCHEDULE = Path(__file__).parent / "config" / "schedule.yaml"
 MONTHS = "January February March April May June July August September October November December".split()
@@ -47,8 +55,17 @@ def get(url: str, body: dict | None = None) -> str:
 
     req = urllib.request.Request(checked(url), headers={"User-Agent": UA, **({"Content-Type": "application/json"} if body else {})},
                                  data=json.dumps(body).encode() if body else None)
-    with urllib.request.build_opener(Same).open(req, timeout=TIMEOUT_S) as r:
-        raw = r.read(MAX_BYTES + 1)
+    for last in (False, True):      # a line that breaks once is common here; a refusal (HTTPError) is an answer and is not asked again
+        try:
+            with urllib.request.build_opener(Same).open(req, timeout=TIMEOUT_S) as r:
+                raw = r.read(MAX_BYTES + 1)
+            break
+        except urllib.error.HTTPError:
+            raise
+        except OSError:
+            if last:
+                raise
+            time.sleep(1)
     if len(raw) > MAX_BYTES:
         raise ValueError("answer too large")
     return raw.decode("utf-8-sig", errors="replace")
@@ -92,6 +109,36 @@ def bea_dates(text: str) -> dict[str, list[str]]:
     out = {"pce": ny("Personal Income and Outlays"), "gdp": ny("Gross Domestic Product")}
     if not all(out.values()):
         raise ValueError("no dates in BEA's file")
+    return out
+
+
+IN_COPY = {"cpi": "CPI (", "jobs": "Nonfarm Payrolls", "ppi": "PPI (", "retail": "Retail Sales (Advance)", "jolts": "JOLTS"}
+IN_NYFED = {"cpi": "Consumer Price Index", "jobs": "Employment Situation", "ppi": "Producer Price Index", "retail": "Advance Retail Sales", "jolts": "JOLTS", "ism": "ISM (?:Non-)?Manufacturing"}
+
+
+def copy_dates(text: str) -> dict[str, list[str]]:
+    """A public copy of the agencies' own schedules, more than a year ahead (XOOMAR on Hugging Face, renewed several times a week)."""
+    rows = list(csv.DictReader(text.splitlines()))
+    ny = lambda r: datetime.fromisoformat(r["scheduled_at"]).astimezone(ZoneInfo(NY)).date().isoformat()  # noqa: E731
+    out = {g: sorted({ny(r) for r in rows if r["event_name"].startswith(name)}) for g, name in IN_COPY.items()}
+    if not all(len(v) >= 6 for v in out.values()):
+        raise ValueError("the copy of the schedules lacks releases: has it changed?")
+    return out
+
+
+def nyfed_url(year: int, month: int) -> str:
+    return NYFED.format(month=f"{MONTHS[month - 1][:3].lower()}{year % 100:02d}")
+
+
+def nyfed_dates(page: str, year: int, month: int) -> dict[str, list[str]]:
+    """The New York Fed's calendar of one month. A month it has not filled yet gives {}: that is no statement about the releases."""
+    if not re.search(rf"{MONTHS[month - 1]} {year}", plain(page)):
+        raise ValueError(f"this page is not {MONTHS[month - 1]} {year}")
+    out: dict[str, list[str]] = {}
+    for day, body in re.findall(r"(?s)<div>\s*(\d\d)\s*<br\s*/?>(.*?)</div>", page):
+        for g, name in IN_NYFED.items():
+            if re.search(rf">\s*{name}[^<]*</a>", body):
+                out.setdefault(g, []).append(f"{year}-{month:02d}-{day}")
     return out
 
 

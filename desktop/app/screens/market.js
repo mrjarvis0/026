@@ -11,7 +11,7 @@ import { keyOf, newest, useLivePic, useWatch } from "../lib/stream.js";
 import { base, capitals, closedRows, openRows } from "../lib/desk.js";
 import { coinList, coinView, decimalsOf, fixed, fmtPct, fmtPrice, fmtUsd, isIndian, perpOf, typedPair, typedSymbol } from "../lib/market.js";
 import { COST, marketOf, unitOf } from "../lib/plan.js";
-import { warning } from "../lib/macro.js";
+import { marketKey, warning } from "../lib/macro.js";
 import { Book, BotPanel, Bottom, Foot, MyTrade, Tabs, clock, tone, whenOf } from "./market-panels.js";
 import { Alerts, Earnings, Setups, TradeTest, useAlerts, useResults } from "./market-tools.js";
 import { Rules } from "./market-rules.js";
@@ -139,7 +139,7 @@ function Terminal({ live, feedError, init }) {
   const rows = d ? openRows(d, priceOf) : [], bookName = perp ? "futures" : "spot", cap = d ? capitals(d) : null;
   const rules = useSnapshot(cap && cap.spot != null && cap.futures != null && d.spotStats ? "t01rules" : null, 600000, cap && { spot: cap.spot, spotWins: d.spotStats ? d.spotStats.wins : 0, futures: cap.futures, futuresWins: d.futures ? d.futures.metrics.wins : 0 }).data;
   const ev = useSnapshot("events", 30000, { windowH: 168, includeUs: cls === "stock" }), all = records(ev.data);
-  const news = warning(ev.data && ev.data.macro, Date.now()); // A006: big news close by, for a trade by hand too
+  const news = warning(ev.data && ev.data.macro, Date.now(), marketKey(cls, isIndian(pair))); // A006: big news close by, for a trade by hand too
   const hits = useMemo(() => { const re = nameRe(coin); return all.filter((r) => r.base === coin || re.test(r.title)).sort((a, b) => b.t.localeCompare(a.t)); }, [ev.data, coin]);
   const list = coinList(live).join(), named = useMemo(() => new Set(list.split(",").map(base).filter((b) => { const re = nameRe(b); return b && all.some((r) => r.base === b || re.test(r.title)); })), [ev.data, list]);
   const held = new Set(rows.map((r) => r.symbol)), fav = stars.includes(crypto ? sym : pair), closed = d ? closedRows(d) : [], own = (r) => r.symbol === pair && r.book === bookName;

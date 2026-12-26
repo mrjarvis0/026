@@ -1,0 +1,406 @@
+{
+"KXCPICORE-26DEC": {
+"markets": [
+{
+"floor_strike": 0.4,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0100",
+"yes_ask_dollars": "0.0200",
+"last_price_dollars": "0.0100",
+"volume_fp": "14840.02"
+},
+{
+"floor_strike": 0.8,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "5986.33"
+},
+{
+"floor_strike": 0,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9100",
+"yes_ask_dollars": "0.9200",
+"last_price_dollars": "0.9100",
+"volume_fp": "16491.85"
+},
+{
+"floor_strike": 0.9,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "36563.00"
+},
+{
+"floor_strike": 0.7,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "13673.46"
+},
+{
+"floor_strike": 0.6,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0200",
+"last_price_dollars": "0.0100",
+"volume_fp": "32203.17"
+},
+{
+"floor_strike": 0.5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "18434.03"
+},
+{
+"floor_strike": 0.3,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0200",
+"yes_ask_dollars": "0.0300",
+"last_price_dollars": "0.0300",
+"volume_fp": "43505.98"
+},
+{
+"floor_strike": 0.2,
+"strike_type": "greater",
+"yes_bid_dollars": "0.2200",
+"yes_ask_dollars": "0.2300",
+"last_price_dollars": "0.2200",
+"volume_fp": "37605.99"
+},
+{
+"floor_strike": 1,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "7647.00"
+},
+{
+"floor_strike": 0.1,
+"strike_type": "greater",
+"yes_bid_dollars": "0.6200",
+"yes_ask_dollars": "0.6300",
+"last_price_dollars": "0.6300",
+"volume_fp": "123968.95"
+}
+]
+},
+"KXPAYROLLS-26DEC": {
+"markets": [
+{
+"floor_strike": 75000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.4800",
+"yes_ask_dollars": "0.5300",
+"last_price_dollars": "0.5000",
+"volume_fp": "1738.36"
+},
+{
+"floor_strike": 100000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.2800",
+"yes_ask_dollars": "0.3700",
+"last_price_dollars": "0.3300",
+"volume_fp": "2284.51"
+},
+{
+"floor_strike": 125000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.2700",
+"yes_ask_dollars": "0.2800",
+"last_price_dollars": "0.2600",
+"volume_fp": "889.13"
+},
+{
+"floor_strike": 150000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.1500",
+"yes_ask_dollars": "0.2000",
+"last_price_dollars": "0.2000",
+"volume_fp": "2280.01"
+},
+{
+"floor_strike": -25000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.8800",
+"yes_ask_dollars": "0.9200",
+"last_price_dollars": "0.9200",
+"volume_fp": "3004.29"
+},
+{
+"floor_strike": 0,
+"strike_type": "greater",
+"yes_bid_dollars": "0.8700",
+"yes_ask_dollars": "0.8800",
+"last_price_dollars": "0.8800",
+"volume_fp": "7845.39"
+},
+{
+"floor_strike": -75000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9700",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9700",
+"volume_fp": "1685.74"
+},
+{
+"floor_strike": 25000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.6900",
+"yes_ask_dollars": "0.7500",
+"last_price_dollars": "0.6900",
+"volume_fp": "1791.85"
+},
+{
+"floor_strike": -50000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9300",
+"yes_ask_dollars": "0.9400",
+"last_price_dollars": "0.9400",
+"volume_fp": "4018.04"
+},
+{
+"floor_strike": -100000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9800",
+"volume_fp": "1166.00"
+},
+{
+"floor_strike": 175000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.1300",
+"yes_ask_dollars": "0.1500",
+"last_price_dollars": "0.1300",
+"volume_fp": "209.00"
+},
+{
+"floor_strike": 200000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0300",
+"yes_ask_dollars": "0.0900",
+"last_price_dollars": "0.0300",
+"volume_fp": "1388.60"
+},
+{
+"floor_strike": 50000,
+"strike_type": "greater",
+"yes_bid_dollars": "0.5700",
+"yes_ask_dollars": "0.6200",
+"last_price_dollars": "0.5900",
+"volume_fp": "1367.72"
+}
+]
+},
+"KXFED-27JAN": {
+"markets": [
+{
+"floor_strike": 1.25,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9800",
+"volume_fp": "2642.09"
+},
+{
+"floor_strike": 0.5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9800",
+"volume_fp": "2545.45"
+},
+{
+"floor_strike": 2,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9900",
+"volume_fp": "2052.51"
+},
+{
+"floor_strike": 5.75,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "100.00"
+},
+{
+"floor_strike": 5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "100.00"
+},
+{
+"floor_strike": 5.5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0200",
+"last_price_dollars": "0.0100",
+"volume_fp": "100.00"
+},
+{
+"floor_strike": 1,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9800",
+"volume_fp": "1456.58"
+},
+{
+"floor_strike": 3.25,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9800",
+"volume_fp": "14890.39"
+},
+{
+"floor_strike": 2.25,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9900",
+"volume_fp": "1749.74"
+},
+{
+"floor_strike": 5.25,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0200",
+"last_price_dollars": "0.0100",
+"volume_fp": "105.00"
+},
+{
+"floor_strike": 2.5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9900",
+"volume_fp": "3426.11"
+},
+{
+"floor_strike": 1.5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9700",
+"volume_fp": "2416.85"
+},
+{
+"floor_strike": 0,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9900",
+"volume_fp": "1089.48"
+},
+{
+"floor_strike": 6,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0200",
+"last_price_dollars": "0.0200",
+"volume_fp": "233.87"
+},
+{
+"floor_strike": 4,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9900",
+"volume_fp": "10253.07"
+},
+{
+"floor_strike": 0.75,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9400",
+"volume_fp": "2147.50"
+},
+{
+"floor_strike": 4.25,
+"strike_type": "greater",
+"yes_bid_dollars": "0.8600",
+"yes_ask_dollars": "0.8700",
+"last_price_dollars": "0.8700",
+"volume_fp": "29568.55"
+},
+{
+"floor_strike": 4.5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0100",
+"yes_ask_dollars": "0.0200",
+"last_price_dollars": "0.0200",
+"volume_fp": "24838.42"
+},
+{
+"floor_strike": 3,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9900",
+"volume_fp": "5917.25"
+},
+{
+"floor_strike": 2.75,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9800",
+"volume_fp": "1383.78"
+},
+{
+"floor_strike": 3.75,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9900",
+"volume_fp": "3768.29"
+},
+{
+"floor_strike": 0.25,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9900",
+"volume_fp": "3942.50"
+},
+{
+"floor_strike": 3.5,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9800",
+"yes_ask_dollars": "0.9900",
+"last_price_dollars": "0.9900",
+"volume_fp": "8669.91"
+},
+{
+"floor_strike": 4.75,
+"strike_type": "greater",
+"yes_bid_dollars": "0.0000",
+"yes_ask_dollars": "0.0100",
+"last_price_dollars": "0.0100",
+"volume_fp": "474.49"
+},
+{
+"floor_strike": 1.75,
+"strike_type": "greater",
+"yes_bid_dollars": "0.9900",
+"yes_ask_dollars": "1.0000",
+"last_price_dollars": "0.9900",
+"volume_fp": "1905.70"
+}
+]
+}
+}

@@ -1,0 +1,20 @@
+{
+ "CPI m/m": {
+  "months": 62,
+  "cleveland": 0.15,
+  "forex_factory": 0.108,
+  "last_month": 0.248
+ },
+ "Core CPI m/m": {
+  "months": 62,
+  "cleveland": 0.152,
+  "forex_factory": 0.115,
+  "last_month": 0.15
+ },
+ "Core PCE Price Index m/m": {
+  "months": 59,
+  "cleveland": 0.086,
+  "forex_factory": 0.051,
+  "last_month": 0.146
+ }
+}

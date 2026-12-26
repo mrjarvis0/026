@@ -26,13 +26,13 @@ def acquire(target: Path, wait_s: float | None = None) -> bool:
         try:
             os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
             return True
-        except FileExistsError:
+        except (FileExistsError, PermissionError):   # Windows says "denied", not "exists", in the moment the last holder's file is being deleted
             try:
                 if time.time() - lock.stat().st_mtime > STALE_S:
                     lock.unlink()
                     continue
             except OSError:
-                continue
+                pass        # gone meanwhile: try again below, but never past the deadline
         if time.monotonic() >= deadline:
             return False
         time.sleep(0.02)

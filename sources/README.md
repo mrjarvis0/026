@@ -227,6 +227,16 @@ mapped to more than one access method.)*
 | S138 | Census indicator list | links | macro | FREE | A006 | ✅ live 2026-12-26 |
 | S139 | White House schedule of federal indicators | links | macro | FREE | A006 | ✅ typed once a year |
 | S140 | Forex Factory weekly file (unofficial) | links | macro | FREE | A006 | ✅ live 2026-12-26, forecasts only |
+| S141 | New York Fed: calendar of releases, Fed funds target | links | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S142 | Copy of the US agencies' schedules (XOOMAR, Hugging Face) | datasets | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S143 | Kalshi market data (traded forecasts) | apis | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S144 | Cleveland Fed inflation nowcast | links | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S145 | US Treasury daily yields | apis | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S146 | ECB: meeting days, data interface (rates, currencies) | apis | macro+forex | FREE | A006 | ✅ live 2026-12-26 |
+| S147 | Bank of England: meeting days, Bank Rate | apis | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S148 | Bank of Japan: meeting days, guideline rate | links | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S149 | Reserve Bank of India: resolutions, rates, bond yields | links | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S150 | India's statistics ministry (MoSPI) data interface | apis | macro | FREE | A006 | ✅ live 2026-12-26 |
 
 **ID ledger.** IDs are assigned monotonically. The gaps `S018, S019, S030,
 S035–S039` are **reserved / dropped during research** — a candidate that merged,

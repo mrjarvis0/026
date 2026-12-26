@@ -28,6 +28,8 @@ and the failure surfaced as a provider auth error.
 from __future__ import annotations
 
 import base64
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -86,20 +88,26 @@ def test_an_absolute_name_does_not_discard_the_directory(secrets_dir: Path, tmp_
     assert manager.resolve("/etc/passwd").source == "missing"
 
 
-def test_a_symlink_out_of_the_directory_is_refused(secrets_dir: Path, tmp_path: Path):
+def test_a_link_out_of_the_directory_is_refused(secrets_dir: Path, tmp_path: Path, monkeypatch):
     """
-    The segment check cannot see a symlink, so containment is verified again
-    after resolution.
+    The segment check cannot see a link, so containment is verified again
+    after resolution. The segment check is switched off here, so that the
+    second one has to refuse on its own.
     """
-    target = tmp_path / "private.txt"
-    link = secrets_dir / "ESCAPE"
-    try:
-        link.symlink_to(target)
-    except (OSError, NotImplementedError):
-        pytest.skip("symlink creation not permitted on this host")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "ESCAPE").write_text("outside", encoding="utf-8")
+    link = secrets_dir / "sub"
+    if sys.platform == "win32":
+        # A junction: a link to a directory that needs no administrator rights.
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(elsewhere)], check=True, capture_output=True)
+    else:
+        link.symlink_to(elsewhere, target_is_directory=True)
+    assert (link / "ESCAPE").read_text(encoding="utf-8") == "outside", "the link itself works"
 
+    monkeypatch.setattr(SecretsManager, "_is_single_path_segment", staticmethod(lambda name: True))
     manager = SecretsManager(SecretsConfig(secrets_dir=secrets_dir))
-    assert manager.resolve("ESCAPE").source == "missing"
+    assert manager.resolve("sub/ESCAPE").source == "missing"
 
 
 def test_a_legitimate_secret_still_resolves_from_its_file(secrets_dir: Path):

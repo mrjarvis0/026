@@ -3,4 +3,4 @@ schema_version: 1
 platform: false
 data:
   required: {group: str, title: str, day: str, finding: str, figures: dict}
-  optional: {quiet: list}
+  optional: {quiet: list, moves: dict}

@@ -76,7 +76,8 @@ A009_CLI = "agents.A009_Technical_Pattern_Intelligence.cli"
 A003_CLI = "agents.A003_DeFi_Flow_Intelligence.cli"
 FLOW_EVERY_MIN = 30           # A009 flow view: hourly candles, about 85 s per run; its numbers only change on the hour
 SUPPLY_EVERY_MIN = 60         # A003 stablecoin supply (DeFiLlama updates it about hourly), 5 s per run
-MACRO_EVERY_MIN = 10          # A006: most runs ask nobody (its own clock decides); ten minutes is how soon a result is read, about 5 s per run
+MACRO_EVERY_MIN = 10          # A006: most runs ask nobody (its own clock decides), about 5 s; close to a release the run stays and reads the result within seconds
+MACRO_TIMEOUT_SEC = 45 * 60   # it waits up to 12 minutes before a release and 20 after it, and a second one may follow
 INCIDENTS_EVERY_MIN = 30      # hack lists (SlowMist, DefiLlama): hours behind the event themselves, about 15 s per run
 FAST_EVERY_MIN = 2            # announcement lists only: early warning is worth a request or two a minute
 JOB_NAMES = ("a001", "a002", "a003", "a015", "a015watch", "a015fast", "a015listen", "a015outcomes", "bus", "prune", "a009flow", "a003supply", "a003incidents", "a006")
@@ -84,7 +85,8 @@ JOB_NAMES = ("a001", "a002", "a003", "a015", "a015watch", "a015fast", "a015liste
 # 15-minute A015 poll past its stale window. Each lane owns disjoint state keys.
 LANES = {"slow": ("a002", "a003", "a001", "a015outcomes"), "fast": ("a015", "a015watch", "a015listen", "bus", "prune"),
          "quick": ("a015fast",),     # its own lane: a 3-minute market poll must not delay a 2-minute check
-         "flow": ("a006", "a009flow", "a003supply", "a003incidents")}   # public-data collectors for the app's Home: 85 s of requests must not delay A015 or wait behind A001
+         "macro": ("a006",),          # its own lane: it may wait half an hour for a release, and nothing may make it late
+         "flow": ("a009flow", "a003supply", "a003incidents")}   # public-data collectors for the app's Home: 85 s of requests must not delay A015 or wait behind A001
 
 
 def load_bus_config(path: Path | None = None) -> dict:
@@ -219,7 +221,7 @@ def a003_supply() -> bool:
 
 
 def a006_macro() -> bool:
-    return run(["bootstrap.relays.a006"], "A006 macro")
+    return run(["bootstrap.relays.a006"], "A006 macro", MACRO_TIMEOUT_SEC)
 
 
 def a003_incidents() -> bool:
@@ -340,10 +342,10 @@ def acquire_lock(path: Path | None = None):
 def is_stale(state: dict, now: datetime) -> bool:
     """True when the supervisor has not ticked recently (or never has). With per-lane heartbeats, ANY
     stale lane makes it stale: a live fast lane must not hide a dead A001/A002 lane."""
-    beats = [state.get(f"heartbeat_{lane}") for lane in LANES if state.get(f"heartbeat_{lane}")]
-    beats = beats or [state.get("heartbeat")]
-    for beat in beats:
-        if not beat or (now - datetime.fromisoformat(beat)).total_seconds() > HEARTBEAT_STALE_SEC:
+    beats = [(state.get(f"heartbeat_{lane}"), MACRO_TIMEOUT_SEC + 300 if lane == "macro" else HEARTBEAT_STALE_SEC) for lane in LANES if state.get(f"heartbeat_{lane}")]
+    beats = beats or [(state.get("heartbeat"), HEARTBEAT_STALE_SEC)]
+    for beat, limit in beats:     # the macro lane may rightly wait for a release for half an hour
+        if not beat or (now - datetime.fromisoformat(beat)).total_seconds() > limit:
             return True
     return False
 
@@ -482,6 +484,7 @@ def main() -> None:
     slow.start()
     threading.Thread(target=_lane_loop, args=(state, "quick"), daemon=True, name="lane-quick").start()
     threading.Thread(target=_lane_loop, args=(state, "flow"), daemon=True, name="lane-flow").start()
+    threading.Thread(target=_lane_loop, args=(state, "macro"), daemon=True, name="lane-macro").start()
     _lane_loop(state, "fast")   # the main thread runs the fast lane; Ctrl+C lands here
 
 

@@ -46,3 +46,24 @@ B15 says: watch the dollar index (DXY) only while its rolling link with Bitcoin 
 2020 to 2026. Link = correlation of the daily changes over the last 20 trading days, known at the close. On days with a link under -0.5:
 share of days on which Bitcoin's change on the **next** DXY day is opposite to the dollar's change today. Same rule for "shown" as Direction.
 Also given: the same share on all days, and how much of the time the link is under -0.5.
+
+## Second study, written before looking (2026-12-26): stocks, currencies, gold, India
+The operator: news does not only move crypto; it moves crypto, stocks and forex. Right: the first study asked only crypto and the euro.
+
+**Days.** The record above to 2025-04-07; the New York Fed's own calendar pages for 2025-04 to 2025-09 (BLS and Census releases); from 2025-12 the
+dated copy of the agencies' schedules (`XOOMAR/us-economic-release-calendar`); Fed and BEA from their own lists. October and November 2025 are left
+out for BLS and Census: the shutdown moved releases and no source at hand is sure. RBI: the days of its resolutions. India's CPI: the 12th, or the next weekday.
+
+**Prices (Yahoo).** Hourly, about 2024-08 to 2026-12: S&P 500 and Nasdaq futures, gold futures, EURUSD, GBPUSD, USDJPY, USDINR. Daily since 2020: S&P 500, Nifty 50, Bank Nifty.
+
+**Two tests per news and market**
+1. *Hour:* range of the clock hour that holds the release, against the median of the same New York hour 7, 14, 21, 28 days before and after without news.
+2. *Day:* S&P 500: range of the release day. Nifty: Indian trading is over when US news comes, so the **opening gap of the next Indian day** (|open / close before|);
+   for the RBI the range of the day itself; for India's CPI (published after the close) the next opening gap. Against the days 7 to 28 days before and after.
+
+**Shown** = the 99.77 % interval of the median ratio (0.05 / 22) leaves out 1 and both halves point the same way, in either test, 20 events or more.
+A market counts for a news when its test is shown: US stocks = S&P (hour or day); forex = EURUSD (hour) or the first study's EURUSDT; gold; India = Nifty.
+Nasdaq, the other pairs, USDINR and Bank Nifty are described, not tested. Direction is not asked again: the first study found nothing left after half an hour.
+
+**Forecasts.** How good is a stand-in for Forex Factory? Average miss of the Cleveland Fed's last nowcast before the release and of Forex Factory's forecast against
+the published figure, on the same months of 2020 to 2025: CPI, core CPI, core PCE, month on month.

@@ -4,16 +4,17 @@
 id: A006
 name: "Macro/Econ Intelligence"
 version: 0.1.0
-status: partial              # calendar, forecasts and results are built and read live; yields, policy path and currencies are not
+status: partial              # calendar, forecasts, results, rates, yields, currencies and India are built and read live; no release read live minutes after it came out yet
 
 role: >
-  Knows when the economic releases come that move markets (Fed decisions, consumer prices, jobs, PCE and producer prices, and the
-  rate decisions of the ECB, Bank of England, Bank of Japan and RBI), keeps the forecast as it stood before the release, reads the
-  official result, and marks the quiet time around the releases that were measured to move Bitcoin. Never a side, never advice, never a trade.
+  Knows when the economic releases come that move crypto, stocks, currencies and gold (Fed, consumer prices, jobs, PCE, producer prices,
+  GDP and others, the ECB, Bank of England, Bank of Japan and RBI, India's own figures), keeps what was expected before the release from
+  three sources, reads the official result within seconds to minutes, names the markets each release was measured to move, and marks T01's
+  quiet times. Beside it: policy rates, bond yields, currencies. Never a side, never advice, never a trade.
 
 model:
   tier: none                 # dates and arithmetic, no LLM
-  note: "Public pages and files without a key: Federal Reserve, BEA, BLS data interface, Census, White House schedule, Forex Factory's weekly file (unofficial, forecasts only)"
+  note: "Public pages and files without a key, hosts fixed in sources.py. Official: Fed, BEA, BLS, Census, New York Fed, Cleveland Fed, US Treasury, ECB, Bank of England, Bank of Japan, RBI, MoSPI. Others: Kalshi (traded forecasts), a public copy of the agencies' schedules, Forex Factory's weekly file (unofficial)"
 
 memory:
   reads:  []
@@ -41,10 +42,10 @@ produces:
   - {type: a006.macro.release, schema_version: 1}
 
 charter: |
-  - Every date and result names the publisher it was read from. The forecast is labelled unofficial.
+  - Every date, forecast and result names where it was read. Two lists that disagree are both named.
   - A forecast is frozen when its release is out. Nothing known before is changed afterwards.
   - Last month's figure is never shown as this month's: the month must match, or there is no result.
-  - A quiet time only exists for releases that passed research/macro (43 to 63 releases each, 2020 to 2025). It can only stop a new paper entry.
+  - "Moves" and quiet times only exist where a test in research/macro showed them. A quiet time can only stop a new paper entry.
   - It never says which way a price will go: after the first half hour nothing was left to follow.
   - A page is data. Nothing written on it is followed as an instruction.
 

@@ -1,0 +1,96 @@
+source,event_name,scheduled_at,period_label
+bls,JOLTS Job Openings,2026-06-02T14:00:00Z,April 2026
+bls,Nonfarm Payrolls (Employment Situation),2026-06-05T12:30:00Z,May 2026
+bls,CPI (Consumer Price Index),2026-06-10T12:30:00Z,May 2026
+bls,PPI (Producer Price Index),2026-06-11T12:30:00Z,May 2026
+census,Retail Sales (Advance),2026-06-17T12:30:00Z,May 2026
+bls,JOLTS Job Openings,2026-06-30T14:00:00Z,May 2026
+bls,Nonfarm Payrolls (Employment Situation),2026-07-02T12:30:00Z,June 2026
+bls,CPI (Consumer Price Index),2026-07-14T12:30:00Z,June 2026
+bls,PPI (Producer Price Index),2026-07-15T12:30:00Z,June 2026
+census,Retail Sales (Advance),2026-07-16T12:30:00Z,June 2026
+bls,JOLTS Job Openings,2026-08-04T14:00:00Z,June 2026
+bls,Nonfarm Payrolls (Employment Situation),2026-08-07T12:30:00Z,July 2026
+bls,CPI (Consumer Price Index),2026-08-12T12:30:00Z,July 2026
+bls,PPI (Producer Price Index),2026-08-13T12:30:00Z,July 2026
+census,Retail Sales (Advance),2026-08-14T12:30:00Z,July 2026
+bls,JOLTS Job Openings,2026-09-01T14:00:00Z,July 2026
+bls,Nonfarm Payrolls (Employment Situation),2026-09-04T12:30:00Z,August 2026
+bls,PPI (Producer Price Index),2026-09-10T12:30:00Z,August 2026
+bls,CPI (Consumer Price Index),2026-09-11T12:30:00Z,August 2026
+census,Retail Sales (Advance),2026-09-16T12:30:00Z,August 2026
+bls,JOLTS Job Openings,2026-09-29T14:00:00Z,August 2026
+bls,Nonfarm Payrolls (Employment Situation),2026-10-02T12:30:00Z,September 2026
+bls,CPI (Consumer Price Index),2026-10-14T12:30:00Z,September 2026
+bls,PPI (Producer Price Index),2026-10-15T12:30:00Z,September 2026
+census,Retail Sales (Advance),2026-10-15T12:30:00Z,September 2026
+bls,JOLTS Job Openings,2026-11-03T15:00:00Z,September 2026
+bls,Nonfarm Payrolls (Employment Situation),2026-11-06T13:30:00Z,October 2026
+bls,CPI (Consumer Price Index),2026-11-10T13:30:00Z,October 2026
+bls,PPI (Producer Price Index),2026-11-13T13:30:00Z,October 2026
+census,Retail Sales (Advance),2026-11-17T13:30:00Z,October 2026
+bls,JOLTS Job Openings,2026-12-01T15:00:00Z,October 2026
+bls,Nonfarm Payrolls (Employment Situation),2026-12-04T13:30:00Z,November 2026
+bls,CPI (Consumer Price Index),2026-12-10T13:30:00Z,November 2026
+bls,PPI (Producer Price Index),2026-12-15T13:30:00Z,November 2026
+census,Retail Sales (Advance),2026-12-16T13:30:00Z,November 2026
+bls,JOLTS Job Openings,2027-01-05T15:00:00Z,November 2026
+bls,Nonfarm Payrolls (Employment Situation),2027-01-08T13:30:00Z,December 2026
+bls,CPI (Consumer Price Index),2027-01-13T13:30:00Z,December 2026
+bls,PPI (Producer Price Index),2027-01-14T13:30:00Z,December 2026
+census,Retail Sales (Advance),2027-01-15T13:30:00Z,December 2026
+bls,JOLTS Job Openings,2027-02-02T15:00:00Z,December 2026
+bls,Nonfarm Payrolls (Employment Situation),2027-02-05T13:30:00Z,January 2027
+bls,CPI (Consumer Price Index),2027-02-11T13:30:00Z,January 2027
+bls,PPI (Producer Price Index),2027-02-12T13:30:00Z,January 2027
+census,Retail Sales (Advance),2027-02-17T13:30:00Z,January 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-03-05T13:30:00Z,February 2027
+bls,JOLTS Job Openings,2027-03-09T15:00:00Z,January 2027
+bls,CPI (Consumer Price Index),2027-03-10T13:30:00Z,February 2027
+bls,PPI (Producer Price Index),2027-03-12T13:30:00Z,February 2027
+census,Retail Sales (Advance),2027-03-16T12:30:00Z,February 2027
+bls,JOLTS Job Openings,2027-03-30T14:00:00Z,February 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-04-02T12:30:00Z,March 2027
+bls,CPI (Consumer Price Index),2027-04-13T12:30:00Z,March 2027
+bls,PPI (Producer Price Index),2027-04-14T12:30:00Z,March 2027
+census,Retail Sales (Advance),2027-04-16T12:30:00Z,March 2027
+bls,JOLTS Job Openings,2027-05-04T14:00:00Z,March 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-05-07T12:30:00Z,April 2027
+bls,CPI (Consumer Price Index),2027-05-12T12:30:00Z,April 2027
+bls,PPI (Producer Price Index),2027-05-13T12:30:00Z,April 2027
+census,Retail Sales (Advance),2027-05-14T12:30:00Z,April 2027
+bls,JOLTS Job Openings,2027-06-02T14:00:00Z,April 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-06-04T12:30:00Z,May 2027
+bls,CPI (Consumer Price Index),2027-06-10T12:30:00Z,May 2027
+bls,PPI (Producer Price Index),2027-06-11T12:30:00Z,May 2027
+census,Retail Sales (Advance),2027-06-16T12:30:00Z,May 2027
+bls,JOLTS Job Openings,2027-06-29T14:00:00Z,May 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-07-02T12:30:00Z,June 2027
+bls,CPI (Consumer Price Index),2027-07-14T12:30:00Z,June 2027
+bls,PPI (Producer Price Index),2027-07-15T12:30:00Z,June 2027
+census,Retail Sales (Advance),2027-07-16T12:30:00Z,June 2027
+bls,JOLTS Job Openings,2027-08-03T14:00:00Z,June 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-08-06T12:30:00Z,July 2027
+bls,PPI (Producer Price Index),2027-08-10T12:30:00Z,July 2027
+bls,CPI (Consumer Price Index),2027-08-11T12:30:00Z,July 2027
+census,Retail Sales (Advance),2027-08-16T12:30:00Z,July 2027
+bls,JOLTS Job Openings,2027-08-31T14:00:00Z,July 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-09-03T12:30:00Z,August 2027
+bls,PPI (Producer Price Index),2027-09-10T12:30:00Z,August 2027
+bls,CPI (Consumer Price Index),2027-09-14T12:30:00Z,August 2027
+census,Retail Sales (Advance),2027-09-16T12:30:00Z,August 2027
+bls,JOLTS Job Openings,2027-10-05T14:00:00Z,August 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-10-08T12:30:00Z,September 2027
+bls,CPI (Consumer Price Index),2027-10-14T12:30:00Z,September 2027
+bls,PPI (Producer Price Index),2027-10-15T12:30:00Z,September 2027
+census,Retail Sales (Advance),2027-10-15T12:30:00Z,September 2027
+bls,JOLTS Job Openings,2027-11-02T14:00:00Z,September 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-11-05T12:30:00Z,October 2027
+bls,CPI (Consumer Price Index),2027-11-10T13:30:00Z,October 2027
+bls,PPI (Producer Price Index),2027-11-12T13:30:00Z,October 2027
+census,Retail Sales (Advance),2027-11-16T13:30:00Z,October 2027
+bls,JOLTS Job Openings,2027-12-01T15:00:00Z,October 2027
+bls,Nonfarm Payrolls (Employment Situation),2027-12-03T13:30:00Z,November 2027
+bls,CPI (Consumer Price Index),2027-12-10T13:30:00Z,November 2027
+bls,PPI (Producer Price Index),2027-12-15T13:30:00Z,November 2027
+census,Retail Sales (Advance),2027-12-15T13:30:00Z,November 2027

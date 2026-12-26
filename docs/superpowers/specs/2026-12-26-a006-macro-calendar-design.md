@@ -11,7 +11,7 @@ Events screen waited for it. The operator said yes to the calendar and to an own
 3. T01 opens no new paper trade in the quiet time; Market warns the operator.
 4. A source that cannot be read is said. An unread list is never a quiet week.
 
-**Not goals:** a side, a score, a trade; yields, policy path, currencies (the 15 engines of the old plan); paid data.
+**Not goals:** a side, a score, a trade; the 15 engines of the old plan; paid data. (Yields and currencies came in the second part, below.)
 
 ## Approaches
 | | For | Against |
@@ -46,5 +46,18 @@ T01 reads the file itself (rule R11). The app reads it in the events snapshot.
 - This week's list beats the yearly list on the date, and the note says so.
 - Without a usable calendar T01 trades as before and logs it once. (Refusing everything would stop the paper bot whenever A006 is off.)
 
+## Second part, the same day
+The operator read the result and asked for more. What changed against the text above:
+| He said | Built |
+|---|---|
+| News moves crypto, stocks and forex, not only crypto | second study; every release names the markets it was shown to move; Market warns per market |
+| 8 and 13 January must not be missed | the run waits for a release in a lane of its own and asks within seconds; ten days of looking back; a script that lets Windows wake the laptop |
+| Find something for when Forex Factory's list dies | Kalshi and the Cleveland Fed, kept side by side; the misses of the second were measured |
+| Build yields, currencies and India's figures | `context.py`, `world.py` |
+| Automate the yearly dates | ten lists that check each other (`agenda.combine`); the typed file is only the last resort |
+
+Rejected on the way: FRED, Nasdaq's calendar and the RBI's new website do not answer here; Stooq asks for a browser check, Dukascopy was too slow; the finance calendar
+that advertises "no key" wants one. None was worked around.
+
 ## Left for later
-Yields and the dollar as context, India's own figures (CPI, GDP), an alert sound before big news.
+An alert sound before big news; the minutes after 10:00 on RBI days; wholesale prices of India when the ministry's interface goes on.

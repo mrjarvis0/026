@@ -76,3 +76,23 @@ def test_the_dollar_rule_finds_a_planted_link_and_nothing_in_noise():
     follow = np.concatenate([[0.1], -d[:-1]]) - 3 * d          # linked the same day, and turned the next
     assert dollar.test(d, follow)["linked"]["share"] > .55
     assert dollar.test(d, rng.normal(0, 1, 1500))["all"]["verdict"] == "not shown"
+
+
+def test_the_second_study_finds_a_planted_day_and_nothing_in_noise():
+    import markets
+    from datetime import date, timedelta
+    rng = np.random.default_rng(5)
+    days = [(date(2021, 1, 4) + timedelta(days=i)).isoformat() for i in range(900)]
+    calm = {d: float(abs(rng.normal(1, .2))) + .1 for d in days}
+    news = days[40:860:21]
+    assert markets.verdict(markets.against(news, calm, set(news)))["verdict"] == "not shown"
+    loud = {d: v * (2 if d in news else 1) for d, v in calm.items()}
+    got = markets.verdict(markets.against(news, loud, set(news)))
+    assert got["verdict"] == "shown" and 1.7 < got["ratio"] < 2.3
+
+
+def test_us_news_meets_the_next_indian_trading_day():
+    import markets
+    trading = ["2026-12-09", "2026-12-10", "2026-12-14"]
+    assert markets.shift(["2026-12-09", "2026-12-10", "2026-12-14"], trading) == ["2026-12-10", "2026-12-14"]
+    assert "2026-04-13" in markets.india_cpi() and "2026-07-13" in markets.india_cpi() and "2026-02-12" in markets.india_cpi()

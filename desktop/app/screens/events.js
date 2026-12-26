@@ -4,7 +4,7 @@ import { ageText, ago } from "../lib/age.js";
 import { Loading, ErrorBox, view } from "../lib/states.js";
 import { useSnapshot } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
-import { figureText, left, local } from "../lib/macro.js";
+import { contextGaps, contextRows, expectedText, figureText, left, local, movesText, movesTitle } from "../lib/macro.js";
 
 const WINDOWS = [[24, "24 h"], [168, "7 d"], [720, "30 d"]];
 const TYPES = [["all", "All"], ["listing", "Listings"], ["delist", "Delistings"], ["news", "News claims"], ["chain", "On-chain"], ["burst", "Market bursts"], ["arb", "Arbitrage"], ["macro", "Macro"]];
@@ -62,19 +62,28 @@ function Validated({ rows, aftermath, now }) {
 }
 
 // A006: when a release comes, what was expected and what came out. Official figures, so no "unvalidated"; and no side, because none was found.
-const Release = ({ e, now }) => html`<div class="up"><${Sq} tone=${e.quiet && Date.parse(e.quiet[1]) > now && Date.parse(e.at) - now < 48 * 3600e3 ? "amber" : "grey"} /><div>
-  <b>${e.title}</b>${e.quiet ? html` <span class="chip" title=${`In the first 30 minutes Bitcoin moved ${e.move} times as much as on ordinary days, median since 2020. Which way is not known before.`}>moves Bitcoin</span>` : ""}
+const Release = ({ e, now }) => html`<div class="up"><${Sq} tone=${movesText(e) && now < Date.parse(e.at) + 3600e3 && Date.parse(e.at) - now < 48 * 3600e3 ? "amber" : "grey"} /><div>
+  <b>${e.title}</b>${movesText(e) ? html` <span class="chip" title=${movesTitle(e)}>${movesText(e)}</span>` : ""}
   <div class="mist">${e.timed ? `${longDay(e.at)} (${local(e.at)})` : `${longDay(e.at).split(",")[0]}, time not fixed`}${Date.parse(e.at) > now ? `, ${left(e.at, now)}` : ""}</div>
-  ${e.figures.map((f) => html`<div class=${f.actual ? "" : "mist"}>${figureText(f)}</div>`)}${e.note ? html`<div class="amber">${cap(e.note)}</div>` : ""}</div></div>`;
+  ${e.figures.map((f) => html`<div class=${f.actual ? "" : "mist"} title=${expectedText(f)}>${figureText(f)}</div>`)}${e.note ? html`<div class="amber">${cap(e.note)}</div>` : ""}</div></div>`;
 const macroGap = (m) => (!m || !m.ok ? `The calendar could not be read: ${m ? m.error : "this copy has none"}` : m.stale ? `Last read ${whenOf(m.asOf)}: a date may have moved since.` : m.failed.length ? `Not read at the last look: ${m.failed.join(", ")}.` : "");
 
+function Context({ c }) {
+  const parts = contextRows(c), gaps = contextGaps(c);
+  if (!parts.length) return html`<p class="mist small">Rates, yields and currencies have not been read yet.</p>`;
+  return html`<h2 class="sech">Rates, bonds, currencies, India</h2>
+    ${gaps.length ? html`<p class="amber">Not read at the last look, older values shown: ${gaps.join(", ")}.</p>` : ""}
+    <div class="ctx">${parts.map(([title, rows, day]) => html`<table key=${title}><caption>${title}${day ? html` <span class="mist">${day}</span>` : ""}</caption><tbody>${rows.map(([n, v, note]) => html`<tr key=${n}><th scope="row">${n}</th><td>${v}</td><td class="mist">${note}</td></tr>`)}</tbody></table>`)}</div>`;
+}
+
 function Macro({ m, now }) {
-  return html`<section aria-label="Macro releases"><h2 class="sech"><${Sq} tone="grey" /> Macro releases <span class="mist">Official dates and results. Forecasts come from an unofficial list (Forex Factory).</span></h2>
+  return html`<section aria-label="Macro releases"><h2 class="sech"><${Sq} tone="grey" /> Macro releases <span class="mist">Official dates and results. A forecast without a name is Forex Factory's (unofficial); others are named.</span></h2>
     ${macroGap(m) ? html`<p class="amber">${macroGap(m)}</p>` : ""}
     ${m && m.next.length ? m.next.map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : html`<div class="slot">No release in the next 30 days in what was read.</div>`}
     <h2 class="sech">Already out in this window</h2>
     ${m && m.past.length ? m.past.map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : html`<div class="slot">No release in this window in what was read.</div>`}
-    <p class="mist small">Fed, CPI, jobs, PCE and PPI were shown to move Bitcoin (43 to 63 releases each, 2020 to 2025). A CPI above forecast went with a fall, below with a rise, in about 7 of 10 cases, but only in the first 30 minutes; after that nothing was left to follow.</p></section>`;
+    <${Context} c=${m && m.context} />
+    <p class="mist small">"Moves" means a test showed it: range around the release against the same time of ordinary days, 2020 to 2026. No news was shown to move the Nifty's opening or the RBI's day. A CPI above forecast went with a fall of Bitcoin, below with a rise, in about 7 of 10 cases, but only in the first 30 minutes; after that nothing was left to follow.</p></section>`;
 }
 
 function Unvalidated({ rows, hiddenN }) {

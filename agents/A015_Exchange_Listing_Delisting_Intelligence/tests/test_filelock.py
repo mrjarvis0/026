@@ -32,6 +32,27 @@ def test_a_busy_lock_times_out_instead_of_hanging(tmp_path, monkeypatch):
         assert again is True            # released after the first holder left
 
 
+def test_denied_while_the_old_lock_is_being_deleted_means_wait(tmp_path, monkeypatch):
+    """Regression (seen 2026-12-26 under load): Windows answers "permission denied" for a file in deletion; the writer crashed and its entry was lost."""
+    real, said = filelock.os.open, []
+
+    def denied_twice(*a, **k):
+        said.append(1)
+        if len(said) <= 2:
+            raise PermissionError(13, "Permission denied")
+        return real(*a, **k)
+    monkeypatch.setattr(filelock.os, "open", denied_twice)
+    with filelock.locked(tmp_path / "x.json", 2) as got:
+        assert got is True and len(said) == 3
+
+
+def test_a_folder_that_never_allows_it_ends_at_the_deadline(tmp_path, monkeypatch):
+    def denied(*a, **k):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(filelock.os, "open", denied)
+    assert filelock.acquire(tmp_path / "x.json", 0.1) is False
+
+
 def test_a_stale_lock_from_a_crash_is_taken_over(tmp_path, monkeypatch):
     import os
     import time

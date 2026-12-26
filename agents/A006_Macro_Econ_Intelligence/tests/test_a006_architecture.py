@@ -34,7 +34,27 @@ def test_quiet_times_are_exactly_the_releases_the_study_showed():
     study = json.loads((ROOT.parents[1] / "research" / "macro" / "results.json").read_text(encoding="utf-8"))["moves"]
     shown = {g: w["0..30"] for g, w in study["BTCUSDT"].items() if w["0..30"]["verdict"] == "shown"}
     assert {k for k, g in GROUPS.items() if g.quiet_after} == set(shown)
-    assert all(abs(GROUPS[k].move - v["ratio"]) < .06 for k, v in shown.items())
     for k in shown:  # quiet until the last window in which Bitcoin, Ether and Solana all still moved more, at least 30 minutes
         later = [int(w.split("..")[1]) for w in ("30..60", "60..120", "120..240") if all(study[c][k][w]["verdict"] == "shown" for c in ("BTCUSDT", "ETHUSDT", "SOLUSDT"))]
         assert GROUPS[k].quiet_after == max([30, *later]), k
+
+
+def test_a_release_moves_exactly_the_markets_the_studies_showed():
+    import json
+
+    from agents.A006_Macro_Econ_Intelligence.groups import GROUPS
+    at = ROOT.parents[1] / "research" / "macro"
+    first, second = (json.loads((at / n).read_text(encoding="utf-8")) for n in ("results.json", "markets.json"))
+    ok = lambda v: v["verdict"] == "shown"  # noqa: E731
+    for g in second["eur_5min"]:
+        hour, want = second["hour"], {}
+        if ok(first["moves"]["BTCUSDT"][g]["0..30"]):
+            want["crypto"] = first["moves"]["BTCUSDT"][g]["0..30"]["ratio"]
+        if ok(hour["ES"][g]) or ok(second["day"]["SPX"][g]):
+            want["us_stocks"] = hour["ES"][g]["ratio"]
+        if ok(second["eur_5min"][g]) or ok(hour["EUR"][g]):
+            want["forex"] = second["eur_5min"][g]["ratio"]
+        if ok(hour["GOLD"][g]):
+            want["gold"] = hour["GOLD"][g]["ratio"]
+        assert set(GROUPS[g].moves) == set(want) and all(abs(GROUPS[g].moves[m] - v) < .06 for m, v in want.items()), (g, want)
+    assert not any(ok(v) for v in second["india"]["NIFTY"].values()), "nothing may claim to move the Nifty"
