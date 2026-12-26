@@ -4,9 +4,10 @@ import { ageText, ago } from "../lib/age.js";
 import { Loading, ErrorBox, view } from "../lib/states.js";
 import { useSnapshot } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
+import { figureText, left, local } from "../lib/macro.js";
 
 const WINDOWS = [[24, "24 h"], [168, "7 d"], [720, "30 d"]];
-const TYPES = [["all", "All"], ["listing", "Listings"], ["delist", "Delistings"], ["news", "News claims"], ["chain", "On-chain"], ["burst", "Market bursts"], ["arb", "Arbitrage"]];
+const TYPES = [["all", "All"], ["listing", "Listings"], ["delist", "Delistings"], ["news", "News claims"], ["chain", "On-chain"], ["burst", "Market bursts"], ["arb", "Arbitrage"], ["macro", "Macro"]];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const p2 = (n) => String(n).padStart(2, "0");
@@ -35,7 +36,6 @@ function FilterBar({ win, setWin, type, setType, us, setUs, newest, now }) {
   return html`<div class="fbar">
     <div class="seg" role="group" aria-label="Time window">${WINDOWS.map(([h, t]) => html`<button class=${win === h ? "on" : ""} aria-pressed=${win === h} onClick=${() => setWin(h)}>${t}</button>`)}</div>
     <div class="chips" role="group" aria-label="Event type">${TYPES.map(([k, t]) => html`<button class=${"fchip" + (type === k ? " on" : "")} aria-pressed=${type === k} onClick=${() => setType(k)}>${t}</button>`)}
-      <span class="fchip dashed" title="A006 is not built">Macro, not built</span>
       <button class=${"fchip dashed" + (us ? " on" : "")} aria-pressed=${us} onClick=${() => setUs(!us)} title="Congress and insider trades from A007">US records, ${us ? "shown" : "hidden"}</button></div>
     <div class=${"newest " + (stale ? "amber" : "mist")}>${newest ? html`<${DotIcon} name="hour" size=${1.6} color=${stale ? "var(--amb)" : "var(--mist)"} /> Newest record ${whenOf(newest)}, ${ago(newest, now)}` : "No source has a record"}</div></div>`;
 }
@@ -61,6 +61,22 @@ function Validated({ rows, aftermath, now }) {
   </section>`;
 }
 
+// A006: when a release comes, what was expected and what came out. Official figures, so no "unvalidated"; and no side, because none was found.
+const Release = ({ e, now }) => html`<div class="up"><${Sq} tone=${e.quiet && Date.parse(e.quiet[1]) > now && Date.parse(e.at) - now < 48 * 3600e3 ? "amber" : "grey"} /><div>
+  <b>${e.title}</b>${e.quiet ? html` <span class="chip" title=${`In the first 30 minutes Bitcoin moved ${e.move} times as much as on ordinary days, median since 2020. Which way is not known before.`}>moves Bitcoin</span>` : ""}
+  <div class="mist">${e.timed ? `${longDay(e.at)} (${local(e.at)})` : `${longDay(e.at).split(",")[0]}, time not fixed`}${Date.parse(e.at) > now ? `, ${left(e.at, now)}` : ""}</div>
+  ${e.figures.map((f) => html`<div class=${f.actual ? "" : "mist"}>${figureText(f)}</div>`)}${e.note ? html`<div class="amber">${cap(e.note)}</div>` : ""}</div></div>`;
+const macroGap = (m) => (!m || !m.ok ? `The calendar could not be read: ${m ? m.error : "this copy has none"}` : m.stale ? `Last read ${whenOf(m.asOf)}: a date may have moved since.` : m.failed.length ? `Not read at the last look: ${m.failed.join(", ")}.` : "");
+
+function Macro({ m, now }) {
+  return html`<section aria-label="Macro releases"><h2 class="sech"><${Sq} tone="grey" /> Macro releases <span class="mist">Official dates and results. Forecasts come from an unofficial list (Forex Factory).</span></h2>
+    ${macroGap(m) ? html`<p class="amber">${macroGap(m)}</p>` : ""}
+    ${m && m.next.length ? m.next.map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : html`<div class="slot">No release in the next 30 days in what was read.</div>`}
+    <h2 class="sech">Already out in this window</h2>
+    ${m && m.past.length ? m.past.map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : html`<div class="slot">No release in this window in what was read.</div>`}
+    <p class="mist small">Fed, CPI, jobs, PCE and PPI were shown to move Bitcoin (43 to 63 releases each, 2020 to 2025). A CPI above forecast went with a fall, below with a rise, in about 7 of 10 cases, but only in the first 30 minutes; after that nothing was left to follow.</p></section>`;
+}
+
 function Unvalidated({ rows, hiddenN }) {
   return html`<section aria-label="Unvalidated events">
     <h2 class="sech"><${Sq} tone="grey" /> Unvalidated, shown grey <span class="mist">These detectors have no measured error rate. Read each row as a fact, not an alert.</span></h2>
@@ -81,7 +97,7 @@ function Coverage({ cov, now }) {
       return html`<span class=${"chip " + (old ? "amber" : "")}>${a}: newest ${c.newest ? ago(c.newest, now) : "none"}${c.hidden ? ", " + c.hidden + " not listed" : ""}</span>`; })}</div></section>`;
 }
 
-function Side({ upcoming, us, usCov, goUs, now }) {
+function Side({ upcoming, macro, goMacro, us, usCov, goUs, now }) {
   const groups = [];
   for (const r of upcoming) { const g = groups.find((x) => x.t === r.t && x.exchange === r.exchange); g ? g.bases.push(r.base) : groups.push({ t: r.t, exchange: r.exchange, bases: [r.base], validated: r.validated }); }
   const usOld = usCov && usCov.ok && usCov.newest && now - Date.parse(usCov.newest) > 7 * 864e5;
@@ -89,7 +105,10 @@ function Side({ upcoming, us, usCov, goUs, now }) {
     <h2 class="sech">Coming up</h2>
     ${groups.length ? groups.map((g) => html`<div class="up"><${Sq} tone=${g.validated && Date.parse(g.t) - now < 48 * 3600e3 ? "buy" : "grey"} /><div><b>${longDay(g.t)}</b><div class="mist">${cap(g.exchange)} delists ${g.bases.join(", ")}</div></div></div>`)
       : html`<div class="mist small">No delisting with a future time in the exchange records.</div>`}
-    <div class="slot dash"><b class="mist">Macro calendar</b><p class="mist">CPI, Fed decisions and jobs data will appear here.</p><p class="amber"><b>Not built:</b> A006 is a folder with a README only.</p></div>
+    <h2 class="sech">Macro calendar</h2>
+    ${macroGap(macro) ? html`<p class="amber">${macroGap(macro)}</p>` : ""}
+    ${macro ? macro.next.filter((e) => e.group !== "claims").slice(0, 5).map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : ""}
+    <button class="chip linkchip" onClick=${goMacro}>all releases and results</button>
     <div class="slot dash"><b class="mist">US records, ${us ? "shown" : "hidden"}</b><p class="mist">Congress and insider trades (A007) ${us ? "are listed with the other rows." : "are off by default."}</p>
       ${us ? (usCov && !usCov.ok ? html`<p class="amber">A007 could not be read: ${usCov.error}</p>` : html`<p class=${usOld ? "amber" : "mist"}>Newest record filed ${usCov && usCov.newest ? whenOf(usCov.newest) : "unknown"}${usOld ? ", so they read as history." : "."}</p>`)
         : html`<button class="chip linkchip" onClick=${goUs}>turn on in the filter bar</button>`}</div>
@@ -122,8 +141,8 @@ function Loaded({ init }) {
     const hiddenN = Object.values(data.coverage).reduce((n, c) => n + (c.hidden || 0), 0);
     return html`<div class="esplit"><div class="emain-col">${snap.state === "loading-more" ? html`<${Loading} />` : ""}
       ${type === "all" || type === "delist" ? html`<${Validated} rows=${data.validated} aftermath=${data.aftermath} now=${now} />` : ""}
-      <${Unvalidated} rows=${un} hiddenN=${type === "all" ? hiddenN : 0} /><${Coverage} cov=${data.coverage} now=${now} /></div>
-      <${Side} upcoming=${data.upcoming} us=${us} usCov=${data.coverage.A007} goUs=${() => set("events.includeUs", setUsS)(true)} now=${now} /></div>`;
+      ${type === "macro" ? html`<${Macro} m=${data.macro} now=${now} />` : html`<${Unvalidated} rows=${un} hiddenN=${type === "all" ? hiddenN : 0} />`}<${Coverage} cov=${data.coverage} now=${now} /></div>
+      <${Side} upcoming=${data.upcoming} macro=${data.macro} goMacro=${() => set("events.type", setTypeS)("macro")} us=${us} usCov=${data.coverage.A007} goUs=${() => set("events.includeUs", setUsS)(true)} now=${now} /></div>`;
   };
   const main = view(state, {
     loading: html`<${Loading} />`,

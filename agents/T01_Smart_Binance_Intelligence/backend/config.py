@@ -148,6 +148,10 @@ ORCHESTRATOR_MAX_AGE_S = _get_float("ORCHESTRATOR_MAX_AGE_S", 1800.0)
 # The rule book (docs/rules) may stop a new entry; it can never open one. safety/rule_book.py
 RULE_BOOK_ENABLED = _get_bool("RULE_BOOK_ENABLED", True)
 
+# Rule R11: A006's calendar of economic releases. Read only; it can stop a new entry around big news.
+MACRO_CALENDAR_PATH = Path(os.getenv("MACRO_CALENDAR_PATH") or BASE_DIR.parents[1] / "data" / "macro" / "calendar.json")
+MACRO_MAX_AGE_DAYS = _get_float("MACRO_MAX_AGE_DAYS", 8.0)   # official dates are known months ahead; after this a moved one could be missed
+
 PAUSE_FLAGS_ENABLED = _get_bool("PAUSE_FLAGS_ENABLED", True)
 PAUSE_FLAGS_PATH = Path(os.getenv("PAUSE_FLAGS_PATH") or BASE_DIR.parents[1] / "data" / "risk" / "pause_flags.json")
 EXIT_CHECK_S = max(0.2, _get_float("EXIT_CHECK_S", 1.0))   # paper exit-check cadence; floor stops a busy-spin

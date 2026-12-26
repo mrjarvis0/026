@@ -23,6 +23,7 @@ A005 = "agents/A005_Market_Data_Intelligence"
 DBS = {"A002": "agents/A002_News_Intelligence/data/processed/a002.db", "A003": "agents/A003_DeFi_Flow_Intelligence/memory/a003.db",
        "A001": "agents/A001_Blockchain_Intelligence/data/a001.db", "A013": "data/arb/arb.db", "A007": "data/processed/a007.db"}
 NATIVE = {"ethereum": "ETH"}
+MACRO = "data/macro/calendar.json"  # A006
 
 
 def iso(ts: float) -> str:
@@ -237,6 +238,24 @@ def _a007(root, now, since):
     return rows, newest
 
 
+def _macro(root: Path, now: float, since: float) -> dict:
+    """A006's calendar: releases of the window with their results, and the next 30 days. Official dates and figures, not detections."""
+    try:
+        d = json.loads((root / MACRO).read_text(encoding="utf-8"))
+        rows = []
+        for e in d["events"]:
+            t = parse(e["at"])
+            if t is not None and since <= t <= now + 30 * D:
+                rows.append({**{k: e.get(k) for k in ("id", "group", "country", "title", "at", "timed", "quiet", "move", "note", "source")},
+                             "figures": [{"name": n, **{k: f.get(k) for k in ("forecast", "previous", "actual", "surprise")}} for n, f in e["figures"].items()]})
+        as_of = parse(d["as_of"])
+        return {"ok": True, "error": None, "asOf": d["as_of"], "stale": as_of is None or now - as_of > D, "failed": sorted(k for k, v in d["sources"].items() if v.get("error")),
+                "next": [r for r in rows if parse(r["at"]) > now], "past": [r for r in rows if parse(r["at"]) <= now][::-1]}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        why = "calendar.json not found: A006 has not run yet" if isinstance(exc, FileNotFoundError) else f"{type(exc).__name__}: {exc}"
+        return {"ok": False, "error": why, "asOf": None, "stale": True, "failed": [], "next": [], "past": []}
+
+
 def snapshot(root: Path, now: float, window_h: int = 24, include_us: bool = False) -> dict:
     since = now - window_h * H
     vmap = _validated_map(root)
@@ -263,6 +282,8 @@ def snapshot(root: Path, now: float, window_h: int = 24, include_us: bool = Fals
             coverage[agent] = {"ok": True, "newest": iso(newest) if newest else None, "shown": len(kept), "hidden": len(rows) - len(kept), "error": None}
         except (OSError, ValueError, sqlite3.Error, TypeError) as exc:
             coverage[agent] = {"ok": False, "newest": None, "shown": 0, "hidden": 0, "error": f"{type(exc).__name__}: {exc}"}
+    macro = _macro(root, now, since)
+    coverage["A006"] = {"ok": macro["ok"], "newest": macro["asOf"], "shown": len(macro["past"]), "hidden": 0, "error": macro["error"]}
     unvalidated.sort(key=lambda r: r["t"], reverse=True)
     return {"asOf": iso(now), "windowH": window_h, "validated": validated, "unvalidated": unvalidated, "upcoming": upcoming,
-            "aftermath": _aftermath(root, vmap), "coverage": coverage}
+            "aftermath": _aftermath(root, vmap), "macro": macro, "coverage": coverage}

@@ -119,7 +119,7 @@
   ],
   "R11": [
    "safety",
-   "Trade ki suraksha ka rule: abhi lagu nahi: A006 ka news calendar nahi bana"
+   "Trade ki suraksha ka rule: news wala hissa T01 me lagu (A006 ka calendar, 2026-12-26); 20 candle wala hissa abhi nahi"
   ],
   "R12": [
    "safety",
@@ -330,8 +330,8 @@
    "Iska data hamare paas nahi hai: 1 minute ka chart chahiye"
   ],
   "D08": [
-   "no_data",
-   "Iska data hamare paas nahi hai: A006 ka news calendar"
+   "safety",
+   "Trade ki suraksha ka rule: T01 me R11 ke saath lagu: Fed ke baad 2 ghante, CPI ke baad 1 ghanta, jobs, PCE aur PPI ke baad 30 minute"
   ],
   "Q25": [
    "no_data",
@@ -426,8 +426,8 @@
    "Iska data hamare paas nahi hai: CFTC"
   ],
   "B15": [
-   "no_data",
-   "Iska data hamare paas nahi hai: A006"
+   "no_proof",
+   "Bharose layak saboot hi nahi, ya misaal bahut kam: 2026-12-26 ko naapa: rishta sirf 12 % dino me, aur tab bhi agla din 47 % sahi (211 din)"
   ],
   "B16": [
    "no_data",

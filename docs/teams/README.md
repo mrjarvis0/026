@@ -75,7 +75,7 @@ Misaal: `sentinel` rule **enforce** karta hai; `X04 Rulesmith` rule **design/ver
 | `A002` | News Intelligence | A | news / social | substantial; adapter + brain view; bus relay nahi |
 | `A005` | Market Data | A | market / exchange | built (partial) — spot + futures feed; R team ko history abhi chahiye |
 | `A015` | Exchange Listing/Delisting | A | market / exchange | partial; bus par pehla producer |
-| `A006` | Macro/Econ | A | macro / public | manifest-only, code nahi |
+| `A006` | Macro/Econ | A | macro / public | partial: calendar bana (2026-12-26), bus par |
 | `A007` | Public-Record | A | macro / public | partial; ingestion MOCK-only |
 | `R01` ← `A009` | Technical Pattern | R | analysis | README-only; folder abhi `A009_*` |
 | `R04` ← `A013` | Arbitrage Detection | R | analysis | README-only; folder abhi `A013_*` |

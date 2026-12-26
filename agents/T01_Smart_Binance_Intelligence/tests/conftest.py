@@ -35,6 +35,7 @@ def _vote_mode_and_isolated_assessment(tmp_path, monkeypatch):
     """Older tests exercise the vote strategy; trend-mode tests switch it on. Never read the real assessment."""
     from backend import config
     monkeypatch.setattr(config, "ENTRY_MODE", "vote", raising=False)
+    monkeypatch.setattr(config, "MACRO_CALENDAR_PATH", tmp_path / "calendar.json")  # never the real one: a test must not fail on a news day
     monkeypatch.setattr(config, "RULE_BOOK_ENABLED", False)  # test_t01_rule_book.py switches it on
     monkeypatch.setattr(config, "ORCHESTRATOR_PATH", tmp_path / "assessment.json", raising=False)
 

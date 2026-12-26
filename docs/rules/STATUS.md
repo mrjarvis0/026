@@ -232,7 +232,7 @@ Ye file `research/rules/publish.py` khud banata hai, haath se mat badlo.
 | [R08](10-risk-and-exit.md) | Target kahan | suraksha | Trade ki suraksha ka rule: T01 ATR wala target rakhta hai | | |
 | [R09](10-risk-and-exit.md) | Stop ko entry par laana (breakeven) | suraksha | Trade ki suraksha ka rule: T01 nahi karta | | |
 | [R10](10-risk-and-exit.md) | Trailing stop | suraksha | Trade ki suraksha ka rule: T01 me 1.5 % trailing | | |
-| [R11](10-risk-and-exit.md) | Time stop | suraksha | Trade ki suraksha ka rule: abhi lagu nahi: A006 ka news calendar nahi bana | | |
+| [R11](10-risk-and-exit.md) | Time stop | suraksha | Trade ki suraksha ka rule: news wala hissa T01 me lagu (A006 ka calendar, 2026-12-26); 20 candle wala hissa abhi nahi | | |
 | [R12](10-risk-and-exit.md) | Din ki had | suraksha | Trade ki suraksha ka rule: T01 me lagu, rule engine rokta hai | | |
 | [R13](10-risk-and-exit.md) | Ek saath kitne trade | suraksha | Trade ki suraksha ka rule: T01 me lagu, rule engine rokta hai | | |
 | [R14](10-risk-and-exit.md) | Trade NAHI lene ke 8 kaaran | suraksha | Trade ki suraksha ka rule: 1, 2, 3, 5, 6 lagu; baaki aap | | |
@@ -424,7 +424,7 @@ Ye file `research/rules/publish.py` khud banata hai, haath se mat badlo.
 | [D05](17-statistics-and-time.md) | Weekend | code: halat | disha nahi batata, isliye exam nahi | | |
 | [D06](17-statistics-and-time.md) | Bitcoin halving ka chakkar | code nahi: saboot nahi | Bharose layak saboot hi nahi, ya misaal bahut kam: sirf 4 halving | | |
 | [D07](17-statistics-and-time.md) | Options expiry ka din | code: halat | disha nahi batata, isliye exam nahi | | |
-| [D08](17-statistics-and-time.md) | Badi news ke din | code nahi: data nahi | Iska data hamare paas nahi hai: A006 ka news calendar | | |
+| [D08](17-statistics-and-time.md) | Badi news ke din | suraksha | Trade ki suraksha ka rule: T01 me R11 ke saath lagu: Fed ke baad 2 ghante, CPI ke baad 1 ghanta, jobs, PCE aur PPI ke baad 30 minute | | |
 | [D09](17-statistics-and-time.md) | Mahina aur mausam | code nahi: saboot nahi | Bharose layak saboot hi nahi, ya misaal bahut kam: 20 saal ka data chahiye | | |
 | [D10](17-statistics-and-time.md) | Chaand, grah, Gann ke samay chakkar | code nahi: saboot nahi | Bharose layak saboot hi nahi, ya misaal bahut kam: library khud kehti hai saboot nahi | | |
 | [D11](17-statistics-and-time.md) | Session ka high/low kab banta hai | code nahi: saboot nahi | Bharose layak saboot hi nahi, ya misaal bahut kam: random price me bhi yahi dikhta hai | | |
@@ -456,7 +456,7 @@ Ye file `research/rules/publish.py` khud banata hai, haath se mat badlo.
 | [B12](18-options-sentiment-onchain.md) | SOPR | code nahi: data nahi | Iska data hamare paas nahi hai: paid data | | |
 | [B13](18-options-sentiment-onchain.md) | Whale wallet | code nahi: data nahi | Iska data hamare paas nahi hai: A001 | | |
 | [B14](18-options-sentiment-onchain.md) | COT report | code nahi: data nahi | Iska data hamare paas nahi hai: CFTC | | |
-| [B15](18-options-sentiment-onchain.md) | Dollar (DXY) | code nahi: data nahi | Iska data hamare paas nahi hai: A006 | | |
+| [B15](18-options-sentiment-onchain.md) | Dollar (DXY) | code nahi: saboot nahi | Bharose layak saboot hi nahi, ya misaal bahut kam: 2026-12-26 ko naapa: rishta sirf 12 % dino me, aur tab bhi agla din 47 % sahi (211 din) | | |
 | [B16](18-options-sentiment-onchain.md) | Exchange ke beech price ka fark | code nahi: data nahi | Iska data hamare paas nahi hai: A013 | | |
 | [B17](18-options-sentiment-onchain.md) | Power law / rainbow chart | code nahi: saboot nahi | Bharose layak saboot hi nahi, ya misaal bahut kam: 10 saal par kheenchi line | | |
 | [B18](18-options-sentiment-onchain.md) | Liquidation cluster | code nahi: data nahi | Iska data hamare paas nahi hai: andaaza hi hota hai | | |

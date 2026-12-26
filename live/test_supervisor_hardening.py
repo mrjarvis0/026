@@ -26,6 +26,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(sup, "a015_outcomes", lambda: True)             # network
     monkeypatch.setattr(sup, "a015_listen", lambda: True)               # would start a real process
     monkeypatch.setattr(sup, "a015_fast", lambda: True)                 # network
+    monkeypatch.setattr(sup, "a006_macro", lambda: True)                # network
     monkeypatch.setattr(sup, "a009_flow", lambda: True)                 # network, about 85 s
     monkeypatch.setattr(sup, "a003_supply", lambda: True)               # network
     monkeypatch.setattr(sup, "a003_incidents", lambda: True)            # network

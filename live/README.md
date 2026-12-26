@@ -54,6 +54,11 @@ A001 ingest can no longer delay the A015 poll.
 - The **first** A015 poll compares against the old snapshots on disk, so it can publish a burst of
   events covering the whole gap since they were taken (each event states that window).
 
+## Macro calendar (A006, 2026-12-26)
+
+Every 10 minutes in the **flow** lane: `python -m bootstrap.relays.a006`. A006 decides itself whom to ask: dates twice a day, forecasts hourly,
+results from one minute after a release; most runs ask nobody. Output: `data/macro/calendar.json`, results as `a006.macro.release` on the bus.
+
 ## Reliability (hardened 2026-10-28)
 
 - **Single instance:** an OS lock on `live/supervisor.lock` — a second launch logs and exits.

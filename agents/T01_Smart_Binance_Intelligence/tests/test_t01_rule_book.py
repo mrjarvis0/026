@@ -49,6 +49,36 @@ def test_each_price_rule_refuses_and_names_itself(change, rule):
     assert rb.refusal("paper", **{**FINE, **change}).startswith(rule)
 
 
+def calendar(as_of=NOW, quiet=(-30, 60)):
+    at = NOW + timedelta(minutes=20)
+    config.MACRO_CALENDAR_PATH.write_text(json.dumps({"schema": 1, "as_of": as_of.isoformat(), "events": [
+        {"id": "gdp:x", "title": "US economic growth (GDP)", "at": NOW.isoformat(), "quiet": None},
+        {"id": "cpi:x", "title": "US consumer prices (CPI)", "at": at.isoformat(), "quiet": [(at + timedelta(minutes=m)).isoformat() for m in quiet]}]}), encoding="utf-8")
+
+
+def test_no_new_trade_around_big_news():
+    calendar()
+    said = rb.refusal("paper", **FINE)
+    assert said == "R11: US consumer prices (CPI) at 12:20 UTC, no new trade until 13:20 UTC"
+    assert rb.refusal("paper_futures", **FINE) == said
+    at = lambda m: rb.refusal("paper", **{**FINE, "now": NOW + timedelta(minutes=m)})  # noqa: E731
+    assert (at(-11), at(80)) == (None, None) and at(-10) and at(79), "from 30 minutes before to 60 after, and not a minute more"
+
+
+@pytest.mark.parametrize("text", [None, "{torn", '{"as_of": "2026-12-23T12:00:00+00:00"}'])
+def test_without_a_calendar_t01_trades_as_before_and_says_so_once(text, caplog):
+    if text:
+        config.MACRO_CALENDAR_PATH.write_text(text, encoding="utf-8")
+    rb._told.clear()
+    assert [rb.refusal("paper", **FINE) for _ in range(3)] == [None] * 3
+    assert sum("R11 is not checked" in r.getMessage() for r in caplog.records) == 1
+
+
+def test_an_old_calendar_counts_as_none():
+    calendar(as_of=NOW - timedelta(days=9))
+    assert rb.refusal("paper", **FINE) is None
+
+
 def test_three_losses_in_a_row_mean_an_hour_off():
     for m in (50, 40, 30):
         closed(-1.0, m)

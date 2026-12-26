@@ -42,3 +42,16 @@
 | [shadcn-fintech](https://github.com/abderrahimghazali/shadcn-fintech) · [ShadcnVaults](https://github.com/Aldhanekaa/ShadcnVaults) | Fintech UI blocks on shadcn |
 | [threejs-dashboard](https://github.com/opencolin/threejs-dashboard) | 3D dashboard motion/scene reference for R3F work |
 | [Refine](https://github.com/refinedev/refine) | Data-driven React admin framework — evaluate only if CRUD/admin views grow |
+
+## Macro publishers read by A006 (2026-12-26)
+
+Public pages and files, no key. Hosts are fixed in `agents/A006_Macro_Econ_Intelligence/sources.py`.
+
+| ID | Source | Gives | Terms |
+|----|--------|-------|-------|
+| S135 | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) | meeting days, statements | US government, public |
+| S136 | [BEA](https://www.bea.gov/news/schedule) | release days of GDP and PCE, results | US government, public |
+| S137 | [BLS data interface v1](https://www.bls.gov/developers/) | CPI, jobs, PPI, JOLTS figures | 25 questions a day without a key; www.bls.gov itself refuses programs |
+| S138 | [Census indicators](https://www.census.gov/economic-indicators/) | retail sales result | US government, public |
+| S139 | [Schedule of Principal Federal Economic Indicators](https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf) | next year's release days | typed by hand, once a year |
+| S140 | [Forex Factory weekly file](https://nfs.faireconomy.media/ff_calendar_thisweek.json) | forecast, last value, hour | unofficial, no published terms for programs; read hourly, internal use, may end any day |

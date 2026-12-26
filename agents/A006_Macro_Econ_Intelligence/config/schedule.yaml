@@ -1,0 +1,35 @@
+# Official dates that no machine-readable feed gives, typed from the page named with each list (read 2026-12-26).
+# The day is the day in the publisher's own zone; the clock is in groups.py. Once a year: add the next year's lists.
+# This week's list (Forex Factory) is compared with these dates on every poll, so a moved release is noticed.
+- group: cpi
+  source: White House, Schedule of Principal Federal Economic Indicators for 2027
+  url: https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf
+  days: [2027-01-13, 2027-02-11, 2027-03-10, 2027-04-13, 2027-05-12, 2027-06-10, 2027-07-14, 2027-08-11, 2027-09-14, 2027-10-14, 2027-11-10, 2027-12-10]
+- group: jobs
+  source: White House, Schedule of Principal Federal Economic Indicators for 2027
+  url: https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf
+  days: [2027-01-08, 2027-02-05, 2027-03-05, 2027-04-02, 2027-05-07, 2027-06-04, 2027-07-02, 2027-08-06, 2027-09-03, 2027-10-08, 2027-11-05, 2027-12-03]
+- group: ppi
+  source: White House, Schedule of Principal Federal Economic Indicators for 2027
+  url: https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf
+  days: [2027-01-14, 2027-02-12, 2027-03-12, 2027-04-14, 2027-05-13, 2027-06-11, 2027-07-15, 2027-08-10, 2027-09-10, 2027-10-15, 2027-11-12, 2027-12-15]
+- group: retail
+  source: White House, Schedule of Principal Federal Economic Indicators for 2027
+  url: https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf
+  days: [2027-01-15, 2027-02-17, 2027-03-16, 2027-04-16, 2027-05-14, 2027-06-16, 2027-07-16, 2027-08-16, 2027-09-16, 2027-10-15, 2027-11-16, 2027-12-15]
+- group: ecb
+  source: European Central Bank, meeting calendar
+  url: https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html
+  days: [2027-02-04, 2027-03-18, 2027-04-29, 2027-06-10, 2027-07-22, 2027-09-09, 2027-10-28, 2027-12-16]
+- group: boe
+  source: Bank of England, MPC confirmed dates 2027
+  url: https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+  days: [2027-02-04, 2027-03-18, 2027-04-29, 2027-06-17, 2027-07-29, 2027-09-16, 2027-11-04, 2027-12-16]
+- group: boj
+  source: Bank of Japan, monetary policy meetings 2027
+  url: https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm
+  days: [2027-01-22, 2027-03-18, 2027-04-28, 2027-06-11, 2027-07-22, 2027-09-22, 2027-10-29, 2027-12-17]
+- group: rbi     # the bank publishes April to March; the next list is due in March 2027
+  source: Reserve Bank of India, MPC schedule 2026-27
+  url: https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62422
+  days: [2027-02-05]

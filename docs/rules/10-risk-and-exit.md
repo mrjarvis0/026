@@ -142,7 +142,8 @@ Entry ka rule galat ho to bhi ye rules aapko bacha lete hain. Entry sahi ho aur 
 2. Badi news se 30 minute pehle naya trade nahi.
 
 **Kyun:** Ruka hua paisa doosre trade me nahi lagta aur futures me funding bhi lagti hai.
-**026 me:** Banana hai. Numbers maine chune hain.
+**026 me:** News wala hissa T01 me lagu hai (2026-12-26): Fed, CPI, jobs, PCE aur PPI se 30 minute pehle se naya paper trade nahi, aur baad me
+Fed ke 2 ghante, CPI ka 1 ghanta, baaki ke 30 minute tak. Naapa hua: `research/macro/REPORT.md`. 20 candle wala hissa abhi nahi bana.
 **Source:** [LuxAlgo Library: fixed stops](https://www.luxalgo.com/library/concept/fixed-stops/)
 
 ---

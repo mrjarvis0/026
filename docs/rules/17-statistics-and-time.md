@@ -371,11 +371,11 @@ N wale rule ganit se bolte hain, D wale ghadi aur calendar se. Calendar ke rule 
 1. News se 30 minute pehle naya trade nahi (R11)
 2. News ke baad pehli candle band hone do
 
-**Kaise use karein:** Calendar A006 ko dena hai, abhi nahi bana.
+**Kaise use karein:** A006 ka calendar app ke Events me hai, aur Market par badi news se ek din pehle likha aata hai.
 
-**Kab dhokha deta hai:** Pehli chaal aksar ulti nikalti hai.
+**Kab dhokha deta hai:** "Pehli chaal ulti nikalti hai" hamare data me saabit nahi hua: 44 se 52 % baar, yaani sikka uchhalne jaisa (2026-12-26).
 
-**026 me:** Code nahi hai, wajah [STATUS.md](STATUS.md) me.
+**026 me:** T01 me R11 ke saath lagu. Bitcoin ko sach me hilane wali news: Fed 2.9 guna, jobs 2.2, CPI 2.1, PCE 1.7, PPI 1.5 (`research/macro/REPORT.md`).
 **Source:** [LuxAlgo Library: macro event days](https://www.luxalgo.com/library/concept/macro-event-days/)
 
 ---

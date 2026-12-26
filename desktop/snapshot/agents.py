@@ -18,7 +18,7 @@ DAY = 86400
 SKIP_DIRS = {"__pycache__", "tests", "node_modules", ".pytest_cache", ".ruff_cache"}
 MAX_FILES = 20000  # per agent: a runaway data folder must not stall the screen
 # Where an agent writes besides agents/<dir>/data and agents/<dir>/memory (relative to the repo root)
-EXTRA_DATA = {"A005": ["data/market"], "A007": ["data/processed/a007.db"], "A013": ["data/arb"]}
+EXTRA_DATA = {"A005": ["data/market"], "A006": ["data/macro"], "A007": ["data/processed/a007.db"], "A013": ["data/arb"]}
 TOOL_WORDS = {
     "rpc.call": "reads chain data", "http.get": "reads public web pages", "store.read": "reads its own store",
     "brain.query": "asks the shared brain", "brain.write": "writes to the brain",

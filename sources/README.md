@@ -113,7 +113,7 @@ mapped to more than one access method.)*
 | S024 | Tiingo | apis | stock | FREE* | A005 | ⬜ |
 | S025 | Finnhub | apis | stock | FREE | A005 | ⬜ |
 | S026 | Massive | infra | — | INFRA | — (scrape tool) | 🔜 |
-| S027 | FRED | apis | macro | FREE | A006 | ⬜ |
+| S027 | FRED | apis | macro | FREE | A006 | ⬜ (does not answer from this network, 2026-12-26) |
 | S028 | SEC EDGAR | apis | stock | FREE | A006 | ⬜ (the app's Earnings tab reads data.sec.gov, 2026-12-24) |
 | S029 | Stooq | datasets | stock | FREE | A005 | ⬜ |
 | S030 | *reserved / dropped in research* | — | — | — | — | — |
@@ -221,6 +221,12 @@ mapped to more than one access method.)*
 | S132 | shadcn MCP | mcp | — (design) | FREE | dashboard | ⬜ |
 | S133 | 21st.dev MCP | mcp | — (design) | FREE | dashboard | ⬜ |
 | S134 | TradingView MCP | mcp | crypto/stock | FREE | T01 / dashboard | ⬜ |
+| S135 | Federal Reserve calendar + press list | links | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S136 | BEA release dates + news list | links | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S137 | BLS data interface (v1) | apis | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S138 | Census indicator list | links | macro | FREE | A006 | ✅ live 2026-12-26 |
+| S139 | White House schedule of federal indicators | links | macro | FREE | A006 | ✅ typed once a year |
+| S140 | Forex Factory weekly file (unofficial) | links | macro | FREE | A006 | ✅ live 2026-12-26, forecasts only |
 
 **ID ledger.** IDs are assigned monotonically. The gaps `S018, S019, S030,
 S035–S039` are **reserved / dropped during research** — a candidate that merged,

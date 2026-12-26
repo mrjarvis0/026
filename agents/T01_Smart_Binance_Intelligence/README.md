@@ -71,7 +71,8 @@ frontend/          index.html, styles.css, app.js (canvas terminal)
 the real-trading gate never see it.
 
 - **Safety rules, always enforced:** R03 no stop, R06 fees and spread over 0.10 of the risk, R07 target under 1.5 times
-  the risk, R12 three losses in a row (one hour off), R13 more than 3 % of the wallet at risk in open trades, R16 wallet
+  the risk, R11 no new trade around big news (30 min before; after it Fed 2 h, CPI 1 h, jobs, PCE and PPI 30 min; needs A006's
+  calendar, without it T01 trades as before and logs that once), R12 three losses in a row (one hour off), R13 more than 3 % of the wallet at risk in open trades, R16 wallet
   20 % under its best. If they cannot be checked, the entry stays out.
 - **Witnesses:** A009's rule engine is asked once per candle; the ids of the rules for and against go into the trade's
   `entry_context.rules`, to learn from later. Only a rule that passed its exam can stop a trade.

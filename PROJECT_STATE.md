@@ -4,6 +4,7 @@
 > This file describes what *is* â€” not what is planned. Planned work lives in the
 > roadmaps in `README.md`, `ROADMAP.md`, and `AGENTS.md`.
 
+- **A006 is a working macro calendar (2026-12-26, branch `feat/a006-macro`; needs a 026 restart once joined)** - official dates (Fed, CPI, jobs, PCE, PPI, GDP, retail, ECB, BoE, BoJ, RBI), forecasts from Forex Factory (unofficial), official results within minutes. Study `research/macro`: five releases move Bitcoin 1.5 to 2.9 times its usual range for 30 minutes to 2 hours; the surprise says the way only while it happens. T01 opens no new paper trade then (R11). Events has the calendar, Market a warning. First live results: jobs 8 January, CPI 13 January. Only A018 is still an empty folder. BUILD_LOG 2026-12-26.
 - **Seven empty agents are gone, two of them live on (2026-12-25, branch `feat/fleet-merge`; needs a 026 restart once joined)** - A017 became A005's crowding (how unusual funding, open interest, long/short are for each coin; only a jump of open interest has a measured sequel: a wider next day, no side). A016 became A003's hack reports (SlowMist, DefiLlama, every 30 min; the fall is mostly over at the alert). A010: no trend label knows the next day, T03's daily rule stays the shared one. A008, A011, A012, A014 dropped. 14 agent folders left; unbuilt: A006, A018. Reports: `research/{positioning,incidents,regime}/REPORT.md`, BUILD_LOG 2026-12-25 (fleet, 2).
 - **Market screen is a trading terminal (2026-12-23, branch `feat/app-v1`, not committed; needs a 026 restart)** - live Binance candles, trades and order book, spot and perpetual, indicators, drawings, the T01 paper bot's trades and buttons, a risk form that saves to the Journal. Never places a real order. Open: the futures paper book cannot trade with 10 USDT. `docs/manual/08-app.md`, BUILD_LOG 2026-12-23 (app).
 - **Market has three sub-tabs, all with live prices, and an Earnings tab (2026-12-24, `feat/three-markets` joined into `feat/app-v1`; needs a 026 restart)** - Crypto (Binance), Stocks (India and US) and Forex (Yahoo's stream, unofficial, no key). Earnings: US from SEC filings, India from Yahoo with holes. Dhan is not connected: its data plan costs 499 INR plus tax a month and its key runs out every 24 hours. BUILD_LOG 2026-12-24 (app).
@@ -221,9 +222,7 @@
   as scripts). Skipped 2 (a competing options-IV impl + a redundant test). Caveat:
   the fact-check/options-IV/translation branches add blocking urllib calls that
   should be wrapped in asyncio.to_thread if used in async paths.
-- **A006 (Macro/Econ Intelligence):** 2026-09-18 scaffolded from Jules branch
-  `scaffold-a006-macroecon-agent` — manifest + README only (`enabled: false`, no
-  code/detectors/tests yet). Forex/global-macro domain. Sentinel PASS.
+- **A006 (Macro/Econ Intelligence):** scaffolded 2026-09-18, calendar built 2026-12-26 (top of this file).
 - **A007 (Public-Record Intelligence):** 2026-09-18 pipeline merged from Jules
   branch `feat/build-a007-agent` — ingestion → normalization → SQLite store + two
   detectors (congress trade clusters, congress↔insider correlation) + tests (2 pass).

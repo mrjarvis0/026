@@ -1,88 +1,46 @@
-# A006 — Macro/Econ Intelligence (scaffold)
+# A006: Macro/Econ Intelligence
 
-> **Status: scaffold** — manifest only, no code, no data pipeline, no tests.
-> Not an active fleet member (`config/agents/registry.yaml`: `enabled: false`).
-> Follows the MacroEconAgent Research & Development Specification.
+> **Status: `partial`** · trust 1 (read-only) · `execution_enabled: false` · Intelligence Team (A-series)
+> A calendar of the economic releases that move markets: dates, forecasts, official results, quiet times. Live since 2026-12-26.
+> Run: `python -m agents.A006_Macro_Econ_Intelligence.cli doctor | poll | calendar --days 30`; tests: `python -m pytest agents/A006_Macro_Econ_Intelligence`.
+> Design: [spec](../../docs/superpowers/specs/2026-12-26-a006-macro-calendar-design.md). Evidence: [research/macro/REPORT.md](../../research/macro/REPORT.md).
 
-## Why this agent exists
+## What it knows
+| Release | Quiet time around it | Result read from |
+|---|---|---|
+| **Fed decision** | 30 min before to 2 h after | the Fed's own statement |
+| **CPI** | 30 min before to 1 h after | BLS data interface |
+| **Jobs report, PPI** | 30 min before to 30 min after | BLS data interface |
+| **PCE prices** | 30 min before to 30 min after | BEA |
+| GDP, retail sales, JOLTS | none: not shown to move Bitcoin | BEA, Census, BLS |
+| Fed minutes, ISM, weekly jobless claims | none | not read |
+| ECB, Bank of England, Bank of Japan, RBI | none: not measured | not read; dates only |
 
-MacroEconAgent (A006) is a macroeconomic intelligence agent for Forex that continuously monitors economic releases, central-bank communication, market expectations, interest-rate dynamics, bond yields, and cross-asset reactions.
+Forecasts come from Forex Factory's weekly file. It is unofficial, covers this week only, and is the one part that can disappear any day.
 
-Its purpose is not to simply show economic news or produce a BUY/SELL prediction. The agent answers:
-What changed, compared with what the market expected, how could that change central-bank policy expectations, what are yields doing, how is the currency reacting, what evidence confirms or contradicts the thesis, and how certain is the assessment?
+## What it says, and what it does not
+- "CPI at 13:30 UTC, forecast 0.3 %, came out at 0.4 %, above forecast." Never "buy" or "sell".
+- In the study the surprise told Bitcoin's way only while it was happening; after half an hour nothing was left to follow.
+- A quiet time only refuses a **new paper** entry of T01 (rule R11). Open trades, stops and exits are not touched.
 
-## Scope
+## Files
+| File | Job |
+|---|---|
+| `groups.py` | the releases: hour, zone, names, quiet time |
+| `config/schedule.yaml` | official dates typed once a year (CPI, jobs, PPI, retail, ECB, BoE, BoJ, RBI) |
+| `sources.py` | one reader per page or file; raises when a page no longer says what it did |
+| `agenda.py` | puts it together, freezes forecasts, looks for results |
+| `cli.py` | doctor, poll, calendar |
 
-**In scope (this agent):**
-- Inflation (CPI, PCE, PPI)
-- Employment (NFP, Unemployment, Wage growth)
-- Growth (GDP, Retail Sales, PMI, ISM)
-- Policy (Interest-rate decisions, QE/QT, Statements, Minutes)
-- Expectations (Yield Differential, Market Reaction)
-- Priority FX Pairs (EUR/USD, GBP/USD, USD/JPY, USD/INR)
-- Futures positioning (COT, CFTC)
-- Fed communications (Federal Reserve Board)
-- Federal legislation (GovInfo BILLSTATUS)
+Output (not in git): `data/macro/calendar.json`, read by T01, the app and the bus; `data/macro/log.jsonl`, every result and every moved date with the time it was read.
+Platform side: `bootstrap/relays/a006.py`, started by the supervisor every 10 minutes (most runs ask nobody).
 
-**Explicitly out of scope (routed elsewhere — do not duplicate):**
-- Congressional trades, insider Forms 3/4/5, 13F, lobbying, patents, clinical trials, FDA → `A007` Public-Record
-- Wikipedia pageviews → no owner yet (attention/interest proxy, not a filing)
+## Once a year
+In **October** the White House publishes next year's schedule, and the central banks theirs. Add the days to `config/schedule.yaml`. `doctor` warns 60 days
+before the typed dates run out. The RBI's list for April 2027 on comes in March 2027. Fed, PCE and GDP dates need no hand.
 
-## Core Intelligence Pipeline
-
-```
-Economic / Policy Event
-        ↓
-Actual vs Market Expectation
-        ↓
-Surprise Measurement
-        ↓
-Central Bank / Policy Implication
-        ↓
-Expected Interest-Rate Path
-        ↓
-Yield Differential
-        ↓
-FX Reaction
-        ↓
-Cross-Asset Confirmation
-        ↓
-Historical / Regime Context
-        ↓
-Contradiction & Risk Check
-        ↓
-Evidence-backed Macro Assessment
-        ↓
-Human Decision Layer
-```
-
-## Key Design Principles
-
-1. **Economic Surprise ≠ Currency Direction**: The final reaction can differ due to market positioning, prior pricing, risk sentiment, simultaneous releases, central-bank communication, safe-haven flows, and yield reaction.
-2. **Forecast as a Distribution**: Forecast is not a single number. Measure forecast dispersion and ranges.
-3. **Point-in-Time Data Requirement**: Every macro observation preserves original value, revised value, release timestamp, revision timestamp, source, vintage. At timestamp T, the agent can only access information that was actually available at T.
-4. **No autonomous trading**: Output is evidence-backed assessments, human-controlled output, and uncertainty risk profiling.
-
-## Recommended Build Sequence
-
-Do NOT build everything at once. Build sequentially:
-
-1. Data Schema
-2. Source Registry
-3. Economic Event Engine
-4. Revision / Vintage Engine
-5. Surprise Engine
-6. Central Bank Engine
-7. Policy Expectations Engine
-8. Yield Engine
-9. FX Impact Engine
-10. Cross-Asset Engine
-11. Contradiction Engine
-12. Historical Event Engine
-13. Backtesting
-14. LLM Reasoning
-15. Production Monitoring
-
-1. Flesh out `evidence.detectors` in `agent.yaml`.
-2. Vertical slice first: **one** indicator → ingestion → normalization → store → **one** skill, before expanding.
-3. Register in `config/agents/registry.yaml` with `enabled: true` only once tests exist.
+## Known limits
+- A result is taken when the statistics office shows the month before the release (JOLTS: two before). After a government shutdown that can be another month;
+  then there is no result rather than a wrong one.
+- Built 2026-12-26: no release has been read live in the minutes after it came out yet. The first are the jobs report of 8 January and CPI of 13 January 2027.
+- Not built: yields, the policy path, currencies, India's own figures.

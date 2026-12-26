@@ -32,7 +32,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 | **News / social** | `A002` News | substantial; narratives + learning loop | bus relay (Slice 3, narrative ka natural key pehle) |
 | **Market / exchange** | `A005` Market Data | built (partial) | spot + USDT perpetuals, `/market` page |
 | | `A015` Listing/Delisting | partial; bus par producer (11 event types); outcomes measure karta hai | sirf DELISTING_ANNOUNCED (Binance) validated; Telegram, Bybit announcements, Bitstamp network se unreachable |
-| **Macro / public** | `A006` Macro/Econ | manifest-only | pehla real source (LuxAlgo COT/Fed) |
+| **Macro / public** | `A006` Macro/Econ | partial: calendar, forecast, asli nateeje (2026-12-26) | yields, India ke apne aankde |
 | | `A007` Public-Record | partial; MOCK-only | live MCP fetch + CLI |
 
 ## 3. Build ki priority (meri salah)
@@ -40,7 +40,7 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 1. **`A005` Market Data ban chuka hai (partial)** — live spot + futures feed. Audit ka "intended feeds" A005 → A009, A010, A012, A013, A014, T01, T02, T03 ab bhi sirf T01 tak juda hai; A005 candle history save nahi karta.
 2. **A002 ka bus relay** (Slice 3) — rumor A001/A015 tak pahunchne ke liye.
 3. **A007 live fetch.** Tab tak wo alert nahi karta, sirf mock chalata hai.
-4. **A006** — Forex/macro, phir baaki scaffolds jab zaroorat bane.
+4. **A006** — calendar ban gaya (2026-12-26); phir A018, unlock ki jaanch ke baad.
 
 ## 4. Borderline agents (operator ke sawal)
 

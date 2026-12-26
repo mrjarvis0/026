@@ -13,12 +13,12 @@ from orchestrator.event_bus.store import ConsumeStats, EventStore
 
 NAME = "librarian"
 NAMESPACE = "markets"
-TYPES = ["a015.*", "a005.*", "t01.*", "a001.*", "a002.*", "a003.*", "t03.*", "system.fusion.*"]
-_NAMESPACES = {"system": "global", "t01": "trading", "t03": "trading", "a002": "news", "a003": "defi", "a001": "chain"}
+TYPES = ["a015.*", "a005.*", "t01.*", "a001.*", "a002.*", "a003.*", "a006.*", "t03.*", "system.fusion.*"]
+_NAMESPACES = {"system": "global", "t01": "trading", "t03": "trading", "a002": "news", "a003": "defi", "a006": "macro", "a001": "chain"}
 
 
 def namespace_for(event: dict) -> str:
-    """T01 decisions go to `trading`, news to `news`, flows to `chain`, liquidity and hack reports (A003) to `defi`; market facts (A015, A005) to `markets`."""
+    """T01 decisions go to `trading`, news to `news`, flows to `chain`, liquidity and hack reports (A003) to `defi`, economic releases (A006) to `macro`; market facts (A015, A005) to `markets`."""
     return _NAMESPACES.get(str(event.get("type", "")).split(".")[0], NAMESPACE)
 
 

@@ -1,4 +1,4 @@
-"""Message-bus adapters for A005, T01 and T03: read-only answers from each agent's own files.
+"""Message-bus adapters for A005, A006, T01, T02 and T03: read-only answers from each agent's own files.
 
 Missing or unreadable data is answered with an ``error`` (the bus reports it as failed), never with a guess.
 """
@@ -6,12 +6,14 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from orchestrator.event_bus.message import Message
 
 _ROOT = Path(__file__).resolve().parents[2]
 A005_SNAPSHOT = _ROOT / "data" / "market" / "live.json"
+A006_CALENDAR = _ROOT / "data" / "macro" / "calendar.json"
 T01_DB = _ROOT / "agents" / "T01_Smart_Binance_Intelligence" / "data" / "trades.db"
 T03_STATE = _ROOT / "agents" / "T03_Strategy_Intelligence_Hub" / "data" / "trend_paper" / "state.json"
 
@@ -32,6 +34,17 @@ def _handler(agent: str, intent: str, read):
 def _snapshot() -> dict:
     data = json.loads(Path(A005_SNAPSHOT).read_text(encoding="utf-8"))
     return {"as_of": data["as_of"], "prices": {s: v.get("price") for s, v in data["symbols"].items()}}
+
+
+def _releases() -> dict:
+    """A006: the next releases, and whether a quiet time runs now. Older than a day: no answer, a date may have moved."""
+    data, now = json.loads(Path(A006_CALENDAR).read_text(encoding="utf-8")), datetime.now(timezone.utc)
+    if now - datetime.fromisoformat(data["as_of"]) > timedelta(days=1):
+        raise ValueError(f"A006's calendar is from {data['as_of']}")
+    ahead = [e for e in data["events"] if datetime.fromisoformat(e["at"]) > now]
+    pick = lambda e: {k: e[k] for k in ("id", "title", "at", "timed", "quiet", "note")}  # noqa: E731
+    return {"as_of": data["as_of"], "next": [pick(e) for e in ahead[:5]], "next_that_moves_prices": next((pick(e) for e in ahead if e["quiet"]), None),
+            "quiet_now": next((pick(e) for e in data["events"] if e["quiet"] and datetime.fromisoformat(e["quiet"][0]) <= now < datetime.fromisoformat(e["quiet"][1])), None)}
 
 
 def _status() -> dict:
@@ -73,6 +86,7 @@ def _swarm() -> dict:
 
 
 a005_handler = _handler("A005", "snapshot", _snapshot)
+a006_handler = _handler("A006", "next_release", _releases)
 t02_handler = _handler("T02", "swarm", _swarm)
 t01_handler = _handler("T01", "status", _status)
 t03_handler = _handler("T03", "trend", _trend)

@@ -354,11 +354,11 @@ Ye rule price ke bahar ka data maangte hain. Jahan data hamare paas nahi hai wah
 1. DXY aur BTC ka rolling rishta
 2. Rishta -0.5 se neeche ho tabhi dhyan do
 
-**Kaise use karein:** A006 ka kaam.
+**Kaise use karein:** Mat karo: naap me kuch nahi nikla.
 
-**Kab dhokha deta hai:** Rishta aata-jaata rehta hai.
+**Kab dhokha deta hai:** Rishta aata-jaata rehta hai: 1,738 me se sirf 12 % dino me -0.5 se neeche tha.
 
-**026 me:** Code nahi hai, wajah [STATUS.md](STATUS.md) me.
+**026 me:** Naapa (2026-12-26), code nahi: rishta ho tab bhi aaj ke dollar se kal ka Bitcoin 47 % baar sahi, yaani sikka uchhalne jaisa (`research/macro/REPORT.md`).
 **Source:** [LuxAlgo Library: dxy correlation regimes](https://www.luxalgo.com/library/concept/dxy-correlation-regimes/)
 
 ---

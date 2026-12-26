@@ -63,6 +63,7 @@ def build_bus(repo_root: Path | None = None, store: EventStore | None = None) ->
     a007.register(bus, manifest=manifests.get("A007"))
     a015.register(bus, manifest=manifests.get("A015"))
     bus.register("A005", readers.a005_handler, manifests.get("A005"))
+    bus.register("A006", readers.a006_handler, manifests.get("A006"))
     bus.register("T01", readers.t01_handler, manifests.get("T01"))
     bus.register("T02", readers.t02_handler, manifests.get("T02"))
     bus.register("T03", readers.t03_handler, manifests.get("T03"))

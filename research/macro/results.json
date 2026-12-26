@@ -1,0 +1,6080 @@
+{
+ "moves": {
+  "BTCUSDT": {
+   "fomc": {
+    "-60..-30": {
+     "n": 43,
+     "ratio": 1.32,
+     "low": 0.84,
+     "high": 1.54,
+     "halves": [
+      1.57,
+      0.97
+     ],
+     "move_pct": 0.75,
+     "ordinary_pct": 0.591,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 43,
+     "ratio": 1.11,
+     "low": 0.99,
+     "high": 1.45,
+     "halves": [
+      1.4,
+      1.08
+     ],
+     "move_pct": 0.75,
+     "ordinary_pct": 0.6,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 43,
+     "ratio": 4.56,
+     "low": 3.2,
+     "high": 5.94,
+     "halves": [
+      4.58,
+      4.56
+     ],
+     "move_pct": 1.158,
+     "ordinary_pct": 0.223,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 43,
+     "ratio": 2.04,
+     "low": 1.78,
+     "high": 2.33,
+     "halves": [
+      2.39,
+      1.97
+     ],
+     "move_pct": 1.007,
+     "ordinary_pct": 0.471,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 43,
+     "ratio": 2.89,
+     "low": 2.12,
+     "high": 3.82,
+     "halves": [
+      3.06,
+      2.89
+     ],
+     "move_pct": 1.455,
+     "ordinary_pct": 0.562,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 43,
+     "ratio": 2.9,
+     "low": 2.24,
+     "high": 3.43,
+     "halves": [
+      2.89,
+      2.92
+     ],
+     "move_pct": 1.54,
+     "ordinary_pct": 0.571,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 43,
+     "ratio": 1.75,
+     "low": 1.22,
+     "high": 2.53,
+     "halves": [
+      1.82,
+      1.6
+     ],
+     "move_pct": 1.434,
+     "ordinary_pct": 0.88,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 43,
+     "ratio": 1.56,
+     "low": 1.2,
+     "high": 2.22,
+     "halves": [
+      1.43,
+      1.8
+     ],
+     "move_pct": 1.487,
+     "ordinary_pct": 1.122,
+     "verdict": "shown"
+    },
+    "240..1440": {
+     "n": 42,
+     "ratio": 1.05,
+     "low": 0.83,
+     "high": 1.26,
+     "halves": [
+      1.05,
+      1.05
+     ],
+     "move_pct": 4.356,
+     "ordinary_pct": 3.863,
+     "verdict": "not shown"
+    }
+   },
+   "cpi": {
+    "-60..-30": {
+     "n": 63,
+     "ratio": 1.02,
+     "low": 0.93,
+     "high": 1.25,
+     "halves": [
+      0.94,
+      1.21
+     ],
+     "move_pct": 0.533,
+     "ordinary_pct": 0.451,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 63,
+     "ratio": 1.03,
+     "low": 0.84,
+     "high": 1.23,
+     "halves": [
+      0.81,
+      1.31
+     ],
+     "move_pct": 0.678,
+     "ordinary_pct": 0.601,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 63,
+     "ratio": 4.13,
+     "low": 2.61,
+     "high": 5.55,
+     "halves": [
+      1.32,
+      6.21
+     ],
+     "move_pct": 0.933,
+     "ordinary_pct": 0.243,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 63,
+     "ratio": 1.75,
+     "low": 1.42,
+     "high": 2.04,
+     "halves": [
+      1.22,
+      2.22
+     ],
+     "move_pct": 0.942,
+     "ordinary_pct": 0.484,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 63,
+     "ratio": 2.05,
+     "low": 1.56,
+     "high": 3.44,
+     "halves": [
+      1.24,
+      3.35
+     ],
+     "move_pct": 1.432,
+     "ordinary_pct": 0.61,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 63,
+     "ratio": 1.5,
+     "low": 1.15,
+     "high": 1.71,
+     "halves": [
+      1.18,
+      1.71
+     ],
+     "move_pct": 0.845,
+     "ordinary_pct": 0.576,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 63,
+     "ratio": 1.16,
+     "low": 0.97,
+     "high": 1.44,
+     "halves": [
+      0.97,
+      1.2
+     ],
+     "move_pct": 1.331,
+     "ordinary_pct": 1.222,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 63,
+     "ratio": 0.98,
+     "low": 0.86,
+     "high": 1.19,
+     "halves": [
+      0.8,
+      1.06
+     ],
+     "move_pct": 1.469,
+     "ordinary_pct": 1.326,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 0.94,
+     "low": 0.75,
+     "high": 1.07,
+     "halves": [
+      0.82,
+      0.98
+     ],
+     "move_pct": 3.703,
+     "ordinary_pct": 3.56,
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 1.08,
+     "low": 0.91,
+     "high": 1.33,
+     "halves": [
+      1.06,
+      1.13
+     ],
+     "move_pct": 0.479,
+     "ordinary_pct": 0.469,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 1.04,
+     "low": 0.91,
+     "high": 1.23,
+     "halves": [
+      1.23,
+      1.0
+     ],
+     "move_pct": 0.562,
+     "ordinary_pct": 0.514,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 4.41,
+     "low": 2.94,
+     "high": 5.56,
+     "halves": [
+      2.63,
+      6.25
+     ],
+     "move_pct": 0.755,
+     "ordinary_pct": 0.188,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 61,
+     "ratio": 1.9,
+     "low": 1.63,
+     "high": 2.14,
+     "halves": [
+      1.78,
+      2.02
+     ],
+     "move_pct": 0.925,
+     "ordinary_pct": 0.529,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 61,
+     "ratio": 2.17,
+     "low": 1.9,
+     "high": 3.17,
+     "halves": [
+      2.03,
+      3.4
+     ],
+     "move_pct": 1.273,
+     "ordinary_pct": 0.584,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 61,
+     "ratio": 1.13,
+     "low": 0.84,
+     "high": 1.55,
+     "halves": [
+      1.12,
+      1.24
+     ],
+     "move_pct": 0.748,
+     "ordinary_pct": 0.557,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 61,
+     "ratio": 1.01,
+     "low": 0.87,
+     "high": 1.17,
+     "halves": [
+      0.92,
+      1.12
+     ],
+     "move_pct": 1.23,
+     "ordinary_pct": 1.323,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 0.92,
+     "low": 0.78,
+     "high": 1.28,
+     "halves": [
+      0.91,
+      1.01
+     ],
+     "move_pct": 1.603,
+     "ordinary_pct": 1.578,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 60,
+     "ratio": 0.91,
+     "low": 0.77,
+     "high": 1.18,
+     "halves": [
+      0.87,
+      1.14
+     ],
+     "move_pct": 2.404,
+     "ordinary_pct": 3.234,
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 1.13,
+     "low": 1.01,
+     "high": 1.41,
+     "halves": [
+      1.41,
+      1.02
+     ],
+     "move_pct": 0.535,
+     "ordinary_pct": 0.457,
+     "verdict": "shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 0.95,
+     "low": 0.85,
+     "high": 1.12,
+     "halves": [
+      1.02,
+      0.89
+     ],
+     "move_pct": 0.541,
+     "ordinary_pct": 0.541,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 1.81,
+     "low": 1.38,
+     "high": 2.72,
+     "halves": [
+      1.54,
+      3.14
+     ],
+     "move_pct": 0.409,
+     "ordinary_pct": 0.205,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 61,
+     "ratio": 1.36,
+     "low": 1.12,
+     "high": 1.57,
+     "halves": [
+      1.44,
+      1.25
+     ],
+     "move_pct": 0.592,
+     "ordinary_pct": 0.493,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 61,
+     "ratio": 1.71,
+     "low": 1.17,
+     "high": 2.02,
+     "halves": [
+      1.41,
+      1.86
+     ],
+     "move_pct": 0.847,
+     "ordinary_pct": 0.583,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 61,
+     "ratio": 0.99,
+     "low": 0.77,
+     "high": 1.26,
+     "halves": [
+      1.08,
+      0.8
+     ],
+     "move_pct": 0.611,
+     "ordinary_pct": 0.567,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 61,
+     "ratio": 1.1,
+     "low": 0.86,
+     "high": 1.3,
+     "halves": [
+      1.05,
+      1.14
+     ],
+     "move_pct": 1.349,
+     "ordinary_pct": 1.177,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 1.07,
+     "low": 0.93,
+     "high": 1.26,
+     "halves": [
+      1.11,
+      1.03
+     ],
+     "move_pct": 1.703,
+     "ordinary_pct": 1.558,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 0.98,
+     "low": 0.77,
+     "high": 1.18,
+     "halves": [
+      1.12,
+      0.78
+     ],
+     "move_pct": 2.862,
+     "ordinary_pct": 3.248,
+     "verdict": "not shown"
+    }
+   },
+   "gdp": {
+    "-60..-30": {
+     "n": 21,
+     "ratio": 1.08,
+     "low": 0.7,
+     "high": 1.45,
+     "halves": [
+      0.84,
+      1.08
+     ],
+     "move_pct": 0.505,
+     "ordinary_pct": 0.434,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 21,
+     "ratio": 0.8,
+     "low": 0.72,
+     "high": 1.16,
+     "halves": [
+      0.8,
+      0.88
+     ],
+     "move_pct": 0.575,
+     "ordinary_pct": 0.612,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 21,
+     "ratio": 1.15,
+     "low": 0.76,
+     "high": 1.97,
+     "halves": [
+      0.91,
+      1.85
+     ],
+     "move_pct": 0.343,
+     "ordinary_pct": 0.366,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 21,
+     "ratio": 0.95,
+     "low": 0.8,
+     "high": 1.46,
+     "halves": [
+      0.93,
+      1.07
+     ],
+     "move_pct": 0.546,
+     "ordinary_pct": 0.557,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 21,
+     "ratio": 0.89,
+     "low": 0.58,
+     "high": 2.04,
+     "halves": [
+      0.94,
+      0.88
+     ],
+     "move_pct": 0.779,
+     "ordinary_pct": 0.652,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 21,
+     "ratio": 1.09,
+     "low": 0.77,
+     "high": 1.31,
+     "halves": [
+      1.22,
+      0.75
+     ],
+     "move_pct": 0.671,
+     "ordinary_pct": 0.627,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 21,
+     "ratio": 0.98,
+     "low": 0.81,
+     "high": 1.07,
+     "halves": [
+      0.85,
+      1.04
+     ],
+     "move_pct": 1.413,
+     "ordinary_pct": 1.03,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 21,
+     "ratio": 0.82,
+     "low": 0.75,
+     "high": 1.3,
+     "halves": [
+      1.17,
+      0.77
+     ],
+     "move_pct": 1.272,
+     "ordinary_pct": 1.379,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 21,
+     "ratio": 1.08,
+     "low": 0.73,
+     "high": 1.33,
+     "halves": [
+      1.08,
+      0.87
+     ],
+     "move_pct": 3.918,
+     "ordinary_pct": 3.269,
+     "verdict": "not shown"
+    }
+   },
+   "ppi": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 0.98,
+     "low": 0.86,
+     "high": 1.14,
+     "halves": [
+      1.0,
+      0.94
+     ],
+     "move_pct": 0.465,
+     "ordinary_pct": 0.471,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 1.08,
+     "low": 0.84,
+     "high": 1.19,
+     "halves": [
+      1.1,
+      1.02
+     ],
+     "move_pct": 0.571,
+     "ordinary_pct": 0.554,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 1.69,
+     "low": 1.28,
+     "high": 2.18,
+     "halves": [
+      1.23,
+      2.1
+     ],
+     "move_pct": 0.521,
+     "ordinary_pct": 0.268,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 62,
+     "ratio": 1.39,
+     "low": 1.12,
+     "high": 1.55,
+     "halves": [
+      1.13,
+      1.5
+     ],
+     "move_pct": 0.662,
+     "ordinary_pct": 0.486,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 62,
+     "ratio": 1.49,
+     "low": 1.12,
+     "high": 1.9,
+     "halves": [
+      1.2,
+      1.73
+     ],
+     "move_pct": 0.878,
+     "ordinary_pct": 0.547,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 62,
+     "ratio": 1.1,
+     "low": 0.79,
+     "high": 1.2,
+     "halves": [
+      1.1,
+      1.09
+     ],
+     "move_pct": 0.645,
+     "ordinary_pct": 0.648,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 62,
+     "ratio": 1.13,
+     "low": 0.81,
+     "high": 1.26,
+     "halves": [
+      1.08,
+      1.13
+     ],
+     "move_pct": 1.224,
+     "ordinary_pct": 1.177,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 1.03,
+     "low": 0.89,
+     "high": 1.29,
+     "halves": [
+      1.05,
+      0.96
+     ],
+     "move_pct": 1.507,
+     "ordinary_pct": 1.529,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 1.09,
+     "low": 0.9,
+     "high": 1.28,
+     "halves": [
+      1.07,
+      1.11
+     ],
+     "move_pct": 3.654,
+     "ordinary_pct": 3.302,
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "-60..-30": {
+     "n": 54,
+     "ratio": 1.04,
+     "low": 0.86,
+     "high": 1.35,
+     "halves": [
+      1.16,
+      0.88
+     ],
+     "move_pct": 0.508,
+     "ordinary_pct": 0.454,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 54,
+     "ratio": 1.01,
+     "low": 0.88,
+     "high": 1.21,
+     "halves": [
+      0.99,
+      1.07
+     ],
+     "move_pct": 0.561,
+     "ordinary_pct": 0.585,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 54,
+     "ratio": 1.19,
+     "low": 0.99,
+     "high": 1.57,
+     "halves": [
+      0.96,
+      1.65
+     ],
+     "move_pct": 0.309,
+     "ordinary_pct": 0.236,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 54,
+     "ratio": 1.19,
+     "low": 0.92,
+     "high": 1.43,
+     "halves": [
+      1.07,
+      1.35
+     ],
+     "move_pct": 0.51,
+     "ordinary_pct": 0.471,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 54,
+     "ratio": 1.2,
+     "low": 0.95,
+     "high": 1.49,
+     "halves": [
+      1.22,
+      1.19
+     ],
+     "move_pct": 0.627,
+     "ordinary_pct": 0.526,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 54,
+     "ratio": 1.12,
+     "low": 1.0,
+     "high": 1.38,
+     "halves": [
+      1.23,
+      1.05
+     ],
+     "move_pct": 0.627,
+     "ordinary_pct": 0.527,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 54,
+     "ratio": 0.97,
+     "low": 0.88,
+     "high": 1.23,
+     "halves": [
+      0.91,
+      0.97
+     ],
+     "move_pct": 1.264,
+     "ordinary_pct": 1.202,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 54,
+     "ratio": 1.0,
+     "low": 0.87,
+     "high": 1.13,
+     "halves": [
+      0.89,
+      1.03
+     ],
+     "move_pct": 1.365,
+     "ordinary_pct": 1.359,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 54,
+     "ratio": 1.06,
+     "low": 0.92,
+     "high": 1.16,
+     "halves": [
+      1.08,
+      1.04
+     ],
+     "move_pct": 3.053,
+     "ordinary_pct": 3.21,
+     "verdict": "not shown"
+    }
+   },
+   "ism": {
+    "-60..-30": {
+     "n": 123,
+     "ratio": 0.91,
+     "low": 0.85,
+     "high": 0.99,
+     "halves": [
+      0.91,
+      0.91
+     ],
+     "move_pct": 0.568,
+     "ordinary_pct": 0.585,
+     "verdict": "shown"
+    },
+    "-30..0": {
+     "n": 123,
+     "ratio": 0.98,
+     "low": 0.83,
+     "high": 1.09,
+     "halves": [
+      0.82,
+      1.06
+     ],
+     "move_pct": 0.845,
+     "ordinary_pct": 0.869,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 123,
+     "ratio": 1.09,
+     "low": 0.94,
+     "high": 1.3,
+     "halves": [
+      0.79,
+      1.35
+     ],
+     "move_pct": 0.422,
+     "ordinary_pct": 0.336,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 123,
+     "ratio": 0.9,
+     "low": 0.82,
+     "high": 1.11,
+     "halves": [
+      0.88,
+      0.97
+     ],
+     "move_pct": 0.714,
+     "ordinary_pct": 0.689,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 123,
+     "ratio": 0.97,
+     "low": 0.88,
+     "high": 1.19,
+     "halves": [
+      0.93,
+      1.05
+     ],
+     "move_pct": 0.844,
+     "ordinary_pct": 0.756,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 123,
+     "ratio": 0.95,
+     "low": 0.86,
+     "high": 1.12,
+     "halves": [
+      0.95,
+      1.0
+     ],
+     "move_pct": 0.717,
+     "ordinary_pct": 0.727,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 123,
+     "ratio": 0.99,
+     "low": 0.82,
+     "high": 1.12,
+     "halves": [
+      0.83,
+      1.15
+     ],
+     "move_pct": 0.954,
+     "ordinary_pct": 0.968,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 123,
+     "ratio": 1.0,
+     "low": 0.93,
+     "high": 1.13,
+     "halves": [
+      0.99,
+      1.05
+     ],
+     "move_pct": 1.303,
+     "ordinary_pct": 1.21,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 122,
+     "ratio": 0.97,
+     "low": 0.86,
+     "high": 1.13,
+     "halves": [
+      0.87,
+      1.07
+     ],
+     "move_pct": 3.566,
+     "ordinary_pct": 3.733,
+     "verdict": "not shown"
+    }
+   },
+   "jolts": {
+    "-60..-30": {
+     "n": 46,
+     "ratio": 0.98,
+     "low": 0.79,
+     "high": 1.18,
+     "halves": [
+      0.98,
+      0.99
+     ],
+     "move_pct": 0.596,
+     "ordinary_pct": 0.635,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 46,
+     "ratio": 0.85,
+     "low": 0.76,
+     "high": 0.98,
+     "halves": [
+      0.92,
+      0.81
+     ],
+     "move_pct": 0.83,
+     "ordinary_pct": 0.961,
+     "verdict": "shown"
+    },
+    "0..5": {
+     "n": 46,
+     "ratio": 1.02,
+     "low": 0.89,
+     "high": 1.23,
+     "halves": [
+      0.96,
+      1.07
+     ],
+     "move_pct": 0.397,
+     "ordinary_pct": 0.382,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 46,
+     "ratio": 1.06,
+     "low": 0.82,
+     "high": 1.41,
+     "halves": [
+      1.46,
+      0.94
+     ],
+     "move_pct": 0.83,
+     "ordinary_pct": 0.763,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 46,
+     "ratio": 1.15,
+     "low": 0.73,
+     "high": 1.5,
+     "halves": [
+      1.32,
+      1.03
+     ],
+     "move_pct": 0.988,
+     "ordinary_pct": 0.821,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 46,
+     "ratio": 1.04,
+     "low": 0.91,
+     "high": 1.38,
+     "halves": [
+      1.06,
+      0.97
+     ],
+     "move_pct": 0.868,
+     "ordinary_pct": 0.747,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 46,
+     "ratio": 1.0,
+     "low": 0.85,
+     "high": 1.2,
+     "halves": [
+      0.94,
+      1.0
+     ],
+     "move_pct": 1.109,
+     "ordinary_pct": 1.086,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 46,
+     "ratio": 0.94,
+     "low": 0.72,
+     "high": 1.06,
+     "halves": [
+      1.02,
+      0.76
+     ],
+     "move_pct": 1.174,
+     "ordinary_pct": 1.222,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 46,
+     "ratio": 0.92,
+     "low": 0.83,
+     "high": 1.05,
+     "halves": [
+      0.94,
+      0.91
+     ],
+     "move_pct": 3.566,
+     "ordinary_pct": 3.718,
+     "verdict": "not shown"
+    }
+   },
+   "minutes": {
+    "-60..-30": {
+     "n": 42,
+     "ratio": 0.88,
+     "low": 0.74,
+     "high": 1.05,
+     "halves": [
+      0.97,
+      0.81
+     ],
+     "move_pct": 0.486,
+     "ordinary_pct": 0.608,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 42,
+     "ratio": 0.81,
+     "low": 0.63,
+     "high": 1.04,
+     "halves": [
+      0.85,
+      0.7
+     ],
+     "move_pct": 0.453,
+     "ordinary_pct": 0.638,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 42,
+     "ratio": 1.64,
+     "low": 1.28,
+     "high": 2.5,
+     "halves": [
+      1.58,
+      1.73
+     ],
+     "move_pct": 0.404,
+     "ordinary_pct": 0.233,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 42,
+     "ratio": 1.27,
+     "low": 1.1,
+     "high": 1.6,
+     "halves": [
+      1.18,
+      1.39
+     ],
+     "move_pct": 0.81,
+     "ordinary_pct": 0.535,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 42,
+     "ratio": 1.33,
+     "low": 0.97,
+     "high": 1.73,
+     "halves": [
+      1.17,
+      1.43
+     ],
+     "move_pct": 0.865,
+     "ordinary_pct": 0.582,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 42,
+     "ratio": 0.93,
+     "low": 0.81,
+     "high": 1.19,
+     "halves": [
+      0.94,
+      0.87
+     ],
+     "move_pct": 0.53,
+     "ordinary_pct": 0.544,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 42,
+     "ratio": 0.89,
+     "low": 0.73,
+     "high": 1.22,
+     "halves": [
+      1.07,
+      0.8
+     ],
+     "move_pct": 0.889,
+     "ordinary_pct": 0.947,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 42,
+     "ratio": 0.86,
+     "low": 0.71,
+     "high": 1.15,
+     "halves": [
+      0.84,
+      1.05
+     ],
+     "move_pct": 1.078,
+     "ordinary_pct": 1.202,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 42,
+     "ratio": 0.89,
+     "low": 0.7,
+     "high": 1.09,
+     "halves": [
+      0.81,
+      1.07
+     ],
+     "move_pct": 3.845,
+     "ordinary_pct": 4.042,
+     "verdict": "not shown"
+    }
+   },
+   "claims": {
+    "-60..-30": {
+     "n": 187,
+     "ratio": 1.03,
+     "low": 0.92,
+     "high": 1.11,
+     "halves": [
+      1.05,
+      0.97
+     ],
+     "move_pct": 0.518,
+     "ordinary_pct": 0.474,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 187,
+     "ratio": 0.97,
+     "low": 0.9,
+     "high": 1.12,
+     "halves": [
+      1.0,
+      0.93
+     ],
+     "move_pct": 0.611,
+     "ordinary_pct": 0.59,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 187,
+     "ratio": 1.03,
+     "low": 0.91,
+     "high": 1.09,
+     "halves": [
+      0.96,
+      1.06
+     ],
+     "move_pct": 0.331,
+     "ordinary_pct": 0.349,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 187,
+     "ratio": 0.98,
+     "low": 0.89,
+     "high": 1.06,
+     "halves": [
+      1.01,
+      0.96
+     ],
+     "move_pct": 0.514,
+     "ordinary_pct": 0.515,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 187,
+     "ratio": 0.99,
+     "low": 0.86,
+     "high": 1.12,
+     "halves": [
+      0.99,
+      0.98
+     ],
+     "move_pct": 0.661,
+     "ordinary_pct": 0.673,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 187,
+     "ratio": 0.99,
+     "low": 0.87,
+     "high": 1.12,
+     "halves": [
+      0.99,
+      0.99
+     ],
+     "move_pct": 0.635,
+     "ordinary_pct": 0.651,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 187,
+     "ratio": 1.05,
+     "low": 0.92,
+     "high": 1.13,
+     "halves": [
+      1.02,
+      1.05
+     ],
+     "move_pct": 1.145,
+     "ordinary_pct": 1.165,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 187,
+     "ratio": 1.03,
+     "low": 0.92,
+     "high": 1.14,
+     "halves": [
+      1.02,
+      1.05
+     ],
+     "move_pct": 1.429,
+     "ordinary_pct": 1.429,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 187,
+     "ratio": 0.98,
+     "low": 0.87,
+     "high": 1.11,
+     "halves": [
+      0.93,
+      0.99
+     ],
+     "move_pct": 3.2,
+     "ordinary_pct": 3.265,
+     "verdict": "not shown"
+    }
+   }
+  },
+  "ETHUSDT": {
+   "fomc": {
+    "-60..-30": {
+     "n": 43,
+     "ratio": 1.13,
+     "low": 0.9,
+     "high": 1.4,
+     "halves": [
+      1.21,
+      0.95
+     ],
+     "move_pct": 0.829,
+     "ordinary_pct": 0.708,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 43,
+     "ratio": 1.23,
+     "low": 1.15,
+     "high": 1.47,
+     "halves": [
+      1.22,
+      1.25
+     ],
+     "move_pct": 0.876,
+     "ordinary_pct": 0.749,
+     "verdict": "shown"
+    },
+    "0..5": {
+     "n": 43,
+     "ratio": 4.26,
+     "low": 2.72,
+     "high": 5.04,
+     "halves": [
+      3.68,
+      4.55
+     ],
+     "move_pct": 1.091,
+     "ordinary_pct": 0.27,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 43,
+     "ratio": 1.92,
+     "low": 1.6,
+     "high": 2.48,
+     "halves": [
+      1.6,
+      2.29
+     ],
+     "move_pct": 1.187,
+     "ordinary_pct": 0.608,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 43,
+     "ratio": 2.71,
+     "low": 2.06,
+     "high": 3.4,
+     "halves": [
+      2.57,
+      3.08
+     ],
+     "move_pct": 1.648,
+     "ordinary_pct": 0.66,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 43,
+     "ratio": 2.77,
+     "low": 1.49,
+     "high": 3.49,
+     "halves": [
+      1.6,
+      3.23
+     ],
+     "move_pct": 1.594,
+     "ordinary_pct": 0.719,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 43,
+     "ratio": 1.41,
+     "low": 1.14,
+     "high": 2.67,
+     "halves": [
+      1.14,
+      2.67
+     ],
+     "move_pct": 1.573,
+     "ordinary_pct": 1.062,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 43,
+     "ratio": 1.2,
+     "low": 1.06,
+     "high": 1.39,
+     "halves": [
+      1.05,
+      1.39
+     ],
+     "move_pct": 1.584,
+     "ordinary_pct": 1.338,
+     "verdict": "shown"
+    },
+    "240..1440": {
+     "n": 42,
+     "ratio": 1.08,
+     "low": 0.87,
+     "high": 1.26,
+     "halves": [
+      1.04,
+      1.11
+     ],
+     "move_pct": 4.818,
+     "ordinary_pct": 4.772,
+     "verdict": "not shown"
+    }
+   },
+   "cpi": {
+    "-60..-30": {
+     "n": 63,
+     "ratio": 0.9,
+     "low": 0.84,
+     "high": 1.29,
+     "halves": [
+      0.87,
+      1.29
+     ],
+     "move_pct": 0.618,
+     "ordinary_pct": 0.622,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 63,
+     "ratio": 0.97,
+     "low": 0.82,
+     "high": 1.19,
+     "halves": [
+      0.74,
+      1.31
+     ],
+     "move_pct": 0.789,
+     "ordinary_pct": 0.768,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 63,
+     "ratio": 4.1,
+     "low": 2.98,
+     "high": 5.36,
+     "halves": [
+      1.03,
+      5.52
+     ],
+     "move_pct": 1.028,
+     "ordinary_pct": 0.328,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 63,
+     "ratio": 1.67,
+     "low": 1.32,
+     "high": 2.26,
+     "halves": [
+      1.18,
+      2.68
+     ],
+     "move_pct": 1.145,
+     "ordinary_pct": 0.616,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 63,
+     "ratio": 2.27,
+     "low": 1.82,
+     "high": 2.78,
+     "halves": [
+      1.28,
+      3.21
+     ],
+     "move_pct": 1.781,
+     "ordinary_pct": 0.762,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 63,
+     "ratio": 1.4,
+     "low": 1.23,
+     "high": 1.62,
+     "halves": [
+      1.21,
+      1.68
+     ],
+     "move_pct": 1.074,
+     "ordinary_pct": 0.705,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 63,
+     "ratio": 1.12,
+     "low": 0.92,
+     "high": 1.28,
+     "halves": [
+      1.07,
+      1.21
+     ],
+     "move_pct": 1.611,
+     "ordinary_pct": 1.464,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 63,
+     "ratio": 1.04,
+     "low": 0.8,
+     "high": 1.23,
+     "halves": [
+      0.76,
+      1.17
+     ],
+     "move_pct": 1.881,
+     "ordinary_pct": 1.851,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 1.01,
+     "low": 0.81,
+     "high": 1.14,
+     "halves": [
+      0.97,
+      1.02
+     ],
+     "move_pct": 4.943,
+     "ordinary_pct": 4.671,
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 1.02,
+     "low": 0.89,
+     "high": 1.19,
+     "halves": [
+      0.99,
+      1.06
+     ],
+     "move_pct": 0.679,
+     "ordinary_pct": 0.599,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 0.92,
+     "low": 0.81,
+     "high": 1.24,
+     "halves": [
+      1.02,
+      0.9
+     ],
+     "move_pct": 0.742,
+     "ordinary_pct": 0.653,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 3.78,
+     "low": 3.1,
+     "high": 4.92,
+     "halves": [
+      2.2,
+      6.34
+     ],
+     "move_pct": 0.915,
+     "ordinary_pct": 0.245,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 61,
+     "ratio": 1.64,
+     "low": 1.37,
+     "high": 2.15,
+     "halves": [
+      1.43,
+      2.01
+     ],
+     "move_pct": 0.957,
+     "ordinary_pct": 0.617,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 61,
+     "ratio": 2.06,
+     "low": 1.7,
+     "high": 2.62,
+     "halves": [
+      1.55,
+      2.75
+     ],
+     "move_pct": 1.49,
+     "ordinary_pct": 0.682,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 61,
+     "ratio": 1.21,
+     "low": 0.85,
+     "high": 1.66,
+     "halves": [
+      1.2,
+      1.32
+     ],
+     "move_pct": 0.913,
+     "ordinary_pct": 0.688,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 61,
+     "ratio": 0.97,
+     "low": 0.88,
+     "high": 1.45,
+     "halves": [
+      0.93,
+      1.27
+     ],
+     "move_pct": 1.596,
+     "ordinary_pct": 1.414,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 1.16,
+     "low": 0.85,
+     "high": 1.44,
+     "halves": [
+      1.19,
+      1.04
+     ],
+     "move_pct": 2.023,
+     "ordinary_pct": 1.922,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 60,
+     "ratio": 1.02,
+     "low": 0.86,
+     "high": 1.16,
+     "halves": [
+      1.01,
+      1.02
+     ],
+     "move_pct": 3.35,
+     "ordinary_pct": 3.757,
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 1.11,
+     "low": 0.86,
+     "high": 1.42,
+     "halves": [
+      1.09,
+      1.17
+     ],
+     "move_pct": 0.742,
+     "ordinary_pct": 0.588,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 1.01,
+     "low": 0.94,
+     "high": 1.11,
+     "halves": [
+      1.05,
+      1.0
+     ],
+     "move_pct": 0.661,
+     "ordinary_pct": 0.709,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 1.77,
+     "low": 1.37,
+     "high": 2.3,
+     "halves": [
+      1.37,
+      2.76
+     ],
+     "move_pct": 0.485,
+     "ordinary_pct": 0.279,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 61,
+     "ratio": 1.24,
+     "low": 1.06,
+     "high": 1.46,
+     "halves": [
+      1.23,
+      1.3
+     ],
+     "move_pct": 0.677,
+     "ordinary_pct": 0.636,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 61,
+     "ratio": 1.56,
+     "low": 1.21,
+     "high": 1.81,
+     "halves": [
+      1.19,
+      1.72
+     ],
+     "move_pct": 0.914,
+     "ordinary_pct": 0.7,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 61,
+     "ratio": 1.1,
+     "low": 0.91,
+     "high": 1.25,
+     "halves": [
+      1.18,
+      1.02
+     ],
+     "move_pct": 0.769,
+     "ordinary_pct": 0.706,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 61,
+     "ratio": 0.96,
+     "low": 0.81,
+     "high": 1.24,
+     "halves": [
+      0.84,
+      1.18
+     ],
+     "move_pct": 1.499,
+     "ordinary_pct": 1.414,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 1.0,
+     "low": 0.89,
+     "high": 1.21,
+     "halves": [
+      1.14,
+      0.99
+     ],
+     "move_pct": 1.691,
+     "ordinary_pct": 1.878,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 1.04,
+     "low": 0.88,
+     "high": 1.15,
+     "halves": [
+      1.08,
+      0.97
+     ],
+     "move_pct": 3.869,
+     "ordinary_pct": 4.075,
+     "verdict": "not shown"
+    }
+   },
+   "gdp": {
+    "-60..-30": {
+     "n": 21,
+     "ratio": 1.09,
+     "low": 0.81,
+     "high": 1.44,
+     "halves": [
+      0.93,
+      1.1
+     ],
+     "move_pct": 0.765,
+     "ordinary_pct": 0.564,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 21,
+     "ratio": 0.91,
+     "low": 0.84,
+     "high": 1.11,
+     "halves": [
+      0.84,
+      1.0
+     ],
+     "move_pct": 0.672,
+     "ordinary_pct": 0.692,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 21,
+     "ratio": 1.0,
+     "low": 0.88,
+     "high": 1.73,
+     "halves": [
+      0.88,
+      1.98
+     ],
+     "move_pct": 0.47,
+     "ordinary_pct": 0.484,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 21,
+     "ratio": 1.44,
+     "low": 0.88,
+     "high": 1.78,
+     "halves": [
+      1.14,
+      1.74
+     ],
+     "move_pct": 0.831,
+     "ordinary_pct": 0.698,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 21,
+     "ratio": 1.09,
+     "low": 0.99,
+     "high": 1.79,
+     "halves": [
+      1.04,
+      1.77
+     ],
+     "move_pct": 0.982,
+     "ordinary_pct": 0.775,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 21,
+     "ratio": 1.11,
+     "low": 0.88,
+     "high": 1.33,
+     "halves": [
+      1.23,
+      1.0
+     ],
+     "move_pct": 0.895,
+     "ordinary_pct": 0.711,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 21,
+     "ratio": 1.08,
+     "low": 0.76,
+     "high": 1.21,
+     "halves": [
+      0.95,
+      1.14
+     ],
+     "move_pct": 1.516,
+     "ordinary_pct": 1.459,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 21,
+     "ratio": 0.93,
+     "low": 0.79,
+     "high": 1.22,
+     "halves": [
+      0.84,
+      0.98
+     ],
+     "move_pct": 1.756,
+     "ordinary_pct": 1.847,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 21,
+     "ratio": 1.01,
+     "low": 0.81,
+     "high": 1.24,
+     "halves": [
+      1.12,
+      0.89
+     ],
+     "move_pct": 5.32,
+     "ordinary_pct": 4.859,
+     "verdict": "not shown"
+    }
+   },
+   "ppi": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 1.01,
+     "low": 0.85,
+     "high": 1.28,
+     "halves": [
+      1.22,
+      0.87
+     ],
+     "move_pct": 0.601,
+     "ordinary_pct": 0.576,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 0.9,
+     "low": 0.75,
+     "high": 1.19,
+     "halves": [
+      1.02,
+      0.89
+     ],
+     "move_pct": 0.666,
+     "ordinary_pct": 0.68,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 1.71,
+     "low": 1.47,
+     "high": 2.26,
+     "halves": [
+      1.41,
+      2.26
+     ],
+     "move_pct": 0.632,
+     "ordinary_pct": 0.331,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 62,
+     "ratio": 1.37,
+     "low": 1.1,
+     "high": 1.63,
+     "halves": [
+      1.08,
+      1.5
+     ],
+     "move_pct": 0.781,
+     "ordinary_pct": 0.585,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 62,
+     "ratio": 1.48,
+     "low": 1.23,
+     "high": 1.8,
+     "halves": [
+      1.24,
+      1.72
+     ],
+     "move_pct": 1.143,
+     "ordinary_pct": 0.68,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 62,
+     "ratio": 1.13,
+     "low": 0.99,
+     "high": 1.34,
+     "halves": [
+      1.23,
+      1.04
+     ],
+     "move_pct": 0.815,
+     "ordinary_pct": 0.745,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 62,
+     "ratio": 1.0,
+     "low": 0.8,
+     "high": 1.18,
+     "halves": [
+      1.14,
+      0.97
+     ],
+     "move_pct": 1.529,
+     "ordinary_pct": 1.478,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 0.99,
+     "low": 0.82,
+     "high": 1.33,
+     "halves": [
+      1.21,
+      0.98
+     ],
+     "move_pct": 1.776,
+     "ordinary_pct": 1.666,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 0.97,
+     "low": 0.83,
+     "high": 1.24,
+     "halves": [
+      1.19,
+      0.84
+     ],
+     "move_pct": 4.585,
+     "ordinary_pct": 4.079,
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "-60..-30": {
+     "n": 54,
+     "ratio": 0.97,
+     "low": 0.87,
+     "high": 1.1,
+     "halves": [
+      1.04,
+      0.92
+     ],
+     "move_pct": 0.617,
+     "ordinary_pct": 0.581,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 54,
+     "ratio": 1.0,
+     "low": 0.88,
+     "high": 1.1,
+     "halves": [
+      1.03,
+      0.98
+     ],
+     "move_pct": 0.724,
+     "ordinary_pct": 0.767,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 54,
+     "ratio": 1.11,
+     "low": 0.95,
+     "high": 1.37,
+     "halves": [
+      0.91,
+      1.7
+     ],
+     "move_pct": 0.372,
+     "ordinary_pct": 0.276,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 54,
+     "ratio": 1.06,
+     "low": 0.93,
+     "high": 1.29,
+     "halves": [
+      0.97,
+      1.1
+     ],
+     "move_pct": 0.599,
+     "ordinary_pct": 0.61,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 54,
+     "ratio": 1.21,
+     "low": 1.02,
+     "high": 1.38,
+     "halves": [
+      1.12,
+      1.34
+     ],
+     "move_pct": 0.778,
+     "ordinary_pct": 0.654,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 54,
+     "ratio": 1.02,
+     "low": 0.93,
+     "high": 1.16,
+     "halves": [
+      1.07,
+      1.0
+     ],
+     "move_pct": 0.789,
+     "ordinary_pct": 0.726,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 54,
+     "ratio": 0.92,
+     "low": 0.81,
+     "high": 1.03,
+     "halves": [
+      0.93,
+      0.92
+     ],
+     "move_pct": 1.334,
+     "ordinary_pct": 1.408,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 54,
+     "ratio": 0.88,
+     "low": 0.75,
+     "high": 1.04,
+     "halves": [
+      0.92,
+      0.85
+     ],
+     "move_pct": 1.632,
+     "ordinary_pct": 1.776,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 54,
+     "ratio": 1.05,
+     "low": 0.91,
+     "high": 1.31,
+     "halves": [
+      1.13,
+      0.95
+     ],
+     "move_pct": 4.817,
+     "ordinary_pct": 4.534,
+     "verdict": "not shown"
+    }
+   },
+   "ism": {
+    "-60..-30": {
+     "n": 123,
+     "ratio": 0.96,
+     "low": 0.86,
+     "high": 1.07,
+     "halves": [
+      0.87,
+      1.02
+     ],
+     "move_pct": 0.739,
+     "ordinary_pct": 0.699,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 123,
+     "ratio": 0.97,
+     "low": 0.8,
+     "high": 1.04,
+     "halves": [
+      0.77,
+      1.04
+     ],
+     "move_pct": 0.905,
+     "ordinary_pct": 0.996,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 123,
+     "ratio": 1.18,
+     "low": 1.01,
+     "high": 1.32,
+     "halves": [
+      0.92,
+      1.38
+     ],
+     "move_pct": 0.51,
+     "ordinary_pct": 0.433,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 123,
+     "ratio": 0.98,
+     "low": 0.84,
+     "high": 1.08,
+     "halves": [
+      1.01,
+      0.91
+     ],
+     "move_pct": 0.801,
+     "ordinary_pct": 0.822,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 123,
+     "ratio": 1.02,
+     "low": 0.93,
+     "high": 1.12,
+     "halves": [
+      1.0,
+      1.03
+     ],
+     "move_pct": 0.958,
+     "ordinary_pct": 0.938,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 123,
+     "ratio": 1.02,
+     "low": 0.9,
+     "high": 1.22,
+     "halves": [
+      0.99,
+      1.06
+     ],
+     "move_pct": 0.933,
+     "ordinary_pct": 0.865,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 123,
+     "ratio": 0.94,
+     "low": 0.82,
+     "high": 1.05,
+     "halves": [
+      0.87,
+      0.98
+     ],
+     "move_pct": 1.207,
+     "ordinary_pct": 1.269,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 123,
+     "ratio": 1.03,
+     "low": 0.94,
+     "high": 1.16,
+     "halves": [
+      1.04,
+      1.01
+     ],
+     "move_pct": 1.595,
+     "ordinary_pct": 1.579,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 122,
+     "ratio": 0.98,
+     "low": 0.84,
+     "high": 1.03,
+     "halves": [
+      0.98,
+      0.96
+     ],
+     "move_pct": 4.284,
+     "ordinary_pct": 4.493,
+     "verdict": "not shown"
+    }
+   },
+   "jolts": {
+    "-60..-30": {
+     "n": 46,
+     "ratio": 0.92,
+     "low": 0.75,
+     "high": 1.12,
+     "halves": [
+      0.93,
+      0.92
+     ],
+     "move_pct": 0.74,
+     "ordinary_pct": 0.812,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 46,
+     "ratio": 0.88,
+     "low": 0.77,
+     "high": 1.05,
+     "halves": [
+      0.96,
+      0.87
+     ],
+     "move_pct": 0.928,
+     "ordinary_pct": 1.072,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 46,
+     "ratio": 0.91,
+     "low": 0.79,
+     "high": 1.15,
+     "halves": [
+      0.95,
+      0.86
+     ],
+     "move_pct": 0.446,
+     "ordinary_pct": 0.482,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 46,
+     "ratio": 1.0,
+     "low": 0.79,
+     "high": 1.37,
+     "halves": [
+      1.3,
+      0.83
+     ],
+     "move_pct": 0.885,
+     "ordinary_pct": 0.933,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 46,
+     "ratio": 1.08,
+     "low": 0.74,
+     "high": 1.44,
+     "halves": [
+      1.22,
+      0.81
+     ],
+     "move_pct": 1.047,
+     "ordinary_pct": 1.078,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 46,
+     "ratio": 1.17,
+     "low": 0.93,
+     "high": 1.39,
+     "halves": [
+      1.18,
+      1.16
+     ],
+     "move_pct": 1.003,
+     "ordinary_pct": 0.836,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 46,
+     "ratio": 1.08,
+     "low": 0.87,
+     "high": 1.19,
+     "halves": [
+      1.03,
+      1.17
+     ],
+     "move_pct": 1.324,
+     "ordinary_pct": 1.312,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 46,
+     "ratio": 0.94,
+     "low": 0.81,
+     "high": 1.18,
+     "halves": [
+      1.14,
+      0.88
+     ],
+     "move_pct": 1.605,
+     "ordinary_pct": 1.524,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 46,
+     "ratio": 1.09,
+     "low": 0.99,
+     "high": 1.21,
+     "halves": [
+      1.16,
+      1.07
+     ],
+     "move_pct": 4.77,
+     "ordinary_pct": 4.397,
+     "verdict": "not shown"
+    }
+   },
+   "minutes": {
+    "-60..-30": {
+     "n": 42,
+     "ratio": 1.02,
+     "low": 0.84,
+     "high": 1.13,
+     "halves": [
+      1.06,
+      0.99
+     ],
+     "move_pct": 0.692,
+     "ordinary_pct": 0.721,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 42,
+     "ratio": 0.88,
+     "low": 0.68,
+     "high": 1.0,
+     "halves": [
+      0.88,
+      0.96
+     ],
+     "move_pct": 0.545,
+     "ordinary_pct": 0.72,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 42,
+     "ratio": 1.58,
+     "low": 1.25,
+     "high": 2.19,
+     "halves": [
+      1.58,
+      1.57
+     ],
+     "move_pct": 0.41,
+     "ordinary_pct": 0.267,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 42,
+     "ratio": 1.28,
+     "low": 1.14,
+     "high": 1.67,
+     "halves": [
+      1.33,
+      1.24
+     ],
+     "move_pct": 0.841,
+     "ordinary_pct": 0.6,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 42,
+     "ratio": 1.49,
+     "low": 1.17,
+     "high": 1.74,
+     "halves": [
+      1.37,
+      1.69
+     ],
+     "move_pct": 0.979,
+     "ordinary_pct": 0.659,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 42,
+     "ratio": 1.06,
+     "low": 0.95,
+     "high": 1.23,
+     "halves": [
+      1.15,
+      1.04
+     ],
+     "move_pct": 0.735,
+     "ordinary_pct": 0.686,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 42,
+     "ratio": 0.93,
+     "low": 0.81,
+     "high": 1.27,
+     "halves": [
+      1.25,
+      0.84
+     ],
+     "move_pct": 0.864,
+     "ordinary_pct": 0.976,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 42,
+     "ratio": 0.85,
+     "low": 0.7,
+     "high": 1.14,
+     "halves": [
+      0.86,
+      0.84
+     ],
+     "move_pct": 1.335,
+     "ordinary_pct": 1.395,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 42,
+     "ratio": 0.98,
+     "low": 0.9,
+     "high": 1.32,
+     "halves": [
+      1.03,
+      0.97
+     ],
+     "move_pct": 5.183,
+     "ordinary_pct": 4.568,
+     "verdict": "not shown"
+    }
+   },
+   "claims": {
+    "-60..-30": {
+     "n": 187,
+     "ratio": 0.97,
+     "low": 0.86,
+     "high": 1.15,
+     "halves": [
+      0.97,
+      0.96
+     ],
+     "move_pct": 0.611,
+     "ordinary_pct": 0.59,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 187,
+     "ratio": 0.98,
+     "low": 0.9,
+     "high": 1.11,
+     "halves": [
+      0.92,
+      1.03
+     ],
+     "move_pct": 0.767,
+     "ordinary_pct": 0.723,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 187,
+     "ratio": 1.01,
+     "low": 0.88,
+     "high": 1.14,
+     "halves": [
+      0.97,
+      1.06
+     ],
+     "move_pct": 0.401,
+     "ordinary_pct": 0.455,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 187,
+     "ratio": 1.01,
+     "low": 0.91,
+     "high": 1.1,
+     "halves": [
+      1.04,
+      0.99
+     ],
+     "move_pct": 0.649,
+     "ordinary_pct": 0.688,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 187,
+     "ratio": 0.98,
+     "low": 0.88,
+     "high": 1.11,
+     "halves": [
+      1.0,
+      0.98
+     ],
+     "move_pct": 0.775,
+     "ordinary_pct": 0.812,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 187,
+     "ratio": 0.96,
+     "low": 0.86,
+     "high": 1.1,
+     "halves": [
+      0.96,
+      1.0
+     ],
+     "move_pct": 0.746,
+     "ordinary_pct": 0.736,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 187,
+     "ratio": 1.02,
+     "low": 0.93,
+     "high": 1.1,
+     "halves": [
+      0.98,
+      1.07
+     ],
+     "move_pct": 1.404,
+     "ordinary_pct": 1.432,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 187,
+     "ratio": 1.03,
+     "low": 0.94,
+     "high": 1.1,
+     "halves": [
+      1.03,
+      1.0
+     ],
+     "move_pct": 1.821,
+     "ordinary_pct": 1.82,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 187,
+     "ratio": 1.04,
+     "low": 0.9,
+     "high": 1.16,
+     "halves": [
+      0.99,
+      1.06
+     ],
+     "move_pct": 4.48,
+     "ordinary_pct": 4.582,
+     "verdict": "not shown"
+    }
+   }
+  },
+  "SOLUSDT": {
+   "fomc": {
+    "-60..-30": {
+     "n": 37,
+     "ratio": 0.99,
+     "low": 0.84,
+     "high": 1.35,
+     "halves": [
+      1.05,
+      0.96
+     ],
+     "move_pct": 1.282,
+     "ordinary_pct": 1.214,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 37,
+     "ratio": 1.29,
+     "low": 1.05,
+     "high": 1.57,
+     "halves": [
+      1.33,
+      1.24
+     ],
+     "move_pct": 1.284,
+     "ordinary_pct": 1.119,
+     "verdict": "shown"
+    },
+    "0..5": {
+     "n": 37,
+     "ratio": 3.97,
+     "low": 2.87,
+     "high": 5.91,
+     "halves": [
+      3.85,
+      4.1
+     ],
+     "move_pct": 1.642,
+     "ordinary_pct": 0.454,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 37,
+     "ratio": 2.06,
+     "low": 1.58,
+     "high": 2.84,
+     "halves": [
+      2.32,
+      2.05
+     ],
+     "move_pct": 1.921,
+     "ordinary_pct": 0.961,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 37,
+     "ratio": 2.55,
+     "low": 1.8,
+     "high": 3.35,
+     "halves": [
+      2.78,
+      2.55
+     ],
+     "move_pct": 2.9,
+     "ordinary_pct": 1.02,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 37,
+     "ratio": 2.77,
+     "low": 1.8,
+     "high": 3.75,
+     "halves": [
+      2.15,
+      2.83
+     ],
+     "move_pct": 2.602,
+     "ordinary_pct": 1.193,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 37,
+     "ratio": 1.85,
+     "low": 1.2,
+     "high": 2.64,
+     "halves": [
+      1.52,
+      2.07
+     ],
+     "move_pct": 2.437,
+     "ordinary_pct": 1.585,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 37,
+     "ratio": 1.13,
+     "low": 0.93,
+     "high": 1.57,
+     "halves": [
+      0.97,
+      1.32
+     ],
+     "move_pct": 2.5,
+     "ordinary_pct": 2.201,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 37,
+     "ratio": 0.98,
+     "low": 0.93,
+     "high": 1.1,
+     "halves": [
+      0.93,
+      1.0
+     ],
+     "move_pct": 8.057,
+     "ordinary_pct": 7.738,
+     "verdict": "not shown"
+    }
+   },
+   "cpi": {
+    "-60..-30": {
+     "n": 56,
+     "ratio": 1.03,
+     "low": 0.82,
+     "high": 1.23,
+     "halves": [
+      0.88,
+      1.13
+     ],
+     "move_pct": 1.004,
+     "ordinary_pct": 0.999,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 56,
+     "ratio": 0.96,
+     "low": 0.78,
+     "high": 1.14,
+     "halves": [
+      0.73,
+      1.1
+     ],
+     "move_pct": 1.205,
+     "ordinary_pct": 1.128,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 56,
+     "ratio": 4.12,
+     "low": 2.49,
+     "high": 5.04,
+     "halves": [
+      1.65,
+      4.8
+     ],
+     "move_pct": 1.756,
+     "ordinary_pct": 0.491,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 56,
+     "ratio": 1.83,
+     "low": 1.49,
+     "high": 2.19,
+     "halves": [
+      1.49,
+      2.16
+     ],
+     "move_pct": 1.908,
+     "ordinary_pct": 0.981,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 56,
+     "ratio": 2.36,
+     "low": 1.84,
+     "high": 3.26,
+     "halves": [
+      1.63,
+      3.36
+     ],
+     "move_pct": 3.204,
+     "ordinary_pct": 1.069,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 56,
+     "ratio": 1.39,
+     "low": 1.09,
+     "high": 1.83,
+     "halves": [
+      1.12,
+      1.76
+     ],
+     "move_pct": 1.81,
+     "ordinary_pct": 1.258,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 56,
+     "ratio": 1.04,
+     "low": 0.96,
+     "high": 1.17,
+     "halves": [
+      1.0,
+      1.1
+     ],
+     "move_pct": 2.568,
+     "ordinary_pct": 2.262,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 56,
+     "ratio": 1.01,
+     "low": 0.84,
+     "high": 1.25,
+     "halves": [
+      0.99,
+      1.03
+     ],
+     "move_pct": 2.867,
+     "ordinary_pct": 2.78,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 55,
+     "ratio": 0.94,
+     "low": 0.78,
+     "high": 1.08,
+     "halves": [
+      0.98,
+      0.81
+     ],
+     "move_pct": 7.742,
+     "ordinary_pct": 7.604,
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "-60..-30": {
+     "n": 56,
+     "ratio": 0.95,
+     "low": 0.81,
+     "high": 1.1,
+     "halves": [
+      1.03,
+      0.94
+     ],
+     "move_pct": 1.002,
+     "ordinary_pct": 0.955,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 56,
+     "ratio": 1.02,
+     "low": 0.92,
+     "high": 1.2,
+     "halves": [
+      1.08,
+      0.93
+     ],
+     "move_pct": 1.122,
+     "ordinary_pct": 1.088,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 56,
+     "ratio": 3.03,
+     "low": 2.48,
+     "high": 3.58,
+     "halves": [
+      2.15,
+      3.8
+     ],
+     "move_pct": 1.291,
+     "ordinary_pct": 0.427,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 55,
+     "ratio": 1.8,
+     "low": 1.31,
+     "high": 2.02,
+     "halves": [
+      1.3,
+      2.02
+     ],
+     "move_pct": 1.532,
+     "ordinary_pct": 0.809,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 55,
+     "ratio": 2.24,
+     "low": 1.48,
+     "high": 2.66,
+     "halves": [
+      1.43,
+      3.1
+     ],
+     "move_pct": 2.162,
+     "ordinary_pct": 0.987,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 55,
+     "ratio": 1.2,
+     "low": 0.94,
+     "high": 1.63,
+     "halves": [
+      1.02,
+      1.34
+     ],
+     "move_pct": 1.319,
+     "ordinary_pct": 1.086,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 55,
+     "ratio": 1.11,
+     "low": 0.91,
+     "high": 1.42,
+     "halves": [
+      0.85,
+      1.35
+     ],
+     "move_pct": 2.479,
+     "ordinary_pct": 2.214,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 56,
+     "ratio": 1.04,
+     "low": 0.86,
+     "high": 1.29,
+     "halves": [
+      1.1,
+      0.98
+     ],
+     "move_pct": 2.726,
+     "ordinary_pct": 2.831,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 55,
+     "ratio": 0.95,
+     "low": 0.85,
+     "high": 1.18,
+     "halves": [
+      0.95,
+      0.93
+     ],
+     "move_pct": 5.698,
+     "ordinary_pct": 5.968,
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "-60..-30": {
+     "n": 56,
+     "ratio": 0.94,
+     "low": 0.77,
+     "high": 1.21,
+     "halves": [
+      1.03,
+      0.91
+     ],
+     "move_pct": 1.06,
+     "ordinary_pct": 0.98,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 56,
+     "ratio": 0.99,
+     "low": 0.72,
+     "high": 1.14,
+     "halves": [
+      1.0,
+      0.98
+     ],
+     "move_pct": 1.083,
+     "ordinary_pct": 1.079,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 56,
+     "ratio": 1.6,
+     "low": 1.22,
+     "high": 1.98,
+     "halves": [
+      1.2,
+      1.94
+     ],
+     "move_pct": 0.834,
+     "ordinary_pct": 0.467,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 55,
+     "ratio": 1.19,
+     "low": 0.98,
+     "high": 1.65,
+     "halves": [
+      1.04,
+      1.34
+     ],
+     "move_pct": 1.291,
+     "ordinary_pct": 0.89,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 55,
+     "ratio": 1.4,
+     "low": 1.23,
+     "high": 1.64,
+     "halves": [
+      1.31,
+      1.46
+     ],
+     "move_pct": 1.451,
+     "ordinary_pct": 0.99,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 55,
+     "ratio": 0.95,
+     "low": 0.87,
+     "high": 1.21,
+     "halves": [
+      1.09,
+      0.89
+     ],
+     "move_pct": 1.188,
+     "ordinary_pct": 1.086,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 55,
+     "ratio": 0.88,
+     "low": 0.77,
+     "high": 1.22,
+     "halves": [
+      0.78,
+      1.2
+     ],
+     "move_pct": 2.103,
+     "ordinary_pct": 2.259,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 56,
+     "ratio": 0.96,
+     "low": 0.8,
+     "high": 1.13,
+     "halves": [
+      1.16,
+      0.8
+     ],
+     "move_pct": 2.743,
+     "ordinary_pct": 2.701,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 56,
+     "ratio": 1.0,
+     "low": 0.83,
+     "high": 1.1,
+     "halves": [
+      1.09,
+      0.87
+     ],
+     "move_pct": 6.257,
+     "ordinary_pct": 6.449,
+     "verdict": "not shown"
+    }
+   },
+   "gdp": {
+    "-60..-30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.81
+    },
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.97
+    },
+    "0..5": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.43
+    },
+    "5..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.16
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.16
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.71
+    },
+    "60..120": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.88
+    },
+    "120..240": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.86
+    },
+    "240..1440": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.77
+    }
+   },
+   "ppi": {
+    "-60..-30": {
+     "n": 56,
+     "ratio": 0.88,
+     "low": 0.76,
+     "high": 1.22,
+     "halves": [
+      0.94,
+      0.86
+     ],
+     "move_pct": 1.061,
+     "ordinary_pct": 1.007,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 56,
+     "ratio": 0.96,
+     "low": 0.89,
+     "high": 1.06,
+     "halves": [
+      0.99,
+      0.93
+     ],
+     "move_pct": 1.126,
+     "ordinary_pct": 1.056,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 56,
+     "ratio": 1.66,
+     "low": 1.24,
+     "high": 1.94,
+     "halves": [
+      1.51,
+      1.78
+     ],
+     "move_pct": 0.94,
+     "ordinary_pct": 0.55,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 56,
+     "ratio": 1.14,
+     "low": 0.9,
+     "high": 1.4,
+     "halves": [
+      1.03,
+      1.34
+     ],
+     "move_pct": 1.04,
+     "ordinary_pct": 0.879,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 56,
+     "ratio": 1.31,
+     "low": 1.01,
+     "high": 1.54,
+     "halves": [
+      0.97,
+      1.45
+     ],
+     "move_pct": 1.443,
+     "ordinary_pct": 1.053,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 56,
+     "ratio": 1.03,
+     "low": 0.87,
+     "high": 1.14,
+     "halves": [
+      1.04,
+      0.99
+     ],
+     "move_pct": 1.251,
+     "ordinary_pct": 1.175,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 56,
+     "ratio": 1.14,
+     "low": 0.86,
+     "high": 1.25,
+     "halves": [
+      1.19,
+      1.07
+     ],
+     "move_pct": 2.324,
+     "ordinary_pct": 2.221,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 56,
+     "ratio": 0.93,
+     "low": 0.79,
+     "high": 1.22,
+     "halves": [
+      0.95,
+      0.89
+     ],
+     "move_pct": 2.762,
+     "ordinary_pct": 2.884,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 55,
+     "ratio": 0.97,
+     "low": 0.75,
+     "high": 1.08,
+     "halves": [
+      1.01,
+      0.8
+     ],
+     "move_pct": 6.278,
+     "ordinary_pct": 6.816,
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "-60..-30": {
+     "n": 46,
+     "ratio": 0.94,
+     "low": 0.72,
+     "high": 1.29,
+     "halves": [
+      0.86,
+      1.07
+     ],
+     "move_pct": 1.012,
+     "ordinary_pct": 0.941,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 46,
+     "ratio": 0.79,
+     "low": 0.74,
+     "high": 1.04,
+     "halves": [
+      0.71,
+      1.01
+     ],
+     "move_pct": 1.087,
+     "ordinary_pct": 1.121,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 46,
+     "ratio": 1.19,
+     "low": 1.01,
+     "high": 1.46,
+     "halves": [
+      1.01,
+      1.4
+     ],
+     "move_pct": 0.679,
+     "ordinary_pct": 0.501,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 46,
+     "ratio": 1.2,
+     "low": 0.94,
+     "high": 1.32,
+     "halves": [
+      1.21,
+      1.03
+     ],
+     "move_pct": 1.206,
+     "ordinary_pct": 0.998,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 46,
+     "ratio": 1.25,
+     "low": 1.02,
+     "high": 1.73,
+     "halves": [
+      1.26,
+      1.07
+     ],
+     "move_pct": 1.521,
+     "ordinary_pct": 1.095,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 46,
+     "ratio": 1.01,
+     "low": 0.89,
+     "high": 1.14,
+     "halves": [
+      0.96,
+      1.05
+     ],
+     "move_pct": 1.075,
+     "ordinary_pct": 1.102,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 46,
+     "ratio": 0.95,
+     "low": 0.71,
+     "high": 1.17,
+     "halves": [
+      0.85,
+      1.08
+     ],
+     "move_pct": 2.003,
+     "ordinary_pct": 2.231,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 46,
+     "ratio": 0.92,
+     "low": 0.77,
+     "high": 1.1,
+     "halves": [
+      0.78,
+      1.07
+     ],
+     "move_pct": 2.588,
+     "ordinary_pct": 2.637,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 46,
+     "ratio": 0.97,
+     "low": 0.84,
+     "high": 1.07,
+     "halves": [
+      0.95,
+      0.99
+     ],
+     "move_pct": 6.678,
+     "ordinary_pct": 6.533,
+     "verdict": "not shown"
+    }
+   },
+   "ism": {
+    "-60..-30": {
+     "n": 108,
+     "ratio": 0.9,
+     "low": 0.83,
+     "high": 1.02,
+     "halves": [
+      0.86,
+      0.94
+     ],
+     "move_pct": 1.159,
+     "ordinary_pct": 1.177,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 108,
+     "ratio": 1.0,
+     "low": 0.85,
+     "high": 1.1,
+     "halves": [
+      0.98,
+      1.01
+     ],
+     "move_pct": 1.405,
+     "ordinary_pct": 1.427,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 108,
+     "ratio": 1.24,
+     "low": 1.05,
+     "high": 1.37,
+     "halves": [
+      0.97,
+      1.29
+     ],
+     "move_pct": 0.727,
+     "ordinary_pct": 0.623,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 108,
+     "ratio": 0.99,
+     "low": 0.92,
+     "high": 1.1,
+     "halves": [
+      1.05,
+      0.99
+     ],
+     "move_pct": 1.229,
+     "ordinary_pct": 1.247,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 108,
+     "ratio": 1.07,
+     "low": 0.93,
+     "high": 1.28,
+     "halves": [
+      1.06,
+      1.1
+     ],
+     "move_pct": 1.641,
+     "ordinary_pct": 1.46,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 108,
+     "ratio": 1.04,
+     "low": 0.95,
+     "high": 1.2,
+     "halves": [
+      1.0,
+      1.17
+     ],
+     "move_pct": 1.302,
+     "ordinary_pct": 1.283,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 108,
+     "ratio": 0.9,
+     "low": 0.81,
+     "high": 1.12,
+     "halves": [
+      0.83,
+      1.13
+     ],
+     "move_pct": 1.704,
+     "ordinary_pct": 1.893,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 108,
+     "ratio": 1.0,
+     "low": 0.85,
+     "high": 1.14,
+     "halves": [
+      1.01,
+      0.95
+     ],
+     "move_pct": 2.364,
+     "ordinary_pct": 2.237,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 108,
+     "ratio": 1.01,
+     "low": 0.9,
+     "high": 1.12,
+     "halves": [
+      0.97,
+      1.04
+     ],
+     "move_pct": 6.853,
+     "ordinary_pct": 6.823,
+     "verdict": "not shown"
+    }
+   },
+   "jolts": {
+    "-60..-30": {
+     "n": 39,
+     "ratio": 0.98,
+     "low": 0.68,
+     "high": 1.29,
+     "halves": [
+      1.01,
+      0.98
+     ],
+     "move_pct": 1.407,
+     "ordinary_pct": 1.222,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 39,
+     "ratio": 0.85,
+     "low": 0.76,
+     "high": 1.04,
+     "halves": [
+      0.82,
+      0.89
+     ],
+     "move_pct": 1.531,
+     "ordinary_pct": 1.577,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 39,
+     "ratio": 0.93,
+     "low": 0.78,
+     "high": 1.12,
+     "halves": [
+      0.91,
+      0.94
+     ],
+     "move_pct": 0.605,
+     "ordinary_pct": 0.707,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 39,
+     "ratio": 0.95,
+     "low": 0.69,
+     "high": 1.36,
+     "halves": [
+      0.89,
+      1.05
+     ],
+     "move_pct": 1.22,
+     "ordinary_pct": 1.496,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 39,
+     "ratio": 1.01,
+     "low": 0.78,
+     "high": 1.32,
+     "halves": [
+      0.94,
+      1.01
+     ],
+     "move_pct": 1.623,
+     "ordinary_pct": 1.69,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 39,
+     "ratio": 0.89,
+     "low": 0.73,
+     "high": 1.22,
+     "halves": [
+      0.95,
+      0.88
+     ],
+     "move_pct": 1.292,
+     "ordinary_pct": 1.409,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 39,
+     "ratio": 1.06,
+     "low": 0.79,
+     "high": 1.23,
+     "halves": [
+      1.19,
+      0.87
+     ],
+     "move_pct": 1.892,
+     "ordinary_pct": 2.022,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 39,
+     "ratio": 0.95,
+     "low": 0.76,
+     "high": 1.41,
+     "halves": [
+      1.37,
+      0.87
+     ],
+     "move_pct": 2.634,
+     "ordinary_pct": 2.493,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 39,
+     "ratio": 1.01,
+     "low": 0.9,
+     "high": 1.18,
+     "halves": [
+      1.05,
+      1.01
+     ],
+     "move_pct": 8.18,
+     "ordinary_pct": 7.957,
+     "verdict": "not shown"
+    }
+   },
+   "minutes": {
+    "-60..-30": {
+     "n": 37,
+     "ratio": 0.87,
+     "low": 0.73,
+     "high": 1.37,
+     "halves": [
+      1.13,
+      0.79
+     ],
+     "move_pct": 1.117,
+     "ordinary_pct": 1.219,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 37,
+     "ratio": 1.02,
+     "low": 0.73,
+     "high": 1.67,
+     "halves": [
+      1.12,
+      0.96
+     ],
+     "move_pct": 1.113,
+     "ordinary_pct": 1.06,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 37,
+     "ratio": 1.68,
+     "low": 1.16,
+     "high": 2.45,
+     "halves": [
+      1.86,
+      1.47
+     ],
+     "move_pct": 0.682,
+     "ordinary_pct": 0.46,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 37,
+     "ratio": 1.44,
+     "low": 1.21,
+     "high": 1.63,
+     "halves": [
+      1.63,
+      1.23
+     ],
+     "move_pct": 1.316,
+     "ordinary_pct": 0.908,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 37,
+     "ratio": 1.66,
+     "low": 1.34,
+     "high": 2.14,
+     "halves": [
+      1.92,
+      1.34
+     ],
+     "move_pct": 1.903,
+     "ordinary_pct": 0.995,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 37,
+     "ratio": 1.21,
+     "low": 0.94,
+     "high": 1.53,
+     "halves": [
+      1.3,
+      0.97
+     ],
+     "move_pct": 1.349,
+     "ordinary_pct": 1.224,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 37,
+     "ratio": 1.07,
+     "low": 0.82,
+     "high": 1.29,
+     "halves": [
+      1.19,
+      0.86
+     ],
+     "move_pct": 1.849,
+     "ordinary_pct": 1.571,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 37,
+     "ratio": 1.13,
+     "low": 0.75,
+     "high": 1.3,
+     "halves": [
+      1.14,
+      0.87
+     ],
+     "move_pct": 2.384,
+     "ordinary_pct": 2.53,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 37,
+     "ratio": 0.92,
+     "low": 0.81,
+     "high": 1.04,
+     "halves": [
+      1.04,
+      0.83
+     ],
+     "move_pct": 7.287,
+     "ordinary_pct": 7.277,
+     "verdict": "not shown"
+    }
+   },
+   "claims": {
+    "-60..-30": {
+     "n": 165,
+     "ratio": 0.99,
+     "low": 0.89,
+     "high": 1.11,
+     "halves": [
+      1.07,
+      0.94
+     ],
+     "move_pct": 1.004,
+     "ordinary_pct": 1.019,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 165,
+     "ratio": 1.06,
+     "low": 0.94,
+     "high": 1.18,
+     "halves": [
+      1.04,
+      1.07
+     ],
+     "move_pct": 1.154,
+     "ordinary_pct": 1.11,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 165,
+     "ratio": 1.03,
+     "low": 0.96,
+     "high": 1.1,
+     "halves": [
+      1.0,
+      1.06
+     ],
+     "move_pct": 0.621,
+     "ordinary_pct": 0.614,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 165,
+     "ratio": 1.02,
+     "low": 0.89,
+     "high": 1.14,
+     "halves": [
+      1.05,
+      1.01
+     ],
+     "move_pct": 1.067,
+     "ordinary_pct": 1.074,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 165,
+     "ratio": 1.0,
+     "low": 0.91,
+     "high": 1.13,
+     "halves": [
+      1.0,
+      0.99
+     ],
+     "move_pct": 1.278,
+     "ordinary_pct": 1.263,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 165,
+     "ratio": 1.0,
+     "low": 0.92,
+     "high": 1.06,
+     "halves": [
+      1.0,
+      1.02
+     ],
+     "move_pct": 1.164,
+     "ordinary_pct": 1.194,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 165,
+     "ratio": 1.07,
+     "low": 0.97,
+     "high": 1.18,
+     "halves": [
+      1.12,
+      1.04
+     ],
+     "move_pct": 2.262,
+     "ordinary_pct": 2.174,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 165,
+     "ratio": 1.04,
+     "low": 0.92,
+     "high": 1.17,
+     "halves": [
+      1.03,
+      1.06
+     ],
+     "move_pct": 2.867,
+     "ordinary_pct": 2.729,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 165,
+     "ratio": 1.03,
+     "low": 0.98,
+     "high": 1.16,
+     "halves": [
+      1.02,
+      1.05
+     ],
+     "move_pct": 7.361,
+     "ordinary_pct": 7.124,
+     "verdict": "not shown"
+    }
+   }
+  },
+  "EURUSDT": {
+   "fomc": {
+    "-60..-30": {
+     "n": 43,
+     "ratio": 0.99,
+     "low": 0.88,
+     "high": 1.13,
+     "halves": [
+      1.0,
+      0.98
+     ],
+     "move_pct": 0.092,
+     "ordinary_pct": 0.091,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 43,
+     "ratio": 1.33,
+     "low": 1.11,
+     "high": 1.49,
+     "halves": [
+      1.22,
+      1.37
+     ],
+     "move_pct": 0.11,
+     "ordinary_pct": 0.088,
+     "verdict": "shown"
+    },
+    "0..5": {
+     "n": 41,
+     "ratio": 6.86,
+     "low": 3.4,
+     "high": 10.62,
+     "halves": [
+      2.57,
+      11.59
+     ],
+     "move_pct": 0.204,
+     "ordinary_pct": 0.037,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 43,
+     "ratio": 2.22,
+     "low": 1.99,
+     "high": 2.75,
+     "halves": [
+      1.89,
+      2.75
+     ],
+     "move_pct": 0.174,
+     "ordinary_pct": 0.075,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 43,
+     "ratio": 3.18,
+     "low": 2.38,
+     "high": 4.73,
+     "halves": [
+      1.96,
+      4.73
+     ],
+     "move_pct": 0.248,
+     "ordinary_pct": 0.088,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 43,
+     "ratio": 4.37,
+     "low": 3.06,
+     "high": 5.35,
+     "halves": [
+      2.59,
+      6.11
+     ],
+     "move_pct": 0.336,
+     "ordinary_pct": 0.088,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 43,
+     "ratio": 2.22,
+     "low": 1.72,
+     "high": 3.33,
+     "halves": [
+      1.49,
+      3.72
+     ],
+     "move_pct": 0.256,
+     "ordinary_pct": 0.102,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 43,
+     "ratio": 1.6,
+     "low": 1.41,
+     "high": 2.02,
+     "halves": [
+      1.4,
+      2.33
+     ],
+     "move_pct": 0.194,
+     "ordinary_pct": 0.111,
+     "verdict": "shown"
+    },
+    "240..1440": {
+     "n": 42,
+     "ratio": 1.15,
+     "low": 1.01,
+     "high": 1.4,
+     "halves": [
+      1.09,
+      1.25
+     ],
+     "move_pct": 0.892,
+     "ordinary_pct": 0.767,
+     "verdict": "shown"
+    }
+   },
+   "cpi": {
+    "-60..-30": {
+     "n": 63,
+     "ratio": 1.0,
+     "low": 0.78,
+     "high": 1.04,
+     "halves": [
+      1.0,
+      0.94
+     ],
+     "move_pct": 0.093,
+     "ordinary_pct": 0.104,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 63,
+     "ratio": 1.0,
+     "low": 0.88,
+     "high": 1.21,
+     "halves": [
+      0.99,
+      1.12
+     ],
+     "move_pct": 0.119,
+     "ordinary_pct": 0.117,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 60,
+     "ratio": 4.29,
+     "low": 2.97,
+     "high": 6.51,
+     "halves": [
+      2.0,
+      10.42
+     ],
+     "move_pct": 0.243,
+     "ordinary_pct": 0.049,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 63,
+     "ratio": 2.02,
+     "low": 1.65,
+     "high": 2.69,
+     "halves": [
+      1.42,
+      2.85
+     ],
+     "move_pct": 0.242,
+     "ordinary_pct": 0.108,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 63,
+     "ratio": 2.98,
+     "low": 1.87,
+     "high": 3.74,
+     "halves": [
+      1.69,
+      4.37
+     ],
+     "move_pct": 0.362,
+     "ordinary_pct": 0.126,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 63,
+     "ratio": 1.79,
+     "low": 1.35,
+     "high": 2.3,
+     "halves": [
+      1.11,
+      2.63
+     ],
+     "move_pct": 0.21,
+     "ordinary_pct": 0.125,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 63,
+     "ratio": 1.29,
+     "low": 1.13,
+     "high": 1.45,
+     "halves": [
+      1.12,
+      1.52
+     ],
+     "move_pct": 0.269,
+     "ordinary_pct": 0.208,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 63,
+     "ratio": 1.19,
+     "low": 1.0,
+     "high": 1.31,
+     "halves": [
+      1.01,
+      1.29
+     ],
+     "move_pct": 0.29,
+     "ordinary_pct": 0.264,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 1.05,
+     "low": 0.91,
+     "high": 1.29,
+     "halves": [
+      1.11,
+      1.04
+     ],
+     "move_pct": 0.607,
+     "ordinary_pct": 0.548,
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 0.99,
+     "low": 0.78,
+     "high": 1.07,
+     "halves": [
+      1.0,
+      0.7
+     ],
+     "move_pct": 0.088,
+     "ordinary_pct": 0.11,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 0.91,
+     "low": 0.75,
+     "high": 1.02,
+     "halves": [
+      0.84,
+      0.93
+     ],
+     "move_pct": 0.098,
+     "ordinary_pct": 0.134,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 5.88,
+     "low": 3.67,
+     "high": 8.24,
+     "halves": [
+      2.33,
+      10.43
+     ],
+     "move_pct": 0.285,
+     "ordinary_pct": 0.047,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 61,
+     "ratio": 2.22,
+     "low": 1.99,
+     "high": 2.56,
+     "halves": [
+      1.67,
+      2.79
+     ],
+     "move_pct": 0.246,
+     "ordinary_pct": 0.122,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 61,
+     "ratio": 2.68,
+     "low": 2.38,
+     "high": 3.68,
+     "halves": [
+      1.96,
+      4.91
+     ],
+     "move_pct": 0.395,
+     "ordinary_pct": 0.137,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 61,
+     "ratio": 1.66,
+     "low": 1.43,
+     "high": 1.99,
+     "halves": [
+      1.22,
+      2.21
+     ],
+     "move_pct": 0.207,
+     "ordinary_pct": 0.118,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 61,
+     "ratio": 1.34,
+     "low": 1.25,
+     "high": 1.58,
+     "halves": [
+      1.2,
+      1.54
+     ],
+     "move_pct": 0.284,
+     "ordinary_pct": 0.207,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 1.16,
+     "low": 1.02,
+     "high": 1.51,
+     "halves": [
+      0.98,
+      1.66
+     ],
+     "move_pct": 0.284,
+     "ordinary_pct": 0.235,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 60,
+     "ratio": 0.99,
+     "low": 0.81,
+     "high": 1.2,
+     "halves": [
+      0.97,
+      1.21
+     ],
+     "move_pct": 0.393,
+     "ordinary_pct": 0.386,
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 1.08,
+     "low": 0.99,
+     "high": 1.37,
+     "halves": [
+      1.01,
+      1.27
+     ],
+     "move_pct": 0.103,
+     "ordinary_pct": 0.112,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 0.92,
+     "low": 0.8,
+     "high": 1.0,
+     "halves": [
+      1.0,
+      0.87
+     ],
+     "move_pct": 0.104,
+     "ordinary_pct": 0.133,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 62,
+     "ratio": 2.32,
+     "low": 1.76,
+     "high": 2.97,
+     "halves": [
+      1.48,
+      3.13
+     ],
+     "move_pct": 0.122,
+     "ordinary_pct": 0.053,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 61,
+     "ratio": 1.23,
+     "low": 1.06,
+     "high": 1.5,
+     "halves": [
+      1.03,
+      1.64
+     ],
+     "move_pct": 0.165,
+     "ordinary_pct": 0.13,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 61,
+     "ratio": 1.43,
+     "low": 1.19,
+     "high": 1.65,
+     "halves": [
+      1.06,
+      1.78
+     ],
+     "move_pct": 0.191,
+     "ordinary_pct": 0.137,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 61,
+     "ratio": 1.15,
+     "low": 0.97,
+     "high": 1.4,
+     "halves": [
+      0.97,
+      1.4
+     ],
+     "move_pct": 0.14,
+     "ordinary_pct": 0.122,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 61,
+     "ratio": 0.98,
+     "low": 0.9,
+     "high": 1.17,
+     "halves": [
+      0.95,
+      1.05
+     ],
+     "move_pct": 0.203,
+     "ordinary_pct": 0.211,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 1.2,
+     "low": 1.02,
+     "high": 1.45,
+     "halves": [
+      1.3,
+      1.17
+     ],
+     "move_pct": 0.262,
+     "ordinary_pct": 0.226,
+     "verdict": "shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 0.94,
+     "low": 0.82,
+     "high": 1.08,
+     "halves": [
+      1.02,
+      0.86
+     ],
+     "move_pct": 0.403,
+     "ordinary_pct": 0.407,
+     "verdict": "not shown"
+    }
+   },
+   "gdp": {
+    "-60..-30": {
+     "n": 21,
+     "ratio": 0.97,
+     "low": 0.72,
+     "high": 1.22,
+     "halves": [
+      0.98,
+      0.91
+     ],
+     "move_pct": 0.095,
+     "ordinary_pct": 0.119,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 21,
+     "ratio": 1.02,
+     "low": 0.9,
+     "high": 1.22,
+     "halves": [
+      1.01,
+      1.21
+     ],
+     "move_pct": 0.118,
+     "ordinary_pct": 0.123,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 20,
+     "ratio": 1.88,
+     "low": 1.42,
+     "high": 2.08,
+     "halves": [
+      1.97,
+      1.7
+     ],
+     "move_pct": 0.174,
+     "ordinary_pct": 0.077,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 21,
+     "ratio": 1.5,
+     "low": 1.0,
+     "high": 2.0,
+     "halves": [
+      1.53,
+      1.3
+     ],
+     "move_pct": 0.266,
+     "ordinary_pct": 0.131,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 21,
+     "ratio": 1.83,
+     "low": 1.16,
+     "high": 2.04,
+     "halves": [
+      1.56,
+      2.0
+     ],
+     "move_pct": 0.306,
+     "ordinary_pct": 0.161,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 21,
+     "ratio": 1.55,
+     "low": 1.07,
+     "high": 1.64,
+     "halves": [
+      1.07,
+      1.78
+     ],
+     "move_pct": 0.191,
+     "ordinary_pct": 0.118,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 21,
+     "ratio": 1.28,
+     "low": 1.0,
+     "high": 1.37,
+     "halves": [
+      1.05,
+      1.36
+     ],
+     "move_pct": 0.281,
+     "ordinary_pct": 0.235,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 21,
+     "ratio": 0.88,
+     "low": 0.79,
+     "high": 1.29,
+     "halves": [
+      0.86,
+      0.91
+     ],
+     "move_pct": 0.222,
+     "ordinary_pct": 0.237,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 21,
+     "ratio": 1.04,
+     "low": 0.68,
+     "high": 1.31,
+     "halves": [
+      0.94,
+      1.04
+     ],
+     "move_pct": 0.576,
+     "ordinary_pct": 0.574,
+     "verdict": "not shown"
+    }
+   },
+   "ppi": {
+    "-60..-30": {
+     "n": 62,
+     "ratio": 0.98,
+     "low": 0.83,
+     "high": 1.06,
+     "halves": [
+      0.99,
+      0.83
+     ],
+     "move_pct": 0.1,
+     "ordinary_pct": 0.107,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 62,
+     "ratio": 1.06,
+     "low": 0.91,
+     "high": 1.33,
+     "halves": [
+      1.0,
+      1.18
+     ],
+     "move_pct": 0.113,
+     "ordinary_pct": 0.118,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 60,
+     "ratio": 1.6,
+     "low": 1.26,
+     "high": 2.2,
+     "halves": [
+      1.0,
+      2.98
+     ],
+     "move_pct": 0.099,
+     "ordinary_pct": 0.06,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 62,
+     "ratio": 1.23,
+     "low": 1.04,
+     "high": 1.49,
+     "halves": [
+      1.04,
+      1.52
+     ],
+     "move_pct": 0.16,
+     "ordinary_pct": 0.124,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 62,
+     "ratio": 1.27,
+     "low": 1.15,
+     "high": 1.57,
+     "halves": [
+      1.07,
+      1.67
+     ],
+     "move_pct": 0.191,
+     "ordinary_pct": 0.144,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 62,
+     "ratio": 1.14,
+     "low": 1.0,
+     "high": 1.31,
+     "halves": [
+      1.0,
+      1.28
+     ],
+     "move_pct": 0.159,
+     "ordinary_pct": 0.125,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 62,
+     "ratio": 1.0,
+     "low": 0.83,
+     "high": 1.18,
+     "halves": [
+      0.95,
+      1.12
+     ],
+     "move_pct": 0.203,
+     "ordinary_pct": 0.199,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 62,
+     "ratio": 1.08,
+     "low": 0.82,
+     "high": 1.23,
+     "halves": [
+      1.05,
+      1.11
+     ],
+     "move_pct": 0.252,
+     "ordinary_pct": 0.248,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 62,
+     "ratio": 1.0,
+     "low": 0.87,
+     "high": 1.3,
+     "halves": [
+      0.92,
+      1.36
+     ],
+     "move_pct": 0.604,
+     "ordinary_pct": 0.536,
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "-60..-30": {
+     "n": 54,
+     "ratio": 1.0,
+     "low": 0.86,
+     "high": 1.16,
+     "halves": [
+      1.11,
+      0.84
+     ],
+     "move_pct": 0.114,
+     "ordinary_pct": 0.111,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 54,
+     "ratio": 1.01,
+     "low": 0.91,
+     "high": 1.23,
+     "halves": [
+      1.07,
+      0.92
+     ],
+     "move_pct": 0.134,
+     "ordinary_pct": 0.131,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 50,
+     "ratio": 1.99,
+     "low": 1.52,
+     "high": 2.58,
+     "halves": [
+      1.33,
+      2.94
+     ],
+     "move_pct": 0.131,
+     "ordinary_pct": 0.064,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 54,
+     "ratio": 1.37,
+     "low": 1.17,
+     "high": 1.63,
+     "halves": [
+      1.25,
+      1.6
+     ],
+     "move_pct": 0.177,
+     "ordinary_pct": 0.126,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 54,
+     "ratio": 1.51,
+     "low": 1.25,
+     "high": 1.85,
+     "halves": [
+      1.31,
+      1.91
+     ],
+     "move_pct": 0.237,
+     "ordinary_pct": 0.159,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 54,
+     "ratio": 1.12,
+     "low": 0.99,
+     "high": 1.49,
+     "halves": [
+      0.99,
+      1.48
+     ],
+     "move_pct": 0.157,
+     "ordinary_pct": 0.132,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 54,
+     "ratio": 1.03,
+     "low": 0.97,
+     "high": 1.24,
+     "halves": [
+      0.99,
+      1.16
+     ],
+     "move_pct": 0.237,
+     "ordinary_pct": 0.198,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 54,
+     "ratio": 1.15,
+     "low": 1.0,
+     "high": 1.34,
+     "halves": [
+      1.31,
+      1.0
+     ],
+     "move_pct": 0.264,
+     "ordinary_pct": 0.241,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 54,
+     "ratio": 0.96,
+     "low": 0.79,
+     "high": 1.22,
+     "halves": [
+      0.98,
+      0.95
+     ],
+     "move_pct": 0.515,
+     "ordinary_pct": 0.516,
+     "verdict": "not shown"
+    }
+   },
+   "ism": {
+    "-60..-30": {
+     "n": 123,
+     "ratio": 1.0,
+     "low": 0.94,
+     "high": 1.1,
+     "halves": [
+      0.97,
+      1.21
+     ],
+     "move_pct": 0.129,
+     "ordinary_pct": 0.126,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 123,
+     "ratio": 1.0,
+     "low": 0.9,
+     "high": 1.11,
+     "halves": [
+      1.0,
+      1.01
+     ],
+     "move_pct": 0.154,
+     "ordinary_pct": 0.135,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 120,
+     "ratio": 2.0,
+     "low": 1.56,
+     "high": 2.42,
+     "halves": [
+      1.0,
+      3.2
+     ],
+     "move_pct": 0.118,
+     "ordinary_pct": 0.067,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 123,
+     "ratio": 1.17,
+     "low": 1.09,
+     "high": 1.33,
+     "halves": [
+      1.0,
+      1.75
+     ],
+     "move_pct": 0.167,
+     "ordinary_pct": 0.119,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 123,
+     "ratio": 1.5,
+     "low": 1.19,
+     "high": 1.78,
+     "halves": [
+      1.0,
+      2.18
+     ],
+     "move_pct": 0.216,
+     "ordinary_pct": 0.143,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 123,
+     "ratio": 1.11,
+     "low": 0.99,
+     "high": 1.26,
+     "halves": [
+      0.97,
+      1.33
+     ],
+     "move_pct": 0.148,
+     "ordinary_pct": 0.145,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 123,
+     "ratio": 1.29,
+     "low": 1.05,
+     "high": 1.48,
+     "halves": [
+      1.11,
+      1.39
+     ],
+     "move_pct": 0.193,
+     "ordinary_pct": 0.169,
+     "verdict": "shown"
+    },
+    "120..240": {
+     "n": 123,
+     "ratio": 1.0,
+     "low": 0.92,
+     "high": 1.17,
+     "halves": [
+      1.0,
+      1.17
+     ],
+     "move_pct": 0.208,
+     "ordinary_pct": 0.177,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 122,
+     "ratio": 1.05,
+     "low": 0.98,
+     "high": 1.16,
+     "halves": [
+      1.01,
+      1.09
+     ],
+     "move_pct": 0.635,
+     "ordinary_pct": 0.587,
+     "verdict": "not shown"
+    }
+   },
+   "jolts": {
+    "-60..-30": {
+     "n": 46,
+     "ratio": 1.0,
+     "low": 0.84,
+     "high": 1.29,
+     "halves": [
+      0.94,
+      1.09
+     ],
+     "move_pct": 0.131,
+     "ordinary_pct": 0.134,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 46,
+     "ratio": 1.01,
+     "low": 0.84,
+     "high": 1.26,
+     "halves": [
+      1.0,
+      1.01
+     ],
+     "move_pct": 0.132,
+     "ordinary_pct": 0.126,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 46,
+     "ratio": 1.42,
+     "low": 1.01,
+     "high": 1.89,
+     "halves": [
+      0.99,
+      2.0
+     ],
+     "move_pct": 0.09,
+     "ordinary_pct": 0.057,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 46,
+     "ratio": 1.19,
+     "low": 1.0,
+     "high": 1.47,
+     "halves": [
+      1.01,
+      1.43
+     ],
+     "move_pct": 0.146,
+     "ordinary_pct": 0.12,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 46,
+     "ratio": 1.27,
+     "low": 1.15,
+     "high": 1.51,
+     "halves": [
+      1.01,
+      1.51
+     ],
+     "move_pct": 0.181,
+     "ordinary_pct": 0.143,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 46,
+     "ratio": 1.05,
+     "low": 0.99,
+     "high": 1.33,
+     "halves": [
+      0.99,
+      1.25
+     ],
+     "move_pct": 0.175,
+     "ordinary_pct": 0.144,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 46,
+     "ratio": 1.0,
+     "low": 0.92,
+     "high": 1.07,
+     "halves": [
+      0.95,
+      1.01
+     ],
+     "move_pct": 0.176,
+     "ordinary_pct": 0.178,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 46,
+     "ratio": 1.01,
+     "low": 0.91,
+     "high": 1.12,
+     "halves": [
+      1.0,
+      1.08
+     ],
+     "move_pct": 0.205,
+     "ordinary_pct": 0.194,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 46,
+     "ratio": 1.04,
+     "low": 0.96,
+     "high": 1.18,
+     "halves": [
+      1.01,
+      1.16
+     ],
+     "move_pct": 0.684,
+     "ordinary_pct": 0.63,
+     "verdict": "not shown"
+    }
+   },
+   "minutes": {
+    "-60..-30": {
+     "n": 42,
+     "ratio": 0.91,
+     "low": 0.82,
+     "high": 1.0,
+     "halves": [
+      0.89,
+      0.93
+     ],
+     "move_pct": 0.091,
+     "ordinary_pct": 0.097,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 42,
+     "ratio": 1.0,
+     "low": 0.99,
+     "high": 1.12,
+     "halves": [
+      1.0,
+      1.08
+     ],
+     "move_pct": 0.088,
+     "ordinary_pct": 0.088,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 41,
+     "ratio": 1.36,
+     "low": 1.0,
+     "high": 2.94,
+     "halves": [
+      1.0,
+      3.12
+     ],
+     "move_pct": 0.086,
+     "ordinary_pct": 0.035,
+     "verdict": "shown"
+    },
+    "5..30": {
+     "n": 42,
+     "ratio": 1.98,
+     "low": 1.24,
+     "high": 2.69,
+     "halves": [
+      1.27,
+      2.62
+     ],
+     "move_pct": 0.115,
+     "ordinary_pct": 0.083,
+     "verdict": "shown"
+    },
+    "0..30": {
+     "n": 42,
+     "ratio": 1.71,
+     "low": 1.36,
+     "high": 2.38,
+     "halves": [
+      1.21,
+      2.29
+     ],
+     "move_pct": 0.145,
+     "ordinary_pct": 0.088,
+     "verdict": "shown"
+    },
+    "30..60": {
+     "n": 42,
+     "ratio": 1.28,
+     "low": 1.08,
+     "high": 1.5,
+     "halves": [
+      1.1,
+      1.3
+     ],
+     "move_pct": 0.107,
+     "ordinary_pct": 0.088,
+     "verdict": "shown"
+    },
+    "60..120": {
+     "n": 42,
+     "ratio": 1.01,
+     "low": 0.85,
+     "high": 1.29,
+     "halves": [
+      1.15,
+      0.86
+     ],
+     "move_pct": 0.101,
+     "ordinary_pct": 0.114,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 42,
+     "ratio": 1.1,
+     "low": 0.92,
+     "high": 1.56,
+     "halves": [
+      1.03,
+      1.13
+     ],
+     "move_pct": 0.136,
+     "ordinary_pct": 0.11,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 42,
+     "ratio": 1.0,
+     "low": 0.73,
+     "high": 1.11,
+     "halves": [
+      1.0,
+      1.0
+     ],
+     "move_pct": 0.675,
+     "ordinary_pct": 0.751,
+     "verdict": "not shown"
+    }
+   },
+   "claims": {
+    "-60..-30": {
+     "n": 186,
+     "ratio": 1.02,
+     "low": 0.96,
+     "high": 1.15,
+     "halves": [
+      1.03,
+      1.02
+     ],
+     "move_pct": 0.102,
+     "ordinary_pct": 0.105,
+     "verdict": "not shown"
+    },
+    "-30..0": {
+     "n": 186,
+     "ratio": 1.0,
+     "low": 0.99,
+     "high": 1.07,
+     "halves": [
+      1.0,
+      1.1
+     ],
+     "move_pct": 0.123,
+     "ordinary_pct": 0.128,
+     "verdict": "not shown"
+    },
+    "0..5": {
+     "n": 180,
+     "ratio": 1.0,
+     "low": 0.93,
+     "high": 1.05,
+     "halves": [
+      1.0,
+      0.95
+     ],
+     "move_pct": 0.085,
+     "ordinary_pct": 0.085,
+     "verdict": "not shown"
+    },
+    "5..30": {
+     "n": 186,
+     "ratio": 1.02,
+     "low": 0.95,
+     "high": 1.14,
+     "halves": [
+      1.02,
+      1.03
+     ],
+     "move_pct": 0.144,
+     "ordinary_pct": 0.144,
+     "verdict": "not shown"
+    },
+    "0..30": {
+     "n": 186,
+     "ratio": 1.01,
+     "low": 0.91,
+     "high": 1.11,
+     "halves": [
+      1.01,
+      1.0
+     ],
+     "move_pct": 0.172,
+     "ordinary_pct": 0.17,
+     "verdict": "not shown"
+    },
+    "30..60": {
+     "n": 186,
+     "ratio": 1.01,
+     "low": 0.96,
+     "high": 1.08,
+     "halves": [
+      1.0,
+      1.03
+     ],
+     "move_pct": 0.142,
+     "ordinary_pct": 0.133,
+     "verdict": "not shown"
+    },
+    "60..120": {
+     "n": 186,
+     "ratio": 1.03,
+     "low": 0.96,
+     "high": 1.14,
+     "halves": [
+      1.0,
+      1.05
+     ],
+     "move_pct": 0.235,
+     "ordinary_pct": 0.212,
+     "verdict": "not shown"
+    },
+    "120..240": {
+     "n": 186,
+     "ratio": 1.03,
+     "low": 0.94,
+     "high": 1.15,
+     "halves": [
+      1.0,
+      1.13
+     ],
+     "move_pct": 0.271,
+     "ordinary_pct": 0.253,
+     "verdict": "not shown"
+    },
+    "240..1440": {
+     "n": 186,
+     "ratio": 0.99,
+     "low": 0.92,
+     "high": 1.08,
+     "halves": [
+      1.0,
+      0.99
+     ],
+     "move_pct": 0.569,
+     "ordinary_pct": 0.586,
+     "verdict": "not shown"
+    }
+   }
+  }
+ },
+ "fresh": {
+  "BTCUSDT": {
+   "fomc": {
+    "-30..0": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 1.41
+    },
+    "0..30": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 1.86
+    },
+    "30..60": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 3.05
+    }
+   },
+   "pce": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.11
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.63
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.08
+    }
+   },
+   "gdp": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.11
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.0
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.24
+    }
+   }
+  },
+  "ETHUSDT": {
+   "fomc": {
+    "-30..0": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 1.51
+    },
+    "0..30": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 1.95
+    },
+    "30..60": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 2.41
+    }
+   },
+   "pce": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.05
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.29
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.03
+    }
+   },
+   "gdp": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.05
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.18
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.04
+    }
+   }
+  },
+  "SOLUSDT": {
+   "fomc": {
+    "-30..0": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 1.35
+    },
+    "0..30": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 1.97
+    },
+    "30..60": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 2.46
+    }
+   },
+   "pce": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.08
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.19
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.28
+    }
+   },
+   "gdp": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.01
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.19
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.06
+    }
+   }
+  },
+  "EURUSDT": {
+   "fomc": {
+    "-30..0": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 1.12
+    },
+    "0..30": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 2.68
+    },
+    "30..60": {
+     "n": 13,
+     "verdict": "too few",
+     "ratio": 5.71
+    }
+   },
+   "pce": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.18
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.35
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.88
+    }
+   },
+   "gdp": {
+    "-30..0": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.33
+    },
+    "0..30": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 1.44
+    },
+    "30..60": {
+     "n": 18,
+     "verdict": "too few",
+     "ratio": 0.89
+    }
+   }
+  }
+ },
+ "direction": {
+  "BTCUSDT": {
+   "cpi": {
+    "(0, 30)": {
+     "n": 54,
+     "share": 0.685,
+     "low": 0.51,
+     "high": 0.82,
+     "halves": [
+      0.67,
+      0.7
+     ],
+     "verdict": "shown"
+    },
+    "(30, 240)": {
+     "n": 54,
+     "share": 0.463,
+     "low": 0.302,
+     "high": 0.632,
+     "halves": [
+      0.48,
+      0.44
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "(0, 30)": {
+     "n": 64,
+     "share": 0.609,
+     "low": 0.449,
+     "high": 0.749,
+     "halves": [
+      0.56,
+      0.66
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 64,
+     "share": 0.406,
+     "low": 0.264,
+     "high": 0.566,
+     "halves": [
+      0.47,
+      0.34
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "(0, 30)": {
+     "n": 28,
+     "share": 0.643,
+     "low": 0.404,
+     "high": 0.827,
+     "halves": [
+      0.36,
+      0.93
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 28,
+     "share": 0.393,
+     "low": 0.199,
+     "high": 0.628,
+     "halves": [
+      0.43,
+      0.36
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "ppi": {
+    "(0, 30)": {
+     "n": 61,
+     "share": 0.656,
+     "low": 0.491,
+     "high": 0.79,
+     "halves": [
+      0.6,
+      0.71
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 61,
+     "share": 0.508,
+     "low": 0.351,
+     "high": 0.664,
+     "halves": [
+      0.57,
+      0.45
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "(0, 30)": {
+     "n": 53,
+     "share": 0.415,
+     "low": 0.26,
+     "high": 0.589,
+     "halves": [
+      0.31,
+      0.52
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 53,
+     "share": 0.509,
+     "low": 0.342,
+     "high": 0.675,
+     "halves": [
+      0.54,
+      0.48
+     ],
+     "verdict": "not shown"
+    }
+   }
+  },
+  "ETHUSDT": {
+   "cpi": {
+    "(0, 30)": {
+     "n": 54,
+     "share": 0.667,
+     "low": 0.491,
+     "high": 0.805,
+     "halves": [
+      0.63,
+      0.7
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 54,
+     "share": 0.444,
+     "low": 0.286,
+     "high": 0.615,
+     "halves": [
+      0.48,
+      0.41
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "(0, 30)": {
+     "n": 64,
+     "share": 0.625,
+     "low": 0.464,
+     "high": 0.762,
+     "halves": [
+      0.62,
+      0.62
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 64,
+     "share": 0.422,
+     "low": 0.278,
+     "high": 0.581,
+     "halves": [
+      0.5,
+      0.34
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "(0, 30)": {
+     "n": 27,
+     "share": 0.704,
+     "low": 0.457,
+     "high": 0.87,
+     "halves": [
+      0.46,
+      0.93
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 28,
+     "share": 0.536,
+     "low": 0.31,
+     "high": 0.747,
+     "halves": [
+      0.57,
+      0.5
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "ppi": {
+    "(0, 30)": {
+     "n": 61,
+     "share": 0.639,
+     "low": 0.475,
+     "high": 0.777,
+     "halves": [
+      0.6,
+      0.68
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 61,
+     "share": 0.541,
+     "low": 0.381,
+     "high": 0.693,
+     "halves": [
+      0.63,
+      0.45
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "(0, 30)": {
+     "n": 53,
+     "share": 0.472,
+     "low": 0.308,
+     "high": 0.641,
+     "halves": [
+      0.38,
+      0.56
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 53,
+     "share": 0.509,
+     "low": 0.342,
+     "high": 0.675,
+     "halves": [
+      0.5,
+      0.52
+     ],
+     "verdict": "not shown"
+    }
+   }
+  },
+  "SOLUSDT": {
+   "cpi": {
+    "(0, 30)": {
+     "n": 46,
+     "share": 0.674,
+     "low": 0.484,
+     "high": 0.82,
+     "halves": [
+      0.57,
+      0.78
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 46,
+     "share": 0.391,
+     "low": 0.231,
+     "high": 0.579,
+     "halves": [
+      0.35,
+      0.43
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "(0, 30)": {
+     "n": 56,
+     "share": 0.714,
+     "low": 0.543,
+     "high": 0.84,
+     "halves": [
+      0.71,
+      0.71
+     ],
+     "verdict": "shown"
+    },
+    "(30, 240)": {
+     "n": 56,
+     "share": 0.357,
+     "low": 0.216,
+     "high": 0.529,
+     "halves": [
+      0.43,
+      0.29
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "(0, 30)": {
+     "n": 24,
+     "share": 0.667,
+     "low": 0.408,
+     "high": 0.853,
+     "halves": [
+      0.42,
+      0.92
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 24,
+     "share": 0.458,
+     "low": 0.235,
+     "high": 0.699,
+     "halves": [
+      0.33,
+      0.58
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "ppi": {
+    "(0, 30)": {
+     "n": 55,
+     "share": 0.636,
+     "low": 0.463,
+     "high": 0.78,
+     "halves": [
+      0.59,
+      0.68
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 55,
+     "share": 0.473,
+     "low": 0.312,
+     "high": 0.64,
+     "halves": [
+      0.56,
+      0.39
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "(0, 30)": {
+     "n": 47,
+     "share": 0.511,
+     "low": 0.333,
+     "high": 0.685,
+     "halves": [
+      0.3,
+      0.71
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 47,
+     "share": 0.638,
+     "low": 0.451,
+     "high": 0.791,
+     "halves": [
+      0.78,
+      0.5
+     ],
+     "verdict": "not shown"
+    }
+   }
+  },
+  "EURUSDT": {
+   "cpi": {
+    "(0, 30)": {
+     "n": 51,
+     "share": 0.745,
+     "low": 0.566,
+     "high": 0.867,
+     "halves": [
+      0.72,
+      0.77
+     ],
+     "verdict": "shown"
+    },
+    "(30, 240)": {
+     "n": 50,
+     "share": 0.6,
+     "low": 0.42,
+     "high": 0.756,
+     "halves": [
+      0.56,
+      0.64
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "jobs": {
+    "(0, 30)": {
+     "n": 61,
+     "share": 0.689,
+     "low": 0.524,
+     "high": 0.816,
+     "halves": [
+      0.67,
+      0.71
+     ],
+     "verdict": "shown"
+    },
+    "(30, 240)": {
+     "n": 61,
+     "share": 0.443,
+     "low": 0.293,
+     "high": 0.604,
+     "halves": [
+      0.43,
+      0.45
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "pce": {
+    "(0, 30)": {
+     "n": 27,
+     "share": 0.593,
+     "low": 0.355,
+     "high": 0.793,
+     "halves": [
+      0.46,
+      0.71
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 28,
+     "share": 0.393,
+     "low": 0.199,
+     "high": 0.628,
+     "halves": [
+      0.43,
+      0.36
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "ppi": {
+    "(0, 30)": {
+     "n": 56,
+     "share": 0.536,
+     "low": 0.37,
+     "high": 0.694,
+     "halves": [
+      0.5,
+      0.57
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 60,
+     "share": 0.4,
+     "low": 0.255,
+     "high": 0.565,
+     "halves": [
+      0.33,
+      0.47
+     ],
+     "verdict": "not shown"
+    }
+   },
+   "retail": {
+    "(0, 30)": {
+     "n": 48,
+     "share": 0.667,
+     "low": 0.481,
+     "high": 0.812,
+     "halves": [
+      0.67,
+      0.67
+     ],
+     "verdict": "not shown"
+    },
+    "(30, 240)": {
+     "n": 51,
+     "share": 0.373,
+     "low": 0.223,
+     "high": 0.552,
+     "halves": [
+      0.4,
+      0.35
+     ],
+     "verdict": "not shown"
+    }
+   }
+  }
+ },
+ "turns": {
+  "BTCUSDT": {
+   "fomc": {
+    "n": 43,
+    "share": 0.512,
+    "low": 0.327,
+    "high": 0.693,
+    "halves": [
+     0.62,
+     0.41
+    ],
+    "verdict": "not shown"
+   },
+   "cpi": {
+    "n": 63,
+    "share": 0.444,
+    "low": 0.296,
+    "high": 0.603,
+    "halves": [
+     0.45,
+     0.44
+    ],
+    "verdict": "not shown"
+   },
+   "jobs": {
+    "n": 64,
+    "share": 0.516,
+    "low": 0.361,
+    "high": 0.667,
+    "halves": [
+     0.47,
+     0.56
+    ],
+    "verdict": "not shown"
+   }
+  },
+  "ETHUSDT": {
+   "fomc": {
+    "n": 43,
+    "share": 0.488,
+    "low": 0.307,
+    "high": 0.673,
+    "halves": [
+     0.57,
+     0.41
+    ],
+    "verdict": "not shown"
+   },
+   "cpi": {
+    "n": 62,
+    "share": 0.435,
+    "low": 0.287,
+    "high": 0.596,
+    "halves": [
+     0.39,
+     0.48
+    ],
+    "verdict": "not shown"
+   },
+   "jobs": {
+    "n": 64,
+    "share": 0.484,
+    "low": 0.333,
+    "high": 0.639,
+    "halves": [
+     0.47,
+     0.5
+    ],
+    "verdict": "not shown"
+   }
+  },
+  "SOLUSDT": {
+   "fomc": {
+    "n": 36,
+    "share": 0.417,
+    "low": 0.235,
+    "high": 0.625,
+    "halves": [
+     0.5,
+     0.33
+    ],
+    "verdict": "not shown"
+   },
+   "cpi": {
+    "n": 55,
+    "share": 0.345,
+    "low": 0.205,
+    "high": 0.519,
+    "halves": [
+     0.3,
+     0.39
+    ],
+    "verdict": "not shown"
+   },
+   "jobs": {
+    "n": 56,
+    "share": 0.482,
+    "low": 0.321,
+    "high": 0.647,
+    "halves": [
+     0.46,
+     0.5
+    ],
+    "verdict": "not shown"
+   }
+  },
+  "EURUSDT": {
+   "fomc": {
+    "n": 35,
+    "share": 0.486,
+    "low": 0.288,
+    "high": 0.688,
+    "halves": [
+     0.47,
+     0.5
+    ],
+    "verdict": "not shown"
+   },
+   "cpi": {
+    "n": 57,
+    "share": 0.439,
+    "low": 0.285,
+    "high": 0.605,
+    "halves": [
+     0.43,
+     0.45
+    ],
+    "verdict": "not shown"
+   },
+   "jobs": {
+    "n": 57,
+    "share": 0.526,
+    "low": 0.362,
+    "high": 0.685,
+    "halves": [
+     0.54,
+     0.52
+    ],
+    "verdict": "not shown"
+   }
+  }
+ },
+ "over_1pct": {
+  "BTCUSDT": {
+   "fomc": {
+    "news": 0.7,
+    "ordinary": 0.12
+   },
+   "cpi": {
+    "news": 0.68,
+    "ordinary": 0.11
+   },
+   "jobs": {
+    "news": 0.67,
+    "ordinary": 0.07
+   }
+  },
+  "ETHUSDT": {
+   "fomc": {
+    "news": 0.81,
+    "ordinary": 0.16
+   },
+   "cpi": {
+    "news": 0.71,
+    "ordinary": 0.22
+   },
+   "jobs": {
+    "news": 0.7,
+    "ordinary": 0.15
+   }
+  },
+  "SOLUSDT": {
+   "fomc": {
+    "news": 0.95,
+    "ordinary": 0.62
+   },
+   "cpi": {
+    "news": 0.89,
+    "ordinary": 0.64
+   },
+   "jobs": {
+    "news": 0.89,
+    "ordinary": 0.47
+   }
+  },
+  "EURUSDT": {
+   "fomc": {
+    "news": 0.0,
+    "ordinary": 0.0
+   },
+   "cpi": {
+    "news": 0.06,
+    "ordinary": 0.0
+   },
+   "jobs": {
+    "news": 0.02,
+    "ordinary": 0.0
+   }
+  }
+ }
+}

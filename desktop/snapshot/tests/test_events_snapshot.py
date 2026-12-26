@@ -137,8 +137,10 @@ def test_us_records_only_when_asked(tree):
     assert "A007" not in snap(tree)["coverage"]
     s = snap(tree, include_us=True)
     assert any(r["agent"] == "A007" for r in s["unvalidated"])
-
-
+
+
+
+
 def test_a_hack_report_shows_once_with_its_coin_and_never_as_validated(tree):
     con = sqlite3.connect(tree / "agents/A003_DeFi_Flow_Intelligence/memory/a003.db")
     con.execute("CREATE TABLE incident (source TEXT, key TEXT, day TEXT, name TEXT, usd REAL, method TEXT, coin TEXT, alert_ms INT, first_seen INT, news INT)")
@@ -159,3 +161,29 @@ def test_a_jump_of_open_interest_is_one_row_even_when_written_twice(tree):
         log(tree, A005, NOW - i * 600, [{**e, "observed_at": iso(NOW - i * 600)}], f"jump{i}")
     got = [r["title"] for r in snap(tree)["unvalidated"] if r["kind"] == "OPEN_INTEREST_JUMP"]
     assert got == ["NEAR/USDT: open interest +31.2% in 24 h, unusual for this coin"]
+
+
+def macro_file(tree, as_of=NOW, **sources):
+    rel = lambda i, t, **f: {"id": i, "group": i.split(":")[0], "day": "d", "at": iso(t), "timed": True, "country": "US", "title": i, "move": 2.1, "quiet": [iso(t - 1800), iso(t + 3600)],  # noqa: E731
+                             "source": "s", "note": None, "figures": {"Core CPI m/m": {"forecast": "0.3%", "previous": "0.2%", "actual": None, **f}}}
+    p = tree / "data/macro/calendar.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"schema": 1, "as_of": iso(as_of), "sources": sources, "events": [
+        rel("cpi:far", NOW + 60 * D), rel("cpi:next", NOW + 3 * D), rel("cpi:out", NOW - 5 * H, actual="0.4%", surprise=.1), rel("cpi:old", NOW - 9 * D, actual="0.1%")]}))
+
+
+def test_the_macro_calendar_shows_what_is_out_and_what_comes(tree):
+    macro_file(tree, fed={"error": "OSError: no line"}, bea={"error": None})
+    m = snap(tree)["macro"]
+    assert ([e["id"] for e in m["next"]], [e["id"] for e in m["past"]]) == (["cpi:next"], ["cpi:out"])
+    assert m["past"][0]["figures"] == [{"name": "Core CPI m/m", "forecast": "0.3%", "previous": "0.2%", "actual": "0.4%", "surprise": .1}]
+    assert (m["ok"], m["stale"], m["failed"]) == (True, False, ["fed"]) and snap(tree)["coverage"]["A006"]["ok"]
+
+
+def test_a_missing_or_old_calendar_is_a_gap_not_a_quiet_week(tree):
+    s = snap(tree)
+    assert s["macro"]["ok"] is False and "has not run yet" in s["coverage"]["A006"]["error"] and s["coverage"]["A015"]["ok"]
+    macro_file(tree, as_of=NOW - 2 * D)
+    assert snap(tree)["macro"]["stale"] is True
+    (tree / "data/macro/calendar.json").write_text("{torn")
+    assert snap(tree)["macro"]["ok"] is False

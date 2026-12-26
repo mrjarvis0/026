@@ -25,7 +25,7 @@ OUT = _ROOT / "data" / "orchestrator" / "assessment.json"
 ASSETS = ("BTC", "ETH", "SOL")
 FACTS = ["a001.*", "a002.*", "a003.*", "a005.*", "a015.*", "t03.*"]
 # a liveness probe must be cheap: A003's `latest_findings` runs every detector and timed out live (2026-12-12)
-ROLL_CALL = {"A001": "detectors", "A002": "stats", "A003": "store_stats", "A005": "snapshot",
+ROLL_CALL = {"A001": "detectors", "A002": "stats", "A003": "store_stats", "A005": "snapshot", "A006": "next_release",
              "A015": "latest_events", "T01": "status", "T02": "swarm", "T03": "trend"}
 
 

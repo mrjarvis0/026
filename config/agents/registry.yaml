@@ -11,7 +11,7 @@
 # Spec: AGENTS.md §2 (manifest) · §3 (the fleet) · docs/manual/02-structure.md.
 
 version: 1
-updated: 2026-10-28
+updated: 2026-12-26
 
 agents:
   A001:
@@ -55,13 +55,14 @@ agents:
     dir: agents/A006_Macro_Econ_Intelligence
     manifest: agents/A006_Macro_Econ_Intelligence/agent.yaml
     name: "Macro/Econ Intelligence"
-    domain: "Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction"
-    status: scaffold
+    domain: "Economic calendar: Fed, CPI, jobs, PCE, PPI, GDP, retail, ECB, BoE, BoJ, RBI; forecast before, official result after, quiet times measured in research/macro"
+    status: partial               # yields, policy path and currencies are not built
     trust: 1
-    enabled: false                # scaffold only — manifest + README, no pipeline yet
-    kernel_wired: false
-    runtime_verified: false
-    origin: "Scaffolded 2026-09-18 from Jules branch scaffold-a006-macroecon-agent (MacroEconAgent spec)"
+    enabled: true
+    kernel_wired: true            # relay bootstrap/relays/a006.py (supervisor every 10 min), librarian namespace `macro`, bus question next_release
+    runtime_verified: false       # 2026-12-26: live look at every date source, PCE and GDP results read; no release read minutes after it came out yet
+    execution_agent: false
+    origin: "Scaffolded 2026-09-18 from Jules branch scaffold-a006-macroecon-agent; calendar built 2026-12-26 (docs/superpowers/specs/2026-12-26-a006-macro-calendar-design.md)"
 
   A007:
     dir: agents/A007_Public_Record_Intelligence

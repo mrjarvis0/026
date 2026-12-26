@@ -102,7 +102,7 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
 | `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, live-polled on real data, hourly via supervisor; hack reports of SlowMist and DefiLlama every 30 min (measured 2026-12-25: the fall is mostly over at the alert, no signal) |
 | `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); for every perpetual how unusual funding, OI change and long/short are against its own past (measured 2026-12-25: only an OI jump has a sequel, a wider next day, no side); equities/FX not built |
-| `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
+| `A006` | Macro/Econ Intelligence | partial | Economic calendar: Fed, CPI, jobs, PCE, PPI, GDP, retail, ECB, BoE, BoJ, RBI; forecast as known before, official result after; quiet times around the five releases measured to move Bitcoin (2026-12-26: 1.5 to 2.9 times its usual range in 30 min, no side left to follow afterwards), kept by T01 as rule R11; yields, policy path and currencies not built |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades + insider Forms 3/4/5 live-fetched from the CC0 dumps and kernel-wired; 2 muted detectors; 13F, lobbying, patents, clinical trials, FDA, hearings in scope but not built |
 | `A009` | Technical Pattern Intelligence | partial | Flow view only: top-200 Binance taker flow (1 h to 7 d) and top-trader long share for the app's Home; fair value gap / trend / breakout marks on the app's Market chart and by CLI (measured 2026-12-22: gaps no different from fake zones, trading them loses after fees) and liquidity levels / sweeps (measured 2026-12-23: trading sweeps loses after fees); rule engine: 252 of the 379 rules in `docs/rules` as code, examined 2026-12-23 on 200 coins, none passed, so none may suggest a trade; read-only, no detectors, nothing may alert; order-block zones not built |
 | `A015` | Exchange Listing/Delisting Intelligence | partial | CEX listing/delisting/restriction/maintenance events — market-list diff, announcements, scheduled times, risk tags, wallet switches, perpetuals; events calendar and measured outcomes; read-only |
@@ -149,7 +149,9 @@ they are real (if unbuilt) consumers, not placeholders. Recorded in `BUILD_LOG.m
 (2026-09-06) and `docs/adr/ADR-0004`. `A006` was then **scaffolded** (manifest +
 README, `enabled: false`, no code yet) on 2026-09-18 from the Jules branch
 `scaffold-a006-macroecon-agent` — a Forex/global-macro agent (releases, central
-banks, rates, yields).
+banks, rates, yields). Its first part, the **calendar, was built on 2026-12-26**
+(`docs/superpowers/specs/2026-12-26-a006-macro-calendar-design.md`, study in
+`research/macro`); it is on the bus as `a006.macro.release`.
 
 `A007` was scaffolded on 2026-09-15 from LuxAlgo MCP source research
 (`sources/mcp.md` `S119`); on 2026-09-18 its **pipeline was merged** from the Jules

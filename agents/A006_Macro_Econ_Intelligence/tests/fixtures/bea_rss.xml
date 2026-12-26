@@ -1,0 +1,92 @@
+<rss><channel><item name="Personal Income and Outlays">
+      <dbId>100</dbId>
+      <title>Personal Income and Outlays, November 2026</title>
+      <link>https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026</link>
+      <guid isPermaLink="true">https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026</guid>
+	<description><![CDATA[ <p>Personal income increased $94.3 billion (0.3 percent at a monthly rate) in November, according to estimates released today by the U.S. Bureau of Economic Analysis (BEA). Disposable personal income (DPI)-personal income less personal current taxes-increased $85.6 billion (0.3 percent), and personal consumption expenditures (PCE) increased $89.2 billion (0.4 percent). Personal outlays-the sum of PCE, personal interest payments, and personal current transfer payments-increased $96.0 billion in November. Personal saving was $1.04 trillion, and the personal saving rate-personal saving as a percentage of DPI-was 4.2 percent.</p> ]]></description>
+      <data>
+        <main>
+          <current>
+            <infoDate>November 2026</infoDate>
+            <percentChange>+0.3</percentChange>
+            <rateChange>
+            </rateChange>
+          </current>
+          <previous>
+            <infoDate>October 2026</infoDate>
+            <percentChange>+0.8</percentChange>
+          </previous>
+        </main>
+        <supplemental name="Personal Consumption Expenditures">
+          <current>
+            <percentChange>0.4</percentChange>
+            <rateChange>89.2</rateChange>
+          </current>
+        </supplemental>
+      </data>
+      <NextReleaseDate>January 28, 2027</NextReleaseDate>
+      <unitsOfMeasure>BLN$</unitsOfMeasure>
+      <changeUnit>PCT</changeUnit>
+      <linkHistoric>https://apps.bea.gov/histdata/</linkHistoric>
+      <linkArchive>https://www.bea.gov/news/archive</linkArchive>
+      <pdf>https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf</pdf>
+      <pubDate>Wed, 23 Dec 2026 08:30:00 EST</pubDate>
+    </item><item name="GDP">
+      <dbId>101</dbId>
+      <title>GDP, (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2026</title>
+      <link>https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd</link>
+      <guid isPermaLink="true">https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd</guid>
+      <description><![CDATA[<p>Real gross domestic product (GDP) increased at an annual rate of 4.3 percent in the third quarter of 2026 (July, August, and September), according to the third estimate released today by the U.S. Bureau of Economic Analysis (BEA). In the second quarter, real GDP increased 2.2 percent. The contributors to the increase in real GDP in the third quarter were increases in investment, consumer spending, and government spending that were partly offset by a decrease in exports. Imports, which are a subtraction in the calculation of GDP, increased.  </p><p>At the state level, real GDP ranged from an 8.8 percent increase in North Dakota to a 1.3 percent increase in Kansas.</p>]]></description>
+      <vintage>3rd</vintage>
+      <data>
+        <main>
+          <current>
+            <infoDate>Q3 2026</infoDate>
+            <percentChange>+4.3</percentChange>
+            <rateChange>
+            </rateChange>
+          </current>
+          <previous>
+            <infoDate>Q2 2026</infoDate>
+            <percentChange>+2.2</percentChange>
+          </previous>
+        </main>
+      </data>
+      <NextReleaseDate>January 28, 2027</NextReleaseDate>
+      <unitsOfMeasure>BLN$</unitsOfMeasure>
+      <changeUnit>PCT</changeUnit>
+      <linkHistoric>https://apps.bea.gov/histdata/</linkHistoric>
+      <linkArchive>https://www.bea.gov/news/archive</linkArchive>
+      <pdf>https://www.bea.gov/sites/default/files/2026-12/gdp3q26-3rd.pdf</pdf>
+      <pubDate>Wed, 23 Dec 2026 08:30:00 EST</pubDate>
+    </item><item name="GDP by County and Personal Income by County">
+      <dbId>
+      </dbId>
+      <title>GDP by County and Personal Income by County, 2025</title>
+      <link>https://www.bea.gov/news/2026/gdp-county-and-personal-income-county-2025</link>
+      <guid isPermaLink="true">https://www.bea.gov/news/2026/gdp-county-and-personal-income-county-2025</guid>
+      <description><![CDATA[<p>Real gross domestic product (GDP) increased in 2,131 counties, decreased in 947 counties, and was unchanged in 37 counties in 2025. County-level changes ranged from a 127.2 percent increase in Esmeralda County, NV, to a 32.4 percent decline in Haskell County, KS.</p><p>Personal income, in current dollars, increased in 3,087 counties, and decreased in 28 counties in 2025. County-level changes ranged from a 49.5 percent increase in Cochran County, TX, to a 16.9 percent decline in Haskell County, KS.</p>]]></description>
+      <data>
+        <main>
+          <current>
+            <infoDate>2025</infoDate>
+            <percentChange>
+            </percentChange>
+            <rateChange>
+            </rateChange>
+          </current>
+          <previous>
+            <infoDate>2024</infoDate>
+            <percentChange>
+            </percentChange>
+          </previous>
+        </main>
+      </data>
+      <NextReleaseDate>December 1, 2027</NextReleaseDate>
+      <unitsOfMeasure>BLN$</unitsOfMeasure>
+      <changeUnit>PCT</changeUnit>
+      <linkHistoric>https://apps.bea.gov/histdata/</linkHistoric>
+      <linkArchive>https://www.bea.gov/news/archive</linkArchive>
+      <pdf>https://www.bea.gov/sites/default/files/2026-12/lagdppi1226.pdf</pdf>
+      <pubDate>Wed, 02 Dec 2026 08:30:00 EST</pubDate>
+    </item></channel></rss>

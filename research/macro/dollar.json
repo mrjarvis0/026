@@ -1,0 +1,29 @@
+{
+ "from": "2020-01-02",
+ "to": "2026-11-30",
+ "days": 1738,
+ "linked_share": 0.122,
+ "linked": {
+  "n": 211,
+  "share": 0.469,
+  "low": 0.383,
+  "high": 0.557,
+  "halves": [
+   0.48,
+   0.46
+  ],
+  "verdict": "not shown"
+ },
+ "all": {
+  "n": 1698,
+  "share": 0.499,
+  "low": 0.468,
+  "high": 0.531,
+  "halves": [
+   0.51,
+   0.49
+  ],
+  "verdict": "not shown"
+ },
+ "same_day": -0.154
+}

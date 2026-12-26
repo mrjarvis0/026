@@ -22,7 +22,7 @@
 
 | Layer | Series | Can it act on the world? | Trust (§6 of `AGENTS.md`) | Members today |
 |---|---|---|---|---|
-| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes *(A005 is the exception: trust 1 in its manifest and the registry)* | A001, A002, A003, A005, A007, A013 *(A006 scaffolded)* |
+| **Intelligence** | `A0NN` | No — read-only, `NO_TRADE_EXECUTION`. Writes findings to the brain, never money, never orders. | 2 — scoped writes *(A005 is the exception: trust 1 in its manifest and the registry)* | A001, A002, A003, A005, A007, A013 A006 |
 | **Execution** | `T0N` | Yes — but **gated** (ADR-0002): paper-trade proof required before real orders, real orders must pass the sentinel gate. | not yet assigned — see [§4](#4-open-item-t01-is-not-yet-onboarded) | T01; T02 *(simulation only — never places an order, so by the one-line test below it is really intelligence‑flavoured; numbering is an open call, see §2)* |
 | **Platform** | actor | Runs the fleet itself — not a domain question-answerer. | 3 — human-adjacent | `orchestrator`, `sentinel`, `librarian`, `operator-io` |
 
@@ -44,6 +44,7 @@ read-only intelligence agent would make the name lie about
 | `A001` | Blockchain Intelligence | Intelligence | On-chain: whales, flows, anomaly | substantial | ✅ `agent.yaml` + `config/agents/registry.yaml` |
 | `A002` | News Intelligence | Intelligence | Fake-news / rumor / market impact | substantial | ✅ `agent.yaml` + `config/agents/registry.yaml` |
 | `A003` | DeFi Flow Intelligence | Intelligence | Cross-protocol liquidity — TVL flow net of price, pool liquidity, stablecoin peg; hack reports (2026-12-25) | partial (live pipeline + 3 muted detectors (FLOW-01, DRAIN-02 measured on real data) + scheduler `watch` + bus relay `bootstrap/relays/a003.py` + tests + hourly supervisor job — 2026-11-28) | ✅ `agent.yaml` + `config/agents/registry.yaml` (sentinel PASS) + `bootstrap/adapters/a003.py` + relay |
+| `A006` | Macro/Econ Intelligence | Intelligence | Economic calendar: Fed, CPI, jobs, PCE, PPI, GDP, retail, ECB, BoE, BoJ, RBI; forecast before, official result after, quiet times (2026-12-26) | partial | ✅ `agent.yaml` + `config/agents/registry.yaml` |
 | `A007` | Public-Record Intelligence | Intelligence | Government/insider records — Congress & insider trades live; 13F, lobbying, patents, clinical trials in scope, not built | partial (live HTTPS fetch of S119's CC0 dumps, CLI, kernel adapter, 78 tests — 2026-12-12; both detectors muted, no `evaluation/`) | ✅ `agent.yaml` + `config/agents/registry.yaml` + `bootstrap/wire.py` (sentinel PASS) |
 | `A013` | Arbitrage Detection Intelligence | Intelligence | Cross-exchange spot gaps on 6 exchanges (gate, kucoin, bitget, htx, poloniex, xt): same-coin (contract address) and open-wallet proof, then signal and confirm order books per episode; binance/okx watched only | partial (recorder, verification, report, 60-day candle download; 86 tests; live-checked 6/6 exchanges; no day of recording yet; detector `DET-ARB-XEX-01` muted) | ✅ `agent.yaml` + `config/agents/registry.yaml` |
 | `A009` | Technical Pattern Intelligence | Intelligence | **Flow view only** (2026-12-22): top-200 Binance taker flow over 1 h, 4 h, 24 h, 7 d from finished hourly candles, bought/sold totals and three market-cap tiers, plus the top traders' long share on the perpetuals (a proxy). **Structure marks** (`structure.py`, `cli structure`): fair value gaps, swing trend, breakouts, Fibonacci; **liquidity levels and sweeps** (`liquidity.py`, 2026-12-23, measured in `research/liquidity/`: no profit); **rule engine** (`rulebook/`, 252 of the 379 rules of `docs/rules` as code, `cli rules`, exam in `research/rules/`); measured in `research/fvg/`, no edge for gaps over fake zones and a loss after fees when traded; the CCZ study (`research/ccz/`, 2026-12-22, price back to the opposite candles inside a run): also a loss after fees; both run forward on HOMEUSDT on paper (`research/forward/`, 2026-12-23, not part of the agent); the operator's green-run pullback (8+ green candles, then buy the run's gaps or red candles) on 200 coins with its own paper bot (`research/green_run/`, 2026-12-23): loses after fees, not part of the agent; shown on the app's Market chart. Order-block zones and the board are specified, not built | partial (24 offline tests, one real run: 198 of 200 coins; supervisor lane `flow` every 30 min; read-only, no detectors) | ✅ `agent.yaml` + `config/agents/registry.yaml` |
@@ -62,8 +63,14 @@ is a decision left to the operator. Unlike T01, T02 **is** registered in the fle
 contract and passes the sentinel scan.
 
 *(`A003` DeFi Flow is built (2026-11-08; see `agents/A003_DeFi_Flow_Intelligence/README.md`). `A005` Market Data was built 2026-11-04
-— `AGENTS.md` §3. `A006` Macro/Econ is **scaffolded** — manifest + README,
-`enabled: false`, no pipeline yet.)*
+— `AGENTS.md` §3.)*
+
+| `A006` file | Role |
+| --- | --- |
+| `groups.py`, `config/schedule.yaml` | the releases, their hours and quiet times; official dates typed once a year (October) |
+| `sources.py`, `agenda.py`, `cli.py` | one reader per page; the calendar (`data/macro/calendar.json`, `log.jsonl`); doctor, poll, calendar |
+| `bootstrap/relays/a006.py` | every 10 min by the supervisor: one look, then results as `a006.macro.release` |
+| `research/macro/` | the study the quiet times come from (2026-12-26) |
 
 ---
 
