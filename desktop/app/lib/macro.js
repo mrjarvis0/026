@@ -53,6 +53,22 @@ export function figureText(f) {
 // Every expectation side by side, for the tooltip. "" when there are not two.
 export const expectedText = (f) => (Object.keys(f.expected || {}).length > 1 ? Object.entries(f.expected).map(([who, v]) => `${who} ${v}`).join(", ") : "");
 
+// The days Windows wakes the laptop for a release, on the operator's own clock and calendar (the Fed's evening is already tomorrow in India).
+const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const ownDay = (iso) => { const d = new Date(iso); return `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+export const laptopDays = (macro, now) => ((macro && macro.wake && macro.wake.times) || []).filter((t) => Date.parse(t.start) > now - 45 * MIN)
+  .map((t) => ({ start: t.start, when: ownDay(t.start), what: t.titles.join(" + "), soon: Date.parse(t.start) - now < 1440 * MIN }));
+export const wakeOf = (macro, id) => { const t = ((macro && macro.wake && macro.wake.times) || []).find((x) => x.ids.includes(id)); return t ? ownDay(t.start) : ""; };
+export const LAPTOP_RULE = "On the charger. Asleep or locked is fine; shut down or signed out is not.";
+// What is wrong with it; "" when all is well.
+export function wakeGap(macro, now) {
+  if (!macro || macro.wake === undefined) return "";
+  if (macro.wake === null) return "Windows does not wake the laptop for news: that task is not set up. While 026 is open the results are read all the same.";
+  const { renewedAt, error } = macro.wake, days = renewedAt ? Math.floor((now - Date.parse(renewedAt)) / 864e5) : null;
+  if (error) return `The Windows task could not be renewed (${error}). ${days == null ? "Its days are not known." : "The days below are from the last time it worked."}`;
+  return days > 14 ? `The Windows task was last renewed ${days} days ago; it should be every 7. A date may have moved since.` : "";
+}
+
 const sign = (x, unit) => (x == null ? "" : `${x > 0 ? "+" : ""}${x}${unit}`);
 // The table beside the calendar: [title, [[name, value, note], ...], day]. Parts that were never read are left out; a part that failed keeps its day.
 export function contextRows(c) {

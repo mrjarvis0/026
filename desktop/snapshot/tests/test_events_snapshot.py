@@ -190,3 +190,14 @@ def test_a_missing_or_old_calendar_is_a_gap_not_a_quiet_week(tree):
     assert snap(tree)["macro"]["stale"] is True
     (tree / "data/macro/calendar.json").write_text("{torn")
     assert snap(tree)["macro"]["ok"] is False
+
+
+def test_the_days_the_laptop_is_woken_come_with_the_calendar(tree):
+    macro_file(tree)
+    assert snap(tree)["macro"]["wake"] is None, "no task, no promise"
+    f = tree / "data/macro/wake.json"
+    t = lambda at, i: {"start": iso(at), "ids": [i], "titles": [i]}  # noqa: E731
+    f.write_text(json.dumps({"schema": 1, "renewed_at": iso(NOW), "tried_at": iso(NOW), "error": None, "times": [t(NOW - 2 * H, "old"), t(NOW + 3 * D, "cpi:next")]}))
+    assert snap(tree)["macro"]["wake"] == {"renewedAt": iso(NOW), "error": None, "times": [t(NOW + 3 * D, "cpi:next")]}
+    f.write_text("{torn")
+    assert snap(tree)["macro"]["wake"]["error"]

@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from agents.A006_Macro_Econ_Intelligence import agenda, context
+from bootstrap import wake
 from bootstrap.relays.a015 import RelayResult
 from orchestrator.event_bus.envelope import ContractError, EnvelopeError, make_event_id
 from orchestrator.event_bus.store import EventStore
@@ -102,6 +103,8 @@ def main() -> int:
                 bad = bad or bool(r.rejected) or not looked["alive"]
         for x in context.refresh():
             say(f"[A006] FAILED {x}")
+        if (done := wake.renew(agenda.load(agenda.FILE)["events"])):
+            say(f"[A006] {done}")
     return int(bad)
 
 

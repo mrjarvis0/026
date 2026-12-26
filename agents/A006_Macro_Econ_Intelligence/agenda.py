@@ -23,7 +23,7 @@ EVERY = {"copy": D, "fed": 12 * H, "bea": 12 * H, "nyfed": 12 * H, "ecb": 2 * D,
 DATES = ("copy", "fed", "bea", "nyfed", "ecb", "boe", "boj", "rbi", "week")
 RETRY = 15 * 60
 WATCH = 10 * D         # how long a missing result is looked for: a laptop that was off finds it later, with the hour it was read
-TRIES = (20, 50, 80, 120, 180, 240, 300, 420, 600, 900, 1200)   # seconds after a release
+TRIES = (3, 6, 10, 20, 35, 60, 90, 120, 180, 300, 600, 1200)   # seconds after a release
 LEAD, STAY = 12 * 60, 20 * 60   # `follow` waits for a release this long before it, and stays this long after it
 BLS_PER_DAY = 24       # its open interface allows 25 a day without a key
 BY_HAND = {"jolts", "cpi", "jobs", "ppi"}
@@ -146,12 +146,12 @@ def surprise(f: dict) -> float | None:
 
 
 def next_try(age: float) -> float:
-    """Seconds after the release of the first look that comes later than `age`: close together at first, every 20 minutes for two hours, then
+    """Seconds after the release of the first look that comes later than `age`: close together at first, every half hour for two hours, then
     every three hours. A day without a result stays inside the questions BLS allows."""
     later = [t for t in TRIES if t > age]
     if later:
         return later[0]
-    step = 1200 if age < 2 * H else 3 * H
+    step = 1800 if age < 2 * H else 3 * H
     return (age // step + 1) * step
 
 

@@ -4,7 +4,7 @@ import { ageText, ago } from "../lib/age.js";
 import { Loading, ErrorBox, view } from "../lib/states.js";
 import { useSnapshot } from "../lib/useData.js";
 import { getPref, setPref } from "../lib/prefs.js";
-import { contextGaps, contextRows, expectedText, figureText, left, local, movesText, movesTitle } from "../lib/macro.js";
+import { LAPTOP_RULE, contextGaps, contextRows, expectedText, figureText, laptopDays, left, local, movesText, movesTitle, wakeGap, wakeOf } from "../lib/macro.js";
 
 const WINDOWS = [[24, "24 h"], [168, "7 d"], [720, "30 d"]];
 const TYPES = [["all", "All"], ["listing", "Listings"], ["delist", "Delistings"], ["news", "News claims"], ["chain", "On-chain"], ["burst", "Market bursts"], ["arb", "Arbitrage"], ["macro", "Macro"]];
@@ -62,10 +62,10 @@ function Validated({ rows, aftermath, now }) {
 }
 
 // A006: when a release comes, what was expected and what came out. Official figures, so no "unvalidated"; and no side, because none was found.
-const Release = ({ e, now }) => html`<div class="up"><${Sq} tone=${movesText(e) && now < Date.parse(e.at) + 3600e3 && Date.parse(e.at) - now < 48 * 3600e3 ? "amber" : "grey"} /><div>
+const Release = ({ e, now, wake }) => html`<div class="up"><${Sq} tone=${movesText(e) && now < Date.parse(e.at) + 3600e3 && Date.parse(e.at) - now < 48 * 3600e3 ? "amber" : "grey"} /><div>
   <b>${e.title}</b>${movesText(e) ? html` <span class="chip" title=${movesTitle(e)}>${movesText(e)}</span>` : ""}
   <div class="mist">${e.timed ? `${longDay(e.at)} (${local(e.at)})` : `${longDay(e.at).split(",")[0]}, time not fixed`}${Date.parse(e.at) > now ? `, ${left(e.at, now)}` : ""}</div>
-  ${e.figures.map((f) => html`<div class=${f.actual ? "" : "mist"} title=${expectedText(f)}>${figureText(f)}</div>`)}${e.note ? html`<div class="amber">${cap(e.note)}</div>` : ""}</div></div>`;
+  ${e.figures.map((f) => html`<div class=${f.actual ? "" : "mist"} title=${expectedText(f)}>${figureText(f)}</div>`)}${wake ? html`<div class="mist" title=${LAPTOP_RULE}>Laptop ready from ${wake} your time</div>` : ""}${e.note ? html`<div class="amber">${cap(e.note)}</div>` : ""}</div></div>`;
 const macroGap = (m) => (!m || !m.ok ? `The calendar could not be read: ${m ? m.error : "this copy has none"}` : m.stale ? `Last read ${whenOf(m.asOf)}: a date may have moved since.` : m.failed.length ? `Not read at the last look: ${m.failed.join(", ")}.` : "");
 
 function Context({ c }) {
@@ -76,10 +76,21 @@ function Context({ c }) {
     <div class="ctx">${parts.map(([title, rows, day]) => html`<table key=${title}><caption>${title}${day ? html` <span class="mist">${day}</span>` : ""}</caption><tbody>${rows.map(([n, v, note]) => html`<tr key=${n}><th scope="row">${n}</th><td>${v}</td><td class="mist">${note}</td></tr>`)}</tbody></table>`)}</div>`;
 }
 
+// When Windows wakes the laptop for a release, and what it needs for that.
+function LaptopDays({ m, now, most }) {
+  const all = laptopDays(m, now), days = most ? all.slice(0, most) : all, gap = wakeGap(m, now);
+  if (!days.length && !gap) return "";
+  return html`<h2 class="sech">Laptop must be ready</h2>
+    ${gap ? html`<p class="amber">${gap}</p>` : ""}
+    ${days.map((d) => html`<div class="up" key=${d.start}><${Sq} tone=${d.soon ? "amber" : "grey"} /><div><b class=${d.soon ? "amber" : ""}>${d.when} your time</b><div class="mist">${d.what}</div></div></div>`)}
+    ${days.length ? html`<p class="mist small">${LAPTOP_RULE}</p>` : ""}`;
+}
+
 function Macro({ m, now }) {
   return html`<section aria-label="Macro releases"><h2 class="sech"><${Sq} tone="grey" /> Macro releases <span class="mist">Official dates and results. A forecast without a name is Forex Factory's (unofficial); others are named.</span></h2>
     ${macroGap(m) ? html`<p class="amber">${macroGap(m)}</p>` : ""}
-    ${m && m.next.length ? m.next.map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : html`<div class="slot">No release in the next 30 days in what was read.</div>`}
+    ${m && m.next.length ? m.next.map((e) => html`<${Release} key=${e.id} e=${e} now=${now} wake=${wakeOf(m, e.id)} />`) : html`<div class="slot">No release in the next 30 days in what was read.</div>`}
+    <${LaptopDays} m=${m} now=${now} />
     <h2 class="sech">Already out in this window</h2>
     ${m && m.past.length ? m.past.map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : html`<div class="slot">No release in this window in what was read.</div>`}
     <${Context} c=${m && m.context} />
@@ -118,6 +129,7 @@ function Side({ upcoming, macro, goMacro, us, usCov, goUs, now }) {
     ${macroGap(macro) ? html`<p class="amber">${macroGap(macro)}</p>` : ""}
     ${macro ? macro.next.filter((e) => e.group !== "claims").slice(0, 5).map((e) => html`<${Release} key=${e.id} e=${e} now=${now} />`) : ""}
     <button class="chip linkchip" onClick=${goMacro}>all releases and results</button>
+    <${LaptopDays} m=${macro} now=${now} most=${3} />
     <div class="slot dash"><b class="mist">US records, ${us ? "shown" : "hidden"}</b><p class="mist">Congress and insider trades (A007) ${us ? "are listed with the other rows." : "are off by default."}</p>
       ${us ? (usCov && !usCov.ok ? html`<p class="amber">A007 could not be read: ${usCov.error}</p>` : html`<p class=${usOld ? "amber" : "mist"}>Newest record filed ${usCov && usCov.newest ? whenOf(usCov.newest) : "unknown"}${usOld ? ", so they read as history." : "."}</p>`)
         : html`<button class="chip linkchip" onClick=${goUs}>turn on in the filter bar</button>`}</div>

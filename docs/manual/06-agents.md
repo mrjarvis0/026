@@ -71,7 +71,7 @@ contract and passes the sentinel scan.
 | `sources.py`, `world.py`, `forecasts.py` | one reader per publisher: the US and the weekly list; other central banks and India; Kalshi and the Cleveland Fed |
 | `agenda.py`, `context.py`, `cli.py` | the calendar (`data/macro/calendar.json`, `log.jsonl`), and the wait for a release; rates, yields, currencies, India (`context.json`); doctor, poll, rates, calendar |
 | `bootstrap/relays/a006.py` | every 10 min by the supervisor in a lane of its own; close to a release it stays and publishes the result as `a006.macro.release` the moment it is read |
-| `live/install-macro-task.ps1` | lets Windows start the same run nine minutes before each such release, also from sleep (`-Show`, `-Remove`) |
+| `live/install-macro-task.ps1`, `bootstrap/wake.py` | makes the Windows task that starts the same run nine minutes before each such release, also from sleep (once; `-Show`, `-Remove`); gives it new times every seven days, or at once when a date moved |
 | `research/macro/` | the two studies behind it (2026-12-26): coins and the euro; stocks, currencies, gold, India; how good the forecasts are |
 
 ---

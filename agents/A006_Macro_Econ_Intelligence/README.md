@@ -30,8 +30,8 @@ Forex Factory (unofficial, this week only, best measured), then **Kalshi** (peop
 The best one that answers is the forecast; the others stand beside it. All are frozen when the release is out.
 
 ## The minutes after a release
-A run that starts within 12 minutes of a release stays, keeps the laptop awake, and asks 20, 50, 80 ... seconds after it until the figure is there (up to 20 minutes, then
-less often for ten days). It has a lane of its own in the supervisor. When 026 is closed or the laptop sleeps: `live/install-macro-task.ps1` lets Windows start the same run.
+A run that starts within 12 minutes of a release stays, keeps the laptop awake, and asks 3, 6, 10, 20 ... seconds after it until the figure is there (up to 20 minutes, then
+less often for ten days). It has a lane of its own in the supervisor. When 026 is closed or the laptop sleeps: the Windows task of `live/install-macro-task.ps1` starts the same run and keeps its own times fresh (`bootstrap/wake.py`).
 
 ## Files
 | File | Job |

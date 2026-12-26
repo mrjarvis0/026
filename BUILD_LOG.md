@@ -5530,3 +5530,20 @@ Committed on feat/app-v1 with the entries of nights 4 to 7.
 - Self-critique. FRAGILE: twelve pages and interfaces are read as they are worded today; each fails loudly and alone. The copy of the BLS and Census schedules belongs to a third party. ASSUMED: India's figures come on the ministry's fixed days (true for 2026 but the change of base in June); the CPI days before 2026 in the study follow the same rule. UNTESTED: a release read live in its first minutes; Kalshi's accuracy; the Windows task itself; whether quiet times make T01 lose less.
 - Open question for the operator: install the Windows task for 5, 8 and 13 January?
 - Next session: after 28 December, 5, 8 and 13 January read `seconds_after` in `data/macro/log.jsonl` and set `runtime_verified` in the registry; then the study of token unlocks for A018.
+
+## 2026-12-26 (A006, 3) - first look 3 seconds after a release; the Windows task is installed (MINOR-FIX / docs)
+- The operator's decisions: 3 seconds instead of 20, and yes to the task "026 macro news".
+- A006 `agenda.py`: 3, 6, 10, 20, 35, 60 ... seconds, then every half hour for two hours, then every three hours: 24 questions in a day without a result, BLS allows 25. The laptop's clock is 0.3 s off (time.windows.com). 3 s is when A006 asks first; when BLS, the Fed or BEA put the figure out is theirs, and has not been seen live yet.
+- `live/install-macro-task.ps1`: takes the Python program itself, not the shortcut in WindowsApps.
+- The task is installed on the operator's laptop: 12 times from 5 January to 17 February 2027 (JOLTS, jobs 8 January, CPI 13 January, PPI, retail, Fed, GDP and PCE), as himself without administrator rights. Started once by hand through Windows: result 0, calendar renewed.
+- Verified: A006, its relay and the supervisor 121 tests, 0 failures; three of them failed before the change.
+- UNTESTED: waking from sleep (on the charger only: this power plan forbids wake timers on battery). The list of times does not renew itself; run the script again before 17 February.
+
+## 2026-12-26 (A006, 4) - the Windows task renews itself, the laptop's days are in the app (BUILD-NEW / MINOR-FIX / docs)
+- The operator: put the days on which the laptop must be ready into the app's calendar, and renew the task by itself every seven days instead of by hand before 17 February.
+- BUILD-NEW `bootstrap/wake.py`: after each run of A006's relay (026 or the task itself) the task gets the releases of the next 60 days, every seven days, and at once when a date of the next two weeks moved. Only its times change, never what it starts. A failure keeps the old times, is written down and tried again after an hour. Removed by the operator: it does not come back.
+- REFACTOR `live/install-macro-task.ps1`: takes its times from the same place; needed once.
+- App: "Laptop must be ready" on Events, and "Laptop ready from ..." under each such release; says when the task is missing, failed or was not renewed for 14 days.
+- Verified: for real through Windows, the task was cut down to 2 times and its record made 8 days old; its own run brought it back to 12, result 0, wake settings kept. Photographed in Electron.
+- UNTESTED, as before: waking from sleep. ASSUMED: the laptop is on at least once in 60 days; then the times never run out.
+- Committed and pushed with part 3 at the operator's yes. Tests of the touched parts: 642, 0 failures.

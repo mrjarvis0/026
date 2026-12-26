@@ -80,12 +80,13 @@ def test_one_run_looks_publishes_and_says_what_failed(world, monkeypatch, capsys
     monkeypatch.setattr(relay.agenda, "FILE", tmp_path / "x" / "calendar.json")
     monkeypatch.setattr(relay.agenda, "alone", lambda: alone(path))
     monkeypatch.setattr(relay.agenda, "follow", lambda: iter([looked]))
+    monkeypatch.setattr(relay.wake, "renew", lambda events: "Windows task renewed: 12 times until 2027-02-17")
     monkeypatch.setattr(relay.context, "refresh", lambda: ["boe: OSError: no line"])
     monkeypatch.setattr(wire, "build_store", lambda: bus)
     monkeypatch.setattr(relay, "relay_once", lambda store: real(store, path))
     assert relay.main() == 0, "one dead list must not put the whole job into backoff"
     said = capsys.readouterr().out
-    assert "FAILED week" in said and "published 1" in said and "FAILED boe" in said
+    assert "FAILED week" in said and "published 1" in said and "FAILED boe" in said and "Windows task renewed" in said
     looked["alive"] = False
     assert relay.main() == 1
     with alone(path):
@@ -106,6 +107,7 @@ def test_a_result_is_on_the_bus_before_the_wait_is_over(world, monkeypatch, caps
         yield {"changes": [], "failed": [], "alive": True}
     monkeypatch.setattr(relay.agenda, "alone", lambda: alone(path))
     monkeypatch.setattr(relay.agenda, "follow", looks)
+    monkeypatch.setattr(relay.wake, "renew", lambda events: None)
     monkeypatch.setattr(relay.context, "refresh", lambda: [])
     monkeypatch.setattr(wire, "build_store", lambda: bus)
     monkeypatch.setattr(relay, "relay_once", lambda store: real(store, path))

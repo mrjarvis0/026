@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contextGaps, contextRows, expectedText, figureText, left, local, marketKey, movesText, movesTitle, warning } from "../lib/macro.js";
+import { contextGaps, contextRows, expectedText, figureText, laptopDays, left, local, marketKey, movesText, movesTitle, wakeGap, wakeOf, warning } from "../lib/macro.js";
 
 const at = (m) => new Date(Date.parse("2027-01-13T13:30:00Z") + m * 60000).toISOString();
 const cpi = { group: "cpi", title: "US consumer prices (CPI)", at: at(0), quiet: [at(-30), at(60)], moves: { crypto: 2.1, us_stocks: 3, forex: 3, gold: 1.9 }, figures: [] };
@@ -75,4 +75,20 @@ test("rates, yields, currencies and India beside the calendar; what was not read
   assert.deepEqual(rows["India, newest figures"].r, [["CPI y/y", "6.2%", "out 2026-12-14"]]);
   assert.deepEqual(contextGaps(c), ["us_yields (last read 2026-12-26)", "ecb (last read 2026-12-26)"]);
   assert.deepEqual([contextRows(null), contextGaps(null)], [[], []]);
+});
+
+test("the days the laptop must be ready, on the operator's own clock", () => {
+  const was = process.env.TZ;
+  process.env.TZ = "Asia/Kolkata";
+  const now = Date.parse("2027-01-07T14:00:00Z"), t = (start, ...ids) => ({ start, ids, titles: ids });
+  const m = { wake: { renewedAt: "2027-01-05T00:00:00Z", error: null, times: [t("2027-01-05T14:51:00Z", "jolts"), t("2027-01-08T13:21:00Z", "jobs"), t("2027-01-27T18:51:00Z", "fomc"), t("2027-01-28T13:21:00Z", "gdp", "pce")] } };
+  assert.deepEqual(laptopDays(m, now).map((d) => [d.when, d.what, d.soon]),
+    [["Fri 8 Jan, 18:51", "jobs", true], ["Thu 28 Jan, 00:21", "fomc", false], ["Thu 28 Jan, 18:51", "gdp + pce", false]]);
+  assert.deepEqual([wakeOf(m, "pce"), wakeOf(m, "cpi"), wakeOf({ wake: null }, "pce"), wakeOf(undefined, "pce")], ["Thu 28 Jan, 18:51", "", "", ""]);
+  assert.equal(wakeGap(m, now), "");
+  assert.match(wakeGap(m, now + 20 * 864e5), /renewed 22 days ago/);
+  assert.match(wakeGap({ wake: { ...m.wake, error: "OSError: access denied" } }, now), /could not be renewed \(OSError: access denied\).*last time it worked/);
+  assert.match(wakeGap({ wake: null }, now), /not set up/);
+  assert.deepEqual([wakeGap({}, now), laptopDays(null, now)], ["", []], "an older snapshot stays silent");
+  if (was === undefined) delete process.env.TZ; else process.env.TZ = was;
 });

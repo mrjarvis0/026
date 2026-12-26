@@ -237,8 +237,16 @@ def test_rehearsal_of_8_january(path):
     f = get(path, "jobs:2027-01-08")["figures"]["Non-Farm Employment Change"]
     assert (f["actual"], f["forecast"], f["forecast_from"], f["surprise"]) == ("91K", "70K", "Forex Factory", 21.0)
     assert 95 <= f["seconds_after"] <= 155 and looks[-1]["changes"][0]["kind"] == "result"
-    assert c.naps[0] == 9 * 60 + 20, "it sleeps until 20 seconds after the release, without asking anybody"
+    assert c.naps[0] == 9 * 60 + 3, "it sleeps until 3 seconds after the release, without asking anybody"
     assert web.asked.count(s.WEEK) == 1, "in these minutes only results are asked for, no list"
+
+
+def test_a_result_that_is_there_at_once_is_read_after_3_seconds(path):
+    """The operator, 2026-12-26: the first look 3 seconds after the release, not 20."""
+    c = Clock(t("2027-01-08T13:21"))
+    web = Web(**{s.WEEK: week(days=("2027-01-03", "2027-01-09"))})
+    list(a.follow(path, lambda url, body=None: JOBS if url == s.BLS and c.now >= t("2027-01-08T13:30") else web(url, body), c.time, c.sleep))
+    assert get(path, "jobs:2027-01-08")["figures"]["Non-Farm Employment Change"]["seconds_after"] == 3
 
 
 def test_a_result_that_never_comes_ends_the_wait_and_is_looked_for_later(path):
@@ -260,7 +268,7 @@ def test_the_looks_after_a_release_stay_inside_what_bls_allows():
     n, age = 0, 0.0
     while age < a.D:
         age, n = a.next_try(age), n + 1
-    assert n <= a.BLS_PER_DAY and a.next_try(0) == 20 and a.next_try(1200) == 2400 and a.next_try(2 * a.H) == 3 * a.H
+    assert n <= a.BLS_PER_DAY and a.next_try(0) == 3 and a.next_try(1200) == 1800 and a.next_try(2 * a.H) == 3 * a.H
 
 
 def test_two_processes_never_look_at_once(path):

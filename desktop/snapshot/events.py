@@ -23,7 +23,7 @@ A005 = "agents/A005_Market_Data_Intelligence"
 DBS = {"A002": "agents/A002_News_Intelligence/data/processed/a002.db", "A003": "agents/A003_DeFi_Flow_Intelligence/memory/a003.db",
        "A001": "agents/A001_Blockchain_Intelligence/data/a001.db", "A013": "data/arb/arb.db", "A007": "data/processed/a007.db"}
 NATIVE = {"ethereum": "ETH"}
-MACRO, CONTEXT = "data/macro/calendar.json", "data/macro/context.json"  # A006
+MACRO, CONTEXT, WAKE = "data/macro/calendar.json", "data/macro/context.json", "data/macro/wake.json"  # A006
 
 
 def iso(ts: float) -> str:
@@ -247,6 +247,18 @@ def _context(root: Path) -> dict | None:
         return None
 
 
+def _wake(root: Path, now: float) -> dict | None:
+    """When Windows wakes the laptop for a release (bootstrap/wake.py); None: that task was never made, or was removed."""
+    p = root / WAKE
+    if not p.exists():
+        return None
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return {"renewedAt": d["renewed_at"], "error": d["error"], "times": [t for t in d["times"] if parse(t["start"]) > now - H]}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"renewedAt": None, "error": f"{type(exc).__name__}: {exc}", "times": []}
+
+
 def _macro(root: Path, now: float, since: float) -> dict:
     """A006's calendar: releases of the window with their results, and the next 30 days. Official dates and figures, not detections."""
     try:
@@ -259,10 +271,10 @@ def _macro(root: Path, now: float, since: float) -> dict:
                              "figures": [{"name": n, **{k: f.get(k) for k in ("forecast", "forecast_from", "expected", "previous", "actual", "surprise")}} for n, f in e["figures"].items()]})
         as_of = parse(d["as_of"])
         return {"ok": True, "error": None, "asOf": d["as_of"], "stale": as_of is None or now - as_of > D, "failed": sorted(k for k, v in d["sources"].items() if v.get("error")),
-                "context": _context(root), "next": [r for r in rows if parse(r["at"]) > now], "past": [r for r in rows if parse(r["at"]) <= now][::-1]}
+                "context": _context(root), "wake": _wake(root, now), "next": [r for r in rows if parse(r["at"]) > now], "past": [r for r in rows if parse(r["at"]) <= now][::-1]}
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         why = "calendar.json not found: A006 has not run yet" if isinstance(exc, FileNotFoundError) else f"{type(exc).__name__}: {exc}"
-        return {"ok": False, "error": why, "asOf": None, "stale": True, "failed": [], "context": None, "next": [], "past": []}
+        return {"ok": False, "error": why, "asOf": None, "stale": True, "failed": [], "context": None, "wake": _wake(root, now), "next": [], "past": []}
 
 
 def snapshot(root: Path, now: float, window_h: int = 24, include_us: bool = False) -> dict:

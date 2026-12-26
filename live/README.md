@@ -60,9 +60,10 @@ Every 10 minutes in the **macro** lane, its own: `python -m bootstrap.relays.a00
 nobody. A run that starts within 12 minutes of a release stays (up to 20 minutes after it), keeps the laptop awake and publishes the result as `a006.macro.release` the moment it
 is read; the log then ends with `RESULT ... s after the release`. Output: `data/macro/calendar.json`, `context.json`, `log.jsonl`.
 
-026 closed or the laptop asleep? `.\live\install-macro-task.ps1` makes the Windows task "026 macro news": it starts the same run nine minutes before each such release of the
-next 60 days. `-Show` only lists the times, `-Remove` takes it away. Two runs at once are no problem: the second one leaves. Windows wakes a laptop on battery only if its power
-plan allows wake timers there; on the charger it does by default.
+026 closed or the laptop asleep? The Windows task "026 macro news" starts the same run nine minutes before each release of the next 60 days that was shown to move a market.
+`.\live\install-macro-task.ps1` makes it, once (`-Show` only lists the times, `-Remove` takes it away). From then on every run gives it new times (`bootstrap/wake.py`): every seven
+days, and at once when a date of the next two weeks has moved. `data/macro/wake.json` says what Windows has; the app shows it as "Laptop must be ready". Two runs at once are no
+problem: the second one leaves. Windows wakes a laptop on battery only if its power plan allows wake timers there; on the charger it does by default.
 
 ## Reliability (hardened 2026-10-28)
 
