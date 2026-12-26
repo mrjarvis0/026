@@ -5494,3 +5494,7 @@ Committed on feat/app-v1 with the entries of nights 4 to 7.
 - Self-critique. FRAGILE: SlowMist is a web page (a changed layout fails loudly); Binance's list of coin names is undocumented. ASSUMED: a hack belongs to a coin only when the names are equal, so Onyx L1 (XCN) is missed. UNTESTED: a full day in the running 026; how late SlowMist is (measured from now on by `first_seen`; web.archive.org is not reachable here). The second crowding run is new coins, not new years.
 - Open questions for the operator: join into `feat/app-v1`? Should a hacked coin stop T01 from opening new paper trades on it for some days (it can only refuse)?
 - Next session: A006 as a small calendar (CPI, Fed, jobs), then the test of token unlocks for A018. After a month read `first_seen` less `alert_ms`.
+
+## 2026-12-26 (fleet) - the reserved number A004 is gone too (docs)
+- The operator's decision: no free slot is kept. The rows and notes of `A004` are out of `AGENTS.md`, `PROJECT_STATE.md`, the registry comment, the manual and the team pages. Dated snapshots (inventory, gap register, research notes, this log) keep the name.
+- Verified: sentinel scan as before (every agent PASS, T03 its older HOLD).

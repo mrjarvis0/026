@@ -30,7 +30,6 @@ Plus: deviation-only (kabhi bullish/bearish/buy/sell nahi), `execution_enabled: 
 | | `A003` DeFi Flow | partial (code + 3 muted detectors, 2026-11-28) | shadow labels; A001 source ownership tay karna |
 | | `A018` Token Unlock/Vesting | README-only (detailed spec) | DefiLlama free-vs-Pro sawal (README me open) |
 | **News / social** | `A002` News | substantial; narratives + learning loop | bus relay (Slice 3, narrative ka natural key pehle) |
-| | `A004` *(khaali slot)* | — | Social Sentiment 2026-12-25 ko hataya |
 | **Market / exchange** | `A005` Market Data | built (partial) | spot + USDT perpetuals, `/market` page |
 | | `A015` Listing/Delisting | partial; bus par producer (11 event types); outcomes measure karta hai | sirf DELISTING_ANNOUNCED (Binance) validated; Telegram, Bybit announcements, Bitstamp network se unreachable |
 | **Macro / public** | `A006` Macro/Econ | manifest-only | pehla real source (LuxAlgo COT/Fed) |

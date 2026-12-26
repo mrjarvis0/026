@@ -181,7 +181,6 @@ agents:
     origin: "Merged from F:\\my-agents\\$trategy-master 2026-10-27; 3 bugs fixed; 6 new components (MTF, predictor, fuser, scalper, sentiment, futures-testnet-broker), T01 bridge, 18-case test suite"
 
 # Reserved / planned fleet members (AGENTS.md §3) — not yet built:
-#   A004 is a free slot (Social Sentiment dropped 2026-12-25, never built)
 #   (A018 Token Unlock is a spec under agents/, still unregistered)
-#   Dropped 2026-12-25, never built: A008 Earnings (the app's Earnings tab does it), A011, A012 Risk (T01, T03), A014 Correlation (A002)
+#   Dropped 2026-12-25, never built: A004 Social Sentiment, A008 Earnings (the app's Earnings tab does it), A011, A012 Risk (T01, T03), A014 Correlation (A002)
 #   Taken up by others the same day: A017 Derivatives -> A005 (crowding), A016 Protocol events -> A003 (hack reports), A010 Regime -> T03's daily rule

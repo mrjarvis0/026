@@ -101,7 +101,6 @@ An agent with no `evidence.detectors` and no tests **cannot leave trust level 1.
 | `A001` | Blockchain Intelligence   | substantial | On-chain: whales, flows, anomaly  |
 | `A002` | News Intelligence         | substantial | Fake-news / rumor / market impact |
 | `A003` | DeFi Flow Intelligence    | partial   | Cross-protocol liquidity: TVL flow net of price, pool liquidity, stablecoin peg; 3 muted detectors, live-polled on real data, hourly via supervisor; hack reports of SlowMist and DefiLlama every 30 min (measured 2026-12-25: the fall is mostly over at the alert, no signal) |
-| `A004` | *(reserved)* free slot    | planned   | Nothing assigned; Social Sentiment dropped 2026-12-25, never built |
 | `A005` | Market Data Intelligence  | partial   | Binance crypto spot + USDT perpetuals: Top-50 light feed, selected coins in full (1 s snapshot, book, funding, OI, liquidations); for every perpetual how unusual funding, OI change and long/short are against its own past (measured 2026-12-25: only an OI jump has a sequel, a wider next day, no side); equities/FX not built |
 | `A006` | Macro/Econ Intelligence | scaffold | Forex / global macro — economic releases, central banks, rates, yields, cross-asset reaction |
 | `A007` | Public-Record Intelligence | partial | Government/insider records — Congress trades + insider Forms 3/4/5 live-fetched from the CC0 dumps and kernel-wired; 2 muted detectors; 13F, lobbying, patents, clinical trials, FDA, hearings in scope but not built |

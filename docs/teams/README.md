@@ -73,7 +73,6 @@ Misaal: `sentinel` rule **enforce** karta hai; `X04 Rulesmith` rule **design/ver
 | `A003` | DeFi Flow | A | on-chain | partial |
 | `A018` | Token Unlock/Vesting | A | on-chain | README-only |
 | `A002` | News Intelligence | A | news / social | substantial; adapter + brain view; bus relay nahi |
-| `A004` | *(khaali slot)* | A | — | Social Sentiment 2026-12-25 ko hataya, kabhi bana nahi |
 | `A005` | Market Data | A | market / exchange | built (partial) — spot + futures feed; R team ko history abhi chahiye |
 | `A015` | Exchange Listing/Delisting | A | market / exchange | partial; bus par pehla producer |
 | `A006` | Macro/Econ | A | macro / public | manifest-only, code nahi |
